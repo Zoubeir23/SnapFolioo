@@ -1,0 +1,599 @@
+import { useState, useEffect } from 'react';
+import { Portfolio, supabase } from '../lib/supabase';
+import {
+  ArrowLeft,
+  Home,
+  User,
+  Zap,
+  Image,
+  Briefcase,
+  MessageSquare,
+  Newspaper,
+  Palette,
+  Rocket,
+  Monitor,
+  Tablet,
+  Smartphone,
+  Save,
+  Eye,
+} from 'lucide-react';
+import { PortfolioPreview } from './PortfolioPreview';
+
+interface EditorProps {
+  portfolio: Portfolio;
+  onBack: () => void;
+  onUpdate: (portfolio: Portfolio) => void;
+}
+
+type Section = 'hero' | 'profile' | 'services' | 'projects' | 'experience' | 'testimonials' | 'blog' | 'style';
+type Viewport = 'mobile' | 'tablet' | 'desktop';
+
+export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
+  const [activeSection, setActiveSection] = useState<Section>('hero');
+  const [viewport, setViewport] = useState<Viewport>('desktop');
+  const [data, setData] = useState(portfolio);
+  const [saving, setSaving] = useState(false);
+  const [lastSaved, setLastSaved] = useState<Date | null>(null);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      savePortfolio();
+    }, 2000);
+
+    return () => clearTimeout(timer);
+  }, [data]);
+
+  const savePortfolio = async () => {
+    try {
+      setSaving(true);
+      const { data: updated, error } = await supabase
+        .from('portfolios')
+        .update({
+          title: data.title,
+          hero_data: data.hero_data,
+          profile_data: data.profile_data,
+          services: data.services,
+          skills: data.skills,
+          projects: data.projects,
+          experience: data.experience,
+          testimonials: data.testimonials,
+          blog_posts: data.blog_posts,
+          style_config: data.style_config,
+          is_published: data.is_published,
+          updated_at: new Date().toISOString(),
+        })
+        .eq('id', data.id)
+        .select()
+        .single();
+
+      if (error) throw error;
+      if (updated) {
+        onUpdate(updated);
+        setLastSaved(new Date());
+      }
+    } catch (error) {
+      console.error('Error saving:', error);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const updateData = (key: keyof Portfolio, value: any) => {
+    setData({ ...data, [key]: value });
+  };
+
+  const sections = [
+    { id: 'hero', icon: Home, label: 'Accueil & Hero' },
+    { id: 'profile', icon: User, label: 'Profil & Bio' },
+    { id: 'services', icon: Zap, label: 'Services & Skills' },
+    { id: 'projects', icon: Image, label: 'Portfolio' },
+    { id: 'experience', icon: Briefcase, label: 'CV & Parcours' },
+    { id: 'testimonials', icon: MessageSquare, label: 'Témoignages' },
+    { id: 'blog', icon: Newspaper, label: 'Blog / News' },
+    { id: 'style', icon: Palette, label: 'Apparence' },
+  ] as const;
+
+  const viewportClasses = {
+    mobile: 'w-[375px] border-8 border-slate-900 rounded-[30px]',
+    tablet: 'w-[768px] border-8 border-slate-900 rounded-xl',
+    desktop: 'w-full',
+  };
+
+  return (
+    <div className="h-screen flex overflow-hidden bg-slate-50">
+      <aside className="w-20 lg:w-64 bg-white border-r border-slate-200 flex flex-col shrink-0">
+        <div className="h-16 flex items-center justify-center lg:justify-start lg:px-6 border-b border-slate-100">
+          <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center text-white font-bold">
+            P.
+          </div>
+          <span className="hidden lg:block ml-3 font-bold text-lg">
+            Portfol<span className="text-blue-600">i.io</span>
+          </span>
+        </div>
+
+        <nav className="flex-1 overflow-y-auto py-6 space-y-1">
+          <p className="hidden lg:block px-6 text-xs font-bold text-slate-400 uppercase mb-2">
+            Contenu
+          </p>
+          {sections.slice(0, 7).map((section) => {
+            const Icon = section.icon;
+            return (
+              <button
+                key={section.id}
+                onClick={() => setActiveSection(section.id as Section)}
+                className={`w-full h-12 px-4 lg:px-6 flex items-center gap-3 transition ${
+                  activeSection === section.id
+                    ? 'bg-slate-100 text-slate-900 border-r-4 border-blue-600'
+                    : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50'
+                }`}
+              >
+                <Icon className="w-5 h-5" />
+                <span className="hidden lg:inline text-sm font-medium">{section.label}</span>
+              </button>
+            );
+          })}
+
+          <div className="my-4 border-t border-slate-100"></div>
+
+          <p className="hidden lg:block px-6 text-xs font-bold text-slate-400 uppercase mb-2">Design</p>
+          <button
+            onClick={() => setActiveSection('style')}
+            className={`w-full h-12 px-4 lg:px-6 flex items-center gap-3 transition ${
+              activeSection === 'style'
+                ? 'bg-slate-100 text-slate-900 border-r-4 border-blue-600'
+                : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50'
+            }`}
+          >
+            <Palette className="w-5 h-5" />
+            <span className="hidden lg:inline text-sm font-medium">Apparence</span>
+          </button>
+        </nav>
+
+        <div className="p-4 border-t border-slate-200 space-y-2">
+          <button
+            onClick={onBack}
+            className="w-full py-3 px-4 bg-slate-100 text-slate-700 rounded-lg font-semibold hover:bg-slate-200 transition flex items-center justify-center gap-2"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            <span className="hidden lg:inline">Retour</span>
+          </button>
+          <button
+            onClick={() => updateData('is_published', !data.is_published)}
+            className={`w-full py-3 px-4 rounded-lg font-semibold transition flex items-center justify-center gap-2 ${
+              data.is_published
+                ? 'bg-green-600 text-white hover:bg-green-700'
+                : 'bg-blue-600 text-white hover:bg-blue-700'
+            }`}
+          >
+            <Rocket className="w-4 h-4" />
+            <span className="hidden lg:inline">{data.is_published ? 'Publié' : 'Publier'}</span>
+          </button>
+        </div>
+      </aside>
+
+      <section className="w-full lg:w-[400px] bg-white border-r border-slate-200 flex flex-col overflow-y-auto">
+        <div className="px-6 py-5 border-b border-slate-100 sticky top-0 bg-white z-10">
+          <h2 className="text-xl font-bold text-slate-900">
+            {sections.find((s) => s.id === activeSection)?.label}
+          </h2>
+          <p className="text-xs text-slate-500">Personnalisez cette section</p>
+          {lastSaved && (
+            <p className="text-xs text-green-600 mt-1">
+              {saving ? 'Enregistrement...' : `Sauvegardé à ${lastSaved.toLocaleTimeString()}`}
+            </p>
+          )}
+        </div>
+
+        <div className="p-6 space-y-6">
+          {activeSection === 'hero' && (
+            <>
+              <div>
+                <label className="text-xs font-bold uppercase text-slate-400 mb-2 block">
+                  Titre Principal
+                </label>
+                <textarea
+                  value={data.hero_data.title}
+                  onChange={(e) =>
+                    updateData('hero_data', { ...data.hero_data, title: e.target.value })
+                  }
+                  rows={2}
+                  className="w-full border border-slate-200 rounded-lg p-3 text-sm focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="text-xs font-bold uppercase text-slate-400 mb-2 block">
+                  Sous-titre
+                </label>
+                <textarea
+                  value={data.hero_data.subtitle}
+                  onChange={(e) =>
+                    updateData('hero_data', { ...data.hero_data, subtitle: e.target.value })
+                  }
+                  rows={3}
+                  className="w-full border border-slate-200 rounded-lg p-3 text-sm focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="text-xs font-bold uppercase text-slate-400 mb-2 block">
+                  Image de fond (URL)
+                </label>
+                <input
+                  type="text"
+                  value={data.hero_data.bgImage}
+                  onChange={(e) =>
+                    updateData('hero_data', { ...data.hero_data, bgImage: e.target.value })
+                  }
+                  className="w-full border border-slate-200 rounded-lg p-3 text-sm focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="text-xs font-bold uppercase text-slate-400 mb-2 block">
+                    Bouton Principal
+                  </label>
+                  <input
+                    type="text"
+                    value={data.hero_data.ctaPrimary}
+                    onChange={(e) =>
+                      updateData('hero_data', { ...data.hero_data, ctaPrimary: e.target.value })
+                    }
+                    className="w-full border border-slate-200 rounded-lg p-3 text-sm focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="text-xs font-bold uppercase text-slate-400 mb-2 block">
+                    Bouton Secondaire
+                  </label>
+                  <input
+                    type="text"
+                    value={data.hero_data.ctaSecondary}
+                    onChange={(e) =>
+                      updateData('hero_data', { ...data.hero_data, ctaSecondary: e.target.value })
+                    }
+                    className="w-full border border-slate-200 rounded-lg p-3 text-sm focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none"
+                  />
+                </div>
+              </div>
+            </>
+          )}
+
+          {activeSection === 'profile' && (
+            <>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="text-xs font-bold uppercase text-slate-400 mb-2 block">Nom</label>
+                  <input
+                    type="text"
+                    value={data.profile_data.name}
+                    onChange={(e) =>
+                      updateData('profile_data', { ...data.profile_data, name: e.target.value })
+                    }
+                    className="w-full border border-slate-200 rounded-lg p-3 text-sm focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="text-xs font-bold uppercase text-slate-400 mb-2 block">Rôle</label>
+                  <input
+                    type="text"
+                    value={data.profile_data.role}
+                    onChange={(e) =>
+                      updateData('profile_data', { ...data.profile_data, role: e.target.value })
+                    }
+                    className="w-full border border-slate-200 rounded-lg p-3 text-sm focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="text-xs font-bold uppercase text-slate-400 mb-2 block">Bio</label>
+                <textarea
+                  value={data.profile_data.bio}
+                  onChange={(e) =>
+                    updateData('profile_data', { ...data.profile_data, bio: e.target.value })
+                  }
+                  rows={4}
+                  className="w-full border border-slate-200 rounded-lg p-3 text-sm focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="text-xs font-bold uppercase text-slate-400 mb-2 block">Email</label>
+                  <input
+                    type="email"
+                    value={data.profile_data.email}
+                    onChange={(e) =>
+                      updateData('profile_data', { ...data.profile_data, email: e.target.value })
+                    }
+                    className="w-full border border-slate-200 rounded-lg p-3 text-sm focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="text-xs font-bold uppercase text-slate-400 mb-2 block">
+                    Téléphone
+                  </label>
+                  <input
+                    type="text"
+                    value={data.profile_data.phone}
+                    onChange={(e) =>
+                      updateData('profile_data', { ...data.profile_data, phone: e.target.value })
+                    }
+                    className="w-full border border-slate-200 rounded-lg p-3 text-sm focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="text-xs font-bold uppercase text-slate-400 mb-2 block">
+                  Avatar (URL)
+                </label>
+                <input
+                  type="text"
+                  value={data.profile_data.avatar}
+                  onChange={(e) =>
+                    updateData('profile_data', { ...data.profile_data, avatar: e.target.value })
+                  }
+                  className="w-full border border-slate-200 rounded-lg p-3 text-sm focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none"
+                />
+              </div>
+            </>
+          )}
+
+          {activeSection === 'services' && (
+            <>
+              <div>
+                <label className="text-xs font-bold uppercase text-slate-400 mb-2 block">
+                  Compétences (séparées par virgule)
+                </label>
+                <input
+                  type="text"
+                  value={data.skills.join(', ')}
+                  onChange={(e) =>
+                    updateData(
+                      'skills',
+                      e.target.value.split(',').map((s) => s.trim())
+                    )
+                  }
+                  className="w-full border border-slate-200 rounded-lg p-3 text-sm focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none"
+                />
+              </div>
+
+              <div className="border-t border-slate-100 pt-4">
+                <div className="flex justify-between items-center mb-3">
+                  <label className="text-xs font-bold uppercase text-slate-400">Services</label>
+                  <button
+                    onClick={() =>
+                      updateData('services', [
+                        ...data.services,
+                        { title: 'Nouveau Service', desc: 'Description', icon: 'ph-star' },
+                      ])
+                    }
+                    className="text-xs font-semibold text-blue-600 hover:underline"
+                  >
+                    + Ajouter
+                  </button>
+                </div>
+                <div className="space-y-3">
+                  {data.services.map((service, i) => (
+                    <div key={i} className="border border-slate-200 rounded-lg p-3 bg-slate-50 relative">
+                      <input
+                        type="text"
+                        value={service.title}
+                        onChange={(e) => {
+                          const newServices = [...data.services];
+                          newServices[i].title = e.target.value;
+                          updateData('services', newServices);
+                        }}
+                        className="font-bold bg-transparent w-full outline-none text-sm mb-1"
+                      />
+                      <textarea
+                        value={service.desc}
+                        onChange={(e) => {
+                          const newServices = [...data.services];
+                          newServices[i].desc = e.target.value;
+                          updateData('services', newServices);
+                        }}
+                        rows={2}
+                        className="text-xs text-slate-500 bg-transparent w-full outline-none resize-none"
+                      />
+                      <button
+                        onClick={() =>
+                          updateData(
+                            'services',
+                            data.services.filter((_, idx) => idx !== i)
+                          )
+                        }
+                        className="absolute top-2 right-2 text-slate-400 hover:text-red-600"
+                      >
+                        ×
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </>
+          )}
+
+          {activeSection === 'projects' && (
+            <div>
+              <div className="flex justify-between items-center mb-3">
+                <label className="text-xs font-bold uppercase text-slate-400">Projets</label>
+                <button
+                  onClick={() =>
+                    updateData('projects', [
+                      ...data.projects,
+                      {
+                        title: 'Nouveau Projet',
+                        category: 'Web',
+                        img: 'https://images.unsplash.com/photo-1555421689-3f034debb7a6?q=80&w=600',
+                      },
+                    ])
+                  }
+                  className="text-xs font-semibold text-blue-600 hover:underline"
+                >
+                  + Ajouter
+                </button>
+              </div>
+              <div className="space-y-3">
+                {data.projects.map((project, i) => (
+                  <div key={i} className="border border-slate-200 rounded-lg p-3 bg-slate-50 relative">
+                    <input
+                      type="text"
+                      value={project.title}
+                      onChange={(e) => {
+                        const newProjects = [...data.projects];
+                        newProjects[i].title = e.target.value;
+                        updateData('projects', newProjects);
+                      }}
+                      className="font-bold bg-transparent w-full outline-none text-sm mb-1"
+                      placeholder="Titre du projet"
+                    />
+                    <input
+                      type="text"
+                      value={project.category}
+                      onChange={(e) => {
+                        const newProjects = [...data.projects];
+                        newProjects[i].category = e.target.value;
+                        updateData('projects', newProjects);
+                      }}
+                      className="text-xs text-slate-500 bg-transparent w-full outline-none mb-2"
+                      placeholder="Catégorie"
+                    />
+                    <input
+                      type="text"
+                      value={project.img}
+                      onChange={(e) => {
+                        const newProjects = [...data.projects];
+                        newProjects[i].img = e.target.value;
+                        updateData('projects', newProjects);
+                      }}
+                      className="text-xs text-slate-500 bg-transparent w-full outline-none"
+                      placeholder="URL de l'image"
+                    />
+                    <button
+                      onClick={() =>
+                        updateData(
+                          'projects',
+                          data.projects.filter((_, idx) => idx !== i)
+                        )
+                      }
+                      className="absolute top-2 right-2 text-slate-400 hover:text-red-600"
+                    >
+                      ×
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {activeSection === 'style' && (
+            <>
+              <div>
+                <label className="text-xs font-bold uppercase text-slate-400 mb-3 block">
+                  Couleur Principale
+                </label>
+                <div className="flex gap-3 flex-wrap">
+                  {[
+                    { color: '#2563eb', name: 'Bleu' },
+                    { color: '#dc2626', name: 'Rouge' },
+                    { color: '#16a34a', name: 'Vert' },
+                    { color: '#0f172a', name: 'Noir' },
+                    { color: '#d946ef', name: 'Rose' },
+                    { color: '#ea580c', name: 'Orange' },
+                  ].map((c) => (
+                    <button
+                      key={c.color}
+                      onClick={() =>
+                        updateData('style_config', { ...data.style_config, primary: c.color })
+                      }
+                      className={`w-12 h-12 rounded-full transition ${
+                        data.style_config.primary === c.color
+                          ? 'ring-4 ring-offset-2 ring-slate-400'
+                          : 'hover:ring-2 hover:ring-offset-2 hover:ring-slate-300'
+                      }`}
+                      style={{ backgroundColor: c.color }}
+                      title={c.name}
+                    />
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <label className="text-xs font-bold uppercase text-slate-400 mb-2 block">
+                  Police des Titres
+                </label>
+                <select
+                  value={data.style_config.fontHead}
+                  onChange={(e) =>
+                    updateData('style_config', { ...data.style_config, fontHead: e.target.value })
+                  }
+                  className="w-full border border-slate-200 rounded-lg p-3 text-sm focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none"
+                >
+                  <option value="Playfair Display">Serif (Playfair)</option>
+                  <option value="Manrope">Sans-Serif (Manrope)</option>
+                </select>
+              </div>
+            </>
+          )}
+
+          {(activeSection === 'experience' || activeSection === 'testimonials' || activeSection === 'blog') && (
+            <div className="text-center py-8 text-slate-400 italic">
+              Section simplifiée pour la démo
+            </div>
+          )}
+        </div>
+      </section>
+
+      <main className="flex-1 bg-slate-100 flex flex-col overflow-hidden">
+        <div className="h-14 bg-white border-b border-slate-200 flex justify-between items-center px-4">
+          <div className="flex bg-slate-100 rounded-lg p-1">
+            <button
+              onClick={() => setViewport('mobile')}
+              className={`p-2 rounded transition ${
+                viewport === 'mobile'
+                  ? 'bg-white shadow text-blue-600'
+                  : 'text-slate-500 hover:bg-white/50'
+              }`}
+            >
+              <Smartphone className="w-4 h-4" />
+            </button>
+            <button
+              onClick={() => setViewport('tablet')}
+              className={`p-2 rounded transition ${
+                viewport === 'tablet'
+                  ? 'bg-white shadow text-blue-600'
+                  : 'text-slate-500 hover:bg-white/50'
+              }`}
+            >
+              <Tablet className="w-4 h-4" />
+            </button>
+            <button
+              onClick={() => setViewport('desktop')}
+              className={`p-2 rounded transition ${
+                viewport === 'desktop'
+                  ? 'bg-white shadow text-blue-600'
+                  : 'text-slate-500 hover:bg-white/50'
+              }`}
+            >
+              <Monitor className="w-4 h-4" />
+            </button>
+          </div>
+          <div className="flex items-center gap-2 text-xs text-slate-400">
+            <Eye className="w-4 h-4" />
+            Live Preview
+          </div>
+        </div>
+
+        <div className="flex-1 overflow-y-auto flex justify-center items-start p-8">
+          <div className={`bg-white shadow-2xl transition-all duration-500 overflow-y-auto ${viewportClasses[viewport]} max-h-full`}>
+            <PortfolioPreview portfolio={data} />
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+}
