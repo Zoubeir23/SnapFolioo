@@ -1,8 +1,11 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { supabase, Portfolio } from '../lib/supabase';
-import { Plus, LogOut, Edit, Trash2, ExternalLink, Eye } from 'lucide-react';
+import { Plus, LogOut, Edit, Trash2, ExternalLink, Eye, Layout, BarChart3 } from 'lucide-react';
 import { Editor } from './Editor';
+import { TemplateSelector } from './TemplateSelector';
+import { Analytics } from './Analytics';
+import { PortfolioTemplate } from '../data/templates';
 
 export function Dashboard() {
   const { user, signOut } = useAuth();
@@ -10,6 +13,8 @@ export function Dashboard() {
   const [loading, setLoading] = useState(true);
   const [selectedPortfolio, setSelectedPortfolio] = useState<Portfolio | null>(null);
   const [showEditor, setShowEditor] = useState(false);
+  const [showTemplateSelector, setShowTemplateSelector] = useState(false);
+  const [showAnalytics, setShowAnalytics] = useState<string | null>(null);
 
   useEffect(() => {
     loadPortfolios();
@@ -31,60 +36,80 @@ export function Dashboard() {
     }
   };
 
-  const createPortfolio = async () => {
+  const createPortfolioFromTemplate = async (template?: PortfolioTemplate) => {
     try {
       const slug = `portfolio-${Date.now()}`;
+      const templateData = template?.data || {
+        title: 'Nouveau Portfolio',
+        hero_data: {
+          title: 'Créer des expériences numériques inoubliables.',
+          subtitle: 'Product Designer & Développeur Front-end. J\'aide les startups à transformer leurs idées en produits.',
+          ctaPrimary: 'Voir mes travaux',
+          ctaSecondary: 'Me contacter',
+          bgImage: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=2000',
+        },
+        profile_data: {
+          name: user?.email?.split('@')[0] || 'Votre Nom',
+          role: 'Votre Métier',
+          email: user?.email || '',
+          phone: '+33 6 12 34 56 78',
+          bio: 'Votre bio professionnelle ici.',
+          avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=400',
+          socials: { linkedin: '#', twitter: '#', instagram: '#' },
+        },
+        services: [
+          { title: 'Service 1', desc: 'Description du service', icon: 'ph-paint-brush' },
+          { title: 'Service 2', desc: 'Description du service', icon: 'ph-code' },
+        ],
+        skills: ['Compétence 1', 'Compétence 2', 'Compétence 3'],
+        projects: [
+          {
+            title: 'Projet Example',
+            category: 'Web Design',
+            img: 'https://images.unsplash.com/photo-1555421689-3f034debb7a6?q=80&w=600',
+          },
+        ],
+        experience: [
+          {
+            role: 'Votre Poste',
+            company: 'Entreprise',
+            date: '2023 - Présent',
+            desc: 'Description de votre expérience',
+          },
+        ],
+        testimonials: [],
+        blog_posts: [],
+        style_config: {
+          primary: '#2563eb',
+          fontBody: 'Manrope',
+          fontHead: 'Playfair Display',
+          radius: '0.5rem',
+        },
+        is_published: false,
+      };
+
+      // Mettre à jour l'email dans le template
+      if (template) {
+        templateData.profile_data.email = user?.email || '';
+      }
+
       const { data, error } = await supabase
         .from('portfolios')
         .insert([
           {
             user_id: user?.id,
-            title: 'Nouveau Portfolio',
+            title: templateData.title,
             slug,
-            hero_data: {
-              title: 'Créer des expériences numériques inoubliables.',
-              subtitle: 'Product Designer & Développeur Front-end. J\'aide les startups à transformer leurs idées en produits.',
-              ctaPrimary: 'Voir mes travaux',
-              ctaSecondary: 'Me contacter',
-              bgImage: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=2000',
-            },
-            profile_data: {
-              name: user?.email?.split('@')[0] || 'Votre Nom',
-              role: 'Votre Métier',
-              email: user?.email || '',
-              phone: '+33 6 12 34 56 78',
-              bio: 'Votre bio professionnelle ici.',
-              avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=400',
-              socials: { linkedin: '#', twitter: '#', instagram: '#' },
-            },
-            services: [
-              { title: 'Service 1', desc: 'Description du service', icon: 'ph-paint-brush' },
-              { title: 'Service 2', desc: 'Description du service', icon: 'ph-code' },
-            ],
-            skills: ['Compétence 1', 'Compétence 2', 'Compétence 3'],
-            projects: [
-              {
-                title: 'Projet Example',
-                category: 'Web Design',
-                img: 'https://images.unsplash.com/photo-1555421689-3f034debb7a6?q=80&w=600',
-              },
-            ],
-            experience: [
-              {
-                role: 'Votre Poste',
-                company: 'Entreprise',
-                date: '2023 - Présent',
-                desc: 'Description de votre expérience',
-              },
-            ],
-            testimonials: [],
-            blog_posts: [],
-            style_config: {
-              primary: '#2563eb',
-              fontBody: 'Manrope',
-              fontHead: 'Playfair Display',
-              radius: '0.5rem',
-            },
+            hero_data: templateData.hero_data,
+            profile_data: templateData.profile_data,
+            services: templateData.services,
+            skills: templateData.skills,
+            projects: templateData.projects,
+            experience: templateData.experience,
+            testimonials: templateData.testimonials,
+            blog_posts: templateData.blog_posts,
+            style_config: templateData.style_config,
+            is_published: templateData.is_published,
           },
         ])
         .select()
@@ -95,11 +120,16 @@ export function Dashboard() {
         setPortfolios([data, ...portfolios]);
         setSelectedPortfolio(data);
         setShowEditor(true);
+        setShowTemplateSelector(false);
       }
     } catch (error: any) {
       console.error('Error creating portfolio:', error);
       alert('Erreur lors de la création du portfolio');
     }
+  };
+
+  const createPortfolio = () => {
+    setShowTemplateSelector(true);
   };
 
   const deletePortfolio = async (id: string) => {
@@ -141,7 +171,14 @@ export function Dashboard() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <>
+      {showTemplateSelector && (
+        <TemplateSelector
+          onSelect={createPortfolioFromTemplate}
+          onClose={() => setShowTemplateSelector(false)}
+        />
+      )}
+      <div className="min-h-screen bg-slate-50">
       <nav className="bg-white border-b border-slate-200 px-6 py-4">
         <div className="max-w-7xl mx-auto flex justify-between items-center">
           <div className="flex items-center gap-3">
@@ -240,6 +277,13 @@ export function Dashboard() {
                       <Edit className="w-4 h-4" />
                       Éditer
                     </button>
+                    <button
+                      onClick={() => setShowAnalytics(portfolio.id)}
+                      className="px-4 py-2 bg-purple-50 text-purple-600 rounded-lg hover:bg-purple-100 transition"
+                      title="Analytics"
+                    >
+                      <BarChart3 className="w-4 h-4" />
+                    </button>
                     {portfolio.is_published && (
                       <button className="px-4 py-2 bg-slate-100 text-slate-600 rounded-lg hover:bg-slate-200 transition">
                         <ExternalLink className="w-4 h-4" />
@@ -257,7 +301,20 @@ export function Dashboard() {
             ))}
           </div>
         )}
+
+        {showAnalytics && (
+          <div className="mt-8">
+            <button
+              onClick={() => setShowAnalytics(null)}
+              className="mb-4 px-4 py-2 bg-slate-100 text-slate-700 rounded-lg hover:bg-slate-200 transition font-semibold"
+            >
+              ← Retour aux portfolios
+            </button>
+            <Analytics portfolioId={showAnalytics} />
+          </div>
+        )}
       </div>
     </div>
+    </>
   );
 }

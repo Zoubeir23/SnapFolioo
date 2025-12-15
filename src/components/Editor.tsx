@@ -16,8 +16,15 @@ import {
   Smartphone,
   Save,
   Eye,
+  Download,
+  Search,
+  History,
 } from 'lucide-react';
 import { PortfolioPreview } from './PortfolioPreview';
+import { downloadHTML } from '../utils/htmlExporter';
+import { ImageUploader } from './ImageUploader';
+import { SEOPanel } from './SEOPanel';
+import { VersionHistory } from './VersionHistory';
 
 interface EditorProps {
   portfolio: Portfolio;
@@ -25,7 +32,7 @@ interface EditorProps {
   onUpdate: (portfolio: Portfolio) => void;
 }
 
-type Section = 'hero' | 'profile' | 'services' | 'projects' | 'experience' | 'testimonials' | 'blog' | 'style';
+type Section = 'hero' | 'profile' | 'services' | 'projects' | 'experience' | 'testimonials' | 'blog' | 'style' | 'seo' | 'history';
 type Viewport = 'mobile' | 'tablet' | 'desktop';
 
 export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
@@ -34,6 +41,8 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
   const [data, setData] = useState(portfolio);
   const [saving, setSaving] = useState(false);
   const [lastSaved, setLastSaved] = useState<Date | null>(null);
+  const [showImageUploader, setShowImageUploader] = useState(false);
+  const [currentImageField, setCurrentImageField] = useState<string | null>(null);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -82,6 +91,25 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
     setData({ ...data, [key]: value });
   };
 
+  const openImageUploader = (field: string) => {
+    setCurrentImageField(field);
+    setShowImageUploader(true);
+  };
+
+  const handleImageUpload = (url: string) => {
+    if (!currentImageField) return;
+
+    const parts = currentImageField.split('.');
+    if (parts[0] === 'hero_data') {
+      updateData('hero_data', { ...data.hero_data, [parts[1]]: url });
+    } else if (parts[0] === 'profile_data') {
+      updateData('profile_data', { ...data.profile_data, [parts[1]]: url });
+    }
+
+    setShowImageUploader(false);
+    setCurrentImageField(null);
+  };
+
   const sections = [
     { id: 'hero', icon: Home, label: 'Accueil & Hero' },
     { id: 'profile', icon: User, label: 'Profil & Bio' },
@@ -91,6 +119,7 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
     { id: 'testimonials', icon: MessageSquare, label: 'Témoignages' },
     { id: 'blog', icon: Newspaper, label: 'Blog / News' },
     { id: 'style', icon: Palette, label: 'Apparence' },
+    { id: 'seo', icon: Search, label: 'SEO' },
   ] as const;
 
   const viewportClasses = {
@@ -100,7 +129,21 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
   };
 
   return (
-    <div className="h-screen flex overflow-hidden bg-slate-50">
+    <>
+      {showImageUploader && (
+        <ImageUploader
+          onUploadComplete={handleImageUpload}
+          onClose={() => {
+            setShowImageUploader(false);
+            setCurrentImageField(null);
+          }}
+          currentImage={currentImageField ?
+            (currentImageField.includes('hero_data') ? data.hero_data.bgImage : data.profile_data.avatar)
+            : undefined
+          }
+        />
+      )}
+      <div className="h-screen flex overflow-hidden bg-slate-50">
       <aside className="w-20 lg:w-64 bg-white border-r border-slate-200 flex flex-col shrink-0">
         <div className="h-16 flex items-center justify-center lg:justify-start lg:px-6 border-b border-slate-100">
           <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center text-white font-bold">
@@ -135,7 +178,7 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
 
           <div className="my-4 border-t border-slate-100"></div>
 
-          <p className="hidden lg:block px-6 text-xs font-bold text-slate-400 uppercase mb-2">Design</p>
+          <p className="hidden lg:block px-6 text-xs font-bold text-slate-400 uppercase mb-2">Paramètres</p>
           <button
             onClick={() => setActiveSection('style')}
             className={`w-full h-12 px-4 lg:px-6 flex items-center gap-3 transition ${
@@ -147,6 +190,28 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
             <Palette className="w-5 h-5" />
             <span className="hidden lg:inline text-sm font-medium">Apparence</span>
           </button>
+          <button
+            onClick={() => setActiveSection('seo')}
+            className={`w-full h-12 px-4 lg:px-6 flex items-center gap-3 transition ${
+              activeSection === 'seo'
+                ? 'bg-slate-100 text-slate-900 border-r-4 border-blue-600'
+                : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50'
+            }`}
+          >
+            <Search className="w-5 h-5" />
+            <span className="hidden lg:inline text-sm font-medium">SEO</span>
+          </button>
+          <button
+            onClick={() => setActiveSection('history')}
+            className={`w-full h-12 px-4 lg:px-6 flex items-center gap-3 transition ${
+              activeSection === 'history'
+                ? 'bg-slate-100 text-slate-900 border-r-4 border-blue-600'
+                : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50'
+            }`}
+          >
+            <History className="w-5 h-5" />
+            <span className="hidden lg:inline text-sm font-medium">Historique</span>
+          </button>
         </nav>
 
         <div className="p-4 border-t border-slate-200 space-y-2">
@@ -156,6 +221,14 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
           >
             <ArrowLeft className="w-4 h-4" />
             <span className="hidden lg:inline">Retour</span>
+          </button>
+          <button
+            onClick={() => downloadHTML(data)}
+            className="w-full py-3 px-4 bg-purple-600 text-white rounded-lg font-semibold hover:bg-purple-700 transition flex items-center justify-center gap-2"
+            title="Exporter en HTML statique"
+          >
+            <Download className="w-4 h-4" />
+            <span className="hidden lg:inline">Export HTML</span>
           </button>
           <button
             onClick={() => updateData('is_published', !data.is_published)}
@@ -217,16 +290,29 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
 
               <div>
                 <label className="text-xs font-bold uppercase text-slate-400 mb-2 block">
-                  Image de fond (URL)
+                  Image de fond
                 </label>
-                <input
-                  type="text"
-                  value={data.hero_data.bgImage}
-                  onChange={(e) =>
-                    updateData('hero_data', { ...data.hero_data, bgImage: e.target.value })
-                  }
-                  className="w-full border border-slate-200 rounded-lg p-3 text-sm focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none"
-                />
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={data.hero_data.bgImage}
+                    onChange={(e) =>
+                      updateData('hero_data', { ...data.hero_data, bgImage: e.target.value })
+                    }
+                    placeholder="URL de l'image"
+                    className="flex-1 border border-slate-200 rounded-lg p-3 text-sm focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none"
+                  />
+                  <button
+                    onClick={() => openImageUploader('hero_data.bgImage')}
+                    className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition flex items-center gap-2 whitespace-nowrap"
+                  >
+                    <Image className="w-4 h-4" />
+                    <span className="hidden sm:inline">Upload</span>
+                  </button>
+                </div>
+                {data.hero_data.bgImage && (
+                  <img src={data.hero_data.bgImage} alt="Aperçu" className="mt-2 rounded-lg w-full h-32 object-cover" />
+                )}
               </div>
 
               <div className="grid grid-cols-2 gap-4">
@@ -328,16 +414,29 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
 
               <div>
                 <label className="text-xs font-bold uppercase text-slate-400 mb-2 block">
-                  Avatar (URL)
+                  Avatar
                 </label>
-                <input
-                  type="text"
-                  value={data.profile_data.avatar}
-                  onChange={(e) =>
-                    updateData('profile_data', { ...data.profile_data, avatar: e.target.value })
-                  }
-                  className="w-full border border-slate-200 rounded-lg p-3 text-sm focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none"
-                />
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={data.profile_data.avatar}
+                    onChange={(e) =>
+                      updateData('profile_data', { ...data.profile_data, avatar: e.target.value })
+                    }
+                    placeholder="URL de l'avatar"
+                    className="flex-1 border border-slate-200 rounded-lg p-3 text-sm focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none"
+                  />
+                  <button
+                    onClick={() => openImageUploader('profile_data.avatar')}
+                    className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition flex items-center gap-2 whitespace-nowrap"
+                  >
+                    <Image className="w-4 h-4" />
+                    <span className="hidden sm:inline">Upload</span>
+                  </button>
+                </div>
+                {data.profile_data.avatar && (
+                  <img src={data.profile_data.avatar} alt="Avatar" className="mt-2 rounded-full w-20 h-20 object-cover mx-auto" />
+                )}
               </div>
             </>
           )}
@@ -540,10 +639,284 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
             </>
           )}
 
-          {(activeSection === 'experience' || activeSection === 'testimonials' || activeSection === 'blog') && (
-            <div className="text-center py-8 text-slate-400 italic">
-              Section simplifiée pour la démo
+          {activeSection === 'blog' && (
+            <div>
+              <div className="flex justify-between items-center mb-4">
+                <label className="text-xs font-bold uppercase text-slate-400">Articles de blog</label>
+                <button
+                  onClick={() =>
+                    updateData('blog_posts', [
+                      ...data.blog_posts,
+                      {
+                        title: 'Nouvel Article',
+                        date: new Date().toLocaleDateString('fr-FR'),
+                        excerpt: 'Description de l\'article...',
+                      },
+                    ])
+                  }
+                  className="text-xs font-semibold text-blue-600 hover:underline"
+                >
+                  + Ajouter
+                </button>
+              </div>
+              <div className="space-y-4">
+                {data.blog_posts.map((post, i) => (
+                  <div key={i} className="border border-slate-200 rounded-lg p-4 bg-slate-50 relative">
+                    <button
+                      onClick={() =>
+                        updateData(
+                          'blog_posts',
+                          data.blog_posts.filter((_, idx) => idx !== i)
+                        )
+                      }
+                      className="absolute top-2 right-2 text-slate-400 hover:text-red-600 text-xl"
+                    >
+                      ×
+                    </button>
+                    <div className="space-y-3">
+                      <div>
+                        <label className="text-xs font-bold text-slate-500 mb-1 block">Titre</label>
+                        <input
+                          type="text"
+                          value={post.title}
+                          onChange={(e) => {
+                            const newPosts = [...data.blog_posts];
+                            newPosts[i].title = e.target.value;
+                            updateData('blog_posts', newPosts);
+                          }}
+                          className="w-full bg-white border border-slate-200 rounded p-2 text-sm outline-none focus:ring-2 focus:ring-blue-600"
+                          placeholder="Titre de l'article"
+                        />
+                      </div>
+                      <div>
+                        <label className="text-xs font-bold text-slate-500 mb-1 block">Date</label>
+                        <input
+                          type="text"
+                          value={post.date}
+                          onChange={(e) => {
+                            const newPosts = [...data.blog_posts];
+                            newPosts[i].date = e.target.value;
+                            updateData('blog_posts', newPosts);
+                          }}
+                          className="w-full bg-white border border-slate-200 rounded p-2 text-sm outline-none focus:ring-2 focus:ring-blue-600"
+                          placeholder="15 Nov 2024"
+                        />
+                      </div>
+                      <div>
+                        <label className="text-xs font-bold text-slate-500 mb-1 block">Extrait</label>
+                        <textarea
+                          value={post.excerpt}
+                          onChange={(e) => {
+                            const newPosts = [...data.blog_posts];
+                            newPosts[i].excerpt = e.target.value;
+                            updateData('blog_posts', newPosts);
+                          }}
+                          rows={3}
+                          className="w-full bg-white border border-slate-200 rounded p-2 text-sm outline-none focus:ring-2 focus:ring-blue-600 resize-none"
+                          placeholder="Résumé de l'article..."
+                        />
+                      </div>
+                    </div>
+                  </div>
+                ))}
+                {data.blog_posts.length === 0 && (
+                  <div className="text-center py-8 text-slate-400 italic">
+                    Aucun article. Cliquez sur "+ Ajouter" pour créer votre premier article.
+                  </div>
+                )}
+              </div>
             </div>
+          )}
+
+          {(activeSection === 'experience' || activeSection === 'testimonials') && (
+            <div>
+              {activeSection === 'experience' && (
+                <>
+                  <div className="flex justify-between items-center mb-4">
+                    <label className="text-xs font-bold uppercase text-slate-400">Expériences</label>
+                    <button
+                      onClick={() =>
+                        updateData('experience', [
+                          ...data.experience,
+                          {
+                            role: 'Poste',
+                            company: 'Entreprise',
+                            date: '2024 - Présent',
+                            desc: 'Description de votre rôle',
+                          },
+                        ])
+                      }
+                      className="text-xs font-semibold text-blue-600 hover:underline"
+                    >
+                      + Ajouter
+                    </button>
+                  </div>
+                  <div className="space-y-3">
+                    {data.experience.map((exp, i) => (
+                      <div key={i} className="border border-slate-200 rounded-lg p-4 bg-slate-50 relative">
+                        <button
+                          onClick={() =>
+                            updateData(
+                              'experience',
+                              data.experience.filter((_, idx) => idx !== i)
+                            )
+                          }
+                          className="absolute top-2 right-2 text-slate-400 hover:text-red-600 text-xl"
+                        >
+                          ×
+                        </button>
+                        <div className="space-y-2">
+                          <input
+                            type="text"
+                            value={exp.role}
+                            onChange={(e) => {
+                              const newExp = [...data.experience];
+                              newExp[i].role = e.target.value;
+                              updateData('experience', newExp);
+                            }}
+                            className="w-full bg-white border border-slate-200 rounded p-2 text-sm font-bold outline-none"
+                            placeholder="Poste"
+                          />
+                          <input
+                            type="text"
+                            value={exp.company}
+                            onChange={(e) => {
+                              const newExp = [...data.experience];
+                              newExp[i].company = e.target.value;
+                              updateData('experience', newExp);
+                            }}
+                            className="w-full bg-white border border-slate-200 rounded p-2 text-sm outline-none"
+                            placeholder="Entreprise"
+                          />
+                          <input
+                            type="text"
+                            value={exp.date}
+                            onChange={(e) => {
+                              const newExp = [...data.experience];
+                              newExp[i].date = e.target.value;
+                              updateData('experience', newExp);
+                            }}
+                            className="w-full bg-white border border-slate-200 rounded p-2 text-xs outline-none"
+                            placeholder="2024 - Présent"
+                          />
+                          <textarea
+                            value={exp.desc}
+                            onChange={(e) => {
+                              const newExp = [...data.experience];
+                              newExp[i].desc = e.target.value;
+                              updateData('experience', newExp);
+                            }}
+                            rows={2}
+                            className="w-full bg-white border border-slate-200 rounded p-2 text-xs outline-none resize-none"
+                            placeholder="Description"
+                          />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </>
+              )}
+
+              {activeSection === 'testimonials' && (
+                <>
+                  <div className="flex justify-between items-center mb-4">
+                    <label className="text-xs font-bold uppercase text-slate-400">Témoignages</label>
+                    <button
+                      onClick={() =>
+                        updateData('testimonials', [
+                          ...data.testimonials,
+                          {
+                            name: 'Nom Client',
+                            role: 'Poste, Entreprise',
+                            text: 'Témoignage du client...',
+                            avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=400',
+                          },
+                        ])
+                      }
+                      className="text-xs font-semibold text-blue-600 hover:underline"
+                    >
+                      + Ajouter
+                    </button>
+                  </div>
+                  <div className="space-y-3">
+                    {data.testimonials.map((test, i) => (
+                      <div key={i} className="border border-slate-200 rounded-lg p-4 bg-slate-50 relative">
+                        <button
+                          onClick={() =>
+                            updateData(
+                              'testimonials',
+                              data.testimonials.filter((_, idx) => idx !== i)
+                            )
+                          }
+                          className="absolute top-2 right-2 text-slate-400 hover:text-red-600 text-xl"
+                        >
+                          ×
+                        </button>
+                        <div className="space-y-2">
+                          <input
+                            type="text"
+                            value={test.name}
+                            onChange={(e) => {
+                              const newTest = [...data.testimonials];
+                              newTest[i].name = e.target.value;
+                              updateData('testimonials', newTest);
+                            }}
+                            className="w-full bg-white border border-slate-200 rounded p-2 text-sm font-bold outline-none"
+                            placeholder="Nom"
+                          />
+                          <input
+                            type="text"
+                            value={test.role}
+                            onChange={(e) => {
+                              const newTest = [...data.testimonials];
+                              newTest[i].role = e.target.value;
+                              updateData('testimonials', newTest);
+                            }}
+                            className="w-full bg-white border border-slate-200 rounded p-2 text-xs outline-none"
+                            placeholder="Poste, Entreprise"
+                          />
+                          <textarea
+                            value={test.text}
+                            onChange={(e) => {
+                              const newTest = [...data.testimonials];
+                              newTest[i].text = e.target.value;
+                              updateData('testimonials', newTest);
+                            }}
+                            rows={3}
+                            className="w-full bg-white border border-slate-200 rounded p-2 text-xs outline-none resize-none"
+                            placeholder="Témoignage..."
+                          />
+                          <input
+                            type="text"
+                            value={test.avatar}
+                            onChange={(e) => {
+                              const newTest = [...data.testimonials];
+                              newTest[i].avatar = e.target.value;
+                              updateData('testimonials', newTest);
+                            }}
+                            className="w-full bg-white border border-slate-200 rounded p-2 text-xs outline-none"
+                            placeholder="URL de l'avatar"
+                          />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </>
+              )}
+            </div>
+          )}
+
+          {activeSection === 'seo' && (
+            <SEOPanel portfolio={data} />
+          )}
+
+          {activeSection === 'history' && (
+            <VersionHistory
+              portfolioId={data.id}
+              onRestore={(versionData) => {
+                setData(versionData);
+              }}
+            />
           )}
         </div>
       </section>
@@ -595,5 +968,6 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
         </div>
       </main>
     </div>
+    </>
   );
 }
