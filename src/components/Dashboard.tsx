@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { supabase, Portfolio } from '../lib/supabase';
-import { Plus, LogOut, Edit, Trash2, ExternalLink, Eye, Layout, BarChart3 } from 'lucide-react';
+import { Plus, LogOut, Edit, Trash2, ExternalLink, BarChart3 } from 'lucide-react';
 import { Editor } from './Editor';
 import { TemplateSelector } from './TemplateSelector';
 import { Analytics } from './Analytics';

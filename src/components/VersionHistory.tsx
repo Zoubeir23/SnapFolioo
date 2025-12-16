@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
-import { History, RotateCcw, Clock, User } from 'lucide-react';
-import { supabase, Portfolio } from '../lib/supabase';
+import { History, RotateCcw, Clock } from 'lucide-react';
+import { supabase } from '../lib/supabase';
 
 interface VersionHistoryProps {
   portfolioId: string;

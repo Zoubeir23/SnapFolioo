@@ -82,21 +82,6 @@ export function Analytics({ portfolioId }: AnalyticsProps) {
     }
   };
 
-  const trackEvent = async (eventType: string, eventData?: any) => {
-    try {
-      await supabase.from('analytics').insert([
-        {
-          portfolio_id: portfolioId,
-          event_type: eventType,
-          event_data: eventData,
-          user_agent: navigator.userAgent,
-        },
-      ]);
-    } catch (error) {
-      console.error('Error tracking event:', error);
-    }
-  };
-
   const colorClasses = {
     blue: 'bg-blue-50 text-blue-600 border-blue-100',
     green: 'bg-green-50 text-green-600 border-green-100',

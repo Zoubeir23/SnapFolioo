@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { Portfolio, supabase } from '../lib/supabase';
 import {
   ArrowLeft,
@@ -14,7 +14,6 @@ import {
   Monitor,
   Tablet,
   Smartphone,
-  Save,
   Eye,
   Download,
   Search,
@@ -25,6 +24,8 @@ import { downloadHTML } from '../utils/htmlExporter';
 import { ImageUploader } from './ImageUploader';
 import { SEOPanel } from './SEOPanel';
 import { VersionHistory } from './VersionHistory';
+import { useDebounce } from '../hooks/useDebounce';
+import { ErrorNotification } from './ErrorNotification';
 
 interface EditorProps {
   portfolio: Portfolio;
@@ -43,18 +44,14 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
   const [lastSaved, setLastSaved] = useState<Date | null>(null);
   const [showImageUploader, setShowImageUploader] = useState(false);
   const [currentImageField, setCurrentImageField] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      savePortfolio();
-    }, 2000);
-
-    return () => clearTimeout(timer);
-  }, [data]);
-
-  const savePortfolio = async () => {
+  // Fonction de sauvegarde optimisée avec useCallback
+  const savePortfolio = useCallback(async () => {
     try {
       setSaving(true);
+      setError(null);
+
       const { data: updated, error } = await supabase
         .from('portfolios')
         .update({
@@ -80,16 +77,26 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
         onUpdate(updated);
         setLastSaved(new Date());
       }
-    } catch (error) {
-      console.error('Error saving:', error);
+    } catch (err) {
+      console.error('Error saving:', err);
+      setError(err instanceof Error ? err.message : 'Une erreur est survenue lors de la sauvegarde');
     } finally {
       setSaving(false);
     }
-  };
+  }, [data, onUpdate]);
 
-  const updateData = (key: keyof Portfolio, value: any) => {
-    setData({ ...data, [key]: value });
-  };
+  // Debounce de la sauvegarde automatique (2 secondes)
+  const debouncedSave = useDebounce(savePortfolio, 2000);
+
+  // Déclencher la sauvegarde automatique quand data change
+  useEffect(() => {
+    debouncedSave();
+  }, [data, debouncedSave]);
+
+  // Fonction updateData optimisée avec useCallback
+  const updateData = useCallback((key: keyof Portfolio, value: any) => {
+    setData((prevData) => ({ ...prevData, [key]: value }));
+  }, []);
 
   const openImageUploader = (field: string) => {
     setCurrentImageField(field);
@@ -110,7 +117,8 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
     setCurrentImageField(null);
   };
 
-  const sections = [
+  // Mémoriser la liste des sections pour éviter les re-créations
+  const sections = useMemo(() => [
     { id: 'hero', icon: Home, label: 'Accueil & Hero' },
     { id: 'profile', icon: User, label: 'Profil & Bio' },
     { id: 'services', icon: Zap, label: 'Services & Skills' },
@@ -120,7 +128,7 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
     { id: 'blog', icon: Newspaper, label: 'Blog / News' },
     { id: 'style', icon: Palette, label: 'Apparence' },
     { id: 'seo', icon: Search, label: 'SEO' },
-  ] as const;
+  ] as const, []);
 
   const viewportClasses = {
     mobile: 'w-[375px] border-8 border-slate-900 rounded-[30px]',
@@ -130,6 +138,12 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
 
   return (
     <>
+      {error && (
+        <ErrorNotification
+          message={error}
+          onClose={() => setError(null)}
+        />
+      )}
       {showImageUploader && (
         <ImageUploader
           onUploadComplete={handleImageUpload}
@@ -218,16 +232,18 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
           <button
             onClick={onBack}
             className="w-full py-3 px-4 bg-slate-100 text-slate-700 rounded-lg font-semibold hover:bg-slate-200 transition flex items-center justify-center gap-2"
+            aria-label="Retour au tableau de bord"
           >
-            <ArrowLeft className="w-4 h-4" />
+            <ArrowLeft className="w-4 h-4" aria-hidden="true" />
             <span className="hidden lg:inline">Retour</span>
           </button>
           <button
             onClick={() => downloadHTML(data)}
             className="w-full py-3 px-4 bg-purple-600 text-white rounded-lg font-semibold hover:bg-purple-700 transition flex items-center justify-center gap-2"
+            aria-label="Exporter en HTML statique"
             title="Exporter en HTML statique"
           >
-            <Download className="w-4 h-4" />
+            <Download className="w-4 h-4" aria-hidden="true" />
             <span className="hidden lg:inline">Export HTML</span>
           </button>
           <button
@@ -237,8 +253,9 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
                 ? 'bg-green-600 text-white hover:bg-green-700'
                 : 'bg-blue-600 text-white hover:bg-blue-700'
             }`}
+            aria-label={data.is_published ? 'Portfolio publié - cliquer pour dépublier' : 'Publier le portfolio'}
           >
-            <Rocket className="w-4 h-4" />
+            <Rocket className="w-4 h-4" aria-hidden="true" />
             <span className="hidden lg:inline">{data.is_published ? 'Publié' : 'Publier'}</span>
           </button>
         </div>
@@ -931,8 +948,10 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
                   ? 'bg-white shadow text-blue-600'
                   : 'text-slate-500 hover:bg-white/50'
               }`}
+              aria-label="Aperçu mobile"
+              aria-pressed={viewport === 'mobile'}
             >
-              <Smartphone className="w-4 h-4" />
+              <Smartphone className="w-4 h-4" aria-hidden="true" />
             </button>
             <button
               onClick={() => setViewport('tablet')}
@@ -941,8 +960,10 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
                   ? 'bg-white shadow text-blue-600'
                   : 'text-slate-500 hover:bg-white/50'
               }`}
+              aria-label="Aperçu tablette"
+              aria-pressed={viewport === 'tablet'}
             >
-              <Tablet className="w-4 h-4" />
+              <Tablet className="w-4 h-4" aria-hidden="true" />
             </button>
             <button
               onClick={() => setViewport('desktop')}
@@ -951,8 +972,10 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
                   ? 'bg-white shadow text-blue-600'
                   : 'text-slate-500 hover:bg-white/50'
               }`}
+              aria-label="Aperçu bureau"
+              aria-pressed={viewport === 'desktop'}
             >
-              <Monitor className="w-4 h-4" />
+              <Monitor className="w-4 h-4" aria-hidden="true" />
             </button>
           </div>
           <div className="flex items-center gap-2 text-xs text-slate-400">

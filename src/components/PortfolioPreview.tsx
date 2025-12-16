@@ -1,10 +1,21 @@
+import { memo } from 'react';
 import { Portfolio } from '../lib/supabase';
+import {
+  Briefcase,
+  Quotes,
+  EnvelopeSimple,
+  Phone,
+  LinkedinLogo,
+  TwitterLogo,
+  InstagramLogo
+} from '@phosphor-icons/react';
+import { DynamicIcon } from './DynamicIcon';
 
 interface PortfolioPreviewProps {
   portfolio: Portfolio;
 }
 
-export function PortfolioPreview({ portfolio }: PortfolioPreviewProps) {
+function PortfolioPreviewComponent({ portfolio }: PortfolioPreviewProps) {
   const { hero_data, profile_data, services, skills, projects, experience, testimonials, blog_posts, style_config } =
     portfolio;
 
@@ -85,10 +96,10 @@ export function PortfolioPreview({ portfolio }: PortfolioPreviewProps) {
                 className="bg-white p-8 rounded-xl shadow-sm border border-slate-100 hover:shadow-lg hover:-translate-y-1 transition duration-300"
               >
                 <div
-                  className="w-12 h-12 rounded-lg flex items-center justify-center text-2xl mb-6"
+                  className="w-12 h-12 rounded-lg flex items-center justify-center mb-6"
                   style={{ backgroundColor: `${style_config.primary}15`, color: style_config.primary }}
                 >
-                  <i className={`ph ${service.icon}`}></i>
+                  <DynamicIcon iconName={service.icon} size={28} />
                 </div>
                 <h3 className="text-xl font-bold mb-3">{service.title}</h3>
                 <p className="text-slate-500 leading-relaxed">{service.desc}</p>
@@ -162,7 +173,7 @@ export function PortfolioPreview({ portfolio }: PortfolioPreviewProps) {
                     className="flex items-center justify-center w-10 h-10 rounded-full border border-white bg-slate-200 group-hover:text-white transition shadow shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2 text-slate-500"
                     style={{ '--hover-bg': style_config.primary } as any}
                   >
-                    <i className="ph ph-briefcase"></i>
+                    <Briefcase size={18} />
                   </div>
                   <div className="w-[calc(100%-4rem)] md:w-[calc(50%-2.5rem)] p-6 rounded-xl bg-white border border-slate-100 shadow-sm">
                     <div className="flex justify-between items-center mb-1">
@@ -196,7 +207,7 @@ export function PortfolioPreview({ portfolio }: PortfolioPreviewProps) {
                   key={i}
                   className="bg-white/5 p-8 rounded-2xl backdrop-blur-sm border border-white/10 relative"
                 >
-                  <i className="ph ph-quotes-fill text-4xl text-white/20 absolute top-6 right-6"></i>
+                  <Quotes size={48} weight="fill" className="text-white/20 absolute top-6 right-6" />
                   <p className="text-lg text-slate-300 italic mb-6">"{testimonial.text}"</p>
                   <div className="flex items-center gap-4">
                     <img
@@ -260,10 +271,10 @@ export function PortfolioPreview({ portfolio }: PortfolioPreviewProps) {
                 href={`mailto:${profile_data.email}`}
                 className="flex items-center gap-3 text-lg font-medium text-slate-900 hover:opacity-70 transition"
               >
-                <i className="ph ph-envelope"></i> {profile_data.email}
+                <EnvelopeSimple size={24} /> {profile_data.email}
               </a>
               <a href="#" className="flex items-center gap-3 text-lg font-medium text-slate-900 hover:opacity-70 transition">
-                <i className="ph ph-phone"></i> {profile_data.phone}
+                <Phone size={24} /> {profile_data.phone}
               </a>
               <div className="flex gap-4 mt-6">
                 <a
@@ -271,19 +282,19 @@ export function PortfolioPreview({ portfolio }: PortfolioPreviewProps) {
                   className="w-10 h-10 rounded-full bg-slate-200 flex items-center justify-center hover:text-white transition"
                   style={{ '--hover-bg': style_config.primary } as any}
                 >
-                  <i className="ph ph-linkedin-logo text-xl"></i>
+                  <LinkedinLogo size={20} />
                 </a>
                 <a
                   href={profile_data.socials.twitter}
                   className="w-10 h-10 rounded-full bg-slate-200 flex items-center justify-center hover:text-white transition"
                 >
-                  <i className="ph ph-twitter-logo text-xl"></i>
+                  <TwitterLogo size={20} />
                 </a>
                 <a
                   href={profile_data.socials.instagram}
                   className="w-10 h-10 rounded-full bg-slate-200 flex items-center justify-center hover:text-white transition"
                 >
-                  <i className="ph ph-instagram-logo text-xl"></i>
+                  <InstagramLogo size={20} />
                 </a>
               </div>
             </div>
@@ -332,11 +343,12 @@ export function PortfolioPreview({ portfolio }: PortfolioPreviewProps) {
         <div className="text-center text-slate-400 text-sm">&copy; 2024 {profile_data.name}. Tous droits réservés.</div>
       </footer>
 
-      <link
-        href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap"
-        rel="stylesheet"
-      />
-      <script src="https://unpkg.com/@phosphor-icons/web"></script>
     </div>
   );
 }
+
+// Mémorisation du composant pour éviter les re-rendus inutiles
+export const PortfolioPreview = memo(PortfolioPreviewComponent, (prevProps, nextProps) => {
+  // Comparaison personnalisée pour optimiser les performances
+  return JSON.stringify(prevProps.portfolio) === JSON.stringify(nextProps.portfolio);
+});

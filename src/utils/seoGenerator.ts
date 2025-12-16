@@ -78,7 +78,7 @@ ${seo.canonicalUrl ? `<link rel="canonical" href="${seo.canonicalUrl}">` : ''}
 }
 
 export function generateStructuredData(portfolio: Portfolio, baseUrl?: string): string {
-  const { profile_data, hero_data, services, projects } = portfolio;
+  const { profile_data } = portfolio;
 
   const structuredData = {
     '@context': 'https://schema.org',

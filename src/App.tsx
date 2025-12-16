@@ -1,8 +1,20 @@
 import { useAuth } from './contexts/AuthContext';
 import { Auth } from './components/Auth';
 import { Dashboard } from './components/Dashboard';
+import { SetupRequired } from './components/SetupRequired';
+import { isSupabaseConfigured } from './lib/supabase';
 
 function App() {
+  // Vérifier si les variables d'environnement sont configurées
+  if (!isSupabaseConfigured) {
+    return <SetupRequired />;
+  }
+
+  return <AuthenticatedApp />;
+}
+
+// Composant séparé pour respecter les règles des Hooks
+function AuthenticatedApp() {
   const { user, loading } = useAuth();
 
   if (loading) {
