@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback, useMemo } from 'react';
 import { Portfolio, supabase } from '../lib/supabase';
 import {
   ArrowLeft,
-  Home,
+  Home as HomeIcon,
   User,
   Zap,
   Image,
@@ -11,21 +11,23 @@ import {
   Newspaper,
   Palette,
   Rocket,
-  Monitor,
-  Tablet,
   Smartphone,
   Eye,
   Download,
   Search,
   History,
+  Moon,
+  Sun,
 } from 'lucide-react';
+import { useDarkMode } from '../hooks/useDarkMode';
 import { PortfolioPreview } from './PortfolioPreview';
 import { downloadHTML } from '../utils/htmlExporter';
 import { ImageUploader } from './ImageUploader';
 import { SEOPanel } from './SEOPanel';
 import { VersionHistory } from './VersionHistory';
-import { useDebounce } from '../hooks/useDebounce';
+import { useDebouncedCallback } from '../hooks/useDebouncedCallback';
 import { ErrorNotification } from './ErrorNotification';
+import { Logo } from './Logo';
 
 interface EditorProps {
   portfolio: Portfolio;
@@ -38,13 +40,15 @@ type Viewport = 'mobile' | 'tablet' | 'desktop';
 
 export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
   const [activeSection, setActiveSection] = useState<Section>('hero');
-  const [viewport, setViewport] = useState<Viewport>('desktop');
+  const [viewport, setViewport] = useState<Viewport>('mobile');
   const [data, setData] = useState(portfolio);
   const [saving, setSaving] = useState(false);
   const [lastSaved, setLastSaved] = useState<Date | null>(null);
   const [showImageUploader, setShowImageUploader] = useState(false);
   const [currentImageField, setCurrentImageField] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const { isDark, toggle: toggleDarkMode } = useDarkMode();
+  const [portfolioDarkMode, setPortfolioDarkMode] = useState(false);
 
   // Fonction de sauvegarde optimisée avec useCallback
   const savePortfolio = useCallback(async () => {
@@ -86,7 +90,7 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
   }, [data, onUpdate]);
 
   // Debounce de la sauvegarde automatique (2 secondes)
-  const debouncedSave = useDebounce(savePortfolio, 2000);
+  const debouncedSave = useDebouncedCallback(savePortfolio, 2000);
 
   // Déclencher la sauvegarde automatique quand data change
   useEffect(() => {
@@ -119,7 +123,7 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
 
   // Mémoriser la liste des sections pour éviter les re-créations
   const sections = useMemo(() => [
-    { id: 'hero', icon: Home, label: 'Accueil & Hero' },
+    { id: 'hero', icon: HomeIcon, label: 'Accueil & Hero' },
     { id: 'profile', icon: User, label: 'Profil & Bio' },
     { id: 'services', icon: Zap, label: 'Services & Skills' },
     { id: 'projects', icon: Image, label: 'Portfolio' },
@@ -130,11 +134,12 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
     { id: 'seo', icon: Search, label: 'SEO' },
   ] as const, []);
 
-  const viewportClasses = {
-    mobile: 'w-[375px] border-8 border-slate-900 rounded-[30px]',
-    tablet: 'w-[768px] border-8 border-slate-900 rounded-xl',
-    desktop: 'w-full',
-  };
+  // Affichage pleine largeur pour mieux voir le portfolio
+  const viewportClasses = useMemo(() => ({
+    mobile: 'w-full h-full',
+    tablet: 'w-full h-full',
+    desktop: 'w-full h-full',
+  }), []);
 
   return (
     <>
@@ -157,19 +162,37 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
           }
         />
       )}
-      <div className="h-screen flex overflow-hidden bg-slate-50">
-      <aside className="w-20 lg:w-64 bg-white border-r border-slate-200 flex flex-col shrink-0">
-        <div className="h-16 flex items-center justify-center lg:justify-start lg:px-6 border-b border-slate-100">
-          <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center text-white font-bold">
-            P.
+      <div className="h-screen flex overflow-hidden bg-slate-50 dark:bg-slate-900">
+      <aside className="w-20 lg:w-64 bg-white dark:bg-slate-800 border-r border-slate-200 dark:border-slate-700 flex flex-col shrink-0">
+        <div className="h-16 flex items-center justify-between lg:px-6 px-2 border-b border-slate-100 dark:border-slate-700">
+          <Logo size="sm" showText={false} className="lg:hidden" />
+          <Logo size="sm" showText={true} className="hidden lg:flex" />
+          <div className="flex items-center gap-2">
+            <button
+              onClick={toggleDarkMode}
+              className="p-2 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg transition-colors"
+              aria-label={isDark ? 'Mode clair' : 'Mode sombre'}
+              title={isDark ? 'Passer en mode clair' : 'Passer en mode sombre'}
+            >
+              {isDark ? (
+                <Sun className="w-5 h-5 text-slate-400" />
+              ) : (
+                <Moon className="w-5 h-5 text-slate-600" />
+              )}
+            </button>
+            <button
+              onClick={onBack}
+              className="lg:hidden p-2 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg transition-colors"
+              aria-label="Retour au tableau de bord"
+              title="Retour à l'accueil"
+            >
+              <HomeIcon className="w-5 h-5 text-slate-600 dark:text-slate-400" />
+            </button>
           </div>
-          <span className="hidden lg:block ml-3 font-bold text-lg">
-            Portfol<span className="text-blue-600">i.io</span>
-          </span>
         </div>
 
         <nav className="flex-1 overflow-y-auto py-6 space-y-1">
-          <p className="hidden lg:block px-6 text-xs font-bold text-slate-400 uppercase mb-2">
+          <p className="hidden lg:block px-6 text-xs font-bold text-slate-400 dark:text-slate-500 uppercase mb-2">
             Contenu
           </p>
           {sections.slice(0, 7).map((section) => {
@@ -180,8 +203,8 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
                 onClick={() => setActiveSection(section.id as Section)}
                 className={`w-full h-12 px-4 lg:px-6 flex items-center gap-3 transition ${
                   activeSection === section.id
-                    ? 'bg-slate-100 text-slate-900 border-r-4 border-blue-600'
-                    : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50'
+                    ? 'bg-slate-100 dark:bg-slate-700 text-slate-900 dark:text-white border-r-4 border-blue-600 dark:border-blue-400'
+                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-700'
                 }`}
               >
                 <Icon className="w-5 h-5" />
@@ -190,15 +213,15 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
             );
           })}
 
-          <div className="my-4 border-t border-slate-100"></div>
+          <div className="my-4 border-t border-slate-100 dark:border-slate-700"></div>
 
-          <p className="hidden lg:block px-6 text-xs font-bold text-slate-400 uppercase mb-2">Paramètres</p>
+          <p className="hidden lg:block px-6 text-xs font-bold text-slate-400 dark:text-slate-500 uppercase mb-2">Paramètres</p>
           <button
             onClick={() => setActiveSection('style')}
             className={`w-full h-12 px-4 lg:px-6 flex items-center gap-3 transition ${
               activeSection === 'style'
-                ? 'bg-slate-100 text-slate-900 border-r-4 border-blue-600'
-                : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50'
+                ? 'bg-slate-100 dark:bg-slate-700 text-slate-900 dark:text-white border-r-4 border-blue-600 dark:border-blue-400'
+                : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-700'
             }`}
           >
             <Palette className="w-5 h-5" />
@@ -208,8 +231,8 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
             onClick={() => setActiveSection('seo')}
             className={`w-full h-12 px-4 lg:px-6 flex items-center gap-3 transition ${
               activeSection === 'seo'
-                ? 'bg-slate-100 text-slate-900 border-r-4 border-blue-600'
-                : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50'
+                ? 'bg-slate-100 dark:bg-slate-700 text-slate-900 dark:text-white border-r-4 border-blue-600 dark:border-blue-400'
+                : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-700'
             }`}
           >
             <Search className="w-5 h-5" />
@@ -219,8 +242,8 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
             onClick={() => setActiveSection('history')}
             className={`w-full h-12 px-4 lg:px-6 flex items-center gap-3 transition ${
               activeSection === 'history'
-                ? 'bg-slate-100 text-slate-900 border-r-4 border-blue-600'
-                : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50'
+                ? 'bg-slate-100 dark:bg-slate-700 text-slate-900 dark:text-white border-r-4 border-blue-600 dark:border-blue-400'
+                : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-700'
             }`}
           >
             <History className="w-5 h-5" />
@@ -228,10 +251,10 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
           </button>
         </nav>
 
-        <div className="p-4 border-t border-slate-200 space-y-2">
+        <div className="p-4 border-t border-slate-200 dark:border-slate-700 space-y-2">
           <button
             onClick={onBack}
-            className="w-full py-3 px-4 bg-slate-100 text-slate-700 rounded-lg font-semibold hover:bg-slate-200 transition flex items-center justify-center gap-2"
+            className="w-full py-3 px-4 bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-lg font-semibold hover:bg-slate-200 dark:hover:bg-slate-600 transition flex items-center justify-center gap-2"
             aria-label="Retour au tableau de bord"
           >
             <ArrowLeft className="w-4 h-4" aria-hidden="true" />
@@ -239,7 +262,7 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
           </button>
           <button
             onClick={() => downloadHTML(data)}
-            className="w-full py-3 px-4 bg-purple-600 text-white rounded-lg font-semibold hover:bg-purple-700 transition flex items-center justify-center gap-2"
+            className="w-full py-3 px-4 bg-purple-600 dark:bg-purple-700 text-white rounded-lg font-semibold hover:bg-purple-700 dark:hover:bg-purple-600 transition flex items-center justify-center gap-2"
             aria-label="Exporter en HTML statique"
             title="Exporter en HTML statique"
           >
@@ -250,8 +273,8 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
             onClick={() => updateData('is_published', !data.is_published)}
             className={`w-full py-3 px-4 rounded-lg font-semibold transition flex items-center justify-center gap-2 ${
               data.is_published
-                ? 'bg-green-600 text-white hover:bg-green-700'
-                : 'bg-blue-600 text-white hover:bg-blue-700'
+                ? 'bg-green-600 dark:bg-green-700 text-white hover:bg-green-700 dark:hover:bg-green-600'
+                : 'bg-blue-600 dark:bg-blue-700 text-white hover:bg-blue-700 dark:hover:bg-blue-600'
             }`}
             aria-label={data.is_published ? 'Portfolio publié - cliquer pour dépublier' : 'Publier le portfolio'}
           >
@@ -261,14 +284,14 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
         </div>
       </aside>
 
-      <section className="w-full lg:w-[400px] bg-white border-r border-slate-200 flex flex-col overflow-y-auto">
-        <div className="px-6 py-5 border-b border-slate-100 sticky top-0 bg-white z-10">
-          <h2 className="text-xl font-bold text-slate-900">
+      <section className="w-full lg:w-[400px] bg-white dark:bg-slate-800 border-r border-slate-200 dark:border-slate-700 flex flex-col overflow-y-auto">
+        <div className="px-6 py-5 border-b border-slate-100 dark:border-slate-700 sticky top-0 bg-white dark:bg-slate-800 z-10">
+          <h2 className="text-xl font-bold text-slate-900 dark:text-white">
             {sections.find((s) => s.id === activeSection)?.label}
           </h2>
-          <p className="text-xs text-slate-500">Personnalisez cette section</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400">Personnalisez cette section</p>
           {lastSaved && (
-            <p className="text-xs text-green-600 mt-1">
+            <p className="text-xs text-green-600 dark:text-green-400 mt-1">
               {saving ? 'Enregistrement...' : `Sauvegardé à ${lastSaved.toLocaleTimeString()}`}
             </p>
           )}
@@ -287,7 +310,8 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
                     updateData('hero_data', { ...data.hero_data, title: e.target.value })
                   }
                   rows={2}
-                  className="w-full border border-slate-200 rounded-lg p-3 text-sm focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none"
+                  className="w-full bg-white border border-slate-200 rounded-lg p-3 text-sm text-slate-900 placeholder:text-slate-400 focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none resize-none"
+                  placeholder="Votre titre principal..."
                 />
               </div>
 
@@ -301,7 +325,8 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
                     updateData('hero_data', { ...data.hero_data, subtitle: e.target.value })
                   }
                   rows={3}
-                  className="w-full border border-slate-200 rounded-lg p-3 text-sm focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none"
+                  className="w-full bg-white border border-slate-200 rounded-lg p-3 text-sm text-slate-900 placeholder:text-slate-400 focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none resize-none"
+                  placeholder="Votre sous-titre..."
                 />
               </div>
 
@@ -317,7 +342,7 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
                       updateData('hero_data', { ...data.hero_data, bgImage: e.target.value })
                     }
                     placeholder="URL de l'image"
-                    className="flex-1 border border-slate-200 rounded-lg p-3 text-sm focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none"
+                    className="flex-1 bg-white border border-slate-200 rounded-lg p-3 text-sm text-slate-900 placeholder:text-slate-400 focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none"
                   />
                   <button
                     onClick={() => openImageUploader('hero_data.bgImage')}
@@ -343,7 +368,8 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
                     onChange={(e) =>
                       updateData('hero_data', { ...data.hero_data, ctaPrimary: e.target.value })
                     }
-                    className="w-full border border-slate-200 rounded-lg p-3 text-sm focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none"
+                    placeholder="Texte du bouton..."
+                    className="w-full bg-white border border-slate-200 rounded-lg p-3 text-sm text-slate-900 placeholder:text-slate-400 focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none"
                   />
                 </div>
                 <div>
@@ -356,7 +382,8 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
                     onChange={(e) =>
                       updateData('hero_data', { ...data.hero_data, ctaSecondary: e.target.value })
                     }
-                    className="w-full border border-slate-200 rounded-lg p-3 text-sm focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none"
+                    placeholder="Texte du bouton..."
+                    className="w-full bg-white border border-slate-200 rounded-lg p-3 text-sm text-slate-900 placeholder:text-slate-400 focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none"
                   />
                 </div>
               </div>
@@ -374,7 +401,8 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
                     onChange={(e) =>
                       updateData('profile_data', { ...data.profile_data, name: e.target.value })
                     }
-                    className="w-full border border-slate-200 rounded-lg p-3 text-sm focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none"
+                    placeholder="Votre nom..."
+                    className="w-full bg-white border border-slate-200 rounded-lg p-3 text-sm text-slate-900 placeholder:text-slate-400 focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none"
                   />
                 </div>
                 <div>
@@ -385,7 +413,8 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
                     onChange={(e) =>
                       updateData('profile_data', { ...data.profile_data, role: e.target.value })
                     }
-                    className="w-full border border-slate-200 rounded-lg p-3 text-sm focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none"
+                    placeholder="Votre métier..."
+                    className="w-full bg-white border border-slate-200 rounded-lg p-3 text-sm text-slate-900 placeholder:text-slate-400 focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none"
                   />
                 </div>
               </div>
@@ -398,7 +427,8 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
                     updateData('profile_data', { ...data.profile_data, bio: e.target.value })
                   }
                   rows={4}
-                  className="w-full border border-slate-200 rounded-lg p-3 text-sm focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none"
+                  placeholder="Présentez-vous en quelques lignes..."
+                  className="w-full bg-white border border-slate-200 rounded-lg p-3 text-sm text-slate-900 placeholder:text-slate-400 focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none resize-none"
                 />
               </div>
 
@@ -411,7 +441,8 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
                     onChange={(e) =>
                       updateData('profile_data', { ...data.profile_data, email: e.target.value })
                     }
-                    className="w-full border border-slate-200 rounded-lg p-3 text-sm focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none"
+                    placeholder="email@exemple.com"
+                    className="w-full bg-white border border-slate-200 rounded-lg p-3 text-sm text-slate-900 placeholder:text-slate-400 focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none"
                   />
                 </div>
                 <div>
@@ -424,7 +455,8 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
                     onChange={(e) =>
                       updateData('profile_data', { ...data.profile_data, phone: e.target.value })
                     }
-                    className="w-full border border-slate-200 rounded-lg p-3 text-sm focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none"
+                    placeholder="+33 6 12 34 56 78"
+                    className="w-full bg-white border border-slate-200 rounded-lg p-3 text-sm text-slate-900 placeholder:text-slate-400 focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none"
                   />
                 </div>
               </div>
@@ -441,7 +473,7 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
                       updateData('profile_data', { ...data.profile_data, avatar: e.target.value })
                     }
                     placeholder="URL de l'avatar"
-                    className="flex-1 border border-slate-200 rounded-lg p-3 text-sm focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none"
+                    className="flex-1 bg-white border border-slate-200 rounded-lg p-3 text-sm text-slate-900 placeholder:text-slate-400 focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none"
                   />
                   <button
                     onClick={() => openImageUploader('profile_data.avatar')}
@@ -473,7 +505,8 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
                       e.target.value.split(',').map((s) => s.trim())
                     )
                   }
-                  className="w-full border border-slate-200 rounded-lg p-3 text-sm focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none"
+                  placeholder="React, TypeScript, Node.js, Design..."
+                  className="w-full bg-white border border-slate-200 rounded-lg p-3 text-sm text-slate-900 placeholder:text-slate-400 focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none"
                 />
               </div>
 
@@ -503,7 +536,8 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
                           newServices[i].title = e.target.value;
                           updateData('services', newServices);
                         }}
-                        className="font-bold bg-transparent w-full outline-none text-sm mb-1"
+                        placeholder="Titre du service"
+                        className="font-bold bg-white w-full outline-none text-sm mb-2 border border-slate-200 rounded p-2 text-slate-900 placeholder:text-slate-400 focus:ring-2 focus:ring-blue-500"
                       />
                       <textarea
                         value={service.desc}
@@ -513,7 +547,8 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
                           updateData('services', newServices);
                         }}
                         rows={2}
-                        className="text-xs text-slate-500 bg-transparent w-full outline-none resize-none"
+                        placeholder="Description du service"
+                        className="text-xs bg-white w-full outline-none resize-none border border-slate-200 rounded p-2 text-slate-700 placeholder:text-slate-400 focus:ring-2 focus:ring-blue-500"
                       />
                       <button
                         onClick={() =>
@@ -564,7 +599,7 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
                         newProjects[i].title = e.target.value;
                         updateData('projects', newProjects);
                       }}
-                      className="font-bold bg-transparent w-full outline-none text-sm mb-1"
+                      className="font-bold bg-white w-full outline-none text-sm mb-2 border border-slate-200 rounded p-2 text-slate-900 placeholder:text-slate-400 focus:ring-2 focus:ring-blue-500"
                       placeholder="Titre du projet"
                     />
                     <input
@@ -575,7 +610,7 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
                         newProjects[i].category = e.target.value;
                         updateData('projects', newProjects);
                       }}
-                      className="text-xs text-slate-500 bg-transparent w-full outline-none mb-2"
+                      className="text-xs bg-white w-full outline-none mb-2 border border-slate-200 rounded p-2 text-slate-700 placeholder:text-slate-400 focus:ring-2 focus:ring-blue-500"
                       placeholder="Catégorie"
                     />
                     <input
@@ -586,7 +621,7 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
                         newProjects[i].img = e.target.value;
                         updateData('projects', newProjects);
                       }}
-                      className="text-xs text-slate-500 bg-transparent w-full outline-none"
+                      className="text-xs bg-white w-full outline-none border border-slate-200 rounded p-2 text-slate-700 placeholder:text-slate-400 focus:ring-2 focus:ring-blue-500"
                       placeholder="URL de l'image"
                     />
                     <button
@@ -628,7 +663,7 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
                       }
                       className={`w-12 h-12 rounded-full transition ${
                         data.style_config.primary === c.color
-                          ? 'ring-4 ring-offset-2 ring-slate-400'
+                          ? 'ring-4 ring-offset-2 ring-blue-500'
                           : 'hover:ring-2 hover:ring-offset-2 hover:ring-slate-300'
                       }`}
                       style={{ backgroundColor: c.color }}
@@ -647,7 +682,7 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
                   onChange={(e) =>
                     updateData('style_config', { ...data.style_config, fontHead: e.target.value })
                   }
-                  className="w-full border border-slate-200 rounded-lg p-3 text-sm focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none"
+                  className="w-full bg-white border border-slate-200 rounded-lg p-3 text-sm text-slate-900 focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none"
                 >
                   <option value="Playfair Display">Serif (Playfair)</option>
                   <option value="Manrope">Sans-Serif (Manrope)</option>
@@ -938,56 +973,31 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
         </div>
       </section>
 
-      <main className="flex-1 bg-slate-100 flex flex-col overflow-hidden">
-        <div className="h-14 bg-white border-b border-slate-200 flex justify-between items-center px-4">
-          <div className="flex bg-slate-100 rounded-lg p-1">
-            <button
-              onClick={() => setViewport('mobile')}
-              className={`p-2 rounded transition ${
-                viewport === 'mobile'
-                  ? 'bg-white shadow text-blue-600'
-                  : 'text-slate-500 hover:bg-white/50'
-              }`}
-              aria-label="Aperçu mobile"
-              aria-pressed={viewport === 'mobile'}
-            >
-              <Smartphone className="w-4 h-4" aria-hidden="true" />
-            </button>
-            <button
-              onClick={() => setViewport('tablet')}
-              className={`p-2 rounded transition ${
-                viewport === 'tablet'
-                  ? 'bg-white shadow text-blue-600'
-                  : 'text-slate-500 hover:bg-white/50'
-              }`}
-              aria-label="Aperçu tablette"
-              aria-pressed={viewport === 'tablet'}
-            >
-              <Tablet className="w-4 h-4" aria-hidden="true" />
-            </button>
-            <button
-              onClick={() => setViewport('desktop')}
-              className={`p-2 rounded transition ${
-                viewport === 'desktop'
-                  ? 'bg-white shadow text-blue-600'
-                  : 'text-slate-500 hover:bg-white/50'
-              }`}
-              aria-label="Aperçu bureau"
-              aria-pressed={viewport === 'desktop'}
-            >
-              <Monitor className="w-4 h-4" aria-hidden="true" />
-            </button>
+      <main className="flex-1 bg-slate-100 dark:bg-slate-900 flex flex-col overflow-hidden">
+        <div className="h-14 bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 flex justify-between items-center px-4">
+          <div className="flex items-center gap-2">
+            <Eye className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+            <span className="text-sm font-semibold text-slate-700 dark:text-slate-300">Aperçu en direct</span>
           </div>
-          <div className="flex items-center gap-2 text-xs text-slate-400">
-            <Eye className="w-4 h-4" />
-            Live Preview
+          <div className="flex items-center gap-4">
+            <span className="hidden sm:inline text-xs text-slate-400">Modification en temps réel</span>
+            <button
+              onClick={() => setPortfolioDarkMode(!portfolioDarkMode)}
+              className="p-2 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg transition-colors"
+              aria-label={portfolioDarkMode ? 'Mode clair du portfolio' : 'Mode sombre du portfolio'}
+              title={portfolioDarkMode ? 'Passer en mode clair' : 'Passer en mode sombre'}
+            >
+              {portfolioDarkMode ? (
+                <Sun className="w-5 h-5 text-slate-400" />
+              ) : (
+                <Moon className="w-5 h-5 text-slate-600 dark:text-slate-400" />
+              )}
+            </button>
           </div>
         </div>
 
-        <div className="flex-1 overflow-y-auto flex justify-center items-start p-8">
-          <div className={`bg-white shadow-2xl transition-all duration-500 overflow-y-auto ${viewportClasses[viewport]} max-h-full`}>
-            <PortfolioPreview portfolio={data} />
-          </div>
+        <div className="flex-1 overflow-y-auto bg-white dark:bg-slate-900">
+          <PortfolioPreview portfolio={data} forceDarkMode={portfolioDarkMode} />
         </div>
       </main>
     </div>

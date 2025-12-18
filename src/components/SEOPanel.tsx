@@ -60,7 +60,7 @@ export function SEOPanel({ portfolio }: SEOPanelProps) {
         </div>
         <div className="bg-slate-50 p-4 rounded-lg border border-slate-200">
           <div className="text-sm text-blue-600 mb-1">
-            {portfolio.slug}.portfoli.io
+            {portfolio.slug}.snapfolio.io
           </div>
           <div className="text-xl text-blue-800 font-medium mb-2 hover:underline cursor-pointer">
             {seo.title}

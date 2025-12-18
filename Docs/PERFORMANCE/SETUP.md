@@ -6,8 +6,6 @@ Pour utiliser **Portfoli.io**, vous devez configurer Supabase pour la base de do
 
 ## 📋 Prérequis
 
-- Node.js 18+ installé
-- Compte Supabase (gratuit sur [supabase.com](https://supabase.com))
 
 ## 🔧 Étapes d'Installation
 
@@ -58,7 +56,6 @@ VITE_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
 2. Copiez-collez le script SQL suivant :
 
 ```sql
--- Créer la table portfolios
 CREATE TABLE portfolios (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id UUID REFERENCES auth.users(id) ON DELETE CASCADE,
@@ -78,40 +75,33 @@ CREATE TABLE portfolios (
   updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 
--- Activer Row Level Security
 ALTER TABLE portfolios ENABLE ROW LEVEL SECURITY;
 
--- Politique : Les utilisateurs peuvent lire leurs propres portfolios
 CREATE POLICY "Users can read own portfolios"
   ON portfolios
   FOR SELECT
   USING (auth.uid() = user_id);
 
--- Politique : Les utilisateurs peuvent créer leurs portfolios
 CREATE POLICY "Users can insert own portfolios"
   ON portfolios
   FOR INSERT
   WITH CHECK (auth.uid() = user_id);
 
--- Politique : Les utilisateurs peuvent mettre à jour leurs portfolios
 CREATE POLICY "Users can update own portfolios"
   ON portfolios
   FOR UPDATE
   USING (auth.uid() = user_id);
 
--- Politique : Les utilisateurs peuvent supprimer leurs portfolios
 CREATE POLICY "Users can delete own portfolios"
   ON portfolios
   FOR DELETE
   USING (auth.uid() = user_id);
 
--- Politique : Portfolios publiés accessibles publiquement
 CREATE POLICY "Published portfolios are publicly readable"
   ON portfolios
   FOR SELECT
   USING (is_published = true);
 
--- Créer un index pour améliorer les performances
 CREATE INDEX portfolios_user_id_idx ON portfolios(user_id);
 CREATE INDEX portfolios_slug_idx ON portfolios(slug);
 CREATE INDEX portfolios_published_idx ON portfolios(is_published);
@@ -179,9 +169,6 @@ Si le fichier est vide ou incorrect, suivez l'étape 4 ci-dessus.
 
 ## 📚 Ressources
 
-- [Documentation Supabase](https://supabase.com/docs)
-- [Documentation Vite](https://vitejs.dev)
-- [Documentation React](https://react.dev)
 
 ## 🔐 Sécurité
 
@@ -191,16 +178,6 @@ Le fichier `.gitignore` est déjà configuré pour l'exclure, mais vérifiez tou
 
 ## ✅ Checklist de configuration
 
-- [ ] Projet Supabase créé
-- [ ] Clés API récupérées
-- [ ] Fichier `.env` créé avec les bonnes valeurs
-- [ ] Tables créées dans Supabase (script SQL exécuté)
-- [ ] Authentification Email activée
-- [ ] `npm install` exécuté
-- [ ] `npm run dev` démarre sans erreur
-- [ ] Page accessible sur localhost:5173
-- [ ] Inscription/Connexion fonctionne
 
----
 
 **Besoin d'aide ?** Consultez les logs dans la console de votre navigateur (F12) pour plus de détails sur les erreurs.

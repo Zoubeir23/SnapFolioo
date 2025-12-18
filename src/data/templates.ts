@@ -13,15 +13,15 @@ export const templates: PortfolioTemplate[] = [
   {
     id: 'developer',
     name: 'Développeur Full-Stack',
-    description: 'Template moderne pour développeurs avec focus sur les projets techniques',
+    description: 'Template moderne et professionnel pour développeurs, mettant en avant vos projets techniques et compétences en programmation',
     category: 'Tech',
-    thumbnail: 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?q=80&w=400',
+    thumbnail: 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?q=80&w=600',
     data: {
       title: 'Portfolio Développeur',
       hero_data: {
         title: 'Créer des solutions numériques innovantes.',
-        subtitle: 'Développeur Full-Stack passionné par les technologies web modernes et l\'architecture logicielle.',
-        ctaPrimary: 'Voir mes projets',
+        subtitle: 'Développeur Full-Stack passionné par les technologies web modernes et l\'architecture logicielle. Je transforme vos idées en applications performantes.',
+        ctaPrimary: 'Découvrir mes projets',
         ctaSecondary: 'Me contacter',
         bgImage: 'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?q=80&w=2000',
       },
@@ -52,9 +52,19 @@ export const templates: PortfolioTemplate[] = [
           img: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=80&w=600',
         },
         {
-          title: 'Mobile App',
-          category: 'React Native',
+          title: 'Mobile App React Native',
+          category: 'Mobile Application',
           img: 'https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?q=80&w=600',
+        },
+        {
+          title: 'API RESTful Microservices',
+          category: 'Backend',
+          img: 'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?q=80&w=600',
+        },
+        {
+          title: 'SaaS Plateforme Cloud',
+          category: 'Cloud Application',
+          img: 'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?q=80&w=600',
         },
       ],
       experience: [
@@ -71,13 +81,32 @@ export const templates: PortfolioTemplate[] = [
           desc: 'Développement de solutions web pour clients internationaux',
         },
       ],
-      testimonials: [],
-      blog_posts: [],
+      testimonials: [
+        {
+          name: 'Alexandre Martin',
+          role: 'CTO, StartupTech',
+          text: 'Un développeur exceptionnel qui a livré notre plateforme dans les temps avec un code de qualité professionnelle.',
+          avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=400',
+        },
+        {
+          name: 'Sarah Dubois',
+          role: 'Product Manager, DigitalCorp',
+          text: 'Collaboration parfaite, expertise technique remarquable et toujours disponible pour répondre à nos besoins.',
+          avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=400',
+        },
+      ],
+      blog_posts: [
+        {
+          title: 'Les meilleures pratiques pour le développement Full-Stack en 2024',
+          date: '20 Déc 2024',
+          excerpt: 'Découvrez les technologies et méthodologies essentielles pour créer des applications modernes et performantes...',
+        },
+      ],
       style_config: {
-        primary: '#2563eb',
+        primary: '#3b82f6',
         fontBody: 'Manrope',
-        fontHead: 'Playfair Display',
-        radius: '0.5rem',
+        fontHead: 'Inter',
+        radius: '0.75rem',
       },
       is_published: false,
     },
@@ -85,16 +114,16 @@ export const templates: PortfolioTemplate[] = [
   {
     id: 'designer',
     name: 'Designer UI/UX',
-    description: 'Template créatif pour designers avec mise en avant du portfolio visuel',
+    description: 'Template créatif et élégant pour designers, parfait pour présenter vos créations visuelles et votre processus de design',
     category: 'Design',
-    thumbnail: 'https://images.unsplash.com/photo-1561070791-2526d30994b5?q=80&w=400',
+    thumbnail: 'https://images.unsplash.com/photo-1561070791-2526d30994b5?q=80&w=600',
     data: {
       title: 'Portfolio Designer',
       hero_data: {
         title: 'Designer d\'expériences mémorables.',
-        subtitle: 'UI/UX Designer créant des interfaces élégantes et centrées sur l\'utilisateur.',
-        ctaPrimary: 'Voir mon travail',
-        ctaSecondary: 'Discutons',
+        subtitle: 'UI/UX Designer créant des interfaces élégantes et centrées sur l\'utilisateur. Chaque pixel compte, chaque interaction est pensée.',
+        ctaPrimary: 'Explorer mon portfolio',
+        ctaSecondary: 'Discutons de votre projet',
         bgImage: 'https://images.unsplash.com/photo-1558655146-9f40138edfeb?q=80&w=2000',
       },
       profile_data: {
@@ -119,14 +148,24 @@ export const templates: PortfolioTemplate[] = [
           img: 'https://images.unsplash.com/photo-1551650975-87deedd944c3?q=80&w=600',
         },
         {
-          title: 'Dashboard SaaS',
+          title: 'Dashboard SaaS Analytics',
           category: 'Web Design',
           img: 'https://images.unsplash.com/photo-1586717791821-3f44a563fa4c?q=80&w=600',
         },
         {
-          title: 'Branding Startup',
+          title: 'Branding Startup Tech',
           category: 'Brand Identity',
           img: 'https://images.unsplash.com/photo-1561070791-36c11767b26a?q=80&w=600',
+        },
+        {
+          title: 'E-commerce UI/UX',
+          category: 'E-commerce Design',
+          img: 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?q=80&w=600',
+        },
+        {
+          title: 'Landing Page Conversion',
+          category: 'Web Design',
+          img: 'https://images.unsplash.com/photo-1467232004584-a241de8bcf5d?q=80&w=600',
         },
       ],
       experience: [
@@ -134,7 +173,13 @@ export const templates: PortfolioTemplate[] = [
           role: 'Senior UI/UX Designer',
           company: 'Design Studio',
           date: '2021 - Présent',
-          desc: 'Direction créative sur des projets innovants',
+          desc: 'Direction créative sur des projets innovants pour clients internationaux',
+        },
+        {
+          role: 'UI/UX Designer',
+          company: 'Digital Agency',
+          date: '2018 - 2021',
+          desc: 'Conception d\'interfaces pour applications web et mobiles',
         },
       ],
       testimonials: [
@@ -144,12 +189,24 @@ export const templates: PortfolioTemplate[] = [
           text: 'Un designer exceptionnel qui a transformé notre vision en réalité. Son attention aux détails est remarquable.',
           avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=400',
         },
+        {
+          name: 'Lucas Bernard',
+          role: 'Product Manager, StartupX',
+          text: 'Collaboration parfaite ! Le design final dépasse nos attentes et l\'expérience utilisateur est exceptionnelle.',
+          avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?q=80&w=400',
+        },
       ],
-      blog_posts: [],
+      blog_posts: [
+        {
+          title: 'L\'importance de l\'UX Research dans le design moderne',
+          date: '10 Déc 2024',
+          excerpt: 'Comment la recherche utilisateur transforme la façon dont nous concevons les interfaces digitales...',
+        },
+      ],
       style_config: {
-        primary: '#d946ef',
+        primary: '#a855f7',
         fontBody: 'Manrope',
-        fontHead: 'Playfair Display',
+        fontHead: 'Inter',
         radius: '1rem',
       },
       is_published: false,
@@ -158,16 +215,16 @@ export const templates: PortfolioTemplate[] = [
   {
     id: 'photographer',
     name: 'Photographe Professionnel',
-    description: 'Template visuel pour photographes avec galerie immersive',
+    description: 'Template visuel et immersif pour photographes, idéal pour exposer vos meilleures créations dans une galerie élégante',
     category: 'Creative',
-    thumbnail: 'https://images.unsplash.com/photo-1452587925148-ce544e77e70d?q=80&w=400',
+    thumbnail: 'https://images.unsplash.com/photo-1452587925148-ce544e77e70d?q=80&w=600',
     data: {
       title: 'Portfolio Photo',
       hero_data: {
         title: 'Capturer l\'instant, raconter l\'histoire.',
-        subtitle: 'Photographe professionnel spécialisé dans les portraits et les paysages urbains.',
-        ctaPrimary: 'Galerie',
-        ctaSecondary: 'Réserver',
+        subtitle: 'Photographe professionnel spécialisé dans les portraits et les paysages urbains. Chaque cliché raconte une histoire unique.',
+        ctaPrimary: 'Voir ma galerie',
+        ctaSecondary: 'Réserver une séance',
         bgImage: 'https://images.unsplash.com/photo-1471341971476-ae15ff5dd4ea?q=80&w=2000',
       },
       profile_data: {
@@ -226,12 +283,18 @@ export const templates: PortfolioTemplate[] = [
           avatar: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?q=80&w=400',
         },
       ],
-      blog_posts: [],
+      blog_posts: [
+        {
+          title: 'Conseils pour une séance photo portrait réussie',
+          date: '5 Déc 2024',
+          excerpt: 'Les techniques essentielles pour capturer des portraits authentiques et émotionnels...',
+        },
+      ],
       style_config: {
         primary: '#0f172a',
         fontBody: 'Manrope',
         fontHead: 'Playfair Display',
-        radius: '0.25rem',
+        radius: '0.5rem',
       },
       is_published: false,
     },
@@ -239,15 +302,15 @@ export const templates: PortfolioTemplate[] = [
   {
     id: 'marketing',
     name: 'Marketing Digital',
-    description: 'Template professionnel pour consultants marketing et growth hackers',
+    description: 'Template professionnel et data-driven pour consultants marketing, growth hackers et experts en stratégie digitale',
     category: 'Business',
-    thumbnail: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?q=80&w=400',
+    thumbnail: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?q=80&w=600',
     data: {
       title: 'Portfolio Marketing',
       hero_data: {
         title: 'Développer votre croissance digitale.',
-        subtitle: 'Expert en marketing digital et stratégie de croissance pour startups et PME.',
-        ctaPrimary: 'Mes services',
+        subtitle: 'Expert en marketing digital et stratégie de croissance pour startups et PME. Transformons vos visiteurs en clients fidèles.',
+        ctaPrimary: 'Découvrir mes services',
         ctaSecondary: 'Consultation gratuite',
         bgImage: 'https://images.unsplash.com/photo-1557804506-669a67965ba0?q=80&w=2000',
       },
@@ -329,16 +392,16 @@ export const templates: PortfolioTemplate[] = [
   {
     id: 'minimal',
     name: 'Minimaliste Élégant',
-    description: 'Template épuré et moderne pour un portfolio minimaliste',
+    description: 'Template épuré et moderne, parfait pour ceux qui privilégient la simplicité et l\'élégance dans leur présentation',
     category: 'Minimal',
-    thumbnail: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=400',
+    thumbnail: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=600',
     data: {
       title: 'Portfolio Minimal',
       hero_data: {
         title: 'Simplicité. Élégance. Impact.',
-        subtitle: 'Créateur digital focalisé sur l\'essentiel.',
-        ctaPrimary: 'Découvrir',
-        ctaSecondary: 'Contact',
+        subtitle: 'Créateur digital focalisé sur l\'essentiel. Moins c\'est plus, mais mieux fait.',
+        ctaPrimary: 'Découvrir mon travail',
+        ctaSecondary: 'Me contacter',
         bgImage: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=2000',
       },
       profile_data: {
@@ -380,7 +443,1802 @@ export const templates: PortfolioTemplate[] = [
         primary: '#0f172a',
         fontBody: 'Manrope',
         fontHead: 'Playfair Display',
-        radius: '0rem',
+        radius: '0.5rem',
+      },
+      is_published: false,
+    },
+  },
+  {
+    id: 'architect',
+    name: 'Architecte & Designer',
+    description: 'Template élégant et spacieux pour architectes et designers d\'intérieur, mettant en valeur vos projets et réalisations architecturales',
+    category: 'Design',
+    thumbnail: 'https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=600',
+    data: {
+      title: 'Portfolio Architecture',
+      hero_data: {
+        title: 'Créer des espaces qui inspirent.',
+        subtitle: 'Architecte passionné par le design durable et les espaces qui améliorent la vie quotidienne.',
+        ctaPrimary: 'Mes projets',
+        ctaSecondary: 'Me contacter',
+        bgImage: 'https://images.unsplash.com/photo-1487958449943-2429e8be8625?q=80&w=2000',
+      },
+      profile_data: {
+        name: 'Votre Nom',
+        role: 'Architecte & Designer d\'Intérieur',
+        email: 'contact@exemple.com',
+        phone: '+33 6 12 34 56 78',
+        bio: 'Architecte avec 10 ans d\'expérience, spécialisé dans le design résidentiel et commercial durable.',
+        avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=400',
+        socials: { linkedin: '#', twitter: '#', instagram: '#' },
+      },
+      services: [
+        { title: 'Architecture Résidentielle', desc: 'Conception de maisons modernes et durables', icon: 'ph-house' },
+        { title: 'Design d\'Intérieur', desc: 'Aménagement d\'espaces fonctionnels et esthétiques', icon: 'ph-paint-brush' },
+        { title: 'Rénovation', desc: 'Transformation de bâtiments existants avec respect du patrimoine', icon: 'ph-hammer' },
+      ],
+      skills: ['AutoCAD', 'SketchUp', 'Revit', '3D Rendering', 'Design Durable', 'Gestion de Projet', 'Permis de Construire'],
+      projects: [
+        {
+          title: 'Villa Moderne',
+          category: 'Résidentiel',
+          img: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=600',
+        },
+        {
+          title: 'Bureau Éco-responsable',
+          category: 'Commercial',
+          img: 'https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=600',
+        },
+        {
+          title: 'Appartement Loft',
+          category: 'Rénovation',
+          img: 'https://images.unsplash.com/photo-1484154218962-a197022b5858?q=80&w=600',
+        },
+        {
+          title: 'Restaurant Design',
+          category: 'Commercial',
+          img: 'https://images.unsplash.com/photo-1556911220-bff31c812dba?q=80&w=600',
+        },
+      ],
+      experience: [
+        {
+          role: 'Architecte Principal',
+          company: 'Studio Architecture',
+          date: '2018 - Présent',
+          desc: 'Direction de projets résidentiels et commerciaux, équipe de 8 personnes',
+        },
+        {
+          role: 'Architecte Junior',
+          company: 'Design Associates',
+          date: '2014 - 2018',
+          desc: 'Conception et suivi de projets résidentiels',
+        },
+      ],
+      testimonials: [
+        {
+          name: 'Pierre Moreau',
+          role: 'Client Résidentiel',
+          text: 'Un travail remarquable ! Notre maison est exactement ce que nous avions imaginé. Professionnalisme et créativité au rendez-vous.',
+          avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?q=80&w=400',
+        },
+        {
+          name: 'Sophie Laurent',
+          role: 'Directrice, Restaurant Le Jardin',
+          text: 'La transformation de notre espace a dépassé nos attentes. Un design à la fois moderne et chaleureux.',
+          avatar: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?q=80&w=400',
+        },
+      ],
+      blog_posts: [
+        {
+          title: 'L\'architecture durable : tendances 2024',
+          date: '12 Déc 2024',
+          excerpt: 'Comment intégrer les principes du développement durable dans vos projets architecturaux...',
+        },
+      ],
+      style_config: {
+        primary: '#0891b2',
+        fontBody: 'Manrope',
+        fontHead: 'Playfair Display',
+        radius: '0.5rem',
+      },
+      is_published: false,
+    },
+  },
+  {
+    id: 'writer',
+    name: 'Écrivain & Rédacteur',
+    description: 'Template littéraire et élégant pour écrivains, rédacteurs et créateurs de contenu, mettant en avant vos écrits et publications',
+    category: 'Creative',
+    thumbnail: 'https://images.unsplash.com/photo-1455390582262-044cdead277a?q=80&w=600',
+    data: {
+      title: 'Portfolio Écrivain',
+      hero_data: {
+        title: 'Des mots qui résonnent, des histoires qui marquent.',
+        subtitle: 'Écrivain et rédacteur passionné par la création de contenus engageants et mémorables.',
+        ctaPrimary: 'Lire mes écrits',
+        ctaSecondary: 'Collaborer',
+        bgImage: 'https://images.unsplash.com/photo-1455390582262-044cdead277a?q=80&w=2000',
+      },
+      profile_data: {
+        name: 'Votre Nom',
+        role: 'Écrivain & Rédacteur',
+        email: 'contact@exemple.com',
+        phone: '+33 6 12 34 56 78',
+        bio: 'Écrivain professionnel avec 7 ans d\'expérience dans la création de contenus littéraires, éditoriaux et marketing.',
+        avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=400',
+        socials: { linkedin: '#', twitter: '#', instagram: '#' },
+      },
+      services: [
+        { title: 'Rédaction Web', desc: 'Contenus optimisés SEO pour sites web et blogs', icon: 'ph-article' },
+        { title: 'Écriture Créative', desc: 'Romans, nouvelles et scénarios sur mesure', icon: 'ph-pen-nib' },
+        { title: 'Copywriting', desc: 'Textes publicitaires et marketing persuasifs', icon: 'ph-megaphone' },
+      ],
+      skills: ['Rédaction Web', 'SEO', 'Storytelling', 'Copywriting', 'Édition', 'Scénarisation', 'Traduction'],
+      projects: [
+        {
+          title: 'Roman "Les Chemins Secrets"',
+          category: 'Fiction',
+          img: 'https://images.unsplash.com/photo-1543002588-bfa74002ed7e?q=80&w=600',
+        },
+        {
+          title: 'Blog Entreprise Tech',
+          category: 'Rédaction Web',
+          img: 'https://images.unsplash.com/photo-1455390582262-044cdead277a?q=80&w=600',
+        },
+        {
+          title: 'Campagne Publicitaire',
+          category: 'Copywriting',
+          img: 'https://images.unsplash.com/photo-1504711434969-e33886168f5c?q=80&w=600',
+        },
+        {
+          title: 'Nouvelle "L\'Aube Nouvelle"',
+          category: 'Fiction',
+          img: 'https://images.unsplash.com/photo-1512820790803-83ca734da794?q=80&w=600',
+        },
+      ],
+      experience: [
+        {
+          role: 'Rédacteur en Chef',
+          company: 'Magazine Digital',
+          date: '2020 - Présent',
+          desc: 'Direction éditoriale et création de contenus pour une audience de 100K+ lecteurs',
+        },
+        {
+          role: 'Rédacteur Freelance',
+          company: 'Indépendant',
+          date: '2017 - 2020',
+          desc: 'Rédaction pour clients variés : startups, agences, médias',
+        },
+      ],
+      testimonials: [
+        {
+          name: 'Marie Leclerc',
+          role: 'Éditrice, Éditions Modernes',
+          text: 'Un talent remarquable pour capturer l\'essence d\'une histoire. Ses textes touchent toujours juste.',
+          avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=400',
+        },
+      ],
+      blog_posts: [
+        {
+          title: 'L\'art de la rédaction web en 2024',
+          date: '8 Déc 2024',
+          excerpt: 'Les techniques essentielles pour créer du contenu web qui convertit et engage vos lecteurs...',
+        },
+        {
+          title: 'Comment trouver votre voix d\'écrivain',
+          date: '1 Déc 2024',
+          excerpt: 'Développer un style unique et authentique dans votre écriture créative...',
+        },
+      ],
+      style_config: {
+        primary: '#7c3aed',
+        fontBody: 'Manrope',
+        fontHead: 'Playfair Display',
+        radius: '0.75rem',
+      },
+      is_published: false,
+    },
+  },
+  {
+    id: 'consultant',
+    name: 'Consultant & Coach',
+    description: 'Template professionnel et inspirant pour consultants, coaches et formateurs, idéal pour présenter vos services et résultats',
+    category: 'Business',
+    thumbnail: 'https://images.unsplash.com/photo-1521737604893-d14cc237f11d?q=80&w=600',
+    data: {
+      title: 'Portfolio Consultant',
+      hero_data: {
+        title: 'Accompagner votre transformation.',
+        subtitle: 'Consultant et coach spécialisé dans le développement professionnel et la croissance personnelle.',
+        ctaPrimary: 'Mes services',
+        ctaSecondary: 'Réserver un appel',
+        bgImage: 'https://images.unsplash.com/photo-1521737604893-d14cc237f11d?q=80&w=2000',
+      },
+      profile_data: {
+        name: 'Votre Nom',
+        role: 'Consultant & Coach Professionnel',
+        email: 'contact@exemple.com',
+        phone: '+33 6 12 34 56 78',
+        bio: 'Consultant avec 12 ans d\'expérience, accompagnant dirigeants et équipes vers l\'excellence opérationnelle.',
+        avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=400',
+        socials: { linkedin: '#', twitter: '#', instagram: '#' },
+      },
+      services: [
+        { title: 'Coaching Exécutif', desc: 'Accompagnement personnalisé pour dirigeants et managers', icon: 'ph-user-circle' },
+        { title: 'Transformation Organisationnelle', desc: 'Stratégies de changement et développement d\'équipes', icon: 'ph-users' },
+        { title: 'Formation & Développement', desc: 'Programmes de formation sur-mesure pour entreprises', icon: 'ph-graduation-cap' },
+      ],
+      skills: ['Leadership', 'Stratégie', 'Gestion du Changement', 'Communication', 'Développement Personnel', 'Formation', 'Mentoring'],
+      projects: [
+        {
+          title: 'Transformation Startup Tech',
+          category: 'Consulting',
+          img: 'https://images.unsplash.com/photo-1521737604893-d14cc237f11d?q=80&w=600',
+        },
+        {
+          title: 'Programme Leadership',
+          category: 'Formation',
+          img: 'https://images.unsplash.com/photo-1552664730-d307ca884978?q=80&w=600',
+        },
+        {
+          title: 'Coaching Équipe Commerciale',
+          category: 'Coaching',
+          img: 'https://images.unsplash.com/photo-1556761175-5973dc0f32e7?q=80&w=600',
+        },
+      ],
+      experience: [
+        {
+          role: 'Consultant Senior',
+          company: 'Consulting Partners',
+          date: '2019 - Présent',
+          desc: 'Accompagnement de PME et grandes entreprises dans leur transformation',
+        },
+        {
+          role: 'Coach Professionnel',
+          company: 'Leadership Academy',
+          date: '2012 - 2019',
+          desc: 'Formation et coaching de managers et dirigeants',
+        },
+      ],
+      testimonials: [
+        {
+          name: 'Jean Dupont',
+          role: 'CEO, InnovateCorp',
+          text: 'Un accompagnement exceptionnel qui a transformé notre organisation. Résultats mesurables et équipe plus performante.',
+          avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?q=80&w=400',
+        },
+        {
+          name: 'Claire Martin',
+          role: 'DRH, TechGroup',
+          text: 'Ses formations sont toujours un succès. Approche pratique et résultats concrets pour nos équipes.',
+          avatar: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?q=80&w=400',
+        },
+      ],
+      blog_posts: [
+        {
+          title: '5 clés pour développer votre leadership',
+          date: '15 Déc 2024',
+          excerpt: 'Les compétences essentielles pour devenir un leader efficace et inspirant...',
+        },
+      ],
+      style_config: {
+        primary: '#ea580c',
+        fontBody: 'Manrope',
+        fontHead: 'Playfair Display',
+        radius: '0.75rem',
+      },
+      is_published: false,
+    },
+  },
+  {
+    id: 'artist',
+    name: 'Artiste & Illustrateur',
+    description: 'Template créatif et coloré pour artistes et illustrateurs, parfait pour exposer votre galerie d\'œuvres et votre univers artistique',
+    category: 'Creative',
+    thumbnail: 'https://images.unsplash.com/photo-1513475382585-d06e58bcb0e0?q=80&w=600',
+    data: {
+      title: 'Portfolio Artiste',
+      hero_data: {
+        title: 'Créer. Inspirer. Émouvoir.',
+        subtitle: 'Artiste et illustrateur passionné par la création visuelle et l\'expression artistique contemporaine.',
+        ctaPrimary: 'Voir mes œuvres',
+        ctaSecondary: 'Me contacter',
+        bgImage: 'https://images.unsplash.com/photo-1513475382585-d06e58bcb0e0?q=80&w=2000',
+      },
+      profile_data: {
+        name: 'Votre Nom',
+        role: 'Artiste & Illustrateur',
+        email: 'contact@exemple.com',
+        phone: '+33 6 12 34 56 78',
+        bio: 'Artiste multidisciplinaire avec 8 ans d\'expérience, spécialisé en illustration digitale et peinture contemporaine.',
+        avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=400',
+        socials: { linkedin: '#', twitter: '#', instagram: '#' },
+      },
+      services: [
+        { title: 'Illustration Digitale', desc: 'Créations sur-mesure pour éditeurs et marques', icon: 'ph-paint-brush' },
+        { title: 'Peinture Contemporaine', desc: 'Œuvres originales et commandes personnalisées', icon: 'ph-palette' },
+        { title: 'Design Graphique', desc: 'Identité visuelle et direction artistique', icon: 'ph-image' },
+      ],
+      skills: ['Illustration', 'Peinture', 'Digital Art', 'Procreate', 'Photoshop', 'Design Graphique', 'Direction Artistique'],
+      projects: [
+        {
+          title: 'Série "Rêves Urbains"',
+          category: 'Illustration',
+          img: 'https://images.unsplash.com/photo-1513475382585-d06e58bcb0e0?q=80&w=600',
+        },
+        {
+          title: 'Collection "Nature Sauvage"',
+          category: 'Peinture',
+          img: 'https://images.unsplash.com/photo-1541961017774-22349e4a1262?q=80&w=600',
+        },
+        {
+          title: 'Illustrations Éditoriales',
+          category: 'Illustration',
+          img: 'https://images.unsplash.com/photo-1579546929518-9e396f3cc809?q=80&w=600',
+        },
+        {
+          title: 'Identité Visuelle Marque',
+          category: 'Design',
+          img: 'https://images.unsplash.com/photo-1561070791-36c11767b26a?q=80&w=600',
+        },
+        {
+          title: 'Portraits Numériques',
+          category: 'Illustration',
+          img: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?q=80&w=600',
+        },
+      ],
+      experience: [
+        {
+          role: 'Artiste Indépendant',
+          company: 'Freelance',
+          date: '2016 - Présent',
+          desc: 'Création d\'œuvres originales et collaborations avec éditeurs et marques',
+        },
+      ],
+      testimonials: [
+        {
+          name: 'Émilie Rousseau',
+          role: 'Éditrice, Éditions Art',
+          text: 'Un talent exceptionnel ! Ses illustrations apportent une dimension unique à nos publications.',
+          avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=400',
+        },
+        {
+          name: 'Marc Lefebvre',
+          role: 'Directeur Artistique, BrandStudio',
+          text: 'Créativité et professionnalisme au rendez-vous. Un partenaire de confiance pour nos projets.',
+          avatar: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?q=80&w=400',
+        },
+      ],
+      blog_posts: [
+        {
+          title: 'Mon processus créatif en illustration',
+          date: '3 Déc 2024',
+          excerpt: 'Comment je transforme une idée en œuvre d\'art, de la conception à la réalisation finale...',
+        },
+      ],
+      style_config: {
+        primary: '#ec4899',
+        fontBody: 'Manrope',
+        fontHead: 'Playfair Display',
+        radius: '1rem',
+      },
+      is_published: false,
+    },
+  },
+  {
+    id: 'entrepreneur',
+    name: 'Entrepreneur & Startup',
+    description: 'Template dynamique et moderne pour entrepreneurs et fondateurs de startups, mettant en avant votre vision et vos réalisations',
+    category: 'Business',
+    thumbnail: 'https://images.unsplash.com/photo-1559136555-9303baea8ebd?q=80&w=600',
+    data: {
+      title: 'Portfolio Entrepreneur',
+      hero_data: {
+        title: 'Transformer les idées en réalité.',
+        subtitle: 'Entrepreneur passionné par l\'innovation et la création de solutions qui changent le monde.',
+        ctaPrimary: 'Découvrir mes projets',
+        ctaSecondary: 'Me contacter',
+        bgImage: 'https://images.unsplash.com/photo-1559136555-9303baea8ebd?q=80&w=2000',
+      },
+      profile_data: {
+        name: 'Votre Nom',
+        role: 'Entrepreneur & Fondateur',
+        email: 'contact@exemple.com',
+        phone: '+33 6 12 34 56 78',
+        bio: 'Entrepreneur en série avec 10 ans d\'expérience, fondateur de plusieurs startups technologiques à succès.',
+        avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=400',
+        socials: { linkedin: '#', twitter: '#', instagram: '#' },
+      },
+      services: [
+        { title: 'Stratégie Startup', desc: 'Accompagnement dans le lancement et le développement', icon: 'ph-rocket' },
+        { title: 'Levée de Fonds', desc: 'Préparation et présentation aux investisseurs', icon: 'ph-chart-line-up' },
+        { title: 'Mentoring', desc: 'Conseil et accompagnement pour entrepreneurs', icon: 'ph-lightbulb' },
+      ],
+      skills: ['Stratégie', 'Financement', 'Product Management', 'Marketing', 'Leadership', 'Innovation', 'Scaling'],
+      projects: [
+        {
+          title: 'StartupTech - Plateforme SaaS',
+          category: 'Startup',
+          img: 'https://images.unsplash.com/photo-1559136555-9303baea8ebd?q=80&w=600',
+        },
+        {
+          title: 'EcoApp - Application Mobile',
+          category: 'Mobile',
+          img: 'https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?q=80&w=600',
+        },
+        {
+          title: 'InnovateLab - Incubateur',
+          category: 'Écosystème',
+          img: 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?q=80&w=600',
+        },
+      ],
+      experience: [
+        {
+          role: 'Fondateur & CEO',
+          company: 'StartupTech',
+          date: '2020 - Présent',
+          desc: 'Fondation et croissance d\'une startup SaaS, levée de 2M€, équipe de 15 personnes',
+        },
+        {
+          role: 'Co-fondateur',
+          company: 'EcoApp',
+          date: '2017 - 2020',
+          desc: 'Création d\'une app mobile écologique, 100K+ utilisateurs, acquisition réussie',
+        },
+      ],
+      testimonials: [
+        {
+          name: 'Sophie Bernard',
+          role: 'Investisseur, Venture Capital',
+          text: 'Un entrepreneur visionnaire avec une capacité remarquable à exécuter et transformer les idées en succès.',
+          avatar: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?q=80&w=400',
+        },
+        {
+          name: 'Thomas Moreau',
+          role: 'Co-fondateur, PartnerStartup',
+          text: 'Un partenaire exceptionnel. Sa vision stratégique et son leadership ont été essentiels à notre succès.',
+          avatar: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?q=80&w=400',
+        },
+      ],
+      blog_posts: [
+        {
+          title: 'Les 10 erreurs à éviter lors du lancement d\'une startup',
+          date: '18 Déc 2024',
+          excerpt: 'Les pièges courants que j\'ai rencontrés et comment les éviter pour maximiser vos chances de succès...',
+        },
+        {
+          title: 'Comment lever des fonds en 2024',
+          date: '10 Déc 2024',
+          excerpt: 'Guide pratique pour préparer votre levée de fonds et convaincre les investisseurs...',
+        },
+      ],
+      style_config: {
+        primary: '#f59e0b',
+        fontBody: 'Manrope',
+        fontHead: 'Playfair Display',
+        radius: '0.75rem',
+      },
+      is_published: false,
+    },
+  },
+  {
+    id: 'videographer',
+    name: 'Vidéaste & Motion Designer',
+    description: 'Template cinématique et dynamique pour vidéastes et motion designers, mettant en valeur vos créations vidéo',
+    category: 'Creative',
+    thumbnail: 'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?q=80&w=600',
+    data: {
+      title: 'Portfolio Vidéo',
+      hero_data: {
+        title: 'Raconter des histoires en mouvement.',
+        subtitle: 'Vidéaste et motion designer créant des contenus visuels captivants et mémorables.',
+        ctaPrimary: 'Voir mes vidéos',
+        ctaSecondary: 'Collaborer',
+        bgImage: 'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?q=80&w=2000',
+      },
+      profile_data: {
+        name: 'Votre Nom',
+        role: 'Vidéaste & Motion Designer',
+        email: 'contact@exemple.com',
+        phone: '+33 6 12 34 56 78',
+        bio: 'Créateur vidéo avec 6 ans d\'expérience, spécialisé dans la production vidéo corporate et le motion design.',
+        avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=400',
+        socials: { linkedin: '#', twitter: '#', instagram: '#' },
+      },
+      services: [
+        { title: 'Production Vidéo', desc: 'Tournage et montage professionnel pour tous types de projets', icon: 'ph-video-camera' },
+        { title: 'Motion Design', desc: 'Animations graphiques et effets visuels sur-mesure', icon: 'ph-film-strip' },
+        { title: 'Post-Production', desc: 'Étalonnage, montage et effets spéciaux avancés', icon: 'ph-scissors' },
+      ],
+      skills: ['Premiere Pro', 'After Effects', 'DaVinci Resolve', 'Cinema 4D', 'Color Grading', 'Motion Graphics', 'Drone'],
+      projects: [
+        {
+          title: 'Campagne Publicitaire',
+          category: 'Commercial',
+          img: 'https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?q=80&w=600',
+        },
+        {
+          title: 'Documentaire Entreprise',
+          category: 'Corporate',
+          img: 'https://images.unsplash.com/photo-1485846234645-a62644f84728?q=80&w=600',
+        },
+        {
+          title: 'Motion Design Brand',
+          category: 'Animation',
+          img: 'https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?q=80&w=600',
+        },
+        {
+          title: 'Clip Musical',
+          category: 'Musique',
+          img: 'https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?q=80&w=600',
+        },
+      ],
+      experience: [
+        {
+          role: 'Vidéaste Senior',
+          company: 'Production Studio',
+          date: '2020 - Présent',
+          desc: 'Direction créative sur des projets vidéo pour grandes marques',
+        },
+      ],
+      testimonials: [
+        {
+          name: 'Julie Martin',
+          role: 'Directrice Marketing, BrandCo',
+          text: 'Des vidéos exceptionnelles qui ont considérablement augmenté notre engagement. Un talent rare !',
+          avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=400',
+        },
+      ],
+      blog_posts: [],
+      style_config: {
+        primary: '#ef4444',
+        fontBody: 'Manrope',
+        fontHead: 'Inter',
+        radius: '1rem',
+      },
+      is_published: false,
+    },
+  },
+  {
+    id: 'content-creator',
+    name: 'Créateur de Contenu',
+    description: 'Template vibrant et engageant pour créateurs de contenu, influenceurs et créateurs digitaux',
+    category: 'Creative',
+    thumbnail: 'https://images.unsplash.com/photo-1611162617474-5b21e879e113?q=80&w=600',
+    data: {
+      title: 'Portfolio Créateur',
+      hero_data: {
+        title: 'Créer. Partager. Inspirer.',
+        subtitle: 'Créateur de contenu passionné par le storytelling et l\'engagement communautaire.',
+        ctaPrimary: 'Voir mon contenu',
+        ctaSecondary: 'Me suivre',
+        bgImage: 'https://images.unsplash.com/photo-1611162617474-5b21e879e113?q=80&w=2000',
+      },
+      profile_data: {
+        name: 'Votre Nom',
+        role: 'Créateur de Contenu',
+        email: 'contact@exemple.com',
+        phone: '+33 6 12 34 56 78',
+        bio: 'Créateur de contenu avec une communauté de 50K+ followers, spécialisé dans le lifestyle et le développement personnel.',
+        avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=400',
+        socials: { linkedin: '#', twitter: '#', instagram: '#' },
+      },
+      services: [
+        { title: 'Contenu Social Media', desc: 'Création de contenu pour Instagram, TikTok, YouTube', icon: 'ph-instagram-logo' },
+        { title: 'Partenariats', desc: 'Collaborations avec marques et campagnes sponsorisées', icon: 'ph-handshake' },
+        { title: 'Consulting', desc: 'Stratégie de contenu et développement de communauté', icon: 'ph-lightbulb' },
+      ],
+      skills: ['Storytelling', 'Vidéo', 'Photographie', 'Édition', 'Community Management', 'Branding', 'Influence'],
+      projects: [
+        {
+          title: 'Série Lifestyle',
+          category: 'Contenu',
+          img: 'https://images.unsplash.com/photo-1611162617474-5b21e879e113?q=80&w=600',
+        },
+        {
+          title: 'Campagne Partenariat',
+          category: 'Branding',
+          img: 'https://images.unsplash.com/photo-1611224923853-80b023f02d71?q=80&w=600',
+        },
+        {
+          title: 'Podcast "Inspire"',
+          category: 'Audio',
+          img: 'https://images.unsplash.com/photo-1478737270239-2f02b77fc618?q=80&w=600',
+        },
+      ],
+      experience: [
+        {
+          role: 'Créateur Indépendant',
+          company: 'Freelance',
+          date: '2019 - Présent',
+          desc: 'Création de contenu pour une communauté de 50K+ followers',
+        },
+      ],
+      testimonials: [
+        {
+          name: 'Marc Dubois',
+          role: 'Brand Manager, FashionBrand',
+          text: 'Une collaboration exceptionnelle ! Son contenu authentique a généré un engagement remarquable.',
+          avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?q=80&w=400',
+        },
+      ],
+      blog_posts: [
+        {
+          title: 'Comment développer sa communauté sur les réseaux sociaux',
+          date: '20 Déc 2024',
+          excerpt: 'Les stratégies qui fonctionnent pour créer et engager une communauté authentique...',
+        },
+      ],
+      style_config: {
+        primary: '#f97316',
+        fontBody: 'Manrope',
+        fontHead: 'Inter',
+        radius: '1rem',
+      },
+      is_published: false,
+    },
+  },
+  {
+    id: 'product-designer',
+    name: 'Product Designer',
+    description: 'Template moderne et fonctionnel pour product designers, mettant en avant votre processus de design et vos produits',
+    category: 'Design',
+    thumbnail: 'https://images.unsplash.com/photo-1561070791-2526d30994b5?q=80&w=600',
+    data: {
+      title: 'Portfolio Product Design',
+      hero_data: {
+        title: 'Designer de produits qui ont un impact.',
+        subtitle: 'Product Designer passionné par la création d\'expériences utilisateur exceptionnelles.',
+        ctaPrimary: 'Mes produits',
+        ctaSecondary: 'Mon processus',
+        bgImage: 'https://images.unsplash.com/photo-1561070791-2526d30994b5?q=80&w=2000',
+      },
+      profile_data: {
+        name: 'Votre Nom',
+        role: 'Product Designer',
+        email: 'contact@exemple.com',
+        phone: '+33 6 12 34 56 78',
+        bio: 'Product Designer avec 7 ans d\'expérience dans la conception de produits digitaux innovants.',
+        avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=400',
+        socials: { linkedin: '#', twitter: '#', instagram: '#' },
+      },
+      services: [
+        { title: 'Design de Produit', desc: 'Conception de produits digitaux de A à Z', icon: 'ph-devices' },
+        { title: 'User Research', desc: 'Recherche utilisateur et tests d\'utilisabilité', icon: 'ph-magnifying-glass' },
+        { title: 'Prototypage', desc: 'Prototypes interactifs haute fidélité', icon: 'ph-selection' },
+      ],
+      skills: ['Figma', 'Sketch', 'Principle', 'User Research', 'Prototyping', 'Design Systems', 'UX Writing'],
+      projects: [
+        {
+          title: 'App Mobile Fintech',
+          category: 'Mobile',
+          img: 'https://images.unsplash.com/photo-1551650975-87deedd944c3?q=80&w=600',
+        },
+        {
+          title: 'Dashboard SaaS',
+          category: 'Web',
+          img: 'https://images.unsplash.com/photo-1586717791821-3f44a563fa4c?q=80&w=600',
+        },
+        {
+          title: 'Design System',
+          category: 'System',
+          img: 'https://images.unsplash.com/photo-1561070791-36c11767b26a?q=80&w=600',
+        },
+      ],
+      experience: [
+        {
+          role: 'Senior Product Designer',
+          company: 'Tech Company',
+          date: '2021 - Présent',
+          desc: 'Design de produits utilisés par des millions d\'utilisateurs',
+        },
+      ],
+      testimonials: [
+        {
+          name: 'Sarah Chen',
+          role: 'CPO, StartupX',
+          text: 'Un designer exceptionnel qui comprend parfaitement les besoins utilisateurs. Ses produits sont toujours intuitifs.',
+          avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=400',
+        },
+      ],
+      blog_posts: [],
+      style_config: {
+        primary: '#06b6d4',
+        fontBody: 'Manrope',
+        fontHead: 'Inter',
+        radius: '0.75rem',
+      },
+      is_published: false,
+    },
+  },
+  {
+    id: 'cyber-tech',
+    name: 'Cyber Tech - Digital Pulse',
+    description: 'Template futuriste ultra-moderne avec animations avancées, effets cyber et esthétique high-tech. Parfait pour développeurs et tech leaders',
+    category: 'Tech',
+    thumbnail: 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?q=80&w=600',
+    data: {
+      title: 'Cyber Tech Portfolio',
+      hero_data: {
+        title: 'Building The Future. One Line At A Time.',
+        subtitle: 'Full-Stack Engineer specialized in AI, Blockchain & Cloud Architecture. Transform complex problems into elegant solutions.',
+        ctaPrimary: 'Explore Projects',
+        ctaSecondary: 'Connect',
+        bgImage: 'https://images.unsplash.com/photo-1518432031352-d6fc5c10da5a?q=80&w=2000',
+      },
+      profile_data: {
+        name: 'Your Name',
+        role: 'Lead Software Architect',
+        email: 'contact@example.com',
+        phone: '+1 (555) 000-0000',
+        bio: 'Pioneering the next generation of distributed systems with 8+ years of experience in cutting-edge technologies. Passionate about AI, blockchain, and building products that scale to millions of users.',
+        avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=400',
+        socials: { linkedin: '#', twitter: '#', instagram: '#' },
+      },
+      services: [
+        { title: 'AI & Machine Learning', desc: 'Neural networks, deep learning models, and intelligent automation systems', icon: 'ph-cpu' },
+        { title: 'Blockchain Development', desc: 'Smart contracts, DeFi protocols, and decentralized applications', icon: 'ph-network' },
+        { title: 'Cloud Architecture', desc: 'Scalable microservices, serverless architecture on AWS/Azure/GCP', icon: 'ph-cloud-arrow-up' },
+        { title: 'DevOps & CI/CD', desc: 'Kubernetes, Docker, infrastructure as code, automated pipelines', icon: 'ph-infinity' },
+        { title: 'Web3 Integration', desc: 'Cryptocurrency wallets, NFT platforms, decentralized storage', icon: 'ph-wallet' },
+        { title: 'Performance Optimization', desc: 'System profiling, caching strategies, database tuning', icon: 'ph-lightning' },
+      ],
+      skills: [
+        'Python', 'TypeScript', 'Rust', 'Go', 'Solidity',
+        'React', 'Next.js', 'TensorFlow', 'PyTorch',
+        'Kubernetes', 'Docker', 'AWS', 'Terraform',
+        'PostgreSQL', 'Redis', 'MongoDB', 'GraphQL'
+      ],
+      projects: [
+        {
+          title: 'DeFi Trading Platform',
+          category: 'Blockchain',
+          img: 'https://images.unsplash.com/photo-1639762681485-074b7f938ba0?q=80&w=600',
+        },
+        {
+          title: 'AI-Powered Analytics Dashboard',
+          category: 'Machine Learning',
+          img: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=80&w=600',
+        },
+        {
+          title: 'Cloud-Native Microservices',
+          category: 'Cloud Architecture',
+          img: 'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?q=80&w=600',
+        },
+        {
+          title: 'NFT Marketplace',
+          category: 'Web3',
+          img: 'https://images.unsplash.com/photo-1620321023374-d1a68fbc720d?q=80&w=600',
+        },
+        {
+          title: 'Real-Time Data Processing Engine',
+          category: 'Backend',
+          img: 'https://images.unsplash.com/photo-1504868584819-f8e8b4b6d7e3?q=80&w=600',
+        },
+        {
+          title: 'Neural Network Image Recognition',
+          category: 'AI/ML',
+          img: 'https://images.unsplash.com/photo-1677442136019-21780ecad995?q=80&w=600',
+        },
+      ],
+      experience: [
+        {
+          role: 'Lead Software Architect',
+          company: 'TechCorp AI',
+          date: '2021 - Present',
+          desc: 'Leading architecture and development of AI-powered SaaS platform serving 1M+ users. Built scalable microservices infrastructure on Kubernetes.',
+        },
+        {
+          role: 'Senior Blockchain Engineer',
+          company: 'CryptoFinance',
+          date: '2019 - 2021',
+          desc: 'Developed DeFi protocols and smart contracts handling $50M+ in transactions. Implemented security audits and gas optimization.',
+        },
+        {
+          role: 'Full-Stack Engineer',
+          company: 'CloudTech Startup',
+          date: '2016 - 2019',
+          desc: 'Built cloud-native applications using React, Node.js, and AWS. Designed CI/CD pipelines reducing deployment time by 70%.',
+        },
+      ],
+      testimonials: [
+        {
+          name: 'Dr. Sarah Chen',
+          role: 'CTO, TechCorp AI',
+          text: 'Exceptional technical leadership and vision. Transformed our infrastructure to handle exponential growth while maintaining 99.99% uptime.',
+          avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=400',
+        },
+        {
+          name: 'Marcus Johnson',
+          role: 'CEO, CryptoFinance',
+          text: 'Brilliant blockchain architect who delivered secure, innovative solutions. His code has processed billions in transactions flawlessly.',
+          avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?q=80&w=400',
+        },
+      ],
+      blog_posts: [
+        {
+          title: 'The Future of Decentralized Finance: Trends for 2025',
+          date: '15 Dec 2024',
+          excerpt: 'Exploring the cutting-edge innovations shaping the next generation of blockchain-based financial systems...',
+        },
+        {
+          title: 'Building Scalable AI Systems: Lessons from Production',
+          date: '8 Dec 2024',
+          excerpt: 'Deep dive into architecture patterns for deploying machine learning models at scale...',
+        },
+      ],
+      style_config: {
+        primary: '#3b82f6',
+        fontBody: 'Inter',
+        fontHead: 'Inter',
+        radius: '0.5rem',
+      },
+      is_published: false,
+    },
+  },
+  {
+    id: 'neon-creative',
+    name: 'Neon Creative - Digital Designer',
+    description: 'Template créatif néon avec effets holographiques, animations fluides et design futuriste. Idéal pour designers et créatifs digitaux',
+    category: 'Design',
+    thumbnail: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=600',
+    data: {
+      title: 'Neon Creative Studio',
+      hero_data: {
+        title: 'Design Beyond Imagination',
+        subtitle: 'Award-winning digital designer crafting immersive experiences that blend art and technology. Where pixels meet perfection.',
+        ctaPrimary: 'View Portfolio',
+        ctaSecondary: 'Start Project',
+        bgImage: 'https://images.unsplash.com/photo-1618005198919-d3d4b5a92ead?q=80&w=2000',
+      },
+      profile_data: {
+        name: 'Your Name',
+        role: 'Digital Experience Designer',
+        email: 'hello@example.com',
+        phone: '+1 (555) 000-0000',
+        bio: 'Multidisciplinary designer with 10+ years creating cutting-edge digital experiences for Fortune 500 brands. Specializing in UI/UX, motion design, and 3D visualization.',
+        avatar: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?q=80&w=400',
+        socials: { linkedin: '#', twitter: '#', instagram: '#' },
+      },
+      services: [
+        { title: 'UI/UX Design', desc: 'Interfaces that captivate users and drive conversions', icon: 'ph-figma-logo' },
+        { title: 'Motion Design', desc: 'Fluid animations and micro-interactions that bring brands to life', icon: 'ph-film-strip' },
+        { title: '3D Visualization', desc: 'Photorealistic renders and immersive 3D experiences', icon: 'ph-cube' },
+        { title: 'Brand Identity', desc: 'Complete visual systems that tell your story', icon: 'ph-palette' },
+        { title: 'AR/VR Experiences', desc: 'Next-gen immersive experiences for web and mobile', icon: 'ph-device-mobile' },
+        { title: 'Design Systems', desc: 'Scalable component libraries and style guides', icon: 'ph-git-branch' },
+      ],
+      skills: [
+        'Figma', 'Adobe Creative Suite', 'Sketch', 'Blender',
+        'After Effects', 'Cinema 4D', 'Spline', 'Framer',
+        'Protopie', 'Principle', 'WebGL', 'Three.js'
+      ],
+      projects: [
+        {
+          title: 'Metaverse Shopping Experience',
+          category: '3D/VR',
+          img: 'https://images.unsplash.com/photo-1633356122544-f134324a6cee?q=80&w=600',
+        },
+        {
+          title: 'Fintech App Redesign',
+          category: 'UI/UX',
+          img: 'https://images.unsplash.com/photo-1551650975-87deedd944c3?q=80&w=600',
+        },
+        {
+          title: 'Luxury Brand Motion Graphics',
+          category: 'Motion Design',
+          img: 'https://images.unsplash.com/photo-1579546929518-9e396f3cc809?q=80&w=600',
+        },
+        {
+          title: 'AI Assistant Interface',
+          category: 'UI/UX',
+          img: 'https://images.unsplash.com/photo-1677442136019-21780ecad995?q=80&w=600',
+        },
+        {
+          title: 'E-commerce Platform Design System',
+          category: 'Design System',
+          img: 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?q=80&w=600',
+        },
+        {
+          title: 'Interactive Product Configurator',
+          category: '3D/WebGL',
+          img: 'https://images.unsplash.com/photo-1634170380000-b6065751d7f2?q=80&w=600',
+        },
+      ],
+      experience: [
+        {
+          role: 'Lead Product Designer',
+          company: 'Digital Futures Inc',
+          date: '2020 - Present',
+          desc: 'Leading design for next-gen AR/VR products. Established design system used by 100+ designers across 5 product teams.',
+        },
+        {
+          role: 'Senior UI/UX Designer',
+          company: 'Creative Agency',
+          date: '2017 - 2020',
+          desc: 'Created award-winning digital experiences for luxury brands including Tesla, Nike, and Apple.',
+        },
+      ],
+      testimonials: [
+        {
+          name: 'Emma Williams',
+          role: 'VP of Product, Digital Futures',
+          text: 'Visionary designer who consistently pushes boundaries. The interfaces she creates are not just beautiful—they\'re revolutionary.',
+          avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=400',
+        },
+        {
+          name: 'James Rodriguez',
+          role: 'Creative Director, Luxury Brand',
+          text: 'Transformed our digital presence completely. Her attention to detail and innovative approach exceeded all expectations.',
+          avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?q=80&w=400',
+        },
+      ],
+      blog_posts: [
+        {
+          title: 'The Rise of Neumorphism in Modern UI Design',
+          date: '12 Dec 2024',
+          excerpt: 'Exploring the latest trend in interface design and how to implement it effectively...',
+        },
+        {
+          title: 'Creating Immersive AR Experiences for the Web',
+          date: '5 Dec 2024',
+          excerpt: 'A practical guide to building WebXR experiences using Three.js and modern web technologies...',
+        },
+      ],
+      style_config: {
+        primary: '#ec4899',
+        fontBody: 'Inter',
+        fontHead: 'Space Grotesk',
+        radius: '1rem',
+      },
+      is_published: false,
+    },
+  },
+  {
+    id: 'quantum-business',
+    name: 'Quantum Business - Executive',
+    description: 'Template business premium avec design sophistiqué et animations élégantes. Pour executives, entrepreneurs et business leaders',
+    category: 'Business',
+    thumbnail: 'https://images.unsplash.com/photo-1557804506-669a67965ba0?q=80&w=600',
+    data: {
+      title: 'Executive Portfolio',
+      hero_data: {
+        title: 'Driving Innovation. Delivering Results.',
+        subtitle: 'Strategic business leader with proven track record of scaling companies from startup to exit. Expert in digital transformation and growth strategies.',
+        ctaPrimary: 'View Case Studies',
+        ctaSecondary: 'Book Consultation',
+        bgImage: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?q=80&w=2000',
+      },
+      profile_data: {
+        name: 'Your Name',
+        role: 'CEO & Strategic Advisor',
+        email: 'contact@example.com',
+        phone: '+1 (555) 000-0000',
+        bio: 'Visionary executive with 15+ years building and scaling tech companies. 3 successful exits, $500M+ in revenue generated. Currently advising Fortune 500 companies on digital transformation.',
+        avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=400',
+        socials: { linkedin: '#', twitter: '#', instagram: '#' },
+      },
+      services: [
+        { title: 'Strategic Consulting', desc: 'Digital transformation roadmaps and growth strategies', icon: 'ph-target' },
+        { title: 'Executive Coaching', desc: 'Leadership development for C-suite executives', icon: 'ph-graduation-cap' },
+        { title: 'M&A Advisory', desc: 'Due diligence and integration planning', icon: 'ph-handshake' },
+        { title: 'Board Advisory', desc: 'Strategic guidance for boards and investors', icon: 'ph-users-three' },
+        { title: 'Fundraising Support', desc: 'Pitch development and investor introductions', icon: 'ph-currency-dollar' },
+        { title: 'Scaling Operations', desc: 'Building systems for sustainable growth', icon: 'ph-chart-line-up' },
+      ],
+      skills: [
+        'Strategic Planning', 'Digital Transformation', 'P&L Management',
+        'Fundraising', 'M&A', 'Team Building',
+        'Product Strategy', 'Growth Hacking', 'Change Management'
+      ],
+      projects: [
+        {
+          title: 'SaaS Unicorn - Series C to Exit',
+          category: 'Exit Success',
+          img: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=80&w=600',
+        },
+        {
+          title: 'Fortune 500 Digital Transformation',
+          category: 'Consulting',
+          img: 'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?q=80&w=600',
+        },
+        {
+          title: 'E-commerce Platform - 0 to $100M ARR',
+          category: 'Growth',
+          img: 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?q=80&w=600',
+        },
+        {
+          title: 'Fintech Startup Acquisition',
+          category: 'M&A',
+          img: 'https://images.unsplash.com/photo-1563013544-824ae1b704d3?q=80&w=600',
+        },
+      ],
+      experience: [
+        {
+          role: 'CEO & Co-Founder',
+          company: 'TechVentures Inc',
+          date: '2018 - 2023',
+          desc: 'Built and scaled B2B SaaS platform from idea to $150M acquisition. Led team of 200+, raised $50M in funding.',
+        },
+        {
+          role: 'VP of Growth',
+          company: 'ScaleUp Corp',
+          date: '2015 - 2018',
+          desc: 'Drove 10x revenue growth ($10M to $100M ARR) through data-driven strategies and team expansion.',
+        },
+        {
+          role: 'Strategy Consultant',
+          company: 'McKinsey & Company',
+          date: '2010 - 2015',
+          desc: 'Advised Fortune 500 clients on digital transformation, M&A, and operational excellence.',
+        },
+      ],
+      testimonials: [
+        {
+          name: 'Michael Chen',
+          role: 'Board Member, Venture Capital Firm',
+          text: 'One of the most strategic minds I\'ve worked with. His ability to see around corners and execute flawlessly is unmatched.',
+          avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?q=80&w=400',
+        },
+        {
+          name: 'Jennifer Lee',
+          role: 'CEO, Portfolio Company',
+          text: 'His guidance was instrumental in our successful exit. A true partner who goes above and beyond.',
+          avatar: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?q=80&w=400',
+        },
+      ],
+      blog_posts: [
+        {
+          title: 'The Roadmap to a Successful Tech Exit',
+          date: '18 Dec 2024',
+          excerpt: 'Lessons learned from building and selling three technology companies...',
+        },
+        {
+          title: 'Digital Transformation: Beyond the Buzzword',
+          date: '10 Dec 2024',
+          excerpt: 'A practical framework for driving real change in established organizations...',
+        },
+      ],
+      style_config: {
+        primary: '#0891b2',
+        fontBody: 'Inter',
+        fontHead: 'Playfair Display',
+        radius: '0.5rem',
+      },
+      is_published: false,
+    },
+  },
+  {
+    id: 'biomedical-pulse',
+    name: 'Biomedical Pulse - Healthcare Tech',
+    description: 'Template médical futuriste avec thème heartbeat/pulse, parfait pour professionnels de santé tech, chercheurs médicaux et biotech',
+    category: 'Tech',
+    thumbnail: 'https://images.unsplash.com/photo-1576091160550-2173dba999ef?q=80&w=600',
+    data: {
+      title: 'Healthcare Innovation',
+      hero_data: {
+        title: 'Revolutionizing Healthcare Through Technology',
+        subtitle: 'Biomedical engineer and healthtech innovator developing AI-powered solutions for better patient outcomes. The pulse of medical innovation.',
+        ctaPrimary: 'Explore Solutions',
+        ctaSecondary: 'Collaborate',
+        bgImage: 'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?q=80&w=2000',
+      },
+      profile_data: {
+        name: 'Your Name',
+        role: 'Biomedical Engineer & HealthTech Innovator',
+        email: 'contact@example.com',
+        phone: '+1 (555) 000-0000',
+        bio: 'PhD in Biomedical Engineering with 12+ years developing cutting-edge medical devices and AI diagnostic systems. Published researcher with 50+ peer-reviewed papers and 8 patents.',
+        avatar: 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?q=80&w=400',
+        socials: { linkedin: '#', twitter: '#', instagram: '#' },
+      },
+      services: [
+        { title: 'AI Diagnostics', desc: 'Machine learning models for early disease detection', icon: 'ph-heartbeat' },
+        { title: 'Medical Device Development', desc: 'FDA-compliant wearables and monitoring systems', icon: 'ph-device-mobile' },
+        { title: 'Clinical Data Analysis', desc: 'Big data analytics for clinical trials and research', icon: 'ph-chart-line' },
+        { title: 'Telemedicine Solutions', desc: 'Secure platforms for remote patient care', icon: 'ph-video-camera' },
+        { title: 'Genomics & Personalized Medicine', desc: 'DNA sequencing and precision treatment plans', icon: 'ph-dna' },
+        { title: 'Healthcare Blockchain', desc: 'Secure health record management on blockchain', icon: 'ph-lock-key' },
+      ],
+      skills: [
+        'Biomedical Engineering', 'Machine Learning', 'Python', 'TensorFlow',
+        'Medical Imaging', 'Signal Processing', 'FDA Regulations',
+        'Clinical Trials', 'HIPAA Compliance', 'Medical Devices',
+        'IoT', 'Genomics', 'Bioinformatics'
+      ],
+      projects: [
+        {
+          title: 'AI-Powered ECG Analysis System',
+          category: 'Medical AI',
+          img: 'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?q=80&w=600',
+        },
+        {
+          title: 'Wearable Glucose Monitor',
+          category: 'Medical Device',
+          img: 'https://images.unsplash.com/photo-1576091160550-2173dba999ef?q=80&w=600',
+        },
+        {
+          title: 'Cancer Detection ML Model',
+          category: 'Diagnostics',
+          img: 'https://images.unsplash.com/photo-1579154204601-01588f351e67?q=80&w=600',
+        },
+        {
+          title: 'Telemedicine Platform',
+          category: 'Healthcare Software',
+          img: 'https://images.unsplash.com/photo-1631217868264-e5b90bb7e133?q=80&w=600',
+        },
+        {
+          title: 'Genomic Analysis Pipeline',
+          category: 'Bioinformatics',
+          img: 'https://images.unsplash.com/photo-1532187863486-abf9dbad1b69?q=80&w=600',
+        },
+        {
+          title: 'Remote Patient Monitoring',
+          category: 'IoT',
+          img: 'https://images.unsplash.com/photo-1576091160501-bbe57469278e?q=80&w=600',
+        },
+      ],
+      experience: [
+        {
+          role: 'Chief Technology Officer',
+          company: 'MedTech Innovations',
+          date: '2020 - Present',
+          desc: 'Leading development of FDA-approved AI diagnostic platform serving 500+ hospitals. $30M Series B raised.',
+        },
+        {
+          role: 'Senior Biomedical Engineer',
+          company: 'Healthcare Robotics Corp',
+          date: '2016 - 2020',
+          desc: 'Developed surgical robotics systems with 99.9% precision. Published 15 papers in Nature and IEEE journals.',
+        },
+        {
+          role: 'Research Scientist',
+          company: 'Johns Hopkins Medical Center',
+          date: '2012 - 2016',
+          desc: 'PhD research on neural interfaces and brain-computer interaction. 3 patents filed.',
+        },
+      ],
+      testimonials: [
+        {
+          name: 'Dr. Robert Martinez',
+          role: 'Chief of Cardiology, Memorial Hospital',
+          text: 'The AI diagnostic system has transformed our ability to detect heart conditions early. Lives are being saved.',
+          avatar: 'https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?q=80&w=400',
+        },
+        {
+          name: 'Dr. Lisa Chen',
+          role: 'Director of Research, Cancer Institute',
+          text: 'Groundbreaking work in machine learning for oncology. The detection accuracy is unprecedented.',
+          avatar: 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?q=80&w=400',
+        },
+      ],
+      blog_posts: [
+        {
+          title: 'The Future of AI in Medical Diagnostics',
+          date: '20 Dec 2024',
+          excerpt: 'How machine learning is revolutionizing early disease detection and improving patient outcomes...',
+        },
+        {
+          title: 'Building FDA-Compliant Medical Devices: A Technical Guide',
+          date: '14 Dec 2024',
+          excerpt: 'Navigating the regulatory landscape for medical device development...',
+        },
+      ],
+      style_config: {
+        primary: '#ef4444',
+        fontBody: 'Inter',
+        fontHead: 'Inter',
+        radius: '0.75rem',
+      },
+      is_published: false,
+    },
+  },
+
+  // Web Developer - Digital Pulse
+  {
+    id: 'web-dev-pulse',
+    name: 'Web Developer - Digital Pulse',
+    description: 'Template futuriste pour développeurs web avec animations high-tech et design moderne',
+    category: 'Tech',
+    thumbnail: 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?q=80&w=600',
+    data: {
+      title: 'Web Developer Portfolio',
+      hero_data: {
+        title: 'Construire le web de demain',
+        subtitle: 'Développeur Web spécialisé en applications modernes, interfaces interactives et expériences utilisateur exceptionnelles.',
+        ctaPrimary: 'Voir mes créations',
+        ctaSecondary: 'Contactez-moi',
+        bgImage: 'https://images.unsplash.com/photo-1461749280684-dccba630e2f6?q=80&w=2000',
+      },
+      profile_data: {
+        name: 'Votre Nom',
+        role: 'Web Developer',
+        email: 'dev@exemple.com',
+        phone: '+33 6 XX XX XX XX',
+        bio: 'Développeur web passionné par les technologies modernes, l\'innovation et la création d\'expériences digitales mémorables.',
+        avatar: 'https://images.unsplash.com/photo-1568602471122-7832951cc4c5?q=80&w=400',
+        socials: { linkedin: '#', twitter: '#', instagram: '#' },
+      },
+      services: [
+        { title: 'Frontend Development', desc: 'React, Vue.js, Next.js - Interfaces modernes et performantes', icon: 'ph-browser' },
+        { title: 'UI/UX Design', desc: 'Design d\'interfaces intuitives et expériences utilisateur fluides', icon: 'ph-figma-logo' },
+        { title: 'Web Performance', desc: 'Optimisation et amélioration des performances web', icon: 'ph-gauge' },
+        { title: 'Responsive Design', desc: 'Sites adaptatifs pour tous les appareils', icon: 'ph-devices' },
+        { title: 'API Integration', desc: 'Connexion avec services tiers et APIs REST/GraphQL', icon: 'ph-plug' },
+        { title: 'SEO Optimization', desc: 'Référencement naturel et optimisation pour les moteurs de recherche', icon: 'ph-chart-line-up' },
+      ],
+      skills: ['React', 'TypeScript', 'Tailwind CSS', 'Next.js', 'JavaScript', 'HTML5', 'CSS3', 'Webpack', 'Git', 'Figma'],
+      projects: [
+        {
+          title: 'E-Commerce Platform',
+          category: 'Full-Stack Web',
+          img: 'https://images.unsplash.com/photo-1557821552-17105176677c?q=80&w=600',
+        },
+        {
+          title: 'Social Media Dashboard',
+          category: 'Frontend',
+          img: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?q=80&w=600',
+        },
+        {
+          title: 'Portfolio Builder',
+          category: 'SaaS Application',
+          img: 'https://images.unsplash.com/photo-1467232004584-a241de8bcf5d?q=80&w=600',
+        },
+        {
+          title: 'Booking System',
+          category: 'Web Application',
+          img: 'https://images.unsplash.com/photo-1506784983877-45594efa4cbe?q=80&w=600',
+        },
+        {
+          title: 'Real-time Chat',
+          category: 'WebSockets',
+          img: 'https://images.unsplash.com/photo-1611606063065-ee7946f0787a?q=80&w=600',
+        },
+        {
+          title: 'Analytics Dashboard',
+          category: 'Data Visualization',
+          img: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=80&w=600',
+        },
+      ],
+      experience: [
+        {
+          role: 'Senior Web Developer',
+          company: 'Tech Company',
+          date: '2022 - Présent',
+          desc: 'Développement d\'applications web complexes et gestion d\'équipe',
+        },
+        {
+          role: 'Frontend Developer',
+          company: 'Digital Agency',
+          date: '2020 - 2022',
+          desc: 'Création d\'interfaces modernes pour des clients variés',
+        },
+        {
+          role: 'Junior Developer',
+          company: 'Startup',
+          date: '2018 - 2020',
+          desc: 'Apprentissage et développement de fonctionnalités web',
+        },
+      ],
+      testimonials: [
+        {
+          name: 'Marie Dubois',
+          role: 'CEO, TechStart',
+          text: 'Un développeur exceptionnel qui a transformé notre vision en une application performante et élégante.',
+          avatar: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?q=80&w=400',
+        },
+        {
+          name: 'Thomas Martin',
+          role: 'CTO, InnovLab',
+          text: 'Expertise technique remarquable et grande capacité à résoudre des problèmes complexes.',
+          avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?q=80&w=400',
+        },
+      ],
+      blog_posts: [
+        {
+          title: 'Les meilleures pratiques React en 2024',
+          date: '15 Déc 2024',
+          excerpt: 'Découvrez les patterns et techniques essentiels pour développer avec React...',
+        },
+        {
+          title: 'Performance web : Guide complet',
+          date: '10 Déc 2024',
+          excerpt: 'Optimisez votre site pour des temps de chargement ultra-rapides...',
+        },
+      ],
+      style_config: {
+        primary: '#0ea5e9',
+        fontBody: 'Inter',
+        fontHead: 'Inter',
+        radius: '1rem',
+      },
+      is_published: false,
+    },
+  },
+
+  // Mobile Developer - Digital Pulse
+  {
+    id: 'mobile-dev-pulse',
+    name: 'Mobile Developer - Digital Pulse',
+    description: 'Template high-tech pour développeurs d\'applications mobiles iOS et Android',
+    category: 'Tech',
+    thumbnail: 'https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?q=80&w=600',
+    data: {
+      title: 'Mobile Developer Portfolio',
+      hero_data: {
+        title: 'Créer des apps mobiles innovantes',
+        subtitle: 'Développeur Mobile expert en React Native, Flutter et développement natif. Je crée des applications performantes et intuitives.',
+        ctaPrimary: 'Mes applications',
+        ctaSecondary: 'Discutons',
+        bgImage: 'https://images.unsplash.com/photo-1607252650355-f7fd0460ccdb?q=80&w=2000',
+      },
+      profile_data: {
+        name: 'Votre Nom',
+        role: 'Mobile Developer',
+        email: 'mobile@exemple.com',
+        phone: '+33 6 XX XX XX XX',
+        bio: 'Développeur mobile passionné avec une expertise en React Native et Flutter. Je transforme vos idées en applications mobiles exceptionnelles.',
+        avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=400',
+        socials: { linkedin: '#', twitter: '#', instagram: '#' },
+      },
+      services: [
+        { title: 'React Native', desc: 'Applications iOS et Android avec React Native', icon: 'ph-device-mobile' },
+        { title: 'Flutter', desc: 'Développement cross-platform avec Flutter', icon: 'ph-butterfly' },
+        { title: 'iOS Development', desc: 'Applications natives iOS avec Swift', icon: 'ph-apple-logo' },
+        { title: 'Android Development', desc: 'Applications natives Android avec Kotlin', icon: 'ph-android-logo' },
+        { title: 'App Store Optimization', desc: 'Optimisation pour les stores iOS et Android', icon: 'ph-storefront' },
+        { title: 'Mobile UX', desc: 'Design d\'expériences mobiles fluides', icon: 'ph-hand-pointing' },
+      ],
+      skills: ['React Native', 'Flutter', 'Swift', 'Kotlin', 'Firebase', 'Redux', 'TypeScript', 'Xcode', 'Android Studio', 'REST API'],
+      projects: [
+        {
+          title: 'Fitness Tracker App',
+          category: 'Health & Fitness',
+          img: 'https://images.unsplash.com/photo-1476480862126-209bfaa8edc8?q=80&w=600',
+        },
+        {
+          title: 'Food Delivery App',
+          category: 'E-Commerce',
+          img: 'https://images.unsplash.com/photo-1563379926898-05f4575a45d8?q=80&w=600',
+        },
+        {
+          title: 'Social Network',
+          category: 'Social Media',
+          img: 'https://images.unsplash.com/photo-1611162617474-5b21e879e113?q=80&w=600',
+        },
+        {
+          title: 'Banking App',
+          category: 'FinTech',
+          img: 'https://images.unsplash.com/photo-1563013544-824ae1b704d3?q=80&w=600',
+        },
+        {
+          title: 'Travel Planner',
+          category: 'Travel & Tourism',
+          img: 'https://images.unsplash.com/photo-1488646953014-85cb44e25828?q=80&w=600',
+        },
+        {
+          title: 'Music Streaming',
+          category: 'Entertainment',
+          img: 'https://images.unsplash.com/photo-1511379938547-c1f69419868d?q=80&w=600',
+        },
+      ],
+      experience: [
+        {
+          role: 'Senior Mobile Developer',
+          company: 'App Studio',
+          date: '2021 - Présent',
+          desc: 'Lead développeur sur plusieurs apps à succès',
+        },
+        {
+          role: 'React Native Developer',
+          company: 'Tech Startup',
+          date: '2019 - 2021',
+          desc: 'Développement d\'applications cross-platform',
+        },
+        {
+          role: 'iOS Developer',
+          company: 'Digital Agency',
+          date: '2017 - 2019',
+          desc: 'Création d\'applications natives iOS',
+        },
+      ],
+      testimonials: [
+        {
+          name: 'Sophie Laurent',
+          role: 'Product Manager, AppCo',
+          text: 'Un développeur mobile extraordinaire qui comprend parfaitement les besoins utilisateurs.',
+          avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=400',
+        },
+        {
+          name: 'Pierre Durand',
+          role: 'CEO, MobileFirst',
+          text: 'Expertise technique impressionnante et livraison rapide de fonctionnalités complexes.',
+          avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=400',
+        },
+      ],
+      blog_posts: [
+        {
+          title: 'React Native vs Flutter en 2024',
+          date: '18 Déc 2024',
+          excerpt: 'Comparaison détaillée des deux frameworks mobiles leaders...',
+        },
+        {
+          title: 'Optimiser les performances mobiles',
+          date: '12 Déc 2024',
+          excerpt: 'Techniques avancées pour des apps ultra-rapides...',
+        },
+      ],
+      style_config: {
+        primary: '#8b5cf6',
+        fontBody: 'Inter',
+        fontHead: 'Inter',
+        radius: '1rem',
+      },
+      is_published: false,
+    },
+  },
+
+  // Photographer - Digital Pulse
+  {
+    id: 'photographer-pulse',
+    name: 'Photographe - Digital Pulse',
+    description: 'Template artistique pour photographes professionnels avec galerie immersive',
+    category: 'Creative',
+    thumbnail: 'https://images.unsplash.com/photo-1606122872051-a45c5e2e8b3e?q=80&w=600',
+    data: {
+      title: 'Photographe Portfolio',
+      hero_data: {
+        title: 'Capturer l\'instant, créer l\'émotion',
+        subtitle: 'Photographe professionnel spécialisé en portrait, événementiel et photographie d\'art. Chaque image raconte une histoire unique.',
+        ctaPrimary: 'Voir mon portfolio',
+        ctaSecondary: 'Réserver une séance',
+        bgImage: 'https://images.unsplash.com/photo-1542038784456-1ea8e935640e?q=80&w=2000',
+      },
+      profile_data: {
+        name: 'Votre Nom',
+        role: 'Photographe Professionnel',
+        email: 'photo@exemple.com',
+        phone: '+33 6 XX XX XX XX',
+        bio: 'Photographe passionné depuis plus de 10 ans, je capture les moments précieux et crée des images qui traversent le temps.',
+        avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=400',
+        socials: { linkedin: '#', twitter: '#', instagram: '#' },
+      },
+      services: [
+        { title: 'Portrait', desc: 'Photos de portrait professionnelles et artistiques', icon: 'ph-user-circle' },
+        { title: 'Mariage', desc: 'Reportage photo complet de votre jour spécial', icon: 'ph-heart' },
+        { title: 'Événementiel', desc: 'Couverture photo d\'événements corporate et privés', icon: 'ph-calendar' },
+        { title: 'Produit', desc: 'Photographie de produits pour e-commerce et publicité', icon: 'ph-package' },
+        { title: 'Architecture', desc: 'Photos d\'architecture et immobilier', icon: 'ph-buildings' },
+        { title: 'Retouche', desc: 'Post-production et retouche photo professionnelle', icon: 'ph-magic-wand' },
+      ],
+      skills: ['Portrait', 'Mariage', 'Événementiel', 'Mode', 'Produit', 'Architecture', 'Lightroom', 'Photoshop', 'Capture One', 'Studio'],
+      projects: [
+        {
+          title: 'Collection Portrait 2024',
+          category: 'Portrait',
+          img: 'https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?q=80&w=600',
+        },
+        {
+          title: 'Mariage Sophie & Pierre',
+          category: 'Mariage',
+          img: 'https://images.unsplash.com/photo-1519741497674-611481863552?q=80&w=600',
+        },
+        {
+          title: 'Campagne Mode Été',
+          category: 'Mode',
+          img: 'https://images.unsplash.com/photo-1509631179647-0177331693ae?q=80&w=600',
+        },
+        {
+          title: 'Collection Produits Luxe',
+          category: 'Produit',
+          img: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?q=80&w=600',
+        },
+        {
+          title: 'Architecture Contemporaine',
+          category: 'Architecture',
+          img: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?q=80&w=600',
+        },
+        {
+          title: 'Gala Entreprise 2024',
+          category: 'Événementiel',
+          img: 'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?q=80&w=600',
+        },
+      ],
+      experience: [
+        {
+          role: 'Photographe Indépendant',
+          company: 'Studio Photo',
+          date: '2018 - Présent',
+          desc: 'Séances photo variées pour particuliers et entreprises',
+        },
+        {
+          role: 'Photographe de Mariage',
+          company: 'Wedding Photo Co',
+          date: '2015 - 2018',
+          desc: 'Spécialisation en reportage de mariage',
+        },
+        {
+          role: 'Assistant Photographe',
+          company: 'Studio Pro',
+          date: '2013 - 2015',
+          desc: 'Formation auprès de photographes renommés',
+        },
+      ],
+      testimonials: [
+        {
+          name: 'Emma Martin',
+          role: 'Mariée 2024',
+          text: 'Des photos magnifiques qui capturent parfaitement l\'émotion de notre jour spécial. Un vrai artiste !',
+          avatar: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?q=80&w=400',
+        },
+        {
+          name: 'Lucas Dubois',
+          role: 'Directeur Marketing',
+          text: 'Photographe exceptionnel pour nos campagnes produit. Toujours créatif et professionnel.',
+          avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?q=80&w=400',
+        },
+      ],
+      blog_posts: [
+        {
+          title: '10 conseils pour réussir vos portraits',
+          date: '20 Déc 2024',
+          excerpt: 'Les techniques essentielles pour des portraits saisissants...',
+        },
+        {
+          title: 'Mon matériel photo 2024',
+          date: '15 Déc 2024',
+          excerpt: 'Découvrez le matériel que j\'utilise au quotidien...',
+        },
+      ],
+      style_config: {
+        primary: '#ec4899',
+        fontBody: 'Inter',
+        fontHead: 'Playfair Display',
+        radius: '0.5rem',
+      },
+      is_published: false,
+    },
+  },
+
+  // IT Specialist - Digital Pulse
+  {
+    id: 'it-specialist-pulse',
+    name: 'Informaticien - Digital Pulse',
+    description: 'Template professionnel pour spécialistes IT, administrateurs système et ingénieurs réseau',
+    category: 'Tech',
+    thumbnail: 'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?q=80&w=600',
+    data: {
+      title: 'IT Specialist Portfolio',
+      hero_data: {
+        title: 'Solutions IT et infrastructure réseau',
+        subtitle: 'Ingénieur IT spécialisé en infrastructure, cybersécurité et administration système. J\'optimise vos systèmes d\'information.',
+        ctaPrimary: 'Mes services',
+        ctaSecondary: 'Consultation gratuite',
+        bgImage: 'https://images.unsplash.com/photo-1504639725590-34d0984388bd?q=80&w=2000',
+      },
+      profile_data: {
+        name: 'Votre Nom',
+        role: 'Ingénieur IT & Sécurité',
+        email: 'it@exemple.com',
+        phone: '+33 6 XX XX XX XX',
+        bio: 'Expert IT avec 8 ans d\'expérience en infrastructure, sécurité et administration système. Je garantis la performance et la sécurité de vos systèmes.',
+        avatar: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?q=80&w=400',
+        socials: { linkedin: '#', twitter: '#', instagram: '#' },
+      },
+      services: [
+        { title: 'Infrastructure IT', desc: 'Conception et gestion d\'infrastructure informatique', icon: 'ph-hard-drives' },
+        { title: 'Cybersécurité', desc: 'Protection et sécurisation des systèmes d\'information', icon: 'ph-shield-check' },
+        { title: 'Administration Système', desc: 'Gestion de serveurs Linux et Windows', icon: 'ph-terminal-window' },
+        { title: 'Réseau & Cloud', desc: 'Architecture réseau et solutions cloud', icon: 'ph-cloud-arrow-up' },
+        { title: 'Support Technique', desc: 'Assistance et maintenance informatique', icon: 'ph-headset' },
+        { title: 'Backup & Recovery', desc: 'Sauvegarde et plan de reprise d\'activité', icon: 'ph-database' },
+      ],
+      skills: ['Linux', 'Windows Server', 'VMware', 'AWS', 'Azure', 'Kubernetes', 'Docker', 'Cisco', 'Firewall', 'Security+'],
+      projects: [
+        {
+          title: 'Migration Cloud AWS',
+          category: 'Infrastructure',
+          img: 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=80&w=600',
+        },
+        {
+          title: 'Sécurisation Réseau Enterprise',
+          category: 'Cybersécurité',
+          img: 'https://images.unsplash.com/photo-1550751827-4bd374c3f58b?q=80&w=600',
+        },
+        {
+          title: 'Infrastructure Kubernetes',
+          category: 'DevOps',
+          img: 'https://images.unsplash.com/photo-1667372393119-3d4c48d07fc9?q=80&w=600',
+        },
+        {
+          title: 'Solution de Backup',
+          category: 'Data Protection',
+          img: 'https://images.unsplash.com/photo-1544197150-b99a580bb7a8?q=80&w=600',
+        },
+        {
+          title: 'Réseau VPN Entreprise',
+          category: 'Réseau',
+          img: 'https://images.unsplash.com/photo-1563206767-5b18f218e8de?q=80&w=600',
+        },
+        {
+          title: 'Monitoring & Alerting',
+          category: 'Operations',
+          img: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=80&w=600',
+        },
+      ],
+      experience: [
+        {
+          role: 'Ingénieur IT Senior',
+          company: 'Tech Corp',
+          date: '2020 - Présent',
+          desc: 'Gestion complète de l\'infrastructure IT',
+        },
+        {
+          role: 'Administrateur Système',
+          company: 'Consulting IT',
+          date: '2017 - 2020',
+          desc: 'Administration serveurs et réseau pour clients',
+        },
+        {
+          role: 'Support Technique',
+          company: 'Services IT',
+          date: '2015 - 2017',
+          desc: 'Support utilisateurs et maintenance systèmes',
+        },
+      ],
+      testimonials: [
+        {
+          name: 'Jean Moreau',
+          role: 'DSI, Finance Corp',
+          text: 'Expertise technique remarquable et grande réactivité. A sécurisé toute notre infrastructure.',
+          avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?q=80&w=400',
+        },
+        {
+          name: 'Claire Bernard',
+          role: 'CEO, StartupTech',
+          text: 'Un professionnel qui comprend nos besoins business et propose des solutions adaptées.',
+          avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=400',
+        },
+      ],
+      blog_posts: [
+        {
+          title: 'Meilleures pratiques cybersécurité 2024',
+          date: '22 Déc 2024',
+          excerpt: 'Guide complet pour sécuriser votre infrastructure IT...',
+        },
+        {
+          title: 'Migration vers le cloud : Guide pratique',
+          date: '16 Déc 2024',
+          excerpt: 'Comment réussir votre migration cloud en 5 étapes...',
+        },
+      ],
+      style_config: {
+        primary: '#10b981',
+        fontBody: 'Inter',
+        fontHead: 'Inter',
+        radius: '0.75rem',
+      },
+      is_published: false,
+    },
+  },
+
+  // Desktop Developer - Digital Pulse
+  {
+    id: 'desktop-dev-pulse',
+    name: 'Desktop Developer - Digital Pulse',
+    description: 'Template moderne pour développeurs d\'applications desktop Windows, macOS et Linux',
+    category: 'Tech',
+    thumbnail: 'https://images.unsplash.com/photo-1587831990711-23ca6441447b?q=80&w=600',
+    data: {
+      title: 'Desktop Developer Portfolio',
+      hero_data: {
+        title: 'Applications desktop puissantes',
+        subtitle: 'Développeur Desktop expert en Electron, .NET et Qt. Je crée des applications de bureau performantes et multiplateformes.',
+        ctaPrimary: 'Mes projets',
+        ctaSecondary: 'Contact',
+        bgImage: 'https://images.unsplash.com/photo-1547658719-da2b51169166?q=80&w=2000',
+      },
+      profile_data: {
+        name: 'Votre Nom',
+        role: 'Desktop Application Developer',
+        email: 'desktop@exemple.com',
+        phone: '+33 6 XX XX XX XX',
+        bio: 'Développeur passionné par les applications desktop, spécialisé en Electron et .NET. Je transforme vos idées en logiciels puissants.',
+        avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=400',
+        socials: { linkedin: '#', twitter: '#', instagram: '#' },
+      },
+      services: [
+        { title: 'Electron Apps', desc: 'Applications desktop cross-platform avec Electron', icon: 'ph-desktop' },
+        { title: '.NET Development', desc: 'Applications Windows avec C# et .NET', icon: 'ph-microsoft-windows-logo' },
+        { title: 'Qt Applications', desc: 'Logiciels multiplateformes avec Qt/C++', icon: 'ph-app-window' },
+        { title: 'macOS Apps', desc: 'Applications natives macOS avec Swift', icon: 'ph-apple-logo' },
+        { title: 'System Integration', desc: 'Intégration profonde avec le système d\'exploitation', icon: 'ph-gear' },
+        { title: 'Performance Optimization', desc: 'Optimisation et amélioration des performances', icon: 'ph-speedometer' },
+      ],
+      skills: ['Electron', 'C#', '.NET', 'Qt', 'C++', 'Swift', 'TypeScript', 'WPF', 'Node.js', 'SQL'],
+      projects: [
+        {
+          title: 'Code Editor Pro',
+          category: 'Developer Tools',
+          img: 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?q=80&w=600',
+        },
+        {
+          title: 'Media Player Ultimate',
+          category: 'Multimedia',
+          img: 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?q=80&w=600',
+        },
+        {
+          title: 'Project Management Tool',
+          category: 'Productivity',
+          img: 'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?q=80&w=600',
+        },
+        {
+          title: 'Financial Desktop App',
+          category: 'Finance',
+          img: 'https://images.unsplash.com/photo-1559526324-593bc073d938?q=80&w=600',
+        },
+        {
+          title: 'Design Software',
+          category: 'Creative Tools',
+          img: 'https://images.unsplash.com/photo-1626785774573-4b799315345d?q=80&w=600',
+        },
+        {
+          title: 'Database Manager',
+          category: 'Data Tools',
+          img: 'https://images.unsplash.com/photo-1544383835-bda2bc66a55d?q=80&w=600',
+        },
+      ],
+      experience: [
+        {
+          role: 'Senior Desktop Developer',
+          company: 'Software Company',
+          date: '2021 - Présent',
+          desc: 'Lead développeur sur applications desktop complexes',
+        },
+        {
+          role: 'Electron Developer',
+          company: 'Tech Startup',
+          date: '2019 - 2021',
+          desc: 'Développement d\'applications cross-platform',
+        },
+        {
+          role: '.NET Developer',
+          company: 'Enterprise Solutions',
+          date: '2016 - 2019',
+          desc: 'Applications d\'entreprise Windows',
+        },
+      ],
+      testimonials: [
+        {
+          name: 'Alexandre Petit',
+          role: 'CTO, SoftwareCo',
+          text: 'Expertise impressionnante en développement desktop. A livré une application performante et stable.',
+          avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=400',
+        },
+        {
+          name: 'Isabelle Rousseau',
+          role: 'Product Manager',
+          text: 'Développeur talentueux qui comprend les besoins utilisateurs et propose des solutions élégantes.',
+          avatar: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?q=80&w=400',
+        },
+      ],
+      blog_posts: [
+        {
+          title: 'Electron vs Native : Quel choix faire ?',
+          date: '19 Déc 2024',
+          excerpt: 'Comparaison approfondie des approches de développement desktop...',
+        },
+        {
+          title: 'Optimiser les performances Electron',
+          date: '14 Déc 2024',
+          excerpt: 'Techniques avancées pour des applications Electron rapides...',
+        },
+      ],
+      style_config: {
+        primary: '#f59e0b',
+        fontBody: 'Inter',
+        fontHead: 'Inter',
+        radius: '0.75rem',
       },
       is_published: false,
     },

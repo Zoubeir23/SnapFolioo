@@ -1,20 +1,39 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { supabase, Portfolio } from '../lib/supabase';
-import { Plus, LogOut, Edit, Trash2, ExternalLink, BarChart3 } from 'lucide-react';
+import { Plus, LogOut, Edit, Trash2, ExternalLink, BarChart3, Search, Filter, ArrowUpDown, Moon, Sun, Download, Share2 } from 'lucide-react';
 import { Editor } from './Editor';
 import { TemplateSelector } from './TemplateSelector';
 import { Analytics } from './Analytics';
 import { PortfolioTemplate } from '../data/templates';
+import { Logo } from './Logo';
+import { Loading } from './Loading';
+import { useToast } from '../contexts/ToastContext';
+import { useDebounce } from '../hooks/useDebounce';
+import { useDarkMode } from '../hooks/useDarkMode';
+import { exportPortfolioAsJSON, sharePortfolio } from '../utils/export';
+import { useHistoryBlocker } from '../hooks/useHistoryBlocker';
+
+type SortOption = 'newest' | 'oldest' | 'title-asc' | 'title-desc';
+type FilterOption = 'all' | 'published' | 'draft';
 
 export function Dashboard() {
   const { user, signOut } = useAuth();
+  const { isDark, toggle: toggleDarkMode } = useDarkMode();
+  const { showToast } = useToast();
   const [portfolios, setPortfolios] = useState<Portfolio[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedPortfolio, setSelectedPortfolio] = useState<Portfolio | null>(null);
   const [showEditor, setShowEditor] = useState(false);
   const [showTemplateSelector, setShowTemplateSelector] = useState(false);
   const [showAnalytics, setShowAnalytics] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [sortBy, setSortBy] = useState<SortOption>('newest');
+  const [filterBy, setFilterBy] = useState<FilterOption>('all');
+  const debouncedSearch = useDebounce(searchQuery, 300);
+
+  // Bloquer le retour en arrière sur le Dashboard (page d'accueil)
+  useHistoryBlocker(!showEditor && !showTemplateSelector && !showAnalytics);
 
   useEffect(() => {
     loadPortfolios();
@@ -31,6 +50,7 @@ export function Dashboard() {
       setPortfolios(data || []);
     } catch (error) {
       console.error('Error loading portfolios:', error);
+      showToast('error', 'Erreur lors du chargement des portfolios');
     } finally {
       setLoading(false);
     }
@@ -121,10 +141,11 @@ export function Dashboard() {
         setSelectedPortfolio(data);
         setShowEditor(true);
         setShowTemplateSelector(false);
+        showToast('success', 'Portfolio créé avec succès !');
       }
     } catch (error: any) {
       console.error('Error creating portfolio:', error);
-      alert('Erreur lors de la création du portfolio');
+      showToast('error', 'Erreur lors de la création du portfolio');
     }
   };
 
@@ -140,9 +161,10 @@ export function Dashboard() {
 
       if (error) throw error;
       setPortfolios(portfolios.filter((p) => p.id !== id));
+      showToast('success', 'Portfolio supprimé avec succès');
     } catch (error: any) {
       console.error('Error deleting portfolio:', error);
-      alert('Erreur lors de la suppression');
+      showToast('error', 'Erreur lors de la suppression');
     }
   };
 
@@ -155,6 +177,48 @@ export function Dashboard() {
     setPortfolios(portfolios.map((p) => (p.id === updated.id ? updated : p)));
     setSelectedPortfolio(updated);
   };
+
+  // Filtrage et tri des portfolios
+  const filteredAndSortedPortfolios = useMemo(() => {
+    let filtered = portfolios;
+
+    // Filtrage par statut
+    if (filterBy === 'published') {
+      filtered = filtered.filter((p) => p.is_published);
+    } else if (filterBy === 'draft') {
+      filtered = filtered.filter((p) => !p.is_published);
+    }
+
+    // Recherche
+    if (debouncedSearch) {
+      const query = debouncedSearch.toLowerCase();
+      filtered = filtered.filter(
+        (p) =>
+          p.title.toLowerCase().includes(query) ||
+          p.profile_data.name.toLowerCase().includes(query) ||
+          p.profile_data.role.toLowerCase().includes(query) ||
+          p.slug.toLowerCase().includes(query)
+      );
+    }
+
+    // Tri
+    const sorted = [...filtered].sort((a, b) => {
+      switch (sortBy) {
+        case 'newest':
+          return new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime();
+        case 'oldest':
+          return new Date(a.updated_at).getTime() - new Date(b.updated_at).getTime();
+        case 'title-asc':
+          return a.title.localeCompare(b.title);
+        case 'title-desc':
+          return b.title.localeCompare(a.title);
+        default:
+          return 0;
+      }
+    });
+
+    return sorted;
+  }, [portfolios, debouncedSearch, sortBy, filterBy]);
 
   if (showEditor && selectedPortfolio) {
     return (
@@ -178,120 +242,217 @@ export function Dashboard() {
           onClose={() => setShowTemplateSelector(false)}
         />
       )}
-      <div className="min-h-screen bg-slate-50">
-      <nav className="bg-white border-b border-slate-200 px-6 py-4">
+      <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800">
+      <nav className="bg-white/80 dark:bg-slate-800/80 backdrop-blur-md border-b border-slate-200/50 dark:border-slate-700/50 px-4 sm:px-6 py-4 sticky top-0 z-40 shadow-sm">
         <div className="max-w-7xl mx-auto flex justify-between items-center">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center">
-              <span className="text-white font-bold text-xl">P.</span>
-            </div>
-            <div>
-              <h1 className="text-xl font-bold text-slate-900">Portfoli.io</h1>
-              <p className="text-xs text-slate-500">{user?.email}</p>
-            </div>
+          <Logo size="md" showText={true} />
+          <div className="flex items-center gap-2 sm:gap-3">
+            <button
+              onClick={toggleDarkMode}
+              className="p-2 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-xl transition-all duration-200"
+              aria-label="Basculer le mode sombre"
+            >
+              {isDark ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+            </button>
+            <p className="hidden sm:block text-xs text-slate-500 dark:text-slate-400">{user?.email}</p>
+            <button
+              onClick={() => signOut()}
+              className="flex items-center gap-2 px-3 sm:px-4 py-2 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-700 rounded-xl transition-all duration-200"
+            >
+              <LogOut className="w-4 h-4" />
+              <span className="hidden sm:inline">Déconnexion</span>
+            </button>
           </div>
-          <button
-            onClick={() => signOut()}
-            className="flex items-center gap-2 px-4 py-2 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition"
-          >
-            <LogOut className="w-4 h-4" />
-            <span>Déconnexion</span>
-          </button>
         </div>
       </nav>
 
-      <div className="max-w-7xl mx-auto px-6 py-12">
-        <div className="flex justify-between items-center mb-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
           <div>
-            <h2 className="text-3xl font-bold text-slate-900 mb-2">Mes Portfolios</h2>
-            <p className="text-slate-600">Créez et gérez vos portfolios professionnels</p>
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-900 dark:text-white mb-2">Mes Portfolios</h2>
+            <p className="text-slate-600 dark:text-slate-400 text-sm sm:text-base">Créez et gérez vos portfolios professionnels</p>
           </div>
           <button
             onClick={createPortfolio}
-            className="flex items-center gap-2 px-6 py-3 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition shadow-lg"
+            className="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-3 bg-gradient-to-r from-blue-600 to-purple-600 text-white font-semibold rounded-xl hover:from-blue-700 hover:to-purple-700 transition-all duration-200 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5"
           >
             <Plus className="w-5 h-5" />
-            Nouveau Portfolio
+            <span>Nouveau Portfolio</span>
           </button>
         </div>
 
-        {loading ? (
-          <div className="text-center py-12">
-            <div className="inline-block w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
-            <p className="mt-4 text-slate-600">Chargement...</p>
-          </div>
-        ) : portfolios.length === 0 ? (
-          <div className="text-center py-20">
-            <div className="w-20 h-20 bg-slate-100 rounded-2xl flex items-center justify-center mx-auto mb-6">
-              <Plus className="w-10 h-10 text-slate-400" />
+        {/* Barre de recherche et filtres */}
+        {portfolios.length > 0 && (
+          <div className="mb-6 space-y-4">
+            <div className="flex flex-col sm:flex-row gap-4">
+              {/* Recherche */}
+              <div className="flex-1 relative">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
+                  <input
+                  type="text"
+                  placeholder="Rechercher un portfolio..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="w-full pl-10 pr-4 py-2.5 border-2 border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-blue-600 focus:border-blue-600 outline-none bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400"
+                  aria-label="Rechercher un portfolio"
+                />
+              </div>
+
+              {/* Filtres */}
+              <div className="flex gap-2">
+                <div className="relative">
+                  <Filter className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                  <select
+                    value={filterBy}
+                    onChange={(e) => setFilterBy(e.target.value as FilterOption)}
+                    className="pl-10 pr-8 py-2.5 border-2 border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-blue-600 focus:border-blue-600 outline-none bg-white dark:bg-slate-800 text-slate-900 dark:text-white appearance-none cursor-pointer"
+                  >
+                    <option value="all">Tous</option>
+                    <option value="published">Publiés</option>
+                    <option value="draft">Brouillons</option>
+                  </select>
+                </div>
+
+                <div className="relative">
+                  <ArrowUpDown className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                  <select
+                    value={sortBy}
+                    onChange={(e) => setSortBy(e.target.value as SortOption)}
+                    className="pl-10 pr-8 py-2.5 border-2 border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-blue-600 focus:border-blue-600 outline-none bg-white dark:bg-slate-800 text-slate-900 dark:text-white appearance-none cursor-pointer"
+                  >
+                    <option value="newest">Plus récents</option>
+                    <option value="oldest">Plus anciens</option>
+                    <option value="title-asc">Titre A-Z</option>
+                    <option value="title-desc">Titre Z-A</option>
+                  </select>
+                </div>
+              </div>
             </div>
-            <h3 className="text-xl font-bold text-slate-900 mb-2">Aucun portfolio</h3>
-            <p className="text-slate-600 mb-6">Créez votre premier portfolio pour commencer</p>
+
+            {/* Résultats de recherche */}
+            {debouncedSearch && (
+              <p className="text-sm text-slate-600 dark:text-slate-400">
+                {filteredAndSortedPortfolios.length} portfolio{filteredAndSortedPortfolios.length > 1 ? 's' : ''} trouvé{filteredAndSortedPortfolios.length > 1 ? 's' : ''}
+              </p>
+            )}
+          </div>
+        )}
+
+        {loading ? (
+          <Loading text="Chargement de vos portfolios..." />
+        ) : portfolios.length === 0 ? (
+          <div className="text-center py-12 sm:py-20">
+            <div className="w-24 h-24 sm:w-32 sm:h-32 bg-gradient-to-br from-blue-100 to-purple-100 dark:from-blue-900/30 dark:to-purple-900/30 rounded-3xl flex items-center justify-center mx-auto mb-6 shadow-lg">
+              <Plus className="w-12 h-12 sm:w-16 sm:h-16 text-blue-600 dark:text-blue-400" />
+            </div>
+            <h3 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white mb-2">Aucun portfolio</h3>
+            <p className="text-slate-600 dark:text-slate-400 mb-6 text-sm sm:text-base">Créez votre premier portfolio pour commencer</p>
             <button
               onClick={createPortfolio}
-              className="inline-flex items-center gap-2 px-6 py-3 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition"
+              className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-blue-600 to-purple-600 text-white font-semibold rounded-xl hover:from-blue-700 hover:to-purple-700 transition-all duration-200 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5"
             >
               <Plus className="w-5 h-5" />
               Créer mon premier portfolio
             </button>
           </div>
+        ) : filteredAndSortedPortfolios.length === 0 ? (
+          <div className="text-center py-12">
+            <div className="w-20 h-20 bg-slate-100 dark:bg-slate-800 rounded-2xl flex items-center justify-center mx-auto mb-4">
+              <Search className="w-10 h-10 text-slate-400" />
+            </div>
+            <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-2">Aucun résultat</h3>
+            <p className="text-slate-600 dark:text-slate-400">Aucun portfolio ne correspond à votre recherche</p>
+          </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {portfolios.map((portfolio) => (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+            {filteredAndSortedPortfolios.map((portfolio) => (
               <div
                 key={portfolio.id}
-                className="bg-white rounded-xl border border-slate-200 overflow-hidden hover:shadow-lg transition group"
+                className="bg-white dark:bg-slate-800 rounded-2xl border-2 border-slate-200 dark:border-slate-700 overflow-hidden hover:shadow-xl hover:border-blue-300 dark:hover:border-blue-600 transition-all duration-300 group"
               >
-                <div className="h-48 bg-gradient-to-br from-blue-500 to-slate-700 relative overflow-hidden">
+                <div className="h-48 bg-gradient-to-br from-blue-500 via-purple-500 to-pink-500 relative overflow-hidden">
                   {portfolio.hero_data.bgImage && (
                     <img
                       src={portfolio.hero_data.bgImage}
                       alt={portfolio.title}
-                      className="w-full h-full object-cover opacity-50"
+                      className="w-full h-full object-cover opacity-60 group-hover:opacity-80 transition-opacity duration-300"
                     />
                   )}
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent"></div>
                   <div className="absolute inset-0 flex items-center justify-center">
                     <div className="text-white text-center px-4">
-                      <h3 className="text-2xl font-bold mb-2 line-clamp-1">
+                      <h3 className="text-xl sm:text-2xl font-bold mb-2 line-clamp-1 drop-shadow-lg">
                         {portfolio.profile_data.name}
                       </h3>
-                      <p className="text-sm opacity-90 line-clamp-1">{portfolio.profile_data.role}</p>
+                      <p className="text-sm opacity-90 line-clamp-1 drop-shadow">{portfolio.profile_data.role}</p>
                     </div>
                   </div>
                   {portfolio.is_published && (
-                    <div className="absolute top-3 right-3 px-3 py-1 bg-green-500 text-white text-xs font-semibold rounded-full">
+                    <div className="absolute top-3 right-3 px-3 py-1 bg-green-500 text-white text-xs font-semibold rounded-full shadow-lg flex items-center gap-1">
+                      <div className="w-2 h-2 bg-white rounded-full animate-pulse"></div>
                       Publié
                     </div>
                   )}
                 </div>
 
-                <div className="p-6">
-                  <h3 className="text-lg font-bold text-slate-900 mb-1">{portfolio.title}</h3>
-                  <p className="text-sm text-slate-500 mb-4">{portfolio.slug}</p>
+                <div className="p-5 sm:p-6">
+                  <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-1 line-clamp-1">{portfolio.title}</h3>
+                  <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mb-4 truncate">{portfolio.slug}</p>
 
-                  <div className="flex gap-2">
+                  <div className="flex flex-wrap gap-2">
                     <button
                       onClick={() => editPortfolio(portfolio)}
-                      className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-blue-50 text-blue-600 font-semibold rounded-lg hover:bg-blue-100 transition"
+                      className="flex-1 min-w-[100px] flex items-center justify-center gap-2 px-3 sm:px-4 py-2 bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 font-semibold rounded-xl hover:bg-blue-100 dark:hover:bg-blue-900/50 transition-all duration-200 text-sm"
+                      aria-label="Éditer le portfolio"
                     >
                       <Edit className="w-4 h-4" />
-                      Éditer
+                      <span className="hidden sm:inline">Éditer</span>
                     </button>
                     <button
                       onClick={() => setShowAnalytics(portfolio.id)}
-                      className="px-4 py-2 bg-purple-50 text-purple-600 rounded-lg hover:bg-purple-100 transition"
+                      className="px-3 sm:px-4 py-2 bg-purple-50 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400 rounded-xl hover:bg-purple-100 dark:hover:bg-purple-900/50 transition-all duration-200"
                       title="Analytics"
+                      aria-label="Voir les statistiques"
                     >
                       <BarChart3 className="w-4 h-4" />
                     </button>
                     {portfolio.is_published && (
-                      <button className="px-4 py-2 bg-slate-100 text-slate-600 rounded-lg hover:bg-slate-200 transition">
+                      <button 
+                        className="px-3 sm:px-4 py-2 bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 rounded-xl hover:bg-slate-200 dark:hover:bg-slate-600 transition-all duration-200"
+                        title="Voir le portfolio"
+                        aria-label="Voir le portfolio publié"
+                      >
                         <ExternalLink className="w-4 h-4" />
                       </button>
                     )}
                     <button
+                      onClick={() => exportPortfolioAsJSON(portfolio)}
+                      className="px-3 sm:px-4 py-2 bg-green-50 dark:bg-green-900/30 text-green-600 dark:text-green-400 rounded-xl hover:bg-green-100 dark:hover:bg-green-900/50 transition-all duration-200"
+                      title="Exporter en JSON"
+                      aria-label="Exporter le portfolio"
+                    >
+                      <Download className="w-4 h-4" />
+                    </button>
+                    <button
+                      onClick={async () => {
+                        try {
+                          await sharePortfolio(portfolio, window.location.origin);
+                          showToast('success', 'Lien copié dans le presse-papiers !');
+                        } catch (error) {
+                          showToast('error', 'Erreur lors du partage');
+                        }
+                      }}
+                      className="px-3 sm:px-4 py-2 bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 rounded-xl hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition-all duration-200"
+                      title="Partager"
+                      aria-label="Partager le portfolio"
+                    >
+                      <Share2 className="w-4 h-4" />
+                    </button>
+                    <button
                       onClick={() => deletePortfolio(portfolio.id)}
-                      className="px-4 py-2 bg-red-50 text-red-600 rounded-lg hover:bg-red-100 transition"
+                      className="px-3 sm:px-4 py-2 bg-red-50 dark:bg-red-900/30 text-red-600 dark:text-red-400 rounded-xl hover:bg-red-100 dark:hover:bg-red-900/50 transition-all duration-200"
+                      title="Supprimer"
+                      aria-label="Supprimer le portfolio"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>

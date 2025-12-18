@@ -79,32 +79,49 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const signUp = useCallback(async (email: string, password: string) => {
     setError(null);
-    const { data, error } = await supabase.auth.signUp({ 
-      email, 
+    const { data, error } = await supabase.auth.signUp({
+      email,
       password,
       options: {
         emailRedirectTo: window.location.origin,
       }
     });
-    
+
     if (error) {
       setError(error);
       throw error;
     }
-    
+
     // Vérifier si une confirmation email est nécessaire
-    const needsConfirmation = !data.session && data.user?.identities?.length === 0 === false;
+    // Si pas de session ET qu'il y a un utilisateur, alors confirmation nécessaire
+    const needsConfirmation = !data.session && !!data.user;
+
+    console.log('📧 SignUp:', {
+      hasSession: !!data.session,
+      hasUser: !!data.user,
+      needsConfirmation
+    });
+
     return { needsConfirmation };
   }, []);
 
   const signIn = useCallback(async (email: string, password: string) => {
     setError(null);
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
-    
+    console.log('🔑 Tentative de connexion pour:', email);
+
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+
     if (error) {
+      console.error('❌ Erreur de connexion:', error.message);
       setError(error);
       throw error;
     }
+
+    console.log('✅ Connexion réussie:', {
+      hasSession: !!data.session,
+      hasUser: !!data.user,
+      email: data.user?.email
+    });
   }, []);
 
   const signInWithGoogle = useCallback(async () => {

@@ -11,7 +11,7 @@ async function clearLocalStorage(page: Page) {
 }
 
 async function waitForAuthPage(page: Page) {
-  await page.waitForSelector('text=Portfoli.io', { timeout: 10000 });
+  await page.waitForSelector('text=SnapFolio', { timeout: 10000 });
 }
 
 async function waitForDashboard(page: Page) {
@@ -30,7 +30,7 @@ test.describe('Page d\'authentification', () => {
     await waitForAuthPage(page);
     
     // Vérifier les éléments de base
-    await expect(page.locator('h1')).toContainText('Portfoli.io');
+    await expect(page.locator('text=SnapFolio')).toBeVisible();
     await expect(page.locator('button:has-text("Connexion")')).toBeVisible();
     await expect(page.locator('button:has-text("Inscription")')).toBeVisible();
     await expect(page.locator('input[type="email"]')).toBeVisible();
