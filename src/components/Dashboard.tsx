@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { supabase, Portfolio } from '../lib/supabase';
 import { Plus, LogOut, Edit, Trash2, ExternalLink, BarChart3, Search, Filter, ArrowUpDown, Moon, Sun, Download, Share2 } from 'lucide-react';
-import { Editor } from './Editor';
+import { EditorStudio as Editor } from './EditorStudio';
 import { TemplateSelector } from './TemplateSelector';
 import { Analytics } from './Analytics';
 import { PortfolioTemplate } from '../data/templates';
