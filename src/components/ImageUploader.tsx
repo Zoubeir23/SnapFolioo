@@ -2,6 +2,7 @@ import { useState, useRef } from 'react';
 import { Upload, X, Loader } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
+import { useToast } from '../contexts/ToastContext';
 
 interface ImageUploaderProps {
   onUploadComplete: (url: string) => void;
@@ -11,36 +12,65 @@ interface ImageUploaderProps {
 
 export function ImageUploader({ onUploadComplete, onClose, currentImage }: ImageUploaderProps) {
   const { user } = useAuth();
+  const { showToast } = useToast();
   const [uploading, setUploading] = useState(false);
   const [preview, setPreview] = useState<string | null>(currentImage || null);
   const [file, setFile] = useState<File | null>(null);
   const [urlInput, setUrlInput] = useState(currentImage || '');
   const [mode, setMode] = useState<'upload' | 'url'>('upload');
+  const [isDragging, setIsDragging] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const processFile = (selectedFile: File) => {
+    // Vérifier le type de fichier
+    if (!selectedFile.type.startsWith('image/')) {
+      showToast('error', 'Veuillez sélectionner une image valide');
+      return;
+    }
+
+    // Vérifier la taille (max 5MB)
+    if (selectedFile.size > 5 * 1024 * 1024) {
+      showToast('error', 'L\'image ne doit pas dépasser 5MB');
+      return;
+    }
+
+    setFile(selectedFile);
+
+    // Créer un aperçu
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      setPreview(reader.result as string);
+    };
+    reader.readAsDataURL(selectedFile);
+  };
 
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFile = e.target.files?.[0];
     if (selectedFile) {
-      // Vérifier le type de fichier
-      if (!selectedFile.type.startsWith('image/')) {
-        alert('Veuillez sélectionner une image valide');
-        return;
-      }
+      processFile(selectedFile);
+    }
+  };
 
-      // Vérifier la taille (max 5MB)
-      if (selectedFile.size > 5 * 1024 * 1024) {
-        alert('L\'image ne doit pas dépasser 5MB');
-        return;
-      }
+  const handleDragOver = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragging(true);
+  };
 
-      setFile(selectedFile);
+  const handleDragLeave = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragging(false);
+  };
 
-      // Créer un aperçu
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setPreview(reader.result as string);
-      };
-      reader.readAsDataURL(selectedFile);
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragging(false);
+
+    const droppedFile = e.dataTransfer.files[0];
+    if (droppedFile) {
+      processFile(droppedFile);
     }
   };
 
@@ -70,9 +100,10 @@ export function ImageUploader({ onUploadComplete, onClose, currentImage }: Image
         .getPublicUrl(data.path);
 
       onUploadComplete(urlData.publicUrl);
+      showToast('success', 'Image téléchargée avec succès!');
     } catch (error: any) {
       console.error('Error uploading image:', error);
-      alert('Erreur lors de l\'upload : ' + error.message);
+      showToast('error', 'Erreur lors de l\'upload : ' + error.message);
     } finally {
       setUploading(false);
     }
@@ -127,7 +158,14 @@ export function ImageUploader({ onUploadComplete, onClose, currentImage }: Image
               {/* Upload area */}
               <div
                 onClick={() => fileInputRef.current?.click()}
-                className="border-2 border-dashed border-slate-300 rounded-xl p-12 text-center cursor-pointer hover:border-blue-500 hover:bg-blue-50/50 transition"
+                onDragOver={handleDragOver}
+                onDragLeave={handleDragLeave}
+                onDrop={handleDrop}
+                className={`border-2 border-dashed rounded-xl p-12 text-center cursor-pointer transition ${
+                  isDragging
+                    ? 'border-blue-500 bg-blue-50 scale-105'
+                    : 'border-slate-300 hover:border-blue-500 hover:bg-blue-50/50'
+                }`}
               >
                 {preview ? (
                   <div className="relative">
@@ -154,7 +192,7 @@ export function ImageUploader({ onUploadComplete, onClose, currentImage }: Image
                   <>
                     <Upload className="w-16 h-16 mx-auto text-slate-400 mb-4" />
                     <p className="text-lg font-semibold text-slate-700 mb-2">
-                      Cliquez pour sélectionner une image
+                      {isDragging ? 'Déposez l\'image ici' : 'Glissez-déposez ou cliquez pour sélectionner'}
                     </p>
                     <p className="text-sm text-slate-500">
                       PNG, JPG, GIF jusqu'à 5MB

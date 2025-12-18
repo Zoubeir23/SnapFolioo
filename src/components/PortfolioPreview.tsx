@@ -27,6 +27,24 @@ function PortfolioPreviewComponent({ portfolio, forceDarkMode = false }: Portfol
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
+  // Dynamic Google Fonts loading
+  useEffect(() => {
+    const fonts = [style_config.fontHead, style_config.fontBody].filter(Boolean);
+    const uniqueFonts = [...new Set(fonts)];
+
+    uniqueFonts.forEach(font => {
+      // Check if font is already loaded
+      const fontId = `google-font-${font.replace(/\s+/g, '-')}`;
+      if (!document.getElementById(fontId)) {
+        const link = document.createElement('link');
+        link.id = fontId;
+        link.rel = 'stylesheet';
+        link.href = `https://fonts.googleapis.com/css2?family=${font.replace(/\s+/g, '+')}:wght@400;500;600;700;800&display=swap`;
+        document.head.appendChild(link);
+      }
+    });
+  }, [style_config.fontHead, style_config.fontBody]);
+
   useEffect(() => {
     const handleScroll = () => {
       setScrolled(window.scrollY > 20);
@@ -49,12 +67,8 @@ function PortfolioPreviewComponent({ portfolio, forceDarkMode = false }: Portfol
       <nav className={`sticky top-0 left-0 right-0 z-50 transition-all duration-300 ${
         scrolled
           ? 'bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl shadow-lg border-b border-slate-200/50 dark:border-slate-700/50'
-          : 'bg-transparent'
-      }`} style={{
-        ...(scrolled ? {} : {
-          color: 'white',
-        })
-      }}>
+          : 'bg-white/80 dark:bg-slate-900/80 backdrop-blur-md'
+      }`}>
         <div className="w-full px-3 xs:px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-12 xs:h-14 sm:h-16 lg:h-20">
             {/* Logo */}
@@ -199,8 +213,8 @@ function PortfolioPreviewComponent({ portfolio, forceDarkMode = false }: Portfol
           <div className="flex flex-col sm:flex-row gap-3 justify-center pt-4 max-w-lg mx-auto w-full px-4">
             <a
               href="#projects"
-              className="group inline-flex items-center justify-center gap-2 w-full sm:w-auto px-8 py-3 xs:py-4 rounded-xl xs:rounded-2xl text-white font-semibold text-sm xs:text-base shadow-lg shadow-blue-900/50 hover:shadow-xl transform hover:scale-[1.02] transition-all duration-300"
-              style={{ backgroundColor: style_config.primary }}
+              className="group inline-flex items-center justify-center gap-2 w-full sm:w-auto px-8 py-3 xs:py-4 text-white font-semibold text-sm xs:text-base shadow-lg shadow-blue-900/50 hover:shadow-xl transform hover:scale-[1.02] transition-all duration-300"
+              style={{ borderRadius: style_config.radius, backgroundColor: style_config.primary }}
             >
               <span>{hero_data.ctaPrimary}</span>
               <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform flex-shrink-0" />
@@ -208,7 +222,8 @@ function PortfolioPreviewComponent({ portfolio, forceDarkMode = false }: Portfol
             {hero_data.ctaSecondary && (
                <a
                href="#contact"
-               className="group inline-flex items-center justify-center gap-2 w-full sm:w-auto px-8 py-3 xs:py-4 rounded-xl xs:rounded-2xl text-white bg-white/10 border border-white/10 hover:bg-white/20 font-semibold text-sm xs:text-base backdrop-blur-md transition-all duration-300"
+               className="group inline-flex items-center justify-center gap-2 w-full sm:w-auto px-8 py-3 xs:py-4 text-white bg-white/10 border border-white/10 hover:bg-white/20 font-semibold text-sm xs:text-base backdrop-blur-md transition-all duration-300"
+              style={{ borderRadius: style_config.radius }}
              >
                <span>{hero_data.ctaSecondary}</span>
              </a>
@@ -229,11 +244,15 @@ function PortfolioPreviewComponent({ portfolio, forceDarkMode = false }: Portfol
         <div className="w-full">
           <div className="flex flex-col lg:grid lg:grid-cols-2 gap-6 xs:gap-8 sm:gap-10 md:gap-12 lg:gap-16 items-center">
             <div className="relative w-full max-w-[250px] xs:max-w-[280px] sm:max-w-xs md:max-w-sm lg:max-w-md mx-auto lg:mx-0 lg:order-1">
-              <div className="absolute inset-0 bg-gradient-to-br from-blue-500/20 to-purple-500/20 rounded-2xl sm:rounded-3xl blur-xl sm:blur-2xl"></div>
+              <div
+                className="absolute inset-0 bg-gradient-to-br from-blue-500/20 to-purple-500/20 blur-xl sm:blur-2xl"
+                style={{ borderRadius: `calc(${style_config.radius} * 1.2)` }}
+              ></div>
               <img
                 src={profile_data.avatar}
                 alt={profile_data.name}
-                className="relative w-full h-auto rounded-2xl sm:rounded-3xl shadow-2xl object-cover"
+                className="relative w-full h-auto shadow-2xl object-cover"
+                style={{ borderRadius: style_config.radius }}
               />
             </div>
             <div className="space-y-2.5 xs:space-y-3 sm:space-y-4 md:space-y-6 w-full max-w-full lg:order-2 px-2 xs:px-0">
@@ -283,7 +302,8 @@ function PortfolioPreviewComponent({ portfolio, forceDarkMode = false }: Portfol
             {services.map((service, i) => (
               <div
                 key={i}
-                className="group relative bg-white dark:bg-slate-800 p-4 xs:p-5 sm:p-6 md:p-7 rounded-xl xs:rounded-2xl sm:rounded-3xl shadow-lg dark:shadow-xl border border-slate-200 dark:border-slate-700 hover:shadow-2xl dark:hover:shadow-2xl hover:-translate-y-1 sm:hover:-translate-y-2 transition-all duration-500 overflow-hidden"
+                className="group relative bg-white dark:bg-slate-800 p-4 xs:p-5 sm:p-6 md:p-7 shadow-lg dark:shadow-xl border border-slate-200 dark:border-slate-700 hover:shadow-2xl dark:hover:shadow-2xl hover:-translate-y-1 sm:hover:-translate-y-2 transition-all duration-500 overflow-hidden"
+                style={{ borderRadius: style_config.radius }}
               >
                 {/* Gradient Background on Hover */}
                 <div
@@ -293,8 +313,8 @@ function PortfolioPreviewComponent({ portfolio, forceDarkMode = false }: Portfol
 
                 <div className="relative z-10">
                   <div
-                    className="w-10 h-10 xs:w-12 xs:h-12 sm:w-14 sm:h-14 md:w-16 md:h-16 rounded-lg xs:rounded-xl sm:rounded-2xl flex items-center justify-center mb-3 xs:mb-4 sm:mb-5 group-hover:scale-110 group-hover:rotate-3 transition-all duration-500 flex-shrink-0"
-                    style={{ backgroundColor: `${style_config.primary}15`, color: style_config.primary }}
+                    className="w-10 h-10 xs:w-12 xs:h-12 sm:w-14 sm:h-14 md:w-16 md:h-16 flex items-center justify-center mb-3 xs:mb-4 sm:mb-5 group-hover:scale-110 group-hover:rotate-3 transition-all duration-500 flex-shrink-0"
+                    style={{ borderRadius: `calc(${style_config.radius} * 0.7)`, backgroundColor: `${style_config.primary}15`, color: style_config.primary }}
                   >
                     <DynamicIcon iconName={service.icon} size={20} className="xs:w-6 xs:h-6 sm:w-7 sm:h-7 md:w-8 md:h-8" />
                   </div>
@@ -329,7 +349,10 @@ function PortfolioPreviewComponent({ portfolio, forceDarkMode = false }: Portfol
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 xs:gap-4 sm:gap-5 md:gap-6">
             {projects.map((project, i) => (
               <div key={i} className="group cursor-pointer">
-                <div className="relative overflow-hidden rounded-xl xs:rounded-2xl sm:rounded-3xl aspect-[4/3] mb-3 xs:mb-4 sm:mb-5 bg-gradient-to-br from-slate-100 to-slate-200 dark:from-slate-800 dark:to-slate-700 shadow-xl">
+                <div
+                  className="relative overflow-hidden aspect-[4/3] mb-3 xs:mb-4 sm:mb-5 bg-gradient-to-br from-slate-100 to-slate-200 dark:from-slate-800 dark:to-slate-700 shadow-xl"
+                  style={{ borderRadius: style_config.radius }}
+                >
                   <img
                     src={project.img}
                     alt={project.title}
@@ -375,7 +398,10 @@ function PortfolioPreviewComponent({ portfolio, forceDarkMode = false }: Portfol
                     className="absolute -left-1.5 xs:-left-2 sm:-left-2.5 w-3 h-3 xs:w-4 xs:h-4 sm:w-5 sm:h-5 rounded-full border-2 xs:border-3 border-white dark:border-slate-900"
                     style={{ backgroundColor: style_config.primary }}
                   ></div>
-                  <div className="bg-white dark:bg-slate-800 p-3 xs:p-4 sm:p-5 md:p-6 rounded-lg xs:rounded-xl sm:rounded-2xl shadow-lg border border-slate-200 dark:border-slate-700 hover:shadow-xl transition-all duration-300">
+                  <div
+                    className="bg-white dark:bg-slate-800 p-3 xs:p-4 sm:p-5 md:p-6 shadow-lg border border-slate-200 dark:border-slate-700 hover:shadow-xl transition-all duration-300"
+                    style={{ borderRadius: style_config.radius }}
+                  >
                     <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 xs:gap-2 mb-1.5 xs:mb-2 sm:mb-3">
                       <h3 className="text-sm xs:text-base sm:text-lg md:text-xl font-bold text-slate-900 dark:text-white break-words">{exp.role}</h3>
                       <span
@@ -407,7 +433,8 @@ function PortfolioPreviewComponent({ portfolio, forceDarkMode = false }: Portfol
               {testimonials.map((testimonial, i) => (
                 <div
                   key={i}
-                  className="bg-white/5 dark:bg-white/5 p-4 xs:p-5 sm:p-6 md:p-8 rounded-xl xs:rounded-2xl sm:rounded-3xl backdrop-blur-xl border border-white/10 relative group hover:bg-white/10 hover:border-white/20 hover:shadow-2xl hover:shadow-white/5 transition-all duration-300"
+                  className="bg-white/5 dark:bg-white/5 p-4 xs:p-5 sm:p-6 md:p-8 backdrop-blur-xl border border-white/10 relative group hover:bg-white/10 hover:border-white/20 hover:shadow-2xl hover:shadow-white/5 transition-all duration-300"
+                  style={{ borderRadius: style_config.radius }}
                 >
                   <Quote size={32} className="text-white/10 absolute top-3 xs:top-4 sm:top-5 md:top-6 right-3 xs:right-4 sm:right-5 md:right-6 w-6 h-6 xs:w-8 xs:h-8 sm:w-10 sm:h-10 md:w-12 md:h-12 flex-shrink-0" />
                   <p className="text-xs xs:text-sm sm:text-base md:text-lg text-slate-200 italic mb-4 xs:mb-5 sm:mb-6 md:mb-7 relative z-10 leading-relaxed break-words pr-8 xs:pr-10 sm:pr-12">"{testimonial.text}"</p>
@@ -440,7 +467,8 @@ function PortfolioPreviewComponent({ portfolio, forceDarkMode = false }: Portfol
               {blog_posts.map((post, i) => (
                 <article
                   key={i}
-                  className="group bg-white dark:bg-slate-800 p-4 xs:p-5 sm:p-6 md:p-7 rounded-xl xs:rounded-2xl sm:rounded-3xl border-2 border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 hover:shadow-xl transition-all duration-300 cursor-pointer"
+                  className="group bg-white dark:bg-slate-800 p-4 xs:p-5 sm:p-6 md:p-7 border-2 border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 hover:shadow-xl transition-all duration-300 cursor-pointer"
+                  style={{ borderRadius: style_config.radius }}
                 >
                   <span
                     className="inline-block px-2 xs:px-2.5 sm:px-3 py-0.5 xs:py-1 rounded-md xs:rounded-lg text-[10px] xs:text-xs sm:text-sm font-bold uppercase tracking-wider mb-2.5 xs:mb-3 sm:mb-4"
@@ -537,7 +565,8 @@ function PortfolioPreviewComponent({ portfolio, forceDarkMode = false }: Portfol
               </div>
             </div>
             <form
-              className="bg-white dark:bg-slate-800 p-4 xs:p-5 sm:p-6 md:p-8 lg:p-10 rounded-xl xs:rounded-2xl sm:rounded-3xl shadow-xl border border-slate-200 dark:border-slate-700"
+              className="bg-white dark:bg-slate-800 p-4 xs:p-5 sm:p-6 md:p-8 lg:p-10 shadow-xl border border-slate-200 dark:border-slate-700"
+              style={{ borderRadius: style_config.radius }}
               onSubmit={(e) => {
                 e.preventDefault();
                 alert('Message envoyé (Simulation)!');
@@ -549,23 +578,23 @@ function PortfolioPreviewComponent({ portfolio, forceDarkMode = false }: Portfol
                   <input
                     type="text"
                     placeholder="Prénom"
-                    className="w-full bg-slate-50 dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-700 rounded-lg xs:rounded-xl px-2.5 xs:px-3 sm:px-4 py-2 xs:py-2.5 sm:py-3 outline-none focus:border-slate-400 dark:focus:border-slate-600 transition-colors text-xs xs:text-sm sm:text-base"
+                    className="w-full bg-slate-50 dark:bg-slate-800/50 border-2 border-slate-200 dark:border-slate-600 rounded-lg xs:rounded-xl px-2.5 xs:px-3 sm:px-4 py-2 xs:py-2.5 sm:py-3 outline-none focus:border-blue-500 transition-colors text-xs xs:text-sm sm:text-base text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500"
                   />
                   <input
                     type="text"
                     placeholder="Nom"
-                    className="w-full bg-slate-50 dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-700 rounded-lg xs:rounded-xl px-2.5 xs:px-3 sm:px-4 py-2 xs:py-2.5 sm:py-3 outline-none focus:border-slate-400 dark:focus:border-slate-600 transition-colors text-xs xs:text-sm sm:text-base"
+                    className="w-full bg-slate-50 dark:bg-slate-800/50 border-2 border-slate-200 dark:border-slate-600 rounded-lg xs:rounded-xl px-2.5 xs:px-3 sm:px-4 py-2 xs:py-2.5 sm:py-3 outline-none focus:border-blue-500 transition-colors text-xs xs:text-sm sm:text-base text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500"
                   />
                 </div>
                 <input
                   type="email"
                   placeholder="Email"
-                  className="w-full bg-slate-50 dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-700 rounded-lg xs:rounded-xl px-2.5 xs:px-3 sm:px-4 py-2 xs:py-2.5 sm:py-3 outline-none focus:border-slate-400 dark:focus:border-slate-600 transition-colors text-xs xs:text-sm sm:text-base"
+                  className="w-full bg-slate-50 dark:bg-slate-800/50 border-2 border-slate-200 dark:border-slate-600 rounded-lg xs:rounded-xl px-2.5 xs:px-3 sm:px-4 py-2 xs:py-2.5 sm:py-3 outline-none focus:border-blue-500 transition-colors text-xs xs:text-sm sm:text-base text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500"
                 />
                 <textarea
                   rows={4}
                   placeholder="Votre message..."
-                  className="w-full bg-slate-50 dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-700 rounded-lg xs:rounded-xl px-2.5 xs:px-3 sm:px-4 py-2 xs:py-2.5 sm:py-3 outline-none focus:border-slate-400 dark:focus:border-slate-600 transition-colors resize-none text-xs xs:text-sm sm:text-base"
+                  className="w-full bg-slate-50 dark:bg-slate-800/50 border-2 border-slate-200 dark:border-slate-600 rounded-lg xs:rounded-xl px-2.5 xs:px-3 sm:px-4 py-2 xs:py-2.5 sm:py-3 outline-none focus:border-blue-500 transition-colors resize-none text-xs xs:text-sm sm:text-base text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500"
                 ></textarea>
                 <button
                   type="submit"

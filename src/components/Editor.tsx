@@ -206,6 +206,7 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
                     ? 'bg-slate-100 dark:bg-slate-700 text-slate-900 dark:text-white border-r-4 border-blue-600 dark:border-blue-400'
                     : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-700'
                 }`}
+                title={section.label}
               >
                 <Icon className="w-5 h-5" />
                 <span className="hidden lg:inline text-sm font-medium">{section.label}</span>
@@ -223,6 +224,7 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
                 ? 'bg-slate-100 dark:bg-slate-700 text-slate-900 dark:text-white border-r-4 border-blue-600 dark:border-blue-400'
                 : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-700'
             }`}
+            title="Apparence"
           >
             <Palette className="w-5 h-5" />
             <span className="hidden lg:inline text-sm font-medium">Apparence</span>
@@ -234,6 +236,7 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
                 ? 'bg-slate-100 dark:bg-slate-700 text-slate-900 dark:text-white border-r-4 border-blue-600 dark:border-blue-400'
                 : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-700'
             }`}
+            title="SEO"
           >
             <Search className="w-5 h-5" />
             <span className="hidden lg:inline text-sm font-medium">SEO</span>
@@ -245,6 +248,7 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
                 ? 'bg-slate-100 dark:bg-slate-700 text-slate-900 dark:text-white border-r-4 border-blue-600 dark:border-blue-400'
                 : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-700'
             }`}
+            title="Historique"
           >
             <History className="w-5 h-5" />
             <span className="hidden lg:inline text-sm font-medium">Historique</span>
@@ -310,7 +314,7 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
                     updateData('hero_data', { ...data.hero_data, title: e.target.value })
                   }
                   rows={2}
-                  className="w-full bg-white border border-slate-200 rounded-lg p-3 text-sm text-slate-900 placeholder:text-slate-400 focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none resize-none"
+                  className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg p-3 text-sm text-slate-900 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none resize-none"
                   placeholder="Votre titre principal..."
                 />
               </div>
@@ -325,7 +329,7 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
                     updateData('hero_data', { ...data.hero_data, subtitle: e.target.value })
                   }
                   rows={3}
-                  className="w-full bg-white border border-slate-200 rounded-lg p-3 text-sm text-slate-900 placeholder:text-slate-400 focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none resize-none"
+                  className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg p-3 text-sm text-slate-900 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none resize-none"
                   placeholder="Votre sous-titre..."
                 />
               </div>
@@ -342,7 +346,7 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
                       updateData('hero_data', { ...data.hero_data, bgImage: e.target.value })
                     }
                     placeholder="URL de l'image"
-                    className="flex-1 bg-white border border-slate-200 rounded-lg p-3 text-sm text-slate-900 placeholder:text-slate-400 focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none"
+                    className="flex-1 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg p-3 text-sm text-slate-900 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none"
                   />
                   <button
                     onClick={() => openImageUploader('hero_data.bgImage')}
@@ -369,7 +373,7 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
                       updateData('hero_data', { ...data.hero_data, ctaPrimary: e.target.value })
                     }
                     placeholder="Texte du bouton..."
-                    className="w-full bg-white border border-slate-200 rounded-lg p-3 text-sm text-slate-900 placeholder:text-slate-400 focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none"
+                    className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg p-3 text-sm text-slate-900 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none"
                   />
                 </div>
                 <div>
@@ -383,7 +387,7 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
                       updateData('hero_data', { ...data.hero_data, ctaSecondary: e.target.value })
                     }
                     placeholder="Texte du bouton..."
-                    className="w-full bg-white border border-slate-200 rounded-lg p-3 text-sm text-slate-900 placeholder:text-slate-400 focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none"
+                    className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg p-3 text-sm text-slate-900 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none"
                   />
                 </div>
               </div>
@@ -402,7 +406,7 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
                       updateData('profile_data', { ...data.profile_data, name: e.target.value })
                     }
                     placeholder="Votre nom..."
-                    className="w-full bg-white border border-slate-200 rounded-lg p-3 text-sm text-slate-900 placeholder:text-slate-400 focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none"
+                    className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg p-3 text-sm text-slate-900 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none"
                   />
                 </div>
                 <div>
@@ -414,7 +418,7 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
                       updateData('profile_data', { ...data.profile_data, role: e.target.value })
                     }
                     placeholder="Votre métier..."
-                    className="w-full bg-white border border-slate-200 rounded-lg p-3 text-sm text-slate-900 placeholder:text-slate-400 focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none"
+                    className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg p-3 text-sm text-slate-900 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none"
                   />
                 </div>
               </div>
@@ -428,7 +432,7 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
                   }
                   rows={4}
                   placeholder="Présentez-vous en quelques lignes..."
-                  className="w-full bg-white border border-slate-200 rounded-lg p-3 text-sm text-slate-900 placeholder:text-slate-400 focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none resize-none"
+                  className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg p-3 text-sm text-slate-900 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none resize-none"
                 />
               </div>
 
@@ -442,7 +446,7 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
                       updateData('profile_data', { ...data.profile_data, email: e.target.value })
                     }
                     placeholder="email@exemple.com"
-                    className="w-full bg-white border border-slate-200 rounded-lg p-3 text-sm text-slate-900 placeholder:text-slate-400 focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none"
+                    className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg p-3 text-sm text-slate-900 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none"
                   />
                 </div>
                 <div>
@@ -456,7 +460,7 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
                       updateData('profile_data', { ...data.profile_data, phone: e.target.value })
                     }
                     placeholder="+33 6 12 34 56 78"
-                    className="w-full bg-white border border-slate-200 rounded-lg p-3 text-sm text-slate-900 placeholder:text-slate-400 focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none"
+                    className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg p-3 text-sm text-slate-900 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none"
                   />
                 </div>
               </div>
@@ -473,7 +477,7 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
                       updateData('profile_data', { ...data.profile_data, avatar: e.target.value })
                     }
                     placeholder="URL de l'avatar"
-                    className="flex-1 bg-white border border-slate-200 rounded-lg p-3 text-sm text-slate-900 placeholder:text-slate-400 focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none"
+                    className="flex-1 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg p-3 text-sm text-slate-900 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none"
                   />
                   <button
                     onClick={() => openImageUploader('profile_data.avatar')}
@@ -506,7 +510,7 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
                     )
                   }
                   placeholder="React, TypeScript, Node.js, Design..."
-                  className="w-full bg-white border border-slate-200 rounded-lg p-3 text-sm text-slate-900 placeholder:text-slate-400 focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none"
+                  className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg p-3 text-sm text-slate-900 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none"
                 />
               </div>
 
@@ -537,7 +541,7 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
                           updateData('services', newServices);
                         }}
                         placeholder="Titre du service"
-                        className="font-bold bg-white w-full outline-none text-sm mb-2 border border-slate-200 rounded p-2 text-slate-900 placeholder:text-slate-400 focus:ring-2 focus:ring-blue-500"
+                        className="font-bold bg-white dark:bg-slate-800 w-full outline-none text-sm mb-2 border border-slate-200 dark:border-slate-700 rounded p-2 text-slate-900 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:ring-2 focus:ring-blue-500"
                       />
                       <textarea
                         value={service.desc}
@@ -548,7 +552,7 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
                         }}
                         rows={2}
                         placeholder="Description du service"
-                        className="text-xs bg-white w-full outline-none resize-none border border-slate-200 rounded p-2 text-slate-700 placeholder:text-slate-400 focus:ring-2 focus:ring-blue-500"
+                        className="text-xs bg-white dark:bg-slate-800 w-full outline-none resize-none border border-slate-200 dark:border-slate-700 rounded p-2 text-slate-700 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:ring-2 focus:ring-blue-500"
                       />
                       <button
                         onClick={() =>
@@ -599,7 +603,7 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
                         newProjects[i].title = e.target.value;
                         updateData('projects', newProjects);
                       }}
-                      className="font-bold bg-white w-full outline-none text-sm mb-2 border border-slate-200 rounded p-2 text-slate-900 placeholder:text-slate-400 focus:ring-2 focus:ring-blue-500"
+                      className="font-bold bg-white dark:bg-slate-800 w-full outline-none text-sm mb-2 border border-slate-200 dark:border-slate-700 rounded p-2 text-slate-900 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:ring-2 focus:ring-blue-500"
                       placeholder="Titre du projet"
                     />
                     <input
@@ -610,7 +614,7 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
                         newProjects[i].category = e.target.value;
                         updateData('projects', newProjects);
                       }}
-                      className="text-xs bg-white w-full outline-none mb-2 border border-slate-200 rounded p-2 text-slate-700 placeholder:text-slate-400 focus:ring-2 focus:ring-blue-500"
+                      className="text-xs bg-white dark:bg-slate-800 w-full outline-none mb-2 border border-slate-200 dark:border-slate-700 rounded p-2 text-slate-700 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:ring-2 focus:ring-blue-500"
                       placeholder="Catégorie"
                     />
                     <input
@@ -621,7 +625,7 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
                         newProjects[i].img = e.target.value;
                         updateData('projects', newProjects);
                       }}
-                      className="text-xs bg-white w-full outline-none border border-slate-200 rounded p-2 text-slate-700 placeholder:text-slate-400 focus:ring-2 focus:ring-blue-500"
+                      className="text-xs bg-white dark:bg-slate-800 w-full outline-none border border-slate-200 dark:border-slate-700 rounded p-2 text-slate-700 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:ring-2 focus:ring-blue-500"
                       placeholder="URL de l'image"
                     />
                     <button
@@ -647,7 +651,7 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
                 <label className="text-xs font-bold uppercase text-slate-400 mb-3 block">
                   Couleur Principale
                 </label>
-                <div className="flex gap-3 flex-wrap">
+                <div className="flex gap-3 flex-wrap mb-4">
                   {[
                     { color: '#2563eb', name: 'Bleu' },
                     { color: '#dc2626', name: 'Rouge' },
@@ -671,6 +675,29 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
                     />
                   ))}
                 </div>
+
+                <label className="text-xs font-bold uppercase text-slate-400 mb-2 block">
+                  Couleur Personnalisée
+                </label>
+                <div className="flex gap-2 items-center">
+                  <div
+                    className="w-10 h-10 rounded-lg border-2 border-slate-300 dark:border-slate-600 flex-shrink-0"
+                    style={{ backgroundColor: data.style_config.primary }}
+                  ></div>
+                  <input
+                    type="text"
+                    value={data.style_config.primary}
+                    onChange={(e) => {
+                      const value = e.target.value;
+                      if (/^#[0-9A-Fa-f]{0,6}$/.test(value)) {
+                        updateData('style_config', { ...data.style_config, primary: value });
+                      }
+                    }}
+                    maxLength={7}
+                    placeholder="#2563eb"
+                    className="flex-1 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg p-3 text-sm text-slate-900 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none font-mono"
+                  />
+                </div>
               </div>
 
               <div>
@@ -682,7 +709,7 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
                   onChange={(e) =>
                     updateData('style_config', { ...data.style_config, fontHead: e.target.value })
                   }
-                  className="w-full bg-white border border-slate-200 rounded-lg p-3 text-sm text-slate-900 focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none"
+                  className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg p-3 text-sm text-slate-900 dark:text-slate-200 focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none"
                 >
                   <option value="Playfair Display">Serif (Playfair)</option>
                   <option value="Manrope">Sans-Serif (Manrope)</option>
@@ -736,7 +763,7 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
                             newPosts[i].title = e.target.value;
                             updateData('blog_posts', newPosts);
                           }}
-                          className="w-full bg-white border border-slate-200 rounded p-2 text-sm outline-none focus:ring-2 focus:ring-blue-600"
+                          className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded p-2 text-sm outline-none focus:ring-2 focus:ring-blue-600 text-slate-900 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500"
                           placeholder="Titre de l'article"
                         />
                       </div>
@@ -750,7 +777,7 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
                             newPosts[i].date = e.target.value;
                             updateData('blog_posts', newPosts);
                           }}
-                          className="w-full bg-white border border-slate-200 rounded p-2 text-sm outline-none focus:ring-2 focus:ring-blue-600"
+                          className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded p-2 text-sm outline-none focus:ring-2 focus:ring-blue-600 text-slate-900 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500"
                           placeholder="15 Nov 2024"
                         />
                       </div>
@@ -764,7 +791,7 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
                             updateData('blog_posts', newPosts);
                           }}
                           rows={3}
-                          className="w-full bg-white border border-slate-200 rounded p-2 text-sm outline-none focus:ring-2 focus:ring-blue-600 resize-none"
+                          className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded p-2 text-sm outline-none focus:ring-2 focus:ring-blue-600 resize-none text-slate-900 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500"
                           placeholder="Résumé de l'article..."
                         />
                       </div>
@@ -826,7 +853,7 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
                               newExp[i].role = e.target.value;
                               updateData('experience', newExp);
                             }}
-                            className="w-full bg-white border border-slate-200 rounded p-2 text-sm font-bold outline-none"
+                            className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded p-2 text-sm font-bold outline-none text-slate-900 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500"
                             placeholder="Poste"
                           />
                           <input
@@ -837,7 +864,7 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
                               newExp[i].company = e.target.value;
                               updateData('experience', newExp);
                             }}
-                            className="w-full bg-white border border-slate-200 rounded p-2 text-sm outline-none"
+                            className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded p-2 text-sm outline-none text-slate-900 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500"
                             placeholder="Entreprise"
                           />
                           <input
@@ -848,7 +875,7 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
                               newExp[i].date = e.target.value;
                               updateData('experience', newExp);
                             }}
-                            className="w-full bg-white border border-slate-200 rounded p-2 text-xs outline-none"
+                            className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded p-2 text-xs outline-none text-slate-900 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500"
                             placeholder="2024 - Présent"
                           />
                           <textarea
@@ -859,7 +886,7 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
                               updateData('experience', newExp);
                             }}
                             rows={2}
-                            className="w-full bg-white border border-slate-200 rounded p-2 text-xs outline-none resize-none"
+                            className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded p-2 text-xs outline-none resize-none text-slate-900 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500"
                             placeholder="Description"
                           />
                         </div>
@@ -913,7 +940,7 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
                               newTest[i].name = e.target.value;
                               updateData('testimonials', newTest);
                             }}
-                            className="w-full bg-white border border-slate-200 rounded p-2 text-sm font-bold outline-none"
+                            className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded p-2 text-sm font-bold outline-none text-slate-900 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500"
                             placeholder="Nom"
                           />
                           <input
@@ -924,7 +951,7 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
                               newTest[i].role = e.target.value;
                               updateData('testimonials', newTest);
                             }}
-                            className="w-full bg-white border border-slate-200 rounded p-2 text-xs outline-none"
+                            className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded p-2 text-xs outline-none text-slate-900 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500"
                             placeholder="Poste, Entreprise"
                           />
                           <textarea
@@ -935,7 +962,7 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
                               updateData('testimonials', newTest);
                             }}
                             rows={3}
-                            className="w-full bg-white border border-slate-200 rounded p-2 text-xs outline-none resize-none"
+                            className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded p-2 text-xs outline-none resize-none text-slate-900 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500"
                             placeholder="Témoignage..."
                           />
                           <input
@@ -946,7 +973,7 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
                               newTest[i].avatar = e.target.value;
                               updateData('testimonials', newTest);
                             }}
-                            className="w-full bg-white border border-slate-200 rounded p-2 text-xs outline-none"
+                            className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded p-2 text-xs outline-none text-slate-900 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500"
                             placeholder="URL de l'avatar"
                           />
                         </div>
