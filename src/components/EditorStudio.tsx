@@ -48,40 +48,47 @@ export function EditorStudio({ portfolio, onBack, onUpdate }: EditorStudioProps)
   const [currentImageField, setCurrentImageField] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  // Fonction de sauvegarde
   const savePortfolio = useCallback(async () => {
     try {
       setSaving(true);
       setError(null);
 
+      if (!data.id) {
+        throw new Error('ID du portfolio manquant');
+      }
+
       const { data: updated, error } = await supabase
         .from('portfolios')
         .update({
-          title: data.title,
+          title: data.title?.trim() || 'Sans titre',
           hero_data: data.hero_data,
           profile_data: data.profile_data,
-          services: data.services,
-          skills: data.skills,
-          projects: data.projects,
-          experience: data.experience,
-          testimonials: data.testimonials,
-          blog_posts: data.blog_posts,
+          services: data.services || [],
+          skills: data.skills || [],
+          projects: data.projects || [],
+          experience: data.experience || [],
+          testimonials: data.testimonials || [],
+          blog_posts: data.blog_posts || [],
           style_config: data.style_config,
           is_published: data.is_published,
           updated_at: new Date().toISOString(),
         })
         .eq('id', data.id)
         .select()
-        .single();
+        .maybeSingle();
 
-      if (error) throw error;
+      if (error) {
+        throw new Error(`Erreur de sauvegarde: ${error.message}`);
+      }
+
       if (updated) {
         onUpdate(updated);
         setLastSaved(new Date());
       }
-    } catch (err) {
-      console.error('Error saving:', err);
-      setError(err instanceof Error ? err.message : 'Erreur de sauvegarde');
+    } catch (err: unknown) {
+      const errorMessage = err instanceof Error ? err.message : 'Erreur de sauvegarde inconnue';
+      console.error('Erreur de sauvegarde:', errorMessage);
+      setError(errorMessage);
     } finally {
       setSaving(false);
     }
@@ -93,8 +100,11 @@ export function EditorStudio({ portfolio, onBack, onUpdate }: EditorStudioProps)
     debouncedSave();
   }, [data, debouncedSave]);
 
-  const updateData = useCallback((key: keyof Portfolio, value: any) => {
-    setData((prevData) => ({ ...prevData, [key]: value }));
+  const updateData = useCallback((key: keyof Portfolio, value: unknown) => {
+    setData((prevData) => {
+      const newData = { ...prevData, [key]: value };
+      return newData as Portfolio;
+    });
   }, []);
 
   const openImageUploader = (field: string) => {

@@ -46,10 +46,14 @@ export function Dashboard() {
         .select('*')
         .order('updated_at', { ascending: false });
 
-      if (error) throw error;
+      if (error) {
+        throw new Error(`Erreur de chargement: ${error.message}`);
+      }
+
       setPortfolios(data || []);
-    } catch (error) {
-      console.error('Error loading portfolios:', error);
+    } catch (error: unknown) {
+      const errorMessage = error instanceof Error ? error.message : 'Erreur inconnue';
+      console.error('Erreur lors du chargement des portfolios:', errorMessage);
       showToast('error', 'Erreur lors du chargement des portfolios');
     } finally {
       setLoading(false);
@@ -143,8 +147,9 @@ export function Dashboard() {
         setShowTemplateSelector(false);
         showToast('success', 'Portfolio créé avec succès !');
       }
-    } catch (error: any) {
-      console.error('Error creating portfolio:', error);
+    } catch (error: unknown) {
+      const errorMessage = error instanceof Error ? error.message : 'Erreur inconnue';
+      console.error('Erreur lors de la création du portfolio:', errorMessage);
       showToast('error', 'Erreur lors de la création du portfolio');
     }
   };
@@ -157,13 +162,18 @@ export function Dashboard() {
     if (!confirm('Êtes-vous sûr de vouloir supprimer ce portfolio ?')) return;
 
     try {
+      if (!id) {
+        throw new Error('ID du portfolio manquant');
+      }
+
       const { error } = await supabase.from('portfolios').delete().eq('id', id);
 
       if (error) throw error;
       setPortfolios(portfolios.filter((p) => p.id !== id));
       showToast('success', 'Portfolio supprimé avec succès');
-    } catch (error: any) {
-      console.error('Error deleting portfolio:', error);
+    } catch (error: unknown) {
+      const errorMessage = error instanceof Error ? error.message : 'Erreur inconnue';
+      console.error('Erreur lors de la suppression:', errorMessage);
       showToast('error', 'Erreur lors de la suppression');
     }
   };

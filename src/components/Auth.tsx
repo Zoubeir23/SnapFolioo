@@ -66,35 +66,43 @@ export function Auth() {
     setLoading(true);
 
     try {
+      if (!email.trim()) {
+        throw new Error('L\'email est requis');
+      }
+      if (!password.trim()) {
+        throw new Error('Le mot de passe est requis');
+      }
+
       if (isSignUp) {
-        // Validations côté client
         if (password !== confirmPassword) {
           throw new Error('Les mots de passe ne correspondent pas');
         }
         if (password.length < 6) {
           throw new Error('Le mot de passe doit contenir au moins 6 caractères');
         }
-        
-        const { needsConfirmation } = await signUp(email, password);
-        
+        if (password.length > 128) {
+          throw new Error('Le mot de passe ne peut pas dépasser 128 caractères');
+        }
+
+        const { needsConfirmation } = await signUp(email.trim(), password);
+
         if (needsConfirmation) {
           setMessage({
             type: 'success',
             text: '✉️ Un email de confirmation vous a été envoyé. Vérifiez votre boîte de réception.',
           });
-          // Réinitialiser le formulaire
           setEmail('');
           setPassword('');
           setConfirmPassword('');
         }
       } else {
-        await signIn(email, password);
-        // Connexion réussie - le contexte gère la redirection
+        await signIn(email.trim(), password);
       }
-    } catch (err: any) {
-      setMessage({ 
-        type: 'error', 
-        text: translateError(err.message) 
+    } catch (err: unknown) {
+      const errorMessage = err instanceof Error ? err.message : 'Une erreur est survenue';
+      setMessage({
+        type: 'error',
+        text: translateError(errorMessage)
       });
     } finally {
       setLoading(false);
@@ -108,11 +116,13 @@ export function Auth() {
 
     try {
       await signInWithGoogle();
-      // La redirection est gérée par Supabase
-    } catch (err: any) {
-      setMessage({ 
-        type: 'error', 
-        text: err.message || 'Erreur lors de la connexion avec Google' 
+    } catch (err: unknown) {
+      const errorMessage = err instanceof Error
+        ? err.message
+        : 'Erreur lors de la connexion avec Google';
+      setMessage({
+        type: 'error',
+        text: translateError(errorMessage)
       });
       setLoading(false);
     }
