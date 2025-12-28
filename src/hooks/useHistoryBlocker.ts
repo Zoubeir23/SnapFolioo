@@ -9,7 +9,7 @@ export function useHistoryBlocker(block: boolean = true) {
     if (!block) return;
 
     // Empêcher le retour en arrière
-    const handlePopState = (event: PopStateEvent) => {
+    const handlePopState = () => {
       // Empêcher le retour en arrière et remplacer l'état actuel
       window.history.pushState(null, '', window.location.href);
     };

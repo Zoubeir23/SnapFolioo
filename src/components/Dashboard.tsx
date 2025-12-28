@@ -1,10 +1,7 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, lazy, Suspense } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { supabase, Portfolio } from '../lib/supabase';
 import { Plus, LogOut, Edit, Trash2, ExternalLink, BarChart3, Search, Filter, ArrowUpDown, Moon, Sun, Download, Share2 } from 'lucide-react';
-import { EditorStudio as Editor } from './EditorStudio';
-import { TemplateSelector } from './TemplateSelector';
-import { Analytics } from './Analytics';
 import { PortfolioTemplate } from '../data/templates';
 import { Logo } from './Logo';
 import { Loading } from './Loading';
@@ -13,6 +10,11 @@ import { useDebounce } from '../hooks/useDebounce';
 import { useDarkMode } from '../hooks/useDarkMode';
 import { exportPortfolioAsJSON, sharePortfolio } from '../utils/export';
 import { useHistoryBlocker } from '../hooks/useHistoryBlocker';
+
+// Lazy loading des composants lourds
+const Editor = lazy(() => import('./EditorStudio').then(module => ({ default: module.EditorStudio })));
+const TemplateSelector = lazy(() => import('./TemplateSelector').then(module => ({ default: module.TemplateSelector })));
+const Analytics = lazy(() => import('./Analytics').then(module => ({ default: module.Analytics })));
 
 type SortOption = 'newest' | 'oldest' | 'title-asc' | 'title-desc';
 type FilterOption = 'all' | 'published' | 'draft';
@@ -232,59 +234,65 @@ export function Dashboard() {
 
   if (showEditor && selectedPortfolio) {
     return (
-      <Editor
-        portfolio={selectedPortfolio}
-        onBack={() => {
-          setShowEditor(false);
-          setSelectedPortfolio(null);
-          loadPortfolios();
-        }}
-        onUpdate={handlePortfolioUpdate}
-      />
+      <Suspense fallback={<Loading fullScreen text="Chargement de l'éditeur..." />}>
+        <Editor
+          portfolio={selectedPortfolio}
+          onBack={() => {
+            setShowEditor(false);
+            setSelectedPortfolio(null);
+            loadPortfolios();
+          }}
+          onUpdate={handlePortfolioUpdate}
+        />
+      </Suspense>
     );
   }
 
   return (
     <>
       {showTemplateSelector && (
-        <TemplateSelector
-          onSelect={createPortfolioFromTemplate}
-          onClose={() => setShowTemplateSelector(false)}
-        />
+        <Suspense fallback={<Loading fullScreen text="Chargement des templates..." />}>
+          <TemplateSelector
+            onSelect={createPortfolioFromTemplate}
+            onClose={() => setShowTemplateSelector(false)}
+          />
+        </Suspense>
       )}
       <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800">
-      <nav className="bg-white/80 dark:bg-slate-800/80 backdrop-blur-md border-b border-slate-200/50 dark:border-slate-700/50 px-4 sm:px-6 py-4 sticky top-0 z-40 shadow-sm">
+      <nav className="bg-white/90 dark:bg-slate-800/90 backdrop-blur-md border-b border-slate-200/60 dark:border-slate-700/60 px-4 sm:px-6 py-3 sm:py-4 sticky top-0 z-40 shadow-sm transition-all duration-200">
         <div className="max-w-7xl mx-auto flex justify-between items-center">
           <Logo size="md" showText={true} />
           <div className="flex items-center gap-2 sm:gap-3">
             <button
               onClick={toggleDarkMode}
-              className="p-2 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-xl transition-all duration-200"
+              className="p-2.5 sm:p-2 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-xl transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:focus:ring-offset-slate-800"
               aria-label="Basculer le mode sombre"
             >
               {isDark ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
             </button>
-            <p className="hidden sm:block text-xs text-slate-500 dark:text-slate-400">{user?.email}</p>
+            <p className="hidden sm:block text-sm text-slate-500 dark:text-slate-400">{user?.email}</p>
             <button
               onClick={() => signOut()}
-              className="flex items-center gap-2 px-3 sm:px-4 py-2 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-700 rounded-xl transition-all duration-200"
+              className="flex items-center gap-2 px-3 sm:px-4 py-2.5 sm:py-2 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-700 rounded-xl transition-all duration-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:focus:ring-offset-slate-800"
+              aria-label="Se déconnecter"
             >
-              <LogOut className="w-4 h-4" />
+              <LogOut className="w-4 h-4 sm:w-4 sm:h-4" />
               <span className="hidden sm:inline">Déconnexion</span>
             </button>
           </div>
         </div>
       </nav>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-12">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
           <div>
             <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-900 dark:text-white mb-2">Mes Portfolios</h2>
-            <p className="text-slate-600 dark:text-slate-400 text-sm sm:text-base">Créez et gérez vos portfolios professionnels</p>
+            <p className="text-slate-600 dark:text-slate-400 text-base sm:text-base">Créez et gérez vos portfolios professionnels</p>
           </div>
           <button
             onClick={createPortfolio}
-            className="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-3 bg-gradient-to-r from-blue-600 to-purple-600 text-white font-semibold rounded-xl hover:from-blue-700 hover:to-purple-700 transition-all duration-200 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5"
+            className="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-3.5 sm:py-3 bg-gradient-to-r from-blue-600 to-purple-600 text-white font-semibold rounded-xl hover:from-blue-700 hover:to-purple-700 transition-all duration-200 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 text-base focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:focus:ring-offset-slate-800"
+            aria-label="Créer un nouveau portfolio"
           >
             <Plus className="w-5 h-5" />
             <span>Nouveau Portfolio</span>
@@ -303,19 +311,19 @@ export function Dashboard() {
                   placeholder="Rechercher un portfolio..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2.5 border-2 border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-blue-600 focus:border-blue-600 outline-none bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400"
+                  className="w-full pl-10 pr-4 py-3 sm:py-2.5 border-2 border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-blue-600 focus:border-blue-600 outline-none bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 text-base transition-all duration-200"
                   aria-label="Rechercher un portfolio"
                 />
               </div>
 
               {/* Filtres */}
               <div className="flex gap-2">
-                <div className="relative">
+                <div className="relative flex-1 sm:flex-none">
                   <Filter className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
                   <select
                     value={filterBy}
                     onChange={(e) => setFilterBy(e.target.value as FilterOption)}
-                    className="pl-10 pr-8 py-2.5 border-2 border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-blue-600 focus:border-blue-600 outline-none bg-white dark:bg-slate-800 text-slate-900 dark:text-white appearance-none cursor-pointer"
+                    className="w-full pl-10 pr-8 py-3 sm:py-2.5 border-2 border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-blue-600 focus:border-blue-600 outline-none bg-white dark:bg-slate-800 text-slate-900 dark:text-white appearance-none cursor-pointer text-base transition-all duration-200"
                   >
                     <option value="all">Tous</option>
                     <option value="published">Publiés</option>
@@ -323,12 +331,12 @@ export function Dashboard() {
                   </select>
                 </div>
 
-                <div className="relative">
+                <div className="relative flex-1 sm:flex-none">
                   <ArrowUpDown className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
                   <select
                     value={sortBy}
                     onChange={(e) => setSortBy(e.target.value as SortOption)}
-                    className="pl-10 pr-8 py-2.5 border-2 border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-blue-600 focus:border-blue-600 outline-none bg-white dark:bg-slate-800 text-slate-900 dark:text-white appearance-none cursor-pointer"
+                    className="w-full pl-10 pr-8 py-3 sm:py-2.5 border-2 border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-blue-600 focus:border-blue-600 outline-none bg-white dark:bg-slate-800 text-slate-900 dark:text-white appearance-none cursor-pointer text-base transition-all duration-200"
                   >
                     <option value="newest">Plus récents</option>
                     <option value="oldest">Plus anciens</option>
@@ -341,7 +349,7 @@ export function Dashboard() {
 
             {/* Résultats de recherche */}
             {debouncedSearch && (
-              <p className="text-sm text-slate-600 dark:text-slate-400">
+              <p className="text-base text-slate-600 dark:text-slate-400">
                 {filteredAndSortedPortfolios.length} portfolio{filteredAndSortedPortfolios.length > 1 ? 's' : ''} trouvé{filteredAndSortedPortfolios.length > 1 ? 's' : ''}
               </p>
             )}
@@ -378,7 +386,7 @@ export function Dashboard() {
             {filteredAndSortedPortfolios.map((portfolio) => (
               <div
                 key={portfolio.id}
-                className="bg-white dark:bg-slate-800 rounded-2xl border-2 border-slate-200 dark:border-slate-700 overflow-hidden hover:shadow-xl hover:border-blue-300 dark:hover:border-blue-600 transition-all duration-300 group"
+                className="bg-white dark:bg-slate-800 rounded-2xl border-2 border-slate-200 dark:border-slate-700 overflow-hidden hover:shadow-xl hover:border-blue-300 dark:hover:border-blue-600 transition-all duration-300 group focus-within:ring-2 focus-within:ring-blue-500 focus-within:ring-offset-2"
               >
                 <div className="h-48 bg-gradient-to-br from-blue-500 via-purple-500 to-pink-500 relative overflow-hidden">
                   {portfolio.hero_data.bgImage && (
@@ -412,7 +420,7 @@ export function Dashboard() {
                   <div className="flex flex-wrap gap-2">
                     <button
                       onClick={() => editPortfolio(portfolio)}
-                      className="flex-1 min-w-[100px] flex items-center justify-center gap-2 px-3 sm:px-4 py-2 bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 font-semibold rounded-xl hover:bg-blue-100 dark:hover:bg-blue-900/50 transition-all duration-200 text-sm"
+                      className="flex-1 min-w-[100px] flex items-center justify-center gap-2 px-3 sm:px-4 py-2 bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 font-semibold rounded-xl hover:bg-blue-100 dark:hover:bg-blue-900/50 transition-all duration-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-1"
                       aria-label="Éditer le portfolio"
                     >
                       <Edit className="w-4 h-4" />
@@ -420,7 +428,7 @@ export function Dashboard() {
                     </button>
                     <button
                       onClick={() => setShowAnalytics(portfolio.id)}
-                      className="px-3 sm:px-4 py-2 bg-purple-50 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400 rounded-xl hover:bg-purple-100 dark:hover:bg-purple-900/50 transition-all duration-200"
+                      className="px-3 sm:px-4 py-2 bg-purple-50 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400 rounded-xl hover:bg-purple-100 dark:hover:bg-purple-900/50 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-1"
                       title="Analytics"
                       aria-label="Voir les statistiques"
                     >
@@ -428,7 +436,7 @@ export function Dashboard() {
                     </button>
                     {portfolio.is_published && (
                       <button 
-                        className="px-3 sm:px-4 py-2 bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 rounded-xl hover:bg-slate-200 dark:hover:bg-slate-600 transition-all duration-200"
+                        className="px-3 sm:px-4 py-2 bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 rounded-xl hover:bg-slate-200 dark:hover:bg-slate-600 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-slate-500 focus:ring-offset-1"
                         title="Voir le portfolio"
                         aria-label="Voir le portfolio publié"
                       >
@@ -437,7 +445,7 @@ export function Dashboard() {
                     )}
                     <button
                       onClick={() => exportPortfolioAsJSON(portfolio)}
-                      className="px-3 sm:px-4 py-2 bg-green-50 dark:bg-green-900/30 text-green-600 dark:text-green-400 rounded-xl hover:bg-green-100 dark:hover:bg-green-900/50 transition-all duration-200"
+                      className="px-3 sm:px-4 py-2 bg-green-50 dark:bg-green-900/30 text-green-600 dark:text-green-400 rounded-xl hover:bg-green-100 dark:hover:bg-green-900/50 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-1"
                       title="Exporter en JSON"
                       aria-label="Exporter le portfolio"
                     >
@@ -452,7 +460,7 @@ export function Dashboard() {
                           showToast('error', 'Erreur lors du partage');
                         }
                       }}
-                      className="px-3 sm:px-4 py-2 bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 rounded-xl hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition-all duration-200"
+                      className="px-3 sm:px-4 py-2 bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 rounded-xl hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-1"
                       title="Partager"
                       aria-label="Partager le portfolio"
                     >
@@ -460,7 +468,7 @@ export function Dashboard() {
                     </button>
                     <button
                       onClick={() => deletePortfolio(portfolio.id)}
-                      className="px-3 sm:px-4 py-2 bg-red-50 dark:bg-red-900/30 text-red-600 dark:text-red-400 rounded-xl hover:bg-red-100 dark:hover:bg-red-900/50 transition-all duration-200"
+                      className="px-3 sm:px-4 py-2 bg-red-50 dark:bg-red-900/30 text-red-600 dark:text-red-400 rounded-xl hover:bg-red-100 dark:hover:bg-red-900/50 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-1"
                       title="Supprimer"
                       aria-label="Supprimer le portfolio"
                     >
@@ -481,7 +489,9 @@ export function Dashboard() {
             >
               ← Retour aux portfolios
             </button>
-            <Analytics portfolioId={showAnalytics} />
+            <Suspense fallback={<Loading text="Chargement des statistiques..." />}>
+              <Analytics portfolioId={showAnalytics} />
+            </Suspense>
           </div>
         )}
       </div>

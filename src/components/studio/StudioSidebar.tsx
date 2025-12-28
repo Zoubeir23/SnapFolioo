@@ -30,7 +30,7 @@ export function StudioSidebar({ activeSection, onSectionChange }: StudioSidebarP
     <nav className="w-16 flex flex-col items-center py-6 border-r border-white/10 bg-slate-900 z-20">
       {/* Logo avec gradient */}
       <div className="mb-8 p-2 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-lg shadow-lg shadow-indigo-500/30">
-        <Logo size={24} className="text-white" />
+        <Logo size="sm" className="text-white" />
       </div>
 
       {/* Navigation principale */}

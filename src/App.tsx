@@ -1,13 +1,15 @@
-import { useEffect } from 'react';
+import { useEffect, lazy, Suspense } from 'react';
 import { useAuth } from './contexts/AuthContext';
 import { Auth } from './components/Auth';
-import { Dashboard } from './components/Dashboard';
 import { SetupRequired } from './components/SetupRequired';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Loading } from './components/Loading';
 import { ToastProvider, ToastContainer } from './contexts/ToastContext';
 import { useHistoryBlocker, replaceUrlWithoutHistory } from './hooks/useHistoryBlocker';
 import { isSupabaseConfigured } from './lib/supabase';
+
+// Lazy loading des composants lourds pour réduire le bundle initial
+const Dashboard = lazy(() => import('./components/Dashboard').then(module => ({ default: module.Dashboard })));
 
 // Import des utilitaires de debug (disponibles dans la console)
 import './utils/checkAuthUsers';
@@ -58,7 +60,11 @@ function AuthenticatedApp() {
     return <Auth />;
   }
 
-  return <Dashboard />;
+  return (
+    <Suspense fallback={<Loading fullScreen text="Chargement du tableau de bord..." />}>
+      <Dashboard />
+    </Suspense>
+  );
 }
 
 export default App;

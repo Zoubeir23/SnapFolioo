@@ -11,7 +11,6 @@ import {
   Newspaper,
   Palette,
   Rocket,
-  Smartphone,
   Eye,
   Download,
   Search,
@@ -36,11 +35,9 @@ interface EditorProps {
 }
 
 type Section = 'hero' | 'profile' | 'services' | 'projects' | 'experience' | 'testimonials' | 'blog' | 'style' | 'seo' | 'history';
-type Viewport = 'mobile' | 'tablet' | 'desktop';
 
 export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
   const [activeSection, setActiveSection] = useState<Section>('hero');
-  const [viewport, setViewport] = useState<Viewport>('mobile');
   const [data, setData] = useState(portfolio);
   const [saving, setSaving] = useState(false);
   const [lastSaved, setLastSaved] = useState<Date | null>(null);
@@ -89,13 +86,26 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
     }
   }, [data, onUpdate]);
 
-  // Debounce de la sauvegarde automatique (2 secondes)
-  const debouncedSave = useDebouncedCallback(savePortfolio, 2000);
+  // Debounce de la sauvegarde automatique (5 secondes pour réduire les requêtes)
+  const debouncedSave = useDebouncedCallback(savePortfolio, 5000);
 
   // Déclencher la sauvegarde automatique quand data change
   useEffect(() => {
     debouncedSave();
   }, [data, debouncedSave]);
+
+  // Raccourci clavier Ctrl+S pour sauvegarde manuelle
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+        e.preventDefault();
+        savePortfolio();
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [savePortfolio]);
 
   // Fonction updateData optimisée avec useCallback
   const updateData = useCallback((key: keyof Portfolio, value: any) => {
@@ -133,13 +143,6 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
     { id: 'style', icon: Palette, label: 'Apparence' },
     { id: 'seo', icon: Search, label: 'SEO' },
   ] as const, []);
-
-  // Affichage pleine largeur pour mieux voir le portfolio
-  const viewportClasses = useMemo(() => ({
-    mobile: 'w-full h-full',
-    tablet: 'w-full h-full',
-    desktop: 'w-full h-full',
-  }), []);
 
   return (
     <>

@@ -28,8 +28,8 @@ export function StudioEditorExample({ portfolio, onUpdate, onBack }: StudioEdito
   const [viewport, setViewport] = useState<Viewport>('desktop');
   const [portfolioDarkMode, setPortfolioDarkMode] = useState(false);
   const [data, setData] = useState(portfolio);
-  const [lastSaved, setLastSaved] = useState<Date | null>(new Date());
-  const [saving, setSaving] = useState(false);
+  const [lastSaved] = useState<Date | null>(new Date());
+  const [saving] = useState(false);
 
   // Fonction pour mettre à jour les données du hero
   const updateHeroData = (field: string, value: string) => {

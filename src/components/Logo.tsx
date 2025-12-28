@@ -1,4 +1,4 @@
-import { Camera } from 'lucide-react';
+import { memo } from 'react';
 
 interface LogoProps {
   size?: 'sm' | 'md' | 'lg';
@@ -6,7 +6,7 @@ interface LogoProps {
   className?: string;
 }
 
-export function Logo({ size = 'md', showText = true, className = '' }: LogoProps) {
+function LogoComponent({ size = 'md', showText = true, className = '' }: LogoProps) {
   const sizeClasses = {
     sm: 'w-8 h-8',
     md: 'w-12 h-12',
@@ -47,4 +47,7 @@ export function Logo({ size = 'md', showText = true, className = '' }: LogoProps
     </div>
   );
 }
+
+// Mémorisation pour éviter les re-renders inutiles
+export const Logo = memo(LogoComponent);
 

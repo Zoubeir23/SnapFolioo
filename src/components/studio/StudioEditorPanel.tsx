@@ -25,7 +25,7 @@ export function StudioEditorPanel({ title, lastSaved, onBack, children }: Studio
         <div>
           <h2 className="font-semibold text-sm tracking-wide text-white">{title}</h2>
           {lastSaved && (
-            <p className="text-xs text-indigo-500 mt-0.5">
+            <p className="text-xs text-slate-300 mt-0.5">
               Sauvegardé • {formatTime(lastSaved)}
             </p>
           )}

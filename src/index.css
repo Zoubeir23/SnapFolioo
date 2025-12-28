@@ -4,6 +4,35 @@
 @tailwind components;
 @tailwind utilities;
 
+/* =============================================================================
+   ACCESSIBILITÉ - Respect des préférences utilisateur
+   ============================================================================= */
+
+/* Réduire les animations pour les utilisateurs qui le préfèrent */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Amélioration du mode high contrast */
+@media (prefers-contrast: high) {
+  :root {
+    --tw-ring-color: currentColor;
+  }
+  
+  .btn-primary,
+  .btn-secondary,
+  .card {
+    border-width: 2px !important;
+  }
+}
+
 @layer base {
   * {
     @apply antialiased;
@@ -65,12 +94,237 @@
 
   /* Focus visible pour l'accessibilité */
   :focus-visible {
-    @apply outline-2 outline-offset-2 outline-blue-600 dark:outline-blue-400;
+    @apply outline-2 outline-offset-2 outline-blue-600 dark:outline-blue-400 ring-2 ring-blue-500 ring-offset-2;
+  }
+
+  /* Amélioration des transitions globales */
+  * {
+    transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
   }
 
   /* Amélioration de la sélection de texte */
   ::selection {
     @apply bg-blue-200 dark:bg-blue-800 text-blue-900 dark:text-blue-100;
+  }
+}
+
+/* =============================================================================
+   DESIGN SYSTEM - Composants UI Standardisés
+   ============================================================================= */
+
+@layer components {
+  /* ---------------------------------------------------------------------------
+     BOUTONS - Styles unifiés
+     --------------------------------------------------------------------------- */
+  
+  /* Bouton primaire - Gradient brand */
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 px-6 py-3 
+           bg-gradient-to-r from-brand-500 to-purple-600 
+           text-white font-semibold rounded-xl 
+           shadow-lg hover:shadow-xl 
+           transform hover:-translate-y-0.5 
+           transition-all duration-200 
+           focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 
+           disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none;
+  }
+
+  /* Bouton secondaire - Outline */
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 px-6 py-3 
+           bg-transparent border-2 border-slate-200 dark:border-slate-700 
+           text-slate-700 dark:text-slate-300 font-semibold rounded-xl 
+           hover:bg-slate-50 dark:hover:bg-slate-800 hover:border-slate-300 dark:hover:border-slate-600 
+           transition-all duration-200 
+           focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2;
+  }
+
+  /* Bouton ghost - Minimal */
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2 
+           text-slate-600 dark:text-slate-400 font-medium rounded-xl 
+           hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white 
+           transition-all duration-200 
+           focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2;
+  }
+
+  /* Bouton icon - Carré */
+  .btn-icon {
+    @apply inline-flex items-center justify-center p-2.5 
+           text-slate-600 dark:text-slate-400 rounded-xl 
+           hover:bg-slate-100 dark:hover:bg-slate-700 hover:text-slate-900 dark:hover:text-white 
+           transition-all duration-200 
+           focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2;
+  }
+
+  /* Variantes de taille */
+  .btn-sm {
+    @apply px-4 py-2 text-sm;
+  }
+
+  .btn-lg {
+    @apply px-8 py-4 text-lg;
+  }
+
+  /* ---------------------------------------------------------------------------
+     CARTES - Conteneurs standardisés
+     --------------------------------------------------------------------------- */
+  
+  /* Carte de base */
+  .card {
+    @apply bg-white dark:bg-dark-surface 
+           rounded-2xl border-2 border-slate-200 dark:border-dark-border 
+           shadow-sm hover:shadow-lg 
+           transition-all duration-300;
+  }
+
+  /* Carte interactive */
+  .card-interactive {
+    @apply card cursor-pointer 
+           hover:border-brand-500/50 dark:hover:border-brand-500/50 
+           focus-within:ring-2 focus-within:ring-brand-500 focus-within:ring-offset-2;
+  }
+
+  /* Carte avec padding standard */
+  .card-body {
+    @apply p-5 sm:p-6;
+  }
+
+  /* ---------------------------------------------------------------------------
+     INPUTS - Champs de formulaire
+     --------------------------------------------------------------------------- */
+  
+  /* Input de base */
+  .input {
+    @apply w-full px-4 py-3 
+           bg-white dark:bg-slate-800 
+           border-2 border-slate-200 dark:border-slate-700 
+           rounded-xl text-slate-900 dark:text-white 
+           placeholder-slate-400 dark:placeholder-slate-500 
+           outline-none 
+           focus:ring-2 focus:ring-brand-500 focus:border-brand-500 
+           transition-all duration-200;
+  }
+
+  /* Textarea */
+  .textarea {
+    @apply input resize-none;
+  }
+
+  /* Select */
+  .select {
+    @apply input appearance-none cursor-pointer pr-10;
+  }
+
+  /* Label */
+  .label {
+    @apply block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2;
+  }
+
+  /* ---------------------------------------------------------------------------
+     BADGES - Étiquettes et statuts
+     --------------------------------------------------------------------------- */
+  
+  .badge {
+    @apply inline-flex items-center px-2.5 py-1 
+           rounded-lg text-xs font-semibold;
+  }
+
+  .badge-primary {
+    @apply badge bg-brand-500/15 text-brand-500;
+  }
+
+  .badge-success {
+    @apply badge bg-green-500/15 text-green-600 dark:text-green-400;
+  }
+
+  .badge-warning {
+    @apply badge bg-yellow-500/15 text-yellow-600 dark:text-yellow-400;
+  }
+
+  .badge-error {
+    @apply badge bg-red-500/15 text-red-600 dark:text-red-400;
+  }
+
+  /* ---------------------------------------------------------------------------
+     ALERTES - Messages et notifications
+     --------------------------------------------------------------------------- */
+  
+  .alert {
+    @apply flex items-start gap-3 px-4 py-3 
+           rounded-xl border-2 text-sm animate-fade-in;
+  }
+
+  .alert-success {
+    @apply alert bg-green-50 dark:bg-green-900/20 
+           border-green-200 dark:border-green-800 
+           text-green-700 dark:text-green-300;
+  }
+
+  .alert-error {
+    @apply alert bg-red-50 dark:bg-red-900/20 
+           border-red-200 dark:border-red-800 
+           text-red-700 dark:text-red-300;
+  }
+
+  .alert-info {
+    @apply alert bg-blue-50 dark:bg-blue-900/20 
+           border-blue-200 dark:border-blue-800 
+           text-blue-700 dark:text-blue-300;
+  }
+
+  /* ---------------------------------------------------------------------------
+     NAVIGATION - Composants de navigation
+     --------------------------------------------------------------------------- */
+  
+  .nav-link {
+    @apply px-4 py-2 text-sm font-medium 
+           text-slate-600 dark:text-slate-400 
+           hover:text-slate-900 dark:hover:text-white 
+           hover:bg-slate-100 dark:hover:bg-slate-800 
+           rounded-xl transition-all duration-200;
+  }
+
+  .nav-link-active {
+    @apply nav-link bg-brand-500/10 text-brand-600 dark:text-brand-400;
+  }
+
+  /* ---------------------------------------------------------------------------
+     OVERLAYS - Modals et popups
+     --------------------------------------------------------------------------- */
+  
+  .overlay {
+    @apply fixed inset-0 bg-black/50 backdrop-blur-sm z-50 
+           flex items-center justify-center p-4;
+  }
+
+  .modal {
+    @apply bg-white dark:bg-dark-surface 
+           rounded-2xl shadow-2xl 
+           border border-slate-200 dark:border-dark-border 
+           max-w-lg w-full max-h-[90vh] overflow-auto;
+  }
+
+  /* ---------------------------------------------------------------------------
+     SECTIONS - Conteneurs de page
+     --------------------------------------------------------------------------- */
+  
+  .section {
+    @apply py-8 sm:py-12 md:py-16 lg:py-20 px-4 sm:px-6 lg:px-8;
+  }
+
+  .section-dark {
+    @apply section bg-dark-bg text-white;
+  }
+
+  .container-narrow {
+    @apply max-w-4xl mx-auto;
+  }
+
+  .container-wide {
+    @apply max-w-7xl mx-auto;
   }
 }
 
@@ -120,5 +374,10 @@
 
   .will-change-opacity {
     will-change: opacity;
+  }
+
+  /* Text gradient utility */
+  .text-gradient-brand {
+    @apply bg-gradient-to-r from-brand-500 via-purple-600 to-pink-600 bg-clip-text text-transparent;
   }
 }

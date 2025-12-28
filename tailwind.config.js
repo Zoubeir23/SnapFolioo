@@ -72,7 +72,8 @@ export default {
         },
       },
       screens: {
-        'xs': '475px',
+        'xxs': '320px',
+        'xs': '375px',
       },
       colors: {
         dark: {

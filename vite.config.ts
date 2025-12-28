@@ -15,18 +15,39 @@ export default defineConfig({
   build: {
     rollupOptions: {
       output: {
-        manualChunks: {
+        manualChunks: (id) => {
           // Séparer les vendors pour optimiser le cache
-          'react-vendor': ['react', 'react-dom'],
-          'supabase-vendor': ['@supabase/supabase-js'],
-          'icons': ['lucide-react', '@phosphor-icons/react'],
+          if (id.includes('node_modules')) {
+            if (id.includes('react') || id.includes('react-dom')) {
+              return 'react-vendor';
+            }
+            if (id.includes('@supabase')) {
+              return 'supabase-vendor';
+            }
+            if (id.includes('lucide-react') || id.includes('@phosphor-icons')) {
+              return 'icons';
+            }
+            // Autres vendors
+            return 'vendor';
+          }
         },
+        // Optimisation des noms de chunks pour le cache
+        chunkFileNames: 'assets/[name]-[hash].js',
+        entryFileNames: 'assets/[name]-[hash].js',
+        assetFileNames: 'assets/[name]-[hash].[ext]',
       },
     },
     // Optimisation de la taille du bundle avec esbuild (plus rapide que terser)
     chunkSizeWarningLimit: 1000,
     minify: 'esbuild',
     target: 'es2015',
+    // Activer la compression
+    cssCodeSplit: true,
+    sourcemap: false, // Désactiver en production pour réduire la taille
+    // Tree shaking agressif
+    treeshake: {
+      moduleSideEffects: false,
+    },
   },
   esbuild: {
     drop: ['console', 'debugger'], // Retirer console.log et debugger en production

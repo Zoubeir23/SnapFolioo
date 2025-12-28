@@ -64,7 +64,22 @@ export const templates: PortfolioTemplate[] = [
         {
           title: 'SaaS Plateforme Cloud',
           category: 'Cloud Application',
-          img: 'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?q=80&w=600',
+          img: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?q=80&w=600',
+        },
+        {
+          title: 'Application de Gestion de Projet',
+          category: 'Productivity',
+          img: 'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?q=80&w=600',
+        },
+        {
+          title: 'Système de Réservation en Ligne',
+          category: 'Web Application',
+          img: 'https://images.unsplash.com/photo-1556740758-90de374c12ad?q=80&w=600',
+        },
+        {
+          title: 'Plateforme de Streaming Vidéo',
+          category: 'Media Platform',
+          img: 'https://images.unsplash.com/photo-1522869635100-9f4c5e86aa37?q=80&w=600',
         },
       ],
       experience: [
@@ -100,6 +115,21 @@ export const templates: PortfolioTemplate[] = [
           title: 'Les meilleures pratiques pour le développement Full-Stack en 2024',
           date: '20 Déc 2024',
           excerpt: 'Découvrez les technologies et méthodologies essentielles pour créer des applications modernes et performantes...',
+        },
+        {
+          title: 'TypeScript : Pourquoi c\'est un must-have en 2025',
+          date: '15 Déc 2024',
+          excerpt: 'Les avantages de TypeScript pour créer des applications robustes et maintenables à grande échelle...',
+        },
+        {
+          title: 'Architecture Microservices : Guide complet pour débutants',
+          date: '8 Déc 2024',
+          excerpt: 'Comment concevoir et déployer une architecture microservices scalable avec Node.js et Docker...',
+        },
+        {
+          title: 'Optimisation des performances React : 10 astuces essentielles',
+          date: '1 Déc 2024',
+          excerpt: 'Techniques avancées pour améliorer les performances de vos applications React et offrir une meilleure UX...',
         },
       ],
       style_config: {
@@ -167,6 +197,21 @@ export const templates: PortfolioTemplate[] = [
           category: 'Web Design',
           img: 'https://images.unsplash.com/photo-1467232004584-a241de8bcf5d?q=80&w=600',
         },
+        {
+          title: 'Application Bancaire Mobile',
+          category: 'Fintech Design',
+          img: 'https://images.unsplash.com/photo-1563986768494-4dee2763ff3f?q=80&w=600',
+        },
+        {
+          title: 'Design System pour Entreprise',
+          category: 'UI System',
+          img: 'https://images.unsplash.com/photo-1561070791-2526d30994b5?q=80&w=600',
+        },
+        {
+          title: 'Interface de Streaming Musical',
+          category: 'Entertainment UI',
+          img: 'https://images.unsplash.com/photo-1514320291840-2e0a9bf2a9ae?q=80&w=600',
+        },
       ],
       experience: [
         {
@@ -201,6 +246,21 @@ export const templates: PortfolioTemplate[] = [
           title: 'L\'importance de l\'UX Research dans le design moderne',
           date: '10 Déc 2024',
           excerpt: 'Comment la recherche utilisateur transforme la façon dont nous concevons les interfaces digitales...',
+        },
+        {
+          title: 'Figma vs Adobe XD : Quel outil choisir en 2025?',
+          date: '5 Déc 2024',
+          excerpt: 'Comparaison détaillée des deux outils de design les plus populaires pour créer des interfaces modernes...',
+        },
+        {
+          title: 'Les principes du Design System : Guide complet',
+          date: '28 Nov 2024',
+          excerpt: 'Créez un design system cohérent et scalable pour votre entreprise avec ces meilleures pratiques...',
+        },
+        {
+          title: 'Accessibilité web : Concevoir pour tous les utilisateurs',
+          date: '20 Nov 2024',
+          excerpt: 'L\'importance de l\'accessibilité dans le design et comment l\'intégrer dès le début du processus...',
         },
       ],
       style_config: {
@@ -273,6 +333,16 @@ export const templates: PortfolioTemplate[] = [
           category: 'Fashion',
           img: 'https://images.unsplash.com/photo-1529139574466-a303027c1d8b?q=80&w=600',
         },
+        {
+          title: 'Photographie Culinaire',
+          category: 'Food Photography',
+          img: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?q=80&w=600',
+        },
+        {
+          title: 'Photos de Produits',
+          category: 'Commercial',
+          img: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?q=80&w=600',
+        },
       ],
       experience: [],
       testimonials: [
@@ -288,6 +358,21 @@ export const templates: PortfolioTemplate[] = [
           title: 'Conseils pour une séance photo portrait réussie',
           date: '5 Déc 2024',
           excerpt: 'Les techniques essentielles pour capturer des portraits authentiques et émotionnels...',
+        },
+        {
+          title: 'Maîtriser la photographie en lumière naturelle',
+          date: '28 Nov 2024',
+          excerpt: 'Comment utiliser la lumière naturelle pour créer des images époustouflantes sans équipement coûteux...',
+        },
+        {
+          title: 'Retouche photo : Trouver l\'équilibre parfait',
+          date: '18 Nov 2024',
+          excerpt: 'Les meilleures techniques de retouche dans Lightroom pour sublimer vos photos sans en faire trop...',
+        },
+        {
+          title: 'Composition photographique : Les règles d\'or',
+          date: '10 Nov 2024',
+          excerpt: 'Découvrez les principes de composition qui transformeront vos photos d\'ordinaires en extraordinaires...',
         },
       ],
       style_config: {
@@ -2237,6 +2322,661 @@ export const templates: PortfolioTemplate[] = [
       style_config: {
         primary: '#f59e0b',
         fontBody: 'Inter',
+        fontHead: 'Inter',
+        radius: '0.75rem',
+      },
+      is_published: false,
+    },
+  },
+  {
+    id: 'artist-3d',
+    name: 'Artiste 3D & Motion Designer',
+    description: 'Template créatif et immersif pour artistes 3D, motion designers et créateurs de contenu visuel innovant',
+    category: 'Creative',
+    thumbnail: 'https://images.unsplash.com/photo-1618005198919-d3d4b5a92ead?q=80&w=600',
+    data: {
+      title: 'Portfolio Artiste 3D',
+      hero_data: {
+        title: 'Créer des univers visuels captivants en 3D.',
+        subtitle: 'Artiste 3D et Motion Designer passionné par la création d\'expériences visuelles immersives. De la modélisation à l\'animation, je donne vie à vos idées les plus folles.',
+        ctaPrimary: 'Voir mes créations',
+        ctaSecondary: 'Discuter de votre projet',
+        bgImage: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=2000',
+      },
+      profile_data: {
+        name: 'Votre Nom',
+        role: 'Artiste 3D & Motion Designer',
+        email: 'contact@exemple.com',
+        phone: '+33 6 12 34 56 78',
+        bio: 'Créateur d\'univers 3D depuis 7 ans, spécialisé dans la modélisation de personnages, l\'animation et le motion design pour films, jeux vidéo et publicités.',
+        avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=400',
+        socials: { linkedin: '#', twitter: '#', instagram: '#' },
+      },
+      services: [
+        { title: 'Modélisation 3D', desc: 'Création de modèles 3D photor\u00e9alistes pour films et jeux', icon: 'ph-cube' },
+        { title: 'Animation 3D', desc: 'Animation de personnages et motion design fluide', icon: 'ph-play' },
+        { title: 'Rendu & Post-production', desc: 'Rendu haute qualité et compositing professionnel', icon: 'ph-camera' },
+      ],
+      skills: ['Blender', 'Cinema 4D', 'Maya', 'After Effects', 'Unreal Engine', 'Substance Painter', 'ZBrush', 'Houdini'],
+      projects: [
+        {
+          title: 'Personnage de Jeu Vidéo',
+          category: 'Character Design',
+          img: 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?q=80&w=600',
+        },
+        {
+          title: 'Animation Motion Graphics',
+          category: 'Motion Design',
+          img: 'https://images.unsplash.com/photo-1633356122544-f134324a6cee?q=80&w=600',
+        },
+        {
+          title: 'Environnement Sci-Fi',
+          category: '3D Environment',
+          img: 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=80&w=600',
+        },
+        {
+          title: 'Publicité Produit 3D',
+          category: 'Commercial',
+          img: 'https://images.unsplash.com/photo-1593508512255-86ab42a8e620?q=80&w=600',
+        },
+        {
+          title: 'Court-métrage Animé',
+          category: 'Animation',
+          img: 'https://images.unsplash.com/photo-1574375927938-d5a98e8ffe85?q=80&w=600',
+        },
+        {
+          title: 'Architectural Viz',
+          category: 'Architecture',
+          img: 'https://images.unsplash.com/photo-1511818966892-d7d671e672a2?q=80&w=600',
+        },
+        {
+          title: 'VFX pour Film',
+          category: 'Visual Effects',
+          img: 'https://images.unsplash.com/photo-1536440136628-849c177e76a1?q=80&w=600',
+        },
+        {
+          title: 'Logo Animation',
+          category: 'Branding',
+          img: 'https://images.unsplash.com/photo-1626785774573-4b799315345d?q=80&w=600',
+        },
+      ],
+      experience: [
+        {
+          role: 'Senior 3D Artist',
+          company: 'Studio de Jeux Vidéo',
+          date: '2021 - Présent',
+          desc: 'Direction artistique et modélisation de personnages pour jeux AAA',
+        },
+        {
+          role: 'Motion Designer',
+          company: 'Agence Créative',
+          date: '2018 - 2021',
+          desc: 'Création de contenus animés pour campagnes publicitaires',
+        },
+      ],
+      testimonials: [
+        {
+          name: 'Thomas Dubois',
+          role: 'Directeur Créatif, Studio VFX',
+          text: 'Un talent exceptionnel pour donner vie aux concepts les plus complexes. Son sens du détail et sa maîtrise technique sont impressionnants.',
+          avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?q=80&w=400',
+        },
+        {
+          name: 'Emma Laurent',
+          role: 'Product Manager, Gaming Company',
+          text: 'Créativité débordante et professionnalisme exemplaire. Nos personnages n\'ont jamais été aussi vivants.',
+          avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=400',
+        },
+      ],
+      blog_posts: [
+        {
+          title: 'Blender vs Cinema 4D : Quel logiciel pour débuter en 3D?',
+          date: '12 Déc 2024',
+          excerpt: 'Comparatif détaillé des deux logiciels 3D les plus populaires pour vous aider à choisir le bon outil...',
+        },
+        {
+          title: 'Les secrets d\'une animation 3D fluide et réaliste',
+          date: '3 Déc 2024',
+          excerpt: 'Techniques avancées pour créer des animations qui captivent et semblent naturelles...',
+        },
+        {
+          title: 'Rendu photor\u00e9aliste : Guide complet avec V-Ray et Arnold',
+          date: '25 Nov 2024',
+          excerpt: 'Maîtrisez l\'art du rendu 3D photor\u00e9aliste avec ces techniques de lighting et shading...',
+        },
+        {
+          title: 'Motion Design : Tendances 2025 à ne pas manquer',
+          date: '18 Nov 2024',
+          excerpt: 'Découvrez les styles et techniques de motion design qui domineront l\'industrie créative cette année...',
+        },
+      ],
+      style_config: {
+        primary: '#8b5cf6',
+        fontBody: 'Inter',
+        fontHead: 'Inter',
+        radius: '1rem',
+      },
+      is_published: false,
+    },
+  },
+  {
+    id: 'data-scientist',
+    name: 'Data Scientist & AI Specialist',
+    description: 'Template technique et moderne pour data scientists, ingénieurs ML et experts en intelligence artificielle',
+    category: 'Tech',
+    thumbnail: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=80&w=600',
+    data: {
+      title: 'Portfolio Data Science',
+      hero_data: {
+        title: 'Transformer les données en insights actionnables.',
+        subtitle: 'Data Scientist spécialisé en Machine Learning et Intelligence Artificielle. Je transforme vos données en avantage compétitif grâce à des modèles prédictifs performants.',
+        ctaPrimary: 'Découvrir mes projets',
+        ctaSecondary: 'Consultation gratuite',
+        bgImage: 'https://images.unsplash.com/photo-1639762681485-074b7f938ba0?q=80&w=2000',
+      },
+      profile_data: {
+        name: 'Votre Nom',
+        role: 'Data Scientist & AI Specialist',
+        email: 'contact@exemple.com',
+        phone: '+33 6 12 34 56 78',
+        bio: 'Expert en science des données avec 6 ans d\'expérience dans le développement de modèles d\'IA et l\'analyse prédictive pour startups et grandes entreprises.',
+        avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=400',
+        socials: { linkedin: '#', twitter: '#', instagram: '#' },
+      },
+      services: [
+        { title: 'Machine Learning', desc: 'Développement de modèles prédictifs et classification avancée', icon: 'ph-brain' },
+        { title: 'Data Analysis', desc: 'Analyse exploratoire et visualisation de données complexes', icon: 'ph-chart-bar' },
+        { title: 'Deep Learning', desc: 'Réseaux de neurones et IA pour vision et NLP', icon: 'ph-network' },
+      ],
+      skills: ['Python', 'TensorFlow', 'PyTorch', 'Scikit-learn', 'Pandas', 'SQL', 'R', 'AWS SageMaker'],
+      projects: [
+        {
+          title: 'Système de Recommandation E-commerce',
+          category: 'Machine Learning',
+          img: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?q=80&w=600',
+        },
+        {
+          title: 'Détection de Fraude Bancaire',
+          category: 'Anomaly Detection',
+          img: 'https://images.unsplash.com/photo-1563986768494-4dee2763ff3f?q=80&w=600',
+        },
+        {
+          title: 'Analyse de Sentiment NLP',
+          category: 'Natural Language Processing',
+          img: 'https://images.unsplash.com/photo-1516110833967-0b5716ca1387?q=80&w=600',
+        },
+        {
+          title: 'Prédiction de Churn Clients',
+          category: 'Predictive Analytics',
+          img: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=80&w=600',
+        },
+        {
+          title: 'Computer Vision pour Diagnostic Médical',
+          category: 'Deep Learning',
+          img: 'https://images.unsplash.com/photo-1576091160550-2173dba999ef?q=80&w=600',
+        },
+        {
+          title: 'Optimisation de Prix Dynamique',
+          category: 'Revenue Optimization',
+          img: 'https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?q=80&w=600',
+        },
+        {
+          title: 'Dashboard Analytics Temps Réel',
+          category: 'Data Visualization',
+          img: 'https://images.unsplash.com/photo-1543286386-2e659306cd6c?q=80&w=600',
+        },
+        {
+          title: 'Chatbot IA avec GPT',
+          category: 'Conversational AI',
+          img: 'https://images.unsplash.com/photo-1531746790731-6c087fecd65a?q=80&w=600',
+        },
+      ],
+      experience: [
+        {
+          role: 'Senior Data Scientist',
+          company: 'Tech Unicorn',
+          date: '2022 - Présent',
+          desc: 'Lead sur projets ML/AI à grande échelle, gestion d\'équipe de 5 data scientists',
+        },
+        {
+          role: 'Data Scientist',
+          company: 'Fintech Startup',
+          date: '2019 - 2022',
+          desc: 'Développement de modèles de détection de fraude et scoring de crédit',
+        },
+      ],
+      testimonials: [
+        {
+          name: 'Marc Leroy',
+          role: 'CTO, E-commerce Platform',
+          text: 'Ses modèles de ML ont augmenté notre taux de conversion de 35%. Une expertise technique remarquable doublée d\'un excellent sens business.',
+          avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?q=80&w=400',
+        },
+        {
+          name: 'Sophie Chen',
+          role: 'Head of Data, Banking Corp',
+          text: 'Résultats exceptionnels sur notre projet de détection de fraude. Une collaboration fluide et des insights précieux.',
+          avatar: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?q=80&w=400',
+        },
+      ],
+      blog_posts: [
+        {
+          title: 'Introduction pratique au Machine Learning avec Python',
+          date: '15 Déc 2024',
+          excerpt: 'Guide complet pour débutants : de la préparation des données jusqu\'au déploiement de votre premier modèle...',
+        },
+        {
+          title: 'Deep Learning : Quand et comment l\'utiliser?',
+          date: '8 Déc 2024',
+          excerpt: 'Comprendre les cas d\'usage du deep learning et savoir quand préférer des approches plus simples...',
+        },
+        {
+          title: 'MLOps : Déployer des modèles ML en production',
+          date: '1 Déc 2024',
+          excerpt: 'Best practices pour industrialiser vos modèles de machine learning avec CI/CD et monitoring...',
+        },
+        {
+          title: 'L\'éthique en IA : Biais et fairness dans les modèles',
+          date: '22 Nov 2024',
+          excerpt: 'Comment identifier et réduire les biais dans vos modèles d\'IA pour des prédictions justes et éthiques...',
+        },
+      ],
+      style_config: {
+        primary: '#06b6d4',
+        fontBody: 'Inter',
+        fontHead: 'Inter',
+        radius: '0.5rem',
+      },
+      is_published: false,
+    },
+  },
+  {
+    id: 'growth-hacker',
+    name: 'Growth Hacker & Marketing Automation',
+    description: 'Template data-driven pour growth hackers, experts en acquisition et spécialistes du marketing automation',
+    category: 'Business',
+    thumbnail: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?q=80&w=600',
+    data: {
+      title: 'Portfolio Growth Hacker',
+      hero_data: {
+        title: 'Accélérer votre croissance de manière exponentielle.',
+        subtitle: 'Growth Hacker spécialisé dans l\'acquisition utilisateurs et l\'optimisation de conversion. Je combine data, créativité et automation pour scaler votre business rapidement.',
+        ctaPrimary: 'Voir mes résultats',
+        ctaSecondary: 'Audit gratuit',
+        bgImage: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=80&w=2000',
+      },
+      profile_data: {
+        name: 'Votre Nom',
+        role: 'Growth Hacker & Marketing Automation Expert',
+        email: 'contact@exemple.com',
+        phone: '+33 6 12 34 56 78',
+        bio: 'Expert en growth hacking avec 5 ans d\'expérience dans l\'acquisition, la rétention et la monétisation pour startups SaaS et e-commerce. ROI mesurable garanti.',
+        avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?q=80&w=400',
+        socials: { linkedin: '#', twitter: '#', instagram: '#' },
+      },
+      services: [
+        { title: 'Acquisition Growth', desc: 'Stratégies d\'acquisition multi-canal (SEO, Ads, Viral)', icon: 'ph-users-three' },
+        { title: 'Conversion Optimization', desc: 'A/B testing et optimisation de funnel pour maximiser conversions', icon: 'ph-funnel' },
+        { title: 'Marketing Automation', desc: 'Automatisation de campagnes et lead nurturing avancé', icon: 'ph-robot' },
+      ],
+      skills: ['Growth Hacking', 'SEO/SEM', 'Facebook Ads', 'Google Analytics', 'Zapier', 'HubSpot', 'A/B Testing', 'SQL'],
+      projects: [
+        {
+          title: 'Croissance SaaS : 0 à 10K users en 6 mois',
+          category: 'User Acquisition',
+          img: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=80&w=600',
+        },
+        {
+          title: 'Optimisation Funnel E-commerce (+45% conversion)',
+          category: 'Conversion Rate Optimization',
+          img: 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?q=80&w=600',
+        },
+        {
+          title: 'Campagne Virale Social Media (2M impressions)',
+          category: 'Viral Marketing',
+          img: 'https://images.unsplash.com/photo-1611926653670-ad19c3b0ea92?q=80&w=600',
+        },
+        {
+          title: 'Automation Email Marketing (ROI 800%)',
+          category: 'Marketing Automation',
+          img: 'https://images.unsplash.com/photo-1557804506-669a67965ba0?q=80&w=600',
+        },
+        {
+          title: 'SEO Strategy : 300% organic traffic en 1 an',
+          category: 'SEO',
+          img: 'https://images.unsplash.com/photo-1432888498266-38ffec3eaf0a?q=80&w=600',
+        },
+        {
+          title: 'Product-Led Growth pour App Mobile',
+          category: 'PLG Strategy',
+          img: 'https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?q=80&w=600',
+        },
+        {
+          title: 'Réactivation Clients Dormants (+120K MRR)',
+          category: 'Retention',
+          img: 'https://images.unsplash.com/photo-1553877522-43269d4ea984?q=80&w=600',
+        },
+        {
+          title: 'Stratégie Referral Program',
+          category: 'Viral Loop',
+          img: 'https://images.unsplash.com/photo-1556742111-a301076d9d18?q=80&w=600',
+        },
+      ],
+      experience: [
+        {
+          role: 'Head of Growth',
+          company: 'SaaS Startup (Series B)',
+          date: '2022 - Présent',
+          desc: 'Gestion complète de la croissance : acquisition, activation, rétention et monétisation',
+        },
+        {
+          role: 'Growth Marketing Manager',
+          company: 'E-commerce Scale-up',
+          date: '2020 - 2022',
+          desc: 'Stratégie d\'acquisition multi-canal et optimisation des conversions',
+        },
+      ],
+      testimonials: [
+        {
+          name: 'Julie Martin',
+          role: 'CEO, SaaS Platform',
+          text: 'Résultats incroyables ! Il a multiplié notre croissance par 5 en moins d\'un an. Son approche data-driven fait toute la différence.',
+          avatar: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?q=80&w=400',
+        },
+        {
+          name: 'Antoine Dubois',
+          role: 'CMO, E-commerce',
+          text: 'Un vrai magicien de la croissance. Chaque campagne est optimisée au maximum, ROI toujours au rendez-vous.',
+          avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?q=80&w=400',
+        },
+      ],
+      blog_posts: [
+        {
+          title: 'Growth Hacking : 10 tactiques qui fonctionnent encore en 2025',
+          date: '18 Déc 2024',
+          excerpt: 'Les stratégies de growth hacking éprouvées pour acquérir vos premiers 1000 utilisateurs rapidement...',
+        },
+        {
+          title: 'A/B Testing : Guide complet pour optimiser vos conversions',
+          date: '10 Déc 2024',
+          excerpt: 'Méthodologie complète pour mener des tests A/B efficaces et prendre des décisions data-driven...',
+        },
+        {
+          title: 'Marketing Automation : Les workflows essentiels pour SaaS',
+          date: '2 Déc 2024',
+          excerpt: 'Les automatisations marketing indispensables pour convertir et retenir vos utilisateurs SaaS...',
+        },
+        {
+          title: 'Product-Led Growth : Transformer votre produit en canal d\'acquisition',
+          date: '25 Nov 2024',
+          excerpt: 'Comment implémenter une stratégie PLG efficace pour croître de manière organique et scalable...',
+        },
+      ],
+      style_config: {
+        primary: '#10b981',
+        fontBody: 'Inter',
+        fontHead: 'Inter',
+        radius: '0.75rem',
+      },
+      is_published: false,
+    },
+  },
+  {
+    id: 'architect-interior',
+    name: 'Architecte d\'Intérieur',
+    description: 'Template élégant et visuel pour architectes d\'intérieur, designers d\'espace et décorateurs',
+    category: 'Design',
+    thumbnail: 'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?q=80&w=600',
+    data: {
+      title: 'Portfolio Architecture d\'Intérieur',
+      hero_data: {
+        title: 'Créer des espaces de vie exceptionnels.',
+        subtitle: 'Architecte d\'intérieur passionnée par la création d\'espaces fonctionnels et esthétiques. Chaque projet est une histoire unique qui reflète votre personnalité.',
+        ctaPrimary: 'Découvrir mes réalisations',
+        ctaSecondary: 'Consultation gratuite',
+        bgImage: 'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?q=80&w=2000',
+      },
+      profile_data: {
+        name: 'Votre Nom',
+        role: 'Architecte d\'Intérieur',
+        email: 'contact@exemple.com',
+        phone: '+33 6 12 34 56 78',
+        bio: 'Designer d\'espaces avec 8 ans d\'expérience, spécialisée dans les intérieurs résidentiels haut de gamme et les espaces commerciaux modernes. Mon approche combine esthétique intemporelle et fonctionnalité optimale.',
+        avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=400',
+        socials: { linkedin: '#', twitter: '#', instagram: '#' },
+      },
+      services: [
+        { title: 'Design Résidentiel', desc: 'Conception complète d\'intérieurs pour maisons et appartements', icon: 'ph-house' },
+        { title: 'Espaces Commerciaux', desc: 'Design de boutiques, restaurants et bureaux modernes', icon: 'ph-storefront' },
+        { title: 'Consultation & 3D', desc: 'Conseils déco et visualisations 3D photoréalistes', icon: 'ph-cube' },
+      ],
+      skills: ['AutoCAD', 'SketchUp', '3ds Max', 'V-Ray', 'Photoshop', 'Revit', 'Lumion', 'Design d\'éclairage'],
+      projects: [
+        {
+          title: 'Loft Contemporain Paris',
+          category: 'Résidentiel',
+          img: 'https://images.unsplash.com/photo-1600210492493-0946911123ea?q=80&w=600',
+        },
+        {
+          title: 'Restaurant Gastronomique',
+          category: 'Commercial',
+          img: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?q=80&w=600',
+        },
+        {
+          title: 'Penthouse de Luxe',
+          category: 'Résidentiel Haut de Gamme',
+          img: 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?q=80&w=600',
+        },
+        {
+          title: 'Bureaux Startup Tech',
+          category: 'Corporate',
+          img: 'https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=600',
+        },
+        {
+          title: 'Villa Méditerranéenne',
+          category: 'Résidentiel',
+          img: 'https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?q=80&w=600',
+        },
+        {
+          title: 'Boutique de Mode Luxe',
+          category: 'Retail',
+          img: 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?q=80&w=600',
+        },
+        {
+          title: 'Spa & Wellness Center',
+          category: 'Hospitality',
+          img: 'https://images.unsplash.com/photo-1540555700478-4be289fbecef?q=80&w=600',
+        },
+        {
+          title: 'Rénovation Appartement Haussmannien',
+          category: 'Rénovation',
+          img: 'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?q=80&w=600',
+        },
+      ],
+      experience: [
+        {
+          role: 'Architecte d\'Intérieur Senior',
+          company: 'Cabinet de Design de Luxe',
+          date: '2020 - Présent',
+          desc: 'Gestion de projets haut de gamme résidentiels et commerciaux',
+        },
+        {
+          role: 'Designer d\'Espace',
+          company: 'Agence d\'Architecture',
+          date: '2017 - 2020',
+          desc: 'Conception d\'espaces résidentiels et aménagements d\'intérieur',
+        },
+      ],
+      testimonials: [
+        {
+          name: 'Isabelle Moreau',
+          role: 'Propriétaire, Penthouse Paris',
+          text: 'Elle a transformé notre appartement en un espace absolument magnifique. Son sens du détail et sa créativité sont exceptionnels.',
+          avatar: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?q=80&w=400',
+        },
+        {
+          name: 'Philippe Rousseau',
+          role: 'Directeur, Restaurant Gastronomique',
+          text: 'Un design qui a complètement sublimé notre restaurant. Nos clients adorent l\'ambiance, et notre chiffre d\'affaires a augmenté de 40%.',
+          avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?q=80&w=400',
+        },
+      ],
+      blog_posts: [
+        {
+          title: 'Tendances déco 2025 : Ce qui va dominer nos intérieurs',
+          date: '16 Déc 2024',
+          excerpt: 'Découvrez les couleurs, matériaux et styles qui seront incontournables cette année...',
+        },
+        {
+          title: 'Petit espace : 10 astuces pour l\'optimiser sans sacrifier le style',
+          date: '9 Déc 2024',
+          excerpt: 'Comment aménager un studio ou un petit appartement pour maximiser chaque mètre carré...',
+        },
+        {
+          title: 'L\'art de mixer ancien et moderne dans un intérieur',
+          date: '2 Déc 2024',
+          excerpt: 'Les clés pour réussir le mélange de styles et créer un intérieur unique et harmonieux...',
+        },
+        {
+          title: 'Éclairage d\'intérieur : Le guide complet pour créer l\'ambiance parfaite',
+          date: '24 Nov 2024',
+          excerpt: 'Comment utiliser la lumière pour transformer vos espaces et créer différentes atmosphères...',
+        },
+      ],
+      style_config: {
+        primary: '#d97706',
+        fontBody: 'Manrope',
+        fontHead: 'Playfair Display',
+        radius: '0.5rem',
+      },
+      is_published: false,
+    },
+  },
+  {
+    id: 'coach-personal',
+    name: 'Coach Personnel & Formateur',
+    description: 'Template inspirant et professionnel pour coachs de vie, formateurs et consultants en développement personnel',
+    category: 'Business',
+    thumbnail: 'https://images.unsplash.com/photo-1552664730-d307ca884978?q=80&w=600',
+    data: {
+      title: 'Portfolio Coach Personnel',
+      hero_data: {
+        title: 'Libérez votre plein potentiel.',
+        subtitle: 'Coach certifié spécialisé dans le développement personnel et professionnel. Je vous accompagne vers vos objectifs avec des méthodes éprouvées et un soutien personnalisé.',
+        ctaPrimary: 'Découvrir mes programmes',
+        ctaSecondary: 'Session découverte gratuite',
+        bgImage: 'https://images.unsplash.com/photo-1552664730-d307ca884978?q=80&w=2000',
+      },
+      profile_data: {
+        name: 'Votre Nom',
+        role: 'Coach Personnel Certifié',
+        email: 'contact@exemple.com',
+        phone: '+33 6 12 34 56 78',
+        bio: 'Coach professionnel certifié ICF avec 10 ans d\'expérience dans l\'accompagnement de cadres et entrepreneurs. Spécialisé dans le leadership, la performance et l\'équilibre vie pro/perso.',
+        avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=400',
+        socials: { linkedin: '#', twitter: '#', instagram: '#' },
+      },
+      services: [
+        { title: 'Coaching Individuel', desc: 'Accompagnement personnalisé pour atteindre vos objectifs personnels et professionnels', icon: 'ph-user-focus' },
+        { title: 'Formation en Entreprise', desc: 'Programmes de leadership et développement des compétences en équipe', icon: 'ph-chalkboard-teacher' },
+        { title: 'Conférences & Workshops', desc: 'Interventions inspirantes sur la motivation et la performance', icon: 'ph-microphone-stage' },
+      ],
+      skills: ['PNL', 'Coaching ICF', 'Développement Personnel', 'Leadership', 'Gestion du Stress', 'Communication', 'Mindfulness', 'Analyse Transactionnelle'],
+      projects: [
+        {
+          title: 'Programme Leadership Executif',
+          category: 'Coaching Professionnel',
+          img: 'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?q=80&w=600',
+        },
+        {
+          title: 'Workshop Gestion du Temps',
+          category: 'Formation',
+          img: 'https://images.unsplash.com/photo-1434030216411-0b793f4b4173?q=80&w=600',
+        },
+        {
+          title: 'Coaching Reconversion Professionnelle',
+          category: 'Coaching Carrière',
+          img: 'https://images.unsplash.com/photo-1573164713988-8665fc963095?q=80&w=600',
+        },
+        {
+          title: 'Séminaire Confiance en Soi',
+          category: 'Développement Personnel',
+          img: 'https://images.unsplash.com/photo-1552664730-d307ca884978?q=80&w=600',
+        },
+        {
+          title: 'Programme Équilibre Vie Pro/Perso',
+          category: 'Bien-être',
+          img: 'https://images.unsplash.com/photo-1506126613408-eca07ce68773?q=80&w=600',
+        },
+        {
+          title: 'Formation Prise de Parole en Public',
+          category: 'Communication',
+          img: 'https://images.unsplash.com/photo-1475721027785-f74eccf877e2?q=80&w=600',
+        },
+        {
+          title: 'Coaching Performance Sportive',
+          category: 'Coaching Mental',
+          img: 'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?q=80&w=600',
+        },
+        {
+          title: 'Programme Team Building Entreprise',
+          category: 'Coaching d\'Équipe',
+          img: 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?q=80&w=600',
+        },
+      ],
+      experience: [
+        {
+          role: 'Coach Professionnel Indépendant',
+          company: 'Cabinet de Coaching',
+          date: '2018 - Présent',
+          desc: 'Accompagnement de cadres dirigeants et entrepreneurs vers l\'excellence',
+        },
+        {
+          role: 'Formateur en Développement Personnel',
+          company: 'Organisme de Formation',
+          date: '2015 - 2018',
+          desc: 'Animation de formations en leadership et communication',
+        },
+      ],
+      testimonials: [
+        {
+          name: 'Caroline Dubois',
+          role: 'Directrice Marketing',
+          text: 'Grâce à son coaching, j\'ai retrouvé confiance en moi et obtenu la promotion dont je rêvais. Une transformation incroyable en 6 mois.',
+          avatar: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?q=80&w=400',
+        },
+        {
+          name: 'Laurent Petit',
+          role: 'Entrepreneur',
+          text: 'Un accompagnement exceptionnel qui a changé ma façon de voir les choses. Mon business a décollé après notre collaboration.',
+          avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?q=80&w=400',
+        },
+      ],
+      blog_posts: [
+        {
+          title: '5 habitudes matinales des leaders à succès',
+          date: '14 Déc 2024',
+          excerpt: 'Découvrez les routines matinales qui transformeront votre productivité et votre mindset...',
+        },
+        {
+          title: 'Surmonter le syndrome de l\'imposteur : Guide pratique',
+          date: '6 Déc 2024',
+          excerpt: 'Comment reconnaître et vaincre le syndrome de l\'imposteur pour libérer votre plein potentiel...',
+        },
+        {
+          title: 'L\'art de fixer des objectifs SMART qui fonctionnent vraiment',
+          date: '29 Nov 2024',
+          excerpt: 'Méthodologie complète pour définir et atteindre vos objectifs personnels et professionnels...',
+        },
+        {
+          title: 'Gérer le stress et l\'anxiété : Techniques éprouvées',
+          date: '21 Nov 2024',
+          excerpt: 'Les outils pratiques pour retrouver calme et sérénité même dans les moments les plus difficiles...',
+        },
+      ],
+      style_config: {
+        primary: '#0ea5e9',
+        fontBody: 'Manrope',
         fontHead: 'Inter',
         radius: '0.75rem',
       },

@@ -6,13 +6,11 @@ const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 // Validation des variables d'environnement
 const isConfigValid = Boolean(supabaseUrl && supabaseAnonKey);
 
-if (!isConfigValid) {
+if (!isConfigValid && import.meta.env.DEV) {
   console.error('❌ Variables d\'environnement Supabase manquantes !');
   console.error('📝 Créez un fichier .env à la racine avec :');
   console.error('   VITE_SUPABASE_URL=https://votre-projet.supabase.co');
   console.error('   VITE_SUPABASE_ANON_KEY=votre_cle_anonyme');
-} else {
-  console.log('✅ Supabase configuré:', supabaseUrl);
 }
 
 // Créer un client Supabase avec les options d'authentification optimisées

@@ -24,3 +24,6 @@ dist-ssr
 .env.example
 .env.local
 .env.*.local
+
+# Fichiers système Windows
+nul

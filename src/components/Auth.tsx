@@ -2,7 +2,6 @@ import { useState, useEffect } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { Eye, EyeOff, CheckCircle, AlertCircle } from 'lucide-react';
 import { Logo } from './Logo';
-import { useToast } from '../contexts/ToastContext';
 
 type AuthMessage = {
   type: 'success' | 'error' | 'info';
@@ -20,7 +19,6 @@ export function Auth() {
   const [loading, setLoading] = useState(false);
   
   const { signUp, signIn, signInWithGoogle, error: authError, clearError } = useAuth();
-  const { showToast } = useToast();
 
   // Synchroniser les erreurs du contexte avec l'état local
   useEffect(() => {
@@ -139,33 +137,35 @@ export function Auth() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 flex items-center justify-center p-4 sm:p-6">
-      <div className="w-full max-w-md">
-        <div className="text-center mb-8">
+      <div className="w-full max-w-md animate-fade-in">
+        <div className="text-center mb-6 sm:mb-8">
           <div className="flex justify-center mb-4">
             <Logo size="lg" showText={true} />
           </div>
-          <p className="text-slate-300 dark:text-slate-400 text-sm sm:text-base mt-2">Créez votre portfolio professionnel en quelques minutes</p>
+          <p className="text-slate-300 dark:text-slate-400 text-base sm:text-base mt-2 px-4">Créez votre portfolio professionnel en quelques minutes</p>
         </div>
 
-        <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-2xl p-6 sm:p-8">
+        <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-2xl p-5 sm:p-8 border border-slate-200/10 dark:border-slate-700/50">
           <div className="flex gap-2 mb-6 bg-slate-100 p-1 rounded-xl">
             <button
               onClick={() => switchMode(false)}
-              className={`flex-1 py-2.5 px-4 rounded-lg font-semibold text-sm sm:text-base transition-all duration-200 ${
+              className={`flex-1 py-3 sm:py-2.5 px-4 rounded-lg font-semibold text-base sm:text-base transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 ${
                 !isSignUp
                   ? 'bg-white text-slate-900 shadow-sm'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
+              aria-label="Mode connexion"
             >
               Connexion
             </button>
             <button
               onClick={() => switchMode(true)}
-              className={`flex-1 py-2.5 px-4 rounded-lg font-semibold text-sm sm:text-base transition-all duration-200 ${
+              className={`flex-1 py-3 sm:py-2.5 px-4 rounded-lg font-semibold text-base sm:text-base transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 ${
                 isSignUp
                   ? 'bg-white text-slate-900 shadow-sm'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
+              aria-label="Mode inscription"
             >
               Inscription
             </button>
@@ -173,7 +173,7 @@ export function Auth() {
 
           <form onSubmit={handleSubmit} className="space-y-5">
             <div>
-              <label htmlFor="email" className="block text-sm font-semibold text-slate-700 mb-2">
+              <label htmlFor="email" className="block text-base font-semibold text-slate-700 mb-2">
                 Email
               </label>
               <input
@@ -182,13 +182,14 @@ export function Auth() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
-                className="w-full px-4 py-3 border-2 border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-600 focus:border-blue-600 outline-none transition-all duration-200 text-slate-900 placeholder-slate-400"
+                className="w-full px-4 py-3.5 sm:py-3 border-2 border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-blue-600 focus:border-blue-600 outline-none transition-all duration-200 text-slate-900 dark:text-white bg-white dark:bg-slate-800 placeholder-slate-400 dark:placeholder-slate-500 text-base"
                 placeholder="vous@example.com"
+                aria-required="true"
               />
             </div>
 
             <div>
-              <label htmlFor="password" className="block text-sm font-semibold text-slate-700 mb-2">
+              <label htmlFor="password" className="block text-base font-semibold text-slate-700 mb-2">
                 Mot de passe
               </label>
               <div className="relative">
@@ -199,13 +200,14 @@ export function Auth() {
                   onChange={(e) => setPassword(e.target.value)}
                   required
                   minLength={6}
-                  className="w-full px-4 py-3 pr-12 border-2 border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-600 focus:border-blue-600 outline-none transition-all duration-200 text-slate-900 placeholder-slate-400"
+                  className="w-full px-4 py-3.5 sm:py-3 pr-12 border-2 border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-blue-600 focus:border-blue-600 outline-none transition-all duration-200 text-slate-900 dark:text-white bg-white dark:bg-slate-800 placeholder-slate-400 dark:placeholder-slate-500 text-base"
                   placeholder="••••••••"
+                  aria-required="true"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors p-1 rounded"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors p-2 rounded"
                   aria-label={showPassword ? 'Cacher le mot de passe' : 'Afficher le mot de passe'}
                 >
                   {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
@@ -215,7 +217,7 @@ export function Auth() {
 
             {isSignUp && (
               <div>
-                <label htmlFor="confirmPassword" className="block text-sm font-semibold text-slate-700 mb-2">
+                <label htmlFor="confirmPassword" className="block text-base font-semibold text-slate-700 mb-2">
                   Confirmer le mot de passe
                 </label>
                 <div className="relative">
@@ -226,13 +228,14 @@ export function Auth() {
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     required
                     minLength={6}
-                    className="w-full px-4 py-3 pr-12 border-2 border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-600 focus:border-blue-600 outline-none transition-all duration-200 text-slate-900 placeholder-slate-400"
+                    className="w-full px-4 py-3.5 sm:py-3 pr-12 border-2 border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-blue-600 focus:border-blue-600 outline-none transition-all duration-200 text-slate-900 dark:text-white bg-white dark:bg-slate-800 placeholder-slate-400 dark:placeholder-slate-500 text-base"
                     placeholder="••••••••"
+                    aria-required="true"
                   />
                   <button
                     type="button"
                     onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors p-1 rounded"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors p-2 rounded"
                     aria-label={showConfirmPassword ? 'Cacher le mot de passe' : 'Afficher le mot de passe'}
                   >
                     {showConfirmPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
@@ -242,7 +245,7 @@ export function Auth() {
             )}
 
             {message && (
-              <div className={`flex items-start gap-3 px-4 py-3 rounded-xl text-sm border-2 animate-fade-in ${
+              <div className={`flex items-start gap-3 px-4 py-3 rounded-xl text-base border-2 animate-fade-in ${
                 message.type === 'error' 
                   ? 'bg-red-50 border-red-200 text-red-700'
                   : message.type === 'success'
@@ -261,7 +264,8 @@ export function Auth() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-gradient-to-r from-blue-600 to-purple-600 text-white font-bold py-3.5 rounded-xl hover:from-blue-700 hover:to-purple-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 disabled:transform-none"
+              className="w-full bg-gradient-to-r from-blue-600 to-purple-600 text-white font-bold py-4 sm:py-3.5 rounded-xl hover:from-blue-700 hover:to-purple-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 disabled:transform-none text-base focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+              aria-label={isSignUp ? 'Créer mon compte' : 'Se connecter'}
             >
               {loading ? (
                 <span className="flex items-center justify-center gap-2">
@@ -287,7 +291,8 @@ export function Auth() {
             type="button"
             onClick={handleGoogleSignIn}
             disabled={loading}
-            className="w-full flex items-center justify-center gap-3 bg-white border-2 border-slate-200 text-slate-700 font-semibold py-3 rounded-xl hover:bg-slate-50 hover:border-slate-300 hover:shadow-md disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200"
+            className="w-full flex items-center justify-center gap-3 bg-white dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-semibold py-3 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-700 hover:border-slate-300 dark:hover:border-slate-600 hover:shadow-md disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+            aria-label="Se connecter avec Google"
           >
             <svg className="w-5 h-5" viewBox="0 0 24 24">
               <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
