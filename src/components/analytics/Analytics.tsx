@@ -1,6 +1,7 @@
-import { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { BarChart3, Eye, MousePointerClick, Download, TrendingUp, Calendar } from 'lucide-react';
-import { supabase } from '../lib/supabase';
+import { supabase } from '../../lib/supabase';
+import { logger } from '../../lib/logger';
 
 interface AnalyticsProps {
   portfolioId: string;
@@ -9,7 +10,7 @@ interface AnalyticsProps {
 interface AnalyticsStat {
   label: string;
   value: number;
-  icon: any;
+  icon: React.ComponentType<{ className?: string }>;
   color: string;
   change?: number;
 }
@@ -19,11 +20,7 @@ export function Analytics({ portfolioId }: AnalyticsProps) {
   const [loading, setLoading] = useState(true);
   const [period, setPeriod] = useState<'7d' | '30d' | '90d'>('30d');
 
-  useEffect(() => {
-    loadAnalytics();
-  }, [portfolioId, period]);
-
-  const loadAnalytics = async () => {
+  const loadAnalytics = useCallback(async () => {
     try {
       setLoading(true);
 
@@ -75,39 +72,43 @@ export function Analytics({ portfolioId }: AnalyticsProps) {
           color: 'orange',
         },
       ]);
-    } catch (error) {
-      console.error('Error loading analytics:', error);
+    } catch (error: unknown) {
+      logger.error('Error loading analytics', error);
     } finally {
       setLoading(false);
     }
-  };
+  }, [portfolioId, period]);
+
+  useEffect(() => {
+    loadAnalytics();
+  }, [loadAnalytics]);
 
   const colorClasses = {
-    blue: 'bg-blue-50 text-blue-600 border-blue-100',
-    green: 'bg-green-50 text-green-600 border-green-100',
-    purple: 'bg-purple-50 text-purple-600 border-purple-100',
-    orange: 'bg-orange-50 text-orange-600 border-orange-100',
+    blue: 'bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 border-blue-100 dark:border-blue-800',
+    green: 'bg-green-50 dark:bg-green-900/30 text-green-600 dark:text-green-400 border-green-100 dark:border-green-800',
+    purple: 'bg-purple-50 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400 border-purple-100 dark:border-purple-800',
+    orange: 'bg-orange-50 dark:bg-orange-900/30 text-orange-600 dark:text-orange-400 border-orange-100 dark:border-orange-800',
   };
 
   return (
-    <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
-      <div className="p-6 border-b border-slate-200">
+    <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden">
+      <div className="p-6 border-b border-slate-200 dark:border-slate-700">
         <div className="flex justify-between items-center">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
-              <BarChart3 className="w-5 h-5 text-blue-600" />
+            <div className="w-10 h-10 bg-blue-100 dark:bg-blue-900/30 rounded-lg flex items-center justify-center">
+              <BarChart3 className="w-5 h-5 text-blue-600 dark:text-blue-400" />
             </div>
             <div>
-              <h3 className="text-lg font-bold text-slate-900">Analytics</h3>
-              <p className="text-sm text-slate-500">Statistiques de votre portfolio</p>
+              <h3 className="text-lg font-bold text-slate-900 dark:text-white">Analytics</h3>
+              <p className="text-sm text-slate-500 dark:text-slate-400">Statistiques de votre portfolio</p>
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <Calendar className="w-4 h-4 text-slate-400" />
+            <Calendar className="w-4 h-4 text-slate-400 dark:text-slate-500" />
             <select
               value={period}
-              onChange={(e) => setPeriod(e.target.value as any)}
-              className="px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-sm font-medium text-slate-700 outline-none focus:ring-2 focus:ring-blue-600"
+              onChange={(e) => setPeriod(e.target.value as '7d' | '30d' | '90d')}
+              className="px-3 py-1.5 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-200 outline-none focus:ring-2 focus:ring-blue-600 dark:focus:ring-blue-500"
             >
               <option value="7d">7 derniers jours</option>
               <option value="30d">30 derniers jours</option>
@@ -119,8 +120,8 @@ export function Analytics({ portfolioId }: AnalyticsProps) {
 
       {loading ? (
         <div className="p-12 text-center">
-          <div className="inline-block w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
-          <p className="mt-4 text-slate-600">Chargement des analytics...</p>
+          <div className="inline-block w-8 h-8 border-4 border-blue-600 dark:border-blue-400 border-t-transparent rounded-full animate-spin"></div>
+          <p className="mt-4 text-slate-600 dark:text-slate-400">Chargement des analytics...</p>
         </div>
       ) : (
         <div className="p-6">
@@ -159,17 +160,17 @@ export function Analytics({ portfolioId }: AnalyticsProps) {
           </div>
 
           {stats.every(s => s.value === 0) && (
-            <div className="mt-8 text-center py-8 bg-slate-50 rounded-lg border border-slate-200">
-              <BarChart3 className="w-12 h-12 text-slate-300 mx-auto mb-3" />
-              <p className="text-slate-600 font-semibold">Aucune donnée pour cette période</p>
-              <p className="text-sm text-slate-500 mt-1">
+            <div className="mt-8 text-center py-8 bg-slate-50 dark:bg-slate-700/50 rounded-lg border border-slate-200 dark:border-slate-600">
+              <BarChart3 className="w-12 h-12 text-slate-300 dark:text-slate-600 mx-auto mb-3" />
+              <p className="text-slate-600 dark:text-slate-300 font-semibold">Aucune donnée pour cette période</p>
+              <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
                 Les analytics commenceront à apparaître dès que votre portfolio sera consulté
               </p>
             </div>
           )}
 
-          <div className="mt-6 p-4 bg-blue-50 border border-blue-100 rounded-lg">
-            <p className="text-sm text-blue-900 font-medium flex items-center gap-2">
+          <div className="mt-6 p-4 bg-blue-50 dark:bg-blue-900/30 border border-blue-100 dark:border-blue-800 rounded-lg">
+            <p className="text-sm text-blue-900 dark:text-blue-200 font-medium flex items-center gap-2">
               <TrendingUp className="w-4 h-4" />
               Les analytics sont automatiquement collectées pour les portfolios publiés
             </p>
@@ -182,7 +183,7 @@ export function Analytics({ portfolioId }: AnalyticsProps) {
 
 // Hook pour tracker les événements facilement
 export function useAnalytics(portfolioId: string) {
-  const trackEvent = async (eventType: string, eventData?: any) => {
+  const trackEvent = async (eventType: string, eventData?: Record<string, string | number | boolean | null>) => {
     try {
       await supabase.from('analytics').insert([
         {
@@ -192,8 +193,8 @@ export function useAnalytics(portfolioId: string) {
           user_agent: navigator.userAgent,
         },
       ]);
-    } catch (error) {
-      console.error('Error tracking event:', error);
+    } catch (error: unknown) {
+      logger.error('Error tracking event', error);
     }
   };
 

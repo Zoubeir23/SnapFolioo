@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
 import { X, Check } from 'lucide-react';
-import { templates, PortfolioTemplate } from '../data/templates';
-import { Logo } from './Logo';
-import { iPhoneThumbnail as IPhoneThumbnail } from './iPhoneTemplatePreview';
+import { templates, PortfolioTemplate } from '../../data/templates';
+import { Logo } from '../common/Logo';
+import { iPhoneThumbnail as IPhoneThumbnail } from '../portfolio/iPhoneTemplatePreview';
 
 interface TemplateSelectorProps {
   onSelect: (template: PortfolioTemplate) => void;

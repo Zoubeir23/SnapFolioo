@@ -5,8 +5,10 @@ import { StudioEditorPanel, EditorFieldGroup, StudioTextarea, StudioInput, AIBut
 import { StudioPreviewCanvas, GridBackground } from './StudioPreviewCanvas';
 import { StudioTopBar } from './StudioTopBar';
 import { Portfolio } from '../../lib/supabase';
-import { PortfolioPreview } from '../PortfolioPreview';
+import { PortfolioPreview } from '../portfolio/PortfolioPreview';
 import { Upload } from 'lucide-react';
+import { logger } from '../../lib/logger';
+import { AIGeneratorModal } from '../ai/AIGeneratorModal';
 
 type Section = 'hero' | 'profile' | 'services' | 'projects' | 'experience' | 'testimonials' | 'blog' | 'style';
 type Viewport = 'desktop' | 'mobile';
@@ -30,6 +32,8 @@ export function StudioEditorExample({ portfolio, onUpdate, onBack }: StudioEdito
   const [data, setData] = useState(portfolio);
   const [lastSaved] = useState<Date | null>(new Date());
   const [saving] = useState(false);
+  const [showAIModal, setShowAIModal] = useState(false);
+  const [aiSection, setAiSection] = useState<'hero' | 'profile' | 'services' | 'projects' | 'experience' | 'testimonials' | 'blog'>('hero');
 
   // Fonction pour mettre à jour les données du hero
   const updateHeroData = (field: string, value: string) => {
@@ -44,7 +48,7 @@ export function StudioEditorExample({ portfolio, onUpdate, onBack }: StudioEdito
 
   // Simulation de sauvegarde
   const handlePublish = () => {
-    console.log('Publication du portfolio...', data);
+    logger.debug('Publication du portfolio', { portfolioId: data.id });
     onUpdate(data);
   };
 
@@ -126,7 +130,10 @@ export function StudioEditorExample({ portfolio, onUpdate, onBack }: StudioEdito
             </EditorFieldGroup>
 
             <div className="pt-4 border-t border-white/5">
-              <AIButton onClick={() => console.log('Générer avec IA')}>
+              <AIButton onClick={() => {
+                setAiSection('hero');
+                setShowAIModal(true);
+              }}>
                 Générer avec l'IA
               </AIButton>
             </div>
@@ -155,13 +162,103 @@ export function StudioEditorExample({ portfolio, onUpdate, onBack }: StudioEdito
         />
 
         {/* Canvas avec effet fenêtre navigateur */}
-        <StudioPreviewCanvas showSectionBorder={true}>
-          <PortfolioPreview
-            portfolio={data}
-            forceDarkMode={portfolioDarkMode}
-          />
-        </StudioPreviewCanvas>
+        {viewport === 'mobile' ? (
+          /* Device Mockup - Châssis de téléphone */
+          <div className="flex-1 flex items-center justify-center p-2 sm:p-4 overflow-y-auto bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-950 overflow-x-hidden">
+            <div className="relative my-8" style={{ width: '395px', height: '832px' }}>
+              {/* Châssis externe du téléphone */}
+              <div className="absolute inset-0 bg-gradient-to-br from-stone-800 via-stone-900 to-stone-950 dark:from-stone-900 dark:via-stone-950 dark:to-black rounded-[3.5rem] shadow-[0_20px_60px_rgba(0,0,0,0.6)] p-3">
+                {/* Reflet métallique */}
+                <div className="absolute inset-0 rounded-[3.5rem] bg-gradient-to-br from-white/10 to-transparent pointer-events-none"></div>
+
+                {/* Encoche (notch) en haut - Positionnée correctement */}
+                <div className="absolute top-3 left-1/2 -translate-x-1/2 w-40 h-7 bg-stone-900 dark:bg-black rounded-b-3xl z-30 flex items-center justify-center gap-2 pointer-events-none">
+                  <div className="w-16 h-1.5 bg-stone-800 dark:bg-stone-900 rounded-full"></div>
+                  <div className="w-2.5 h-2.5 bg-stone-800 dark:bg-stone-900 rounded-full"></div>
+                </div>
+
+                {/* Boutons latéraux */}
+                <div className="absolute -left-[2px] top-28 w-[2px] h-12 bg-stone-700 dark:bg-stone-800 rounded-l shadow-inner"></div>
+                <div className="absolute -left-[2px] top-44 w-[2px] h-16 bg-stone-700 dark:bg-stone-800 rounded-l shadow-inner"></div>
+                <div className="absolute -right-[2px] top-40 w-[2px] h-20 bg-stone-700 dark:bg-stone-800 rounded-r shadow-inner"></div>
+
+                {/* Écran interne */}
+                <div className="relative w-full h-full bg-white dark:bg-stone-800 rounded-[3rem] overflow-hidden shadow-[inset_0_2px_8px_rgba(0,0,0,0.15)] ring-1 ring-stone-300/50 dark:ring-stone-700/50">
+                  {/* Preview du Portfolio - Rendu mobile réaliste */}
+                  <div
+                    className="overflow-y-auto overflow-x-hidden bg-white dark:bg-stone-900 h-full rounded-[3rem]"
+                    style={{ WebkitOverflowScrolling: 'touch' }}
+                    ref={(el) => {
+                      if (el && viewport === 'mobile') {
+                        // Fonction pour forcer le scroll en haut et rendre la navigation visible
+                        const ensureTopVisible = () => {
+                          el.scrollTop = 0;
+                          const nav = el.querySelector('nav');
+                          if (nav) {
+                            nav.scrollIntoView({ behavior: 'instant', block: 'start' });
+                            el.scrollTop = 0;
+                          }
+                        };
+                        
+                        ensureTopVisible();
+                        setTimeout(ensureTopVisible, 50);
+                        setTimeout(ensureTopVisible, 100);
+                        setTimeout(ensureTopVisible, 200);
+                        setTimeout(ensureTopVisible, 500);
+                      }
+                    }}
+                  >
+                    <div className="w-full relative">
+                      <PortfolioPreview
+                        portfolio={data}
+                        forceDarkMode={portfolioDarkMode}
+                        isMobilePreview={true}
+                        containerWidth={375}
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        ) : (
+          <StudioPreviewCanvas showSectionBorder={true}>
+            <PortfolioPreview
+              portfolio={data}
+              forceDarkMode={portfolioDarkMode}
+            />
+          </StudioPreviewCanvas>
+        )}
       </GridBackground>
+
+      {/* Modal de génération IA */}
+      <AIGeneratorModal
+        isOpen={showAIModal}
+        onClose={() => setShowAIModal(false)}
+        section={aiSection}
+        onGenerate={(generatedData) => {
+          if (aiSection === 'hero') {
+            setData(prev => ({
+              ...prev,
+              hero_data: {
+                ...prev.hero_data,
+                ...generatedData,
+              },
+            }));
+          } else if (aiSection === 'profile') {
+            setData(prev => ({
+              ...prev,
+              profile_data: {
+                ...prev.profile_data,
+                ...generatedData,
+              },
+            }));
+          }
+        }}
+        existingData={
+          aiSection === 'hero' ? data.hero_data : aiSection === 'profile' ? data.profile_data : undefined
+        }
+      />
     </StudioLayout>
   );
 }

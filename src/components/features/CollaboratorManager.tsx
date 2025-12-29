@@ -1,6 +1,7 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Users, Mail, UserPlus, Trash2, Shield, Eye, Edit3 } from 'lucide-react';
-import { supabase } from '../lib/supabase';
+import { supabase } from '../../lib/supabase';
+import { logger } from '../../lib/logger';
 
 interface CollaboratorManagerProps {
   portfolioId: string;
@@ -21,11 +22,7 @@ export function CollaboratorManager({ portfolioId }: CollaboratorManagerProps) {
   const [inviteRole, setInviteRole] = useState<'viewer' | 'editor' | 'admin'>('viewer');
   const [inviting, setInviting] = useState(false);
 
-  useEffect(() => {
-    loadCollaborators();
-  }, [portfolioId]);
-
-  const loadCollaborators = async () => {
+  const loadCollaborators = useCallback(async () => {
     try {
       setLoading(true);
       const { data, error } = await supabase
@@ -37,11 +34,15 @@ export function CollaboratorManager({ portfolioId }: CollaboratorManagerProps) {
       if (error) throw error;
       setCollaborators(data || []);
     } catch (error) {
-      console.error('Error loading collaborators:', error);
+      logger.error('Error loading collaborators', error);
     } finally {
       setLoading(false);
     }
-  };
+  }, [portfolioId]);
+
+  useEffect(() => {
+    loadCollaborators();
+  }, [loadCollaborators]);
 
   const inviteCollaborator = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -72,9 +73,10 @@ export function CollaboratorManager({ portfolioId }: CollaboratorManagerProps) {
       setInviteEmail('');
       setInviteRole('viewer');
       loadCollaborators();
-    } catch (error: any) {
-      console.error('Error inviting collaborator:', error);
-      alert('Erreur lors de l\'invitation : ' + error.message);
+    } catch (error: unknown) {
+      logger.error('Error inviting collaborator', error);
+      const errorMessage = error instanceof Error ? error.message : 'Erreur inconnue';
+      alert(`Erreur lors de l'invitation : ${errorMessage}`);
     } finally {
       setInviting(false);
     }
@@ -92,7 +94,7 @@ export function CollaboratorManager({ portfolioId }: CollaboratorManagerProps) {
       if (error) throw error;
       loadCollaborators();
     } catch (error) {
-      console.error('Error removing collaborator:', error);
+      logger.error('Error removing collaborator', error);
       alert('Erreur lors de la suppression');
     }
   };
@@ -153,7 +155,7 @@ export function CollaboratorManager({ portfolioId }: CollaboratorManagerProps) {
             </label>
             <select
               value={inviteRole}
-              onChange={(e) => setInviteRole(e.target.value as any)}
+              onChange={(e) => setInviteRole(e.target.value as 'viewer' | 'editor' | 'admin')}
               className="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-purple-600 focus:border-transparent outline-none"
             >
               <option value="viewer">Lecteur - Peut uniquement consulter</option>

@@ -1,5 +1,5 @@
 import { memo, useState, useEffect } from 'react';
-import { Portfolio } from '../lib/supabase';
+import { Portfolio } from '../../lib/supabase';
 import {
   Quote,
   Mail,
@@ -14,7 +14,7 @@ import {
   Sun,
   Moon
 } from 'lucide-react';
-import { DynamicIcon } from './DynamicIcon';
+import { DynamicIcon } from '../ui/DynamicIcon';
 
 interface PortfolioPreviewProps {
   portfolio: Portfolio;
@@ -35,6 +35,11 @@ function PortfolioPreviewComponent({
   const [scrolled, setScrolled] = useState(false);
   const [isDark, setIsDark] = useState(forceDarkMode);
 
+  // Synchroniser avec forceDarkMode si changé
+  useEffect(() => {
+    setIsDark(forceDarkMode);
+  }, [forceDarkMode]);
+
   // Dynamic Google Fonts loading
   useEffect(() => {
     const fonts = [style_config.fontHead, style_config.fontBody].filter(Boolean);
@@ -53,12 +58,35 @@ function PortfolioPreviewComponent({
     });
   }, [style_config.fontHead, style_config.fontBody]);
 
+  // Gérer le scroll - fonctionne à la fois pour window et pour les conteneurs scrollables
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 20);
+    const handleScroll = (e: Event): void => {
+      // Si l'événement vient d'un conteneur scrollable
+      const target = e.target as HTMLElement | null;
+      if (target && target.classList && 'scrollTop' in target) {
+        const scrollTop = (target as HTMLElement).scrollTop;
+        setScrolled(scrollTop > 20);
+      } else {
+        // Sinon, utiliser window.scrollY (pour la vue desktop)
+        setScrolled(window.scrollY > 20);
+      }
     };
+
+    // Écouter le scroll sur window (pour desktop)
     window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
+
+    // Écouter le scroll sur tous les conteneurs avec overflow-y-auto (pour mobile preview)
+    const scrollContainers = document.querySelectorAll('.overflow-y-auto');
+    scrollContainers.forEach(container => {
+      container.addEventListener('scroll', handleScroll);
+    });
+
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      scrollContainers.forEach(container => {
+        container.removeEventListener('scroll', handleScroll);
+      });
+    };
   }, []);
 
   const navLinks = [
@@ -69,37 +97,44 @@ function PortfolioPreviewComponent({
     { href: '#contact', label: 'Contact' },
   ];
 
+  // Helper pour générer des classes conditionnelles basées sur isDark (isolé du mode sombre global)
+  // Cela permet au template d'avoir son propre mode sombre indépendant du mode sombre global du site
+  const darkClass = (lightClass: string, darkClass: string) => isDark ? darkClass : lightClass;
+
   return (
-    <div className={`w-full max-w-full min-h-full bg-white dark:bg-slate-900 relative overflow-x-hidden ${isDark ? 'dark' : ''}`}>
-      {/* Navigation Élégante */}
-      <nav className={`sticky top-0 left-0 right-0 z-50 transition-all duration-300 ${scrolled
-        ? 'bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl shadow-lg border-b border-slate-200/50 dark:border-slate-700/50'
-        : 'bg-white/80 dark:bg-slate-900/80 backdrop-blur-md'
-        }`}>
-        <div className="w-full px-3 xs:px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-12 xs:h-14 sm:h-16 lg:h-20">
+    <div className={`w-full min-h-screen relative overflow-x-hidden ${darkClass('bg-white', 'bg-neutral-900')}`} style={isMobilePreview ? { maxWidth: '100%', width: '100%', paddingTop: 0, marginTop: 0, top: 0 } : {}}>
+      {/* Navigation Élégante - Toujours visible en haut */}
+      <nav
+        className={`${isMobilePreview ? 'relative top-0' : 'sticky top-0'} left-0 right-0 ${isMobilePreview ? 'z-[100]' : 'z-50'} transition-all duration-300 ${scrolled
+          ? `${darkClass('bg-white/95', 'bg-neutral-900/95')} backdrop-blur-xl shadow-lg border-b ${darkClass('border-neutral-200/50', 'border-neutral-700/50')}`
+          : `${darkClass('bg-white/80', 'bg-neutral-900/80')} backdrop-blur-md`
+          }`}
+        style={isMobilePreview ? { position: 'relative', top: 0, left: 0, right: 0 } : {}}
+      >
+        <div className={`w-full relative ${isMobilePreview ? 'px-2' : 'px-3 xs:px-4 sm:px-6 lg:px-8'}`}>
+          <div className={`flex items-center justify-between ${isMobilePreview ? 'h-12' : 'h-12 xs:h-14 sm:h-16 lg:h-20'}`}>
             {/* Logo */}
             <a href="#" className="flex items-center gap-1.5 xs:gap-2 sm:gap-3 group flex-shrink-0 min-w-0">
               <div
-                className="w-8 h-8 xs:w-10 xs:h-10 rounded-lg xs:rounded-xl flex items-center justify-center transition-transform group-hover:scale-110 shadow-lg flex-shrink-0"
+                className={`${isMobilePreview ? 'w-6 h-6' : 'w-8 h-8 xs:w-10 xs:h-10'} rounded-lg xs:rounded-xl flex items-center justify-center transition-transform group-hover:scale-110 shadow-lg flex-shrink-0`}
                 style={{ backgroundColor: style_config.primary }}
               >
-                <span className="text-white font-bold text-sm xs:text-base sm:text-lg">{profile_data.name.charAt(0).toUpperCase()}</span>
+                <span className={`text-white font-bold ${isMobilePreview ? 'text-xs' : 'text-sm xs:text-base sm:text-lg'}`}>{profile_data.name.charAt(0).toUpperCase()}</span>
               </div>
-              <span className={`font-bold text-sm xs:text-base sm:text-lg md:text-xl transition-colors truncate ${scrolled ? 'text-slate-900 dark:text-white' : 'text-slate-900 dark:text-white'}`} style={{ fontFamily: style_config.fontHead }}>
+              <span className={`font-bold ${isMobilePreview ? 'text-xs' : 'text-sm xs:text-base sm:text-lg md:text-xl'} transition-colors truncate ${darkClass('text-slate-900', 'text-white')}`} style={{ fontFamily: style_config.fontHead }}>
                 {profile_data.name.split(' ')[0]}
               </span>
             </a>
 
             {/* Desktop Navigation */}
-            <div className="hidden md:flex items-center gap-3 lg:gap-6 xl:gap-8">
+            <div className="hidden @md:flex items-center gap-3 @lg:gap-6 @xl:gap-8">
               {navLinks.map((link) => (
                 <a
                   key={link.href}
                   href={link.href}
-                  className={`text-xs lg:text-sm font-medium transition-colors relative group whitespace-nowrap ${scrolled
-                    ? 'text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
-                    : 'text-slate-700 dark:text-white/90 hover:text-slate-900 dark:hover:text-white'
+                  className={`text-xs @lg:text-sm font-medium transition-colors relative group whitespace-nowrap ${scrolled
+                    ? `${darkClass('text-slate-700', 'text-slate-300')} hover:${darkClass('text-slate-900', 'text-white')}`
+                    : `${darkClass('text-slate-700', 'text-white/90')} hover:${darkClass('text-slate-900', 'text-white')}`
                     }`}
                 >
                   {link.label}
@@ -111,9 +146,9 @@ function PortfolioPreviewComponent({
               ))}
               <a
                 href="#contact"
-                className={`px-3 xs:px-4 sm:px-5 lg:px-6 py-2 xs:py-2.5 rounded-xl font-semibold text-xs lg:text-sm shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-200 whitespace-nowrap ${scrolled
+                className={`px-3 xs:px-4 sm:px-5 @lg:px-6 py-2 xs:py-2.5 rounded-xl font-semibold text-xs @lg:text-sm shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-200 whitespace-nowrap ${scrolled
                   ? 'text-white'
-                  : 'text-white dark:text-white bg-slate-700/80 dark:bg-white/10 backdrop-blur-md border border-slate-600/50 dark:border-white/20 hover:bg-slate-800/80 dark:hover:bg-white/20'
+                  : `text-white ${darkClass('bg-slate-700/80', 'bg-white/10')} backdrop-blur-md border ${darkClass('border-slate-600/50', 'border-white/20')} hover:${darkClass('bg-slate-800/80', 'bg-white/20')}`
                   }`}
                 style={scrolled ? {
                   backgroundColor: style_config.primary,
@@ -127,12 +162,12 @@ function PortfolioPreviewComponent({
               </a>
 
               {/* Theme Toggle */}
-              <div className="flex items-center gap-1 bg-slate-200 dark:bg-slate-700 rounded-full p-1">
+              <div className={`flex items-center gap-1 ${darkClass('bg-slate-200', 'bg-slate-700')} rounded-full p-1`}>
                 <button
                   onClick={() => setIsDark(false)}
                   className={`p-1.5 rounded-full transition-all ${!isDark
                     ? 'bg-amber-500 text-white'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                    : `${darkClass('text-slate-600', 'text-slate-400')} hover:${darkClass('text-slate-900', 'text-white')}`
                     }`}
                   aria-label="Mode clair"
                   title="Mode clair"
@@ -143,7 +178,7 @@ function PortfolioPreviewComponent({
                   onClick={() => setIsDark(true)}
                   className={`p-1.5 rounded-full transition-all ${isDark
                     ? 'bg-indigo-600 text-white'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                    : `${darkClass('text-slate-600', 'text-slate-400')} hover:${darkClass('text-slate-900', 'text-white')}`
                     }`}
                   aria-label="Mode sombre"
                   title="Mode sombre"
@@ -156,26 +191,39 @@ function PortfolioPreviewComponent({
             {/* Mobile Menu Button */}
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className={`md:hidden p-2 transition-colors flex-shrink-0 ${scrolled ? 'text-slate-700 dark:text-slate-300' : 'text-slate-700 dark:text-white'}`}
+              className={`@md:hidden ${isMobilePreview ? 'p-1.5' : 'p-2'} transition-colors flex-shrink-0 ${isMobilePreview
+                ? `${darkClass('bg-slate-100', 'bg-slate-800')} rounded-lg ${darkClass('text-slate-900', 'text-white')} shadow-sm`
+                : `${scrolled ? darkClass('text-slate-700', 'text-slate-300') : darkClass('text-slate-700', 'text-white')}`
+                }`}
               aria-label={mobileMenuOpen ? 'Fermer le menu' : 'Ouvrir le menu'}
               aria-expanded={mobileMenuOpen}
               aria-controls="mobile-menu"
             >
-              {mobileMenuOpen ? <X size={20} className="xs:w-6 xs:h-6" /> : <Menu size={20} className="xs:w-6 xs:h-6" />}
+              {mobileMenuOpen ? (
+                <X size={isMobilePreview ? 18 : 20} className={isMobilePreview ? '' : 'xs:w-6 xs:h-6'} />
+              ) : (
+                <Menu size={isMobilePreview ? 18 : 20} className={isMobilePreview ? '' : 'xs:w-6 xs:h-6'} />
+              )}
             </button>
           </div>
 
           {/* Mobile Menu */}
           {mobileMenuOpen && (
-            <div id="mobile-menu" className={`lg:hidden pb-6 pt-4 space-y-4 animate-fade-in ${scrolled ? 'bg-white dark:bg-slate-900' : 'bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl'}`}>
+            <div
+              id="mobile-menu"
+              className={`@lg:hidden ${isMobilePreview ? 'pb-3 pt-2 space-y-2 absolute left-0 right-0 top-full z-[101]' : 'pb-6 pt-4 space-y-4'} animate-fade-in ${darkClass('bg-white', 'bg-stone-900')} ${isMobilePreview ? 'shadow-lg border-t' : 'backdrop-blur-xl'} ${darkClass('border-stone-200', 'border-stone-700')}`}
+            >
               {navLinks.map((link) => (
                 <a
                   key={link.href}
                   href={link.href}
                   onClick={() => setMobileMenuOpen(false)}
-                  className={`block py-2 text-base font-medium transition-colors ${scrolled
-                    ? 'text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
-                    : 'text-slate-700 dark:text-white hover:text-slate-900 dark:hover:text-white/80'
+                  className={`block ${isMobilePreview ? 'py-1.5 px-3 text-xs' : 'py-2 text-base'} font-medium transition-colors rounded-lg ${isMobilePreview
+                    ? `${darkClass('text-slate-700', 'text-slate-200')} hover:${darkClass('bg-slate-100', 'bg-slate-800')}`
+                    : `${scrolled
+                      ? `${darkClass('text-slate-700', 'text-slate-300')} hover:${darkClass('text-slate-900', 'text-white')}`
+                      : `${darkClass('text-slate-700', 'text-white')} hover:${darkClass('text-slate-900', 'text-white/80')}`
+                    }`
                     }`}
                 >
                   {link.label}
@@ -184,10 +232,10 @@ function PortfolioPreviewComponent({
               <a
                 href="#contact"
                 onClick={() => setMobileMenuOpen(false)}
-                className="block w-full px-6 py-3 rounded-xl font-semibold text-center shadow-lg text-white"
+                className={`block w-full ${isMobilePreview ? 'px-4 py-2 text-xs' : 'px-6 py-3 text-base'} font-semibold text-center shadow-lg text-white rounded-xl`}
                 style={{ backgroundColor: style_config.primary, borderRadius: style_config.radius }}
               >
-                Travaillons ensemble
+                {isMobilePreview ? 'Contact' : 'Travaillons ensemble'}
               </a>
             </div>
           )}
@@ -195,12 +243,14 @@ function PortfolioPreviewComponent({
       </nav>
 
       {/* Hero Section Moderne */}
-      <section className="relative min-h-[70vh] xs:min-h-[80vh] flex items-center justify-center px-4 xs:px-6 sm:px-8 lg:px-12 overflow-hidden">
+      <section
+        className={`relative ${isMobilePreview ? 'min-h-[60vh] pt-0' : 'min-h-[70vh] xs:min-h-[80vh]'} flex items-center justify-center px-4 xs:px-6 sm:px-8 lg:px-12 overflow-hidden`}
+      >
         {/* Background avec effets */}
         {hero_data.bgImage && (
           <>
             <div
-              className="absolute inset-0 opacity-20 dark:opacity-10 bg-cover bg-center scale-105"
+              className={`absolute inset-0 ${darkClass('opacity-20', 'opacity-10')} bg-cover bg-center scale-105`}
               style={{ backgroundImage: `url('${hero_data.bgImage}')` }}
             ></div>
             <div className="absolute inset-0 bg-gradient-to-br from-slate-900/95 via-slate-800/90 to-slate-900/95"></div>
@@ -287,10 +337,10 @@ function PortfolioPreviewComponent({
       </section>
 
       {/* About Section */}
-      <section id="about" className={`bg-white dark:bg-slate-900 overflow-hidden ${isMobilePreview ? 'py-4 px-3' : 'py-6 xs:py-8 sm:py-12 md:py-16 lg:py-20 px-4 xs:px-6 sm:px-8 lg:px-12'
+      <section id="about" className={`${darkClass('bg-white', 'bg-slate-900')} overflow-hidden ${isMobilePreview ? 'py-4 px-3' : 'py-6 xs:py-8 sm:py-12 md:py-16 lg:py-20 px-4 xs:px-6 sm:px-8 lg:px-12'
         }`}>
         <div className="w-full">
-          <div className={`flex flex-col items-center ${isMobilePreview ? 'gap-3' : 'lg:grid lg:grid-cols-2 gap-6 xs:gap-8 sm:gap-10 md:gap-12 lg:gap-16'}`}>
+          <div className={`flex flex-col items-center ${isMobilePreview ? 'gap-3' : '@lg:grid @lg:grid-cols-2 gap-6 xs:gap-8 sm:gap-10 @md:gap-12 @lg:gap-16'}`}>
             <div className={`relative mx-auto ${isMobilePreview ? 'w-20 h-20' : 'w-full max-w-[250px] xs:max-w-[280px] sm:max-w-xs md:max-w-sm lg:max-w-md lg:mx-0 lg:order-1'}`}>
               {!isMobilePreview && (
                 <div
@@ -300,9 +350,13 @@ function PortfolioPreviewComponent({
               )}
               <img
                 src={profile_data.avatar}
-                alt={profile_data.name}
+                alt={profile_data.name || 'Avatar'}
                 className={`relative w-full h-full shadow-2xl object-cover ${isMobilePreview ? 'rounded-full' : ''}`}
                 style={{ borderRadius: isMobilePreview ? '50%' : style_config.radius }}
+                loading="lazy"
+                onError={(e) => {
+                  (e.target as HTMLImageElement).style.display = 'none';
+                }}
               />
             </div>
             <div className={`w-full max-w-full ${isMobilePreview ? 'space-y-2 text-center' : 'space-y-2.5 xs:space-y-3 sm:space-y-4 md:space-y-6 lg:order-2 px-2 xs:px-0'}`}>
@@ -310,12 +364,12 @@ function PortfolioPreviewComponent({
                 }`} style={{ backgroundColor: `${style_config.primary}15`, color: style_config.primary }}>
                 {profile_data.role}
               </div>
-              <h2 className={`font-bold text-slate-900 dark:text-white leading-tight ${isMobilePreview ? 'text-sm' : 'text-lg xs:text-xl sm:text-2xl md:text-3xl lg:text-4xl'
-                }`} style={{ fontFamily: style_config.fontHead }}>
+              <h2 className={`font-bold ${darkClass('text-slate-900', 'text-white')} leading-tight ${isMobilePreview ? 'text-sm' : 'text-lg xs:text-xl sm:text-2xl md:text-3xl lg:text-4xl'
+                }`} style={{ fontFamily: style_config.fontHead, wordBreak: 'break-word', overflowWrap: 'break-word' }}>
                 Bonjour, je suis {profile_data.name.split(' ')[0]}
               </h2>
-              <p className={`text-slate-600 dark:text-slate-400 leading-relaxed ${isMobilePreview ? 'text-[9px]' : 'text-xs xs:text-sm sm:text-base md:text-lg'
-                }`}>
+              <p className={`${darkClass('text-slate-600', 'text-slate-400')} leading-relaxed ${isMobilePreview ? 'text-[9px]' : 'text-xs xs:text-sm sm:text-base md:text-lg'
+                }`} style={{ wordBreak: 'break-word', overflowWrap: 'break-word' }}>
                 {profile_data.bio}
               </p>
               {skills.length > 0 && (
@@ -342,24 +396,24 @@ function PortfolioPreviewComponent({
       </section>
 
       {/* Services Section Moderne */}
-      <section id="services" className={`bg-gradient-to-b from-slate-50 to-white dark:from-slate-800 dark:to-slate-900 ${isMobilePreview ? 'py-4 px-3' : 'py-6 xs:py-8 sm:py-12 md:py-16 lg:py-20 px-4 xs:px-6 sm:px-8 lg:px-12'
+      <section id="services" className={`bg-gradient-to-b ${darkClass('from-slate-50 to-white', 'from-slate-800 to-slate-900')} ${isMobilePreview ? 'py-4 px-3' : 'py-6 xs:py-8 sm:py-12 md:py-16 lg:py-20 px-4 xs:px-6 sm:px-8 lg:px-12'
         }`}>
         <div className="w-full">
           <div className={`text-center ${isMobilePreview ? 'mb-4' : 'mb-6 xs:mb-8 sm:mb-10 md:mb-12 lg:mb-16'}`}>
-            <h2 className={`font-bold text-slate-900 dark:text-white ${isMobilePreview ? 'text-base mb-1' : 'text-xl xs:text-2xl sm:text-3xl md:text-4xl lg:text-5xl mb-2 sm:mb-3 md:mb-4 px-2'
+            <h2 className={`font-bold ${darkClass('text-slate-900', 'text-white')} ${isMobilePreview ? 'text-base mb-1' : 'text-xl xs:text-2xl sm:text-3xl md:text-4xl lg:text-5xl mb-2 sm:mb-3 md:mb-4 px-2'
               }`} style={{ fontFamily: style_config.fontHead }}>
               Mes Services
             </h2>
-            <p className={`text-slate-600 dark:text-slate-400 max-w-2xl mx-auto ${isMobilePreview ? 'text-[10px] px-2' : 'text-xs xs:text-sm sm:text-base md:text-lg px-3 xs:px-4'
+            <p className={`${darkClass('text-slate-600', 'text-slate-400')} max-w-2xl mx-auto ${isMobilePreview ? 'text-[10px] px-2' : 'text-xs xs:text-sm sm:text-base md:text-lg px-3 xs:px-4'
               }`}>
               Des solutions sur-mesure pour répondre à vos besoins
             </p>
           </div>
-          <div className={`grid grid-cols-1 ${isMobilePreview ? 'gap-2' : 'sm:grid-cols-2 lg:grid-cols-3 gap-3 xs:gap-4 sm:gap-5 md:gap-6'}`}>
+          <div className={`grid grid-cols-1 ${isMobilePreview ? 'gap-2' : 'sm:grid-cols-2 @lg:grid-cols-3 gap-3 xs:gap-4 sm:gap-5 @md:gap-6'}`}>
             {services.map((service, i) => (
               <div
                 key={i}
-                className={`group relative bg-white dark:bg-slate-800 shadow-lg border border-slate-200 dark:border-slate-700 transition-all duration-500 overflow-hidden ${isMobilePreview ? 'p-3' : 'p-4 xs:p-5 sm:p-6 md:p-7 hover:shadow-2xl hover:-translate-y-1 sm:hover:-translate-y-2'
+                className={`group relative ${darkClass('bg-white', 'bg-slate-800')} shadow-lg border ${darkClass('border-slate-200', 'border-slate-700')} transition-all duration-500 overflow-hidden ${isMobilePreview ? 'p-3' : 'p-4 xs:p-5 sm:p-6 md:p-7 hover:shadow-2xl hover:-translate-y-1 sm:hover:-translate-y-2'
                   }`}
                 style={{ borderRadius: style_config.radius }}
               >
@@ -371,10 +425,10 @@ function PortfolioPreviewComponent({
                   >
                     <DynamicIcon iconName={service.icon} size={isMobilePreview ? 14 : 20} className={isMobilePreview ? '' : 'xs:w-6 xs:h-6 sm:w-7 sm:h-7 md:w-8 md:h-8'} />
                   </div>
-                  <h3 className={`font-bold text-slate-900 dark:text-white ${isMobilePreview ? 'text-xs mb-1' : 'text-base xs:text-lg sm:text-xl md:text-2xl mb-1.5 xs:mb-2 sm:mb-3'
-                    }`}>{service.title}</h3>
-                  <p className={`text-slate-600 dark:text-slate-400 leading-relaxed ${isMobilePreview ? 'text-[9px]' : 'text-[11px] xs:text-xs sm:text-sm md:text-base'
-                    }`}>{service.desc}</p>
+                  <h3 className={`font-bold ${darkClass('text-slate-900', 'text-white')} ${isMobilePreview ? 'text-xs mb-1' : 'text-base xs:text-lg sm:text-xl md:text-2xl mb-1.5 xs:mb-2 sm:mb-3'
+                    }`} style={{ wordBreak: 'break-word', overflowWrap: 'break-word' }}>{service.title}</h3>
+                  <p className={`${darkClass('text-slate-600', 'text-slate-400')} leading-relaxed ${isMobilePreview ? 'text-[9px]' : 'text-[11px] xs:text-xs sm:text-sm md:text-base'
+                    }`} style={{ wordBreak: 'break-word', overflowWrap: 'break-word' }}>{service.desc}</p>
                 </div>
               </div>
             ))}
@@ -383,16 +437,16 @@ function PortfolioPreviewComponent({
       </section>
 
       {/* Projects Section Élégante */}
-      <section id="projects" className={`bg-white dark:bg-slate-900 ${isMobilePreview ? 'py-4 px-3' : 'py-6 xs:py-8 sm:py-12 md:py-16 lg:py-20 px-4 xs:px-6 sm:px-8 lg:px-12'
+      <section id="projects" className={`${darkClass('bg-white', 'bg-slate-900')} ${isMobilePreview ? 'py-4 px-3' : 'py-6 xs:py-8 sm:py-12 md:py-16 lg:py-20 px-4 xs:px-6 sm:px-8 lg:px-12'
         }`}>
         <div className="w-full">
-          <div className={`flex flex-col justify-between items-start ${isMobilePreview ? 'mb-3 gap-2' : 'md:flex-row md:items-end mb-6 xs:mb-8 sm:mb-10 md:mb-12 gap-3 xs:gap-4'}`}>
+          <div className={`flex flex-col justify-between items-start ${isMobilePreview ? 'mb-3 gap-2' : '@md:flex-row @md:items-end mb-6 xs:mb-8 sm:mb-10 @md:mb-12 gap-3 xs:gap-4'}`}>
             <div className={isMobilePreview ? '' : 'px-2 xs:px-0'}>
-              <h2 className={`font-bold text-slate-900 dark:text-white ${isMobilePreview ? 'text-base mb-1' : 'text-xl xs:text-2xl sm:text-3xl md:text-4xl lg:text-5xl mb-1.5 xs:mb-2 sm:mb-3'
+              <h2 className={`font-bold ${darkClass('text-slate-900', 'text-white')} ${isMobilePreview ? 'text-base mb-1' : 'text-xl xs:text-2xl sm:text-3xl md:text-4xl lg:text-5xl mb-1.5 xs:mb-2 sm:mb-3'
                 }`} style={{ fontFamily: style_config.fontHead }}>
                 Portfolio
               </h2>
-              <p className={`text-slate-600 dark:text-slate-400 ${isMobilePreview ? 'text-[10px]' : 'text-xs xs:text-sm sm:text-base md:text-lg'}`}>Découvrez mes dernières réalisations</p>
+              <p className={`${darkClass('text-slate-600', 'text-slate-400')} ${isMobilePreview ? 'text-[10px]' : 'text-xs xs:text-sm sm:text-base md:text-lg'}`}>Découvrez mes dernières réalisations</p>
             </div>
             {!isMobilePreview && (
               <a
@@ -405,28 +459,31 @@ function PortfolioPreviewComponent({
               </a>
             )}
           </div>
-          <div className={`grid grid-cols-1 ${isMobilePreview ? 'gap-2' : 'sm:grid-cols-2 lg:grid-cols-3 gap-3 xs:gap-4 sm:gap-5 md:gap-6'}`}>
+          <div className={`grid grid-cols-1 ${isMobilePreview ? 'gap-2' : 'sm:grid-cols-2 @lg:grid-cols-3 gap-3 xs:gap-4 sm:gap-5 @md:gap-6'}`}>
             {projects.map((project, i) => (
               <div key={i} className="group cursor-pointer">
                 <div
-                  className={`relative overflow-hidden aspect-[4/3] bg-gradient-to-br from-slate-100 to-slate-200 dark:from-slate-800 dark:to-slate-700 shadow-xl ${isMobilePreview ? 'mb-2' : 'mb-3 xs:mb-4 sm:mb-5'
+                  className={`relative overflow-hidden aspect-[4/3] bg-gradient-to-br ${darkClass('from-slate-100 to-slate-200', 'from-slate-800 to-slate-700')} shadow-xl ${isMobilePreview ? 'mb-2' : 'mb-3 xs:mb-4 sm:mb-5'
                     }`}
                   style={{ borderRadius: style_config.radius }}
                 >
                   <img
                     src={project.img}
-                    alt={project.title}
+                    alt={project.title || `Projet ${i + 1}`}
                     className="object-cover w-full h-full"
                     loading="lazy"
+                    onError={(e) => {
+                      (e.target as HTMLImageElement).style.display = 'none';
+                    }}
                   />
                   <div className={`absolute inset-0 bg-gradient-to-t from-black/90 via-black/50 to-transparent flex flex-col justify-end ${isMobilePreview ? 'opacity-100 p-2' : 'opacity-0 group-hover:opacity-100 transition duration-500 p-3 xs:p-4 sm:p-5 md:p-6'
                     }`}>
                     <h3 className={`font-bold text-white ${isMobilePreview ? 'text-xs mb-0.5' : 'text-base xs:text-lg sm:text-xl md:text-2xl mb-1 xs:mb-1.5 sm:mb-2'
-                      }`}>
+                      }`} style={{ wordBreak: 'break-word', overflowWrap: 'break-word' }}>
                       {project.title}
                     </h3>
                     <p className={`text-white/80 uppercase tracking-wide font-semibold ${isMobilePreview ? 'text-[8px]' : 'text-[10px] xs:text-xs sm:text-sm'
-                      }`}>
+                      }`} style={{ wordBreak: 'break-word', overflowWrap: 'break-word' }}>
                       {project.category}
                     </p>
                   </div>
@@ -439,10 +496,10 @@ function PortfolioPreviewComponent({
 
       {/* Experience Timeline Moderne */}
       {experience.length > 0 && (
-        <section id="experience" className={`bg-gradient-to-b from-slate-50 to-white dark:from-slate-800 dark:to-slate-900 ${isMobilePreview ? 'py-4 px-3' : 'py-6 xs:py-8 sm:py-12 md:py-16 lg:py-20 px-4 xs:px-6 sm:px-8 lg:px-12'
+        <section id="experience" className={`bg-gradient-to-b ${darkClass('from-slate-50 to-white', 'from-slate-800 to-slate-900')} ${isMobilePreview ? 'py-4 px-3' : 'py-6 xs:py-8 sm:py-12 md:py-16 lg:py-20 px-4 xs:px-6 sm:px-8 lg:px-12'
           }`}>
           <div className="w-full lg:max-w-5xl lg:mx-auto">
-            <h2 className={`font-bold text-slate-900 dark:text-white text-center ${isMobilePreview ? 'text-base mb-4' : 'text-xl xs:text-2xl sm:text-3xl md:text-4xl lg:text-5xl mb-6 xs:mb-8 sm:mb-10 md:mb-12 px-2'
+            <h2 className={`font-bold ${darkClass('text-slate-900', 'text-white')} text-center ${isMobilePreview ? 'text-base mb-4' : 'text-xl xs:text-2xl sm:text-3xl md:text-4xl lg:text-5xl mb-6 xs:mb-8 sm:mb-10 md:mb-12 px-2'
               }`} style={{ fontFamily: style_config.fontHead }}>
               Mon Parcours
             </h2>
@@ -454,17 +511,17 @@ function PortfolioPreviewComponent({
                   style={{ borderColor: `${style_config.primary}30` }}
                 >
                   <div
-                    className={`absolute rounded-full border-2 border-white dark:border-slate-900 ${isMobilePreview ? '-left-1 w-2 h-2' : '-left-1.5 xs:-left-2 sm:-left-2.5 w-3 h-3 xs:w-4 xs:h-4 sm:w-5 sm:h-5'
+                    className={`absolute rounded-full border-2 ${darkClass('border-white', 'border-slate-900')} ${isMobilePreview ? '-left-1 w-2 h-2' : '-left-1.5 xs:-left-2 sm:-left-2.5 w-3 h-3 xs:w-4 xs:h-4 sm:w-5 sm:h-5'
                       }`}
                     style={{ backgroundColor: style_config.primary }}
                   ></div>
                   <div
-                    className={`bg-white dark:bg-slate-800 shadow-lg border border-slate-200 dark:border-slate-700 ${isMobilePreview ? 'p-2' : 'p-3 xs:p-4 sm:p-5 md:p-6 hover:shadow-xl transition-all duration-300'
+                    className={`${darkClass('bg-white', 'bg-slate-800')} shadow-lg border ${darkClass('border-slate-200', 'border-slate-700')} ${isMobilePreview ? 'p-2' : 'p-3 xs:p-4 sm:p-5 md:p-6 hover:shadow-xl transition-all duration-300'
                       }`}
                     style={{ borderRadius: style_config.radius }}
                   >
                     <div className={`flex flex-col ${isMobilePreview ? 'gap-1 mb-1' : 'sm:flex-row sm:items-center sm:justify-between gap-1.5 xs:gap-2 mb-1.5 xs:mb-2 sm:mb-3'}`}>
-                      <h3 className={`font-bold text-slate-900 dark:text-white ${isMobilePreview ? 'text-[10px]' : 'text-sm xs:text-base sm:text-lg md:text-xl'}`}>{exp.role}</h3>
+                      <h3 className={`font-bold ${darkClass('text-slate-900', 'text-white')} ${isMobilePreview ? 'text-[10px]' : 'text-sm xs:text-base sm:text-lg md:text-xl'}`} style={{ wordBreak: 'break-word', overflowWrap: 'break-word' }}>{exp.role}</h3>
                       <span
                         className={`inline-block rounded-md font-semibold self-start flex-shrink-0 ${isMobilePreview ? 'px-1.5 py-0.5 text-[8px]' : 'px-2 xs:px-2.5 sm:px-3 py-0.5 xs:py-1 xs:rounded-lg text-[10px] xs:text-xs sm:text-sm sm:self-auto'
                           }`}
@@ -473,9 +530,9 @@ function PortfolioPreviewComponent({
                         {exp.date}
                       </span>
                     </div>
-                    <p className={`font-semibold text-slate-700 dark:text-slate-300 ${isMobilePreview ? 'text-[9px] mb-0.5' : 'text-xs xs:text-sm sm:text-base md:text-lg mb-1 xs:mb-1.5 sm:mb-2'
-                      }`}>{exp.company}</p>
-                    <p className={`text-slate-600 dark:text-slate-400 ${isMobilePreview ? 'text-[8px]' : 'text-[11px] xs:text-xs sm:text-sm md:text-base'}`}>{exp.desc}</p>
+                    <p className={`font-semibold ${darkClass('text-slate-700', 'text-slate-300')} ${isMobilePreview ? 'text-[9px] mb-0.5' : 'text-xs xs:text-sm sm:text-base md:text-lg mb-1 xs:mb-1.5 sm:mb-2'
+                      }`} style={{ wordBreak: 'break-word', overflowWrap: 'break-word' }}>{exp.company}</p>
+                    <p className={`${darkClass('text-slate-600', 'text-slate-400')} ${isMobilePreview ? 'text-[8px]' : 'text-[11px] xs:text-xs sm:text-sm md:text-base'}`} style={{ wordBreak: 'break-word', overflowWrap: 'break-word' }}>{exp.desc}</p>
                   </div>
                 </div>
               ))}
@@ -496,7 +553,7 @@ function PortfolioPreviewComponent({
               }`} style={{ fontFamily: style_config.fontHead }}>
               Témoignages
             </h2>
-            <div className={`grid grid-cols-1 ${isMobilePreview ? 'gap-2' : 'md:grid-cols-2 gap-3 xs:gap-4 sm:gap-5 md:gap-6'}`}>
+            <div className={`grid grid-cols-1 ${isMobilePreview ? 'gap-2' : '@md:grid-cols-2 gap-3 xs:gap-4 sm:gap-5 @md:gap-6'}`}>
               {testimonials.map((testimonial, i) => (
                 <div
                   key={i}
@@ -507,13 +564,17 @@ function PortfolioPreviewComponent({
                   <Quote size={isMobilePreview ? 16 : 32} className={`text-white/10 absolute flex-shrink-0 ${isMobilePreview ? 'top-2 right-2 w-4 h-4' : 'top-3 xs:top-4 sm:top-5 md:top-6 right-3 xs:right-4 sm:right-5 md:right-6 w-6 h-6 xs:w-8 xs:h-8 sm:w-10 sm:h-10 md:w-12 md:h-12'
                     }`} />
                   <p className={`text-slate-200 italic relative z-10 leading-relaxed ${isMobilePreview ? 'text-[10px] mb-2 pr-5' : 'text-xs xs:text-sm sm:text-base md:text-lg mb-4 xs:mb-5 sm:mb-6 md:mb-7 pr-8 xs:pr-10 sm:pr-12'
-                    }`}>"{testimonial.text}"</p>
+                    }`} style={{ wordBreak: 'break-word', overflowWrap: 'break-word' }}>"{testimonial.text}"</p>
                   <div className={`flex items-center ${isMobilePreview ? 'gap-2' : 'gap-2.5 xs:gap-3 sm:gap-4'}`}>
                     <img
                       src={testimonial.avatar}
-                      alt={testimonial.name}
+                      alt={testimonial.name || `Avatar ${i + 1}`}
                       className={`rounded-full border-2 border-white/20 flex-shrink-0 ${isMobilePreview ? 'w-6 h-6' : 'w-10 h-10 xs:w-12 xs:h-12 sm:w-14 sm:h-14 md:w-16 md:h-16'
                         }`}
+                      loading="lazy"
+                      onError={(e) => {
+                        (e.target as HTMLImageElement).style.display = 'none';
+                      }}
                     />
                     <div className="min-w-0 flex-1">
                       <h4 className={`font-bold text-white truncate ${isMobilePreview ? 'text-[10px]' : 'text-xs xs:text-sm sm:text-base md:text-lg'}`}>{testimonial.name}</h4>
@@ -529,18 +590,18 @@ function PortfolioPreviewComponent({
 
       {/* Blog Section */}
       {blog_posts.length > 0 && (
-        <section className={`bg-white dark:bg-slate-900 ${isMobilePreview ? 'py-4 px-3' : 'py-6 xs:py-8 sm:py-12 md:py-16 lg:py-20 px-4 xs:px-6 sm:px-8 lg:px-12'
+        <section className={`${darkClass('bg-white', 'bg-slate-900')} ${isMobilePreview ? 'py-4 px-3' : 'py-6 xs:py-8 sm:py-12 md:py-16 lg:py-20 px-4 xs:px-6 sm:px-8 lg:px-12'
           }`}>
           <div className="w-full">
-            <h2 className={`font-bold text-slate-900 dark:text-white text-center ${isMobilePreview ? 'text-base mb-4' : 'text-xl xs:text-2xl sm:text-3xl md:text-4xl lg:text-5xl mb-6 xs:mb-8 sm:mb-10 md:mb-12 px-2'
+            <h2 className={`font-bold ${darkClass('text-slate-900', 'text-white')} text-center ${isMobilePreview ? 'text-base mb-4' : 'text-xl xs:text-2xl sm:text-3xl md:text-4xl lg:text-5xl mb-6 xs:mb-8 sm:mb-10 md:mb-12 px-2'
               }`} style={{ fontFamily: style_config.fontHead }}>
               Articles Récents
             </h2>
-            <div className={`grid grid-cols-1 ${isMobilePreview ? 'gap-2' : 'md:grid-cols-2 gap-3 xs:gap-4 sm:gap-5 md:gap-6'}`}>
+            <div className={`grid grid-cols-1 ${isMobilePreview ? 'gap-2' : '@md:grid-cols-2 gap-3 xs:gap-4 sm:gap-5 @md:gap-6'}`}>
               {blog_posts.map((post, i) => (
                 <article
                   key={i}
-                  className={`group bg-white dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 cursor-pointer ${isMobilePreview ? 'p-2' : 'p-4 xs:p-5 sm:p-6 md:p-7 hover:border-slate-300 dark:hover:border-slate-600 hover:shadow-xl transition-all duration-300'
+                  className={`group ${darkClass('bg-white', 'bg-slate-800')} border-2 ${darkClass('border-slate-200', 'border-slate-700')} cursor-pointer ${isMobilePreview ? 'p-2' : `p-4 xs:p-5 sm:p-6 md:p-7 hover:${darkClass('border-slate-300', 'border-slate-600')} hover:shadow-xl transition-all duration-300`
                     }`}
                   style={{ borderRadius: style_config.radius }}
                 >
@@ -551,12 +612,12 @@ function PortfolioPreviewComponent({
                   >
                     {post.date}
                   </span>
-                  <h3 className={`font-bold text-slate-900 dark:text-white ${isMobilePreview ? 'text-xs mb-1' : 'text-base xs:text-lg sm:text-xl md:text-2xl mb-2 xs:mb-2.5 sm:mb-3 group-hover:opacity-80 transition'
-                    }`} style={{ fontFamily: style_config.fontHead }}>
+                  <h3 className={`font-bold ${darkClass('text-slate-900', 'text-white')} ${isMobilePreview ? 'text-xs mb-1' : 'text-base xs:text-lg sm:text-xl md:text-2xl mb-2 xs:mb-2.5 sm:mb-3 group-hover:opacity-80 transition'
+                    }`} style={{ fontFamily: style_config.fontHead, wordBreak: 'break-word', overflowWrap: 'break-word' }}>
                     {post.title}
                   </h3>
-                  <p className={`text-slate-600 dark:text-slate-400 line-clamp-2 ${isMobilePreview ? 'text-[9px] mb-1.5' : 'text-xs xs:text-sm sm:text-base mb-2.5 xs:mb-3 sm:mb-4'
-                    }`}>{post.excerpt}</p>
+                  <p className={`${darkClass('text-slate-600', 'text-slate-400')} line-clamp-2 ${isMobilePreview ? 'text-[9px] mb-1.5' : 'text-xs xs:text-sm sm:text-base mb-2.5 xs:mb-3 sm:mb-4'
+                    }`} style={{ wordBreak: 'break-word', overflowWrap: 'break-word' }}>{post.excerpt}</p>
                   {!isMobilePreview && (
                     <a
                       href="#"
@@ -575,25 +636,25 @@ function PortfolioPreviewComponent({
       )}
 
       {/* Contact Section Moderne */}
-      <footer id="contact" className={`bg-gradient-to-br from-slate-50 to-white dark:from-slate-800 dark:to-slate-900 border-t border-slate-200 dark:border-slate-700 ${isMobilePreview ? 'py-4 px-3' : 'py-6 xs:py-8 sm:py-12 md:py-16 lg:py-20 px-4 xs:px-6 sm:px-8 lg:px-12'
+      <footer id="contact" className={`bg-gradient-to-br ${darkClass('from-slate-50 to-white', 'from-slate-800 to-slate-900')} border-t ${darkClass('border-slate-200', 'border-slate-700')} ${isMobilePreview ? 'py-4 px-3' : 'py-6 xs:py-8 sm:py-12 md:py-16 lg:py-20 px-4 xs:px-6 sm:px-8 lg:px-12'
         }`}>
         <div className="w-full">
-          <div className={`grid grid-cols-1 ${isMobilePreview ? 'gap-4' : 'lg:grid-cols-2 gap-6 xs:gap-8 sm:gap-10 md:gap-12 lg:gap-14'}`}>
+          <div className={`grid grid-cols-1 ${isMobilePreview ? 'gap-4' : '@lg:grid-cols-2 gap-6 xs:gap-8 sm:gap-10 @md:gap-12 @lg:gap-14'}`}>
             <div className={isMobilePreview ? 'space-y-3' : 'space-y-4 xs:space-y-5 sm:space-y-6 md:space-y-8'}>
               <div>
-                <h2 className={`font-bold text-slate-900 dark:text-white ${isMobilePreview ? 'text-base mb-1.5' : 'text-xl xs:text-2xl sm:text-3xl md:text-4xl mb-2.5 xs:mb-3 sm:mb-4 md:mb-6'
-                  }`} style={{ fontFamily: style_config.fontHead }}>
+                <h2 className={`font-bold ${darkClass('text-slate-900', 'text-white')} ${isMobilePreview ? 'text-base mb-1.5' : 'text-xl xs:text-2xl sm:text-3xl md:text-4xl mb-2.5 xs:mb-3 sm:mb-4 md:mb-6'
+                  }`} style={{ fontFamily: style_config.fontHead, wordBreak: 'break-word', overflowWrap: 'break-word' }}>
                   Travaillons ensemble
                 </h2>
-                <p className={`text-slate-600 dark:text-slate-400 leading-relaxed ${isMobilePreview ? 'text-[10px]' : 'text-xs xs:text-sm sm:text-base md:text-lg'
-                  }`}>
+                <p className={`${darkClass('text-slate-600', 'text-slate-400')} leading-relaxed ${isMobilePreview ? 'text-[10px]' : 'text-xs xs:text-sm sm:text-base md:text-lg'
+                  }`} style={{ wordBreak: 'break-word', overflowWrap: 'break-word' }}>
                   Vous avez un projet en tête ? Discutons-en et créons quelque chose d'exceptionnel ensemble.
                 </p>
               </div>
               <div className={isMobilePreview ? 'space-y-2' : 'space-y-2.5 xs:space-y-3 sm:space-y-4'}>
                 <a
                   href={`mailto:${profile_data.email}`}
-                  className={`flex items-center rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 transition-all group ${isMobilePreview ? 'gap-2 p-2' : 'gap-2.5 xs:gap-3 sm:gap-4 p-2.5 xs:p-3 sm:p-4 xs:rounded-xl hover:border-slate-300 dark:hover:border-slate-600 hover:shadow-lg'
+                  className={`flex items-center rounded-lg ${darkClass('bg-white', 'bg-slate-800')} border ${darkClass('border-slate-200', 'border-slate-700')} transition-all group ${isMobilePreview ? 'gap-2 p-2' : `gap-2.5 xs:gap-3 sm:gap-4 p-2.5 xs:p-3 sm:p-4 xs:rounded-xl hover:${darkClass('border-slate-300', 'border-slate-600')} hover:shadow-lg`
                     }`}
                 >
                   <div className={`rounded-lg flex items-center justify-center flex-shrink-0 ${isMobilePreview ? 'w-6 h-6' : 'w-9 h-9 xs:w-10 xs:h-10 sm:w-12 sm:h-12 xs:rounded-xl'
@@ -601,13 +662,13 @@ function PortfolioPreviewComponent({
                     <Mail size={isMobilePreview ? 12 : 18} className={isMobilePreview ? '' : 'xs:w-5 xs:h-5 sm:w-6 sm:h-6'} />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className={`text-slate-500 dark:text-slate-400 ${isMobilePreview ? 'text-[8px]' : 'text-[10px] xs:text-xs sm:text-sm'}`}>Email</p>
-                    <p className={`font-semibold text-slate-900 dark:text-white truncate ${isMobilePreview ? 'text-[9px]' : 'text-xs xs:text-sm sm:text-base'}`}>{profile_data.email}</p>
+                    <p className={`${darkClass('text-slate-500', 'text-slate-400')} ${isMobilePreview ? 'text-[8px]' : 'text-[10px] xs:text-xs sm:text-sm'}`}>Email</p>
+                    <p className={`font-semibold ${darkClass('text-slate-900', 'text-white')} truncate ${isMobilePreview ? 'text-[9px]' : 'text-xs xs:text-sm sm:text-base'}`}>{profile_data.email}</p>
                   </div>
                 </a>
                 <a
                   href={`tel:${profile_data.phone}`}
-                  className={`flex items-center rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 transition-all group ${isMobilePreview ? 'gap-2 p-2' : 'gap-2.5 xs:gap-3 sm:gap-4 p-2.5 xs:p-3 sm:p-4 xs:rounded-xl hover:border-slate-300 dark:hover:border-slate-600 hover:shadow-lg'
+                  className={`flex items-center rounded-lg ${darkClass('bg-white', 'bg-slate-800')} border ${darkClass('border-slate-200', 'border-slate-700')} transition-all group ${isMobilePreview ? 'gap-2 p-2' : `gap-2.5 xs:gap-3 sm:gap-4 p-2.5 xs:p-3 sm:p-4 xs:rounded-xl hover:${darkClass('border-slate-300', 'border-slate-600')} hover:shadow-lg`
                     }`}
                 >
                   <div className={`rounded-lg flex items-center justify-center flex-shrink-0 ${isMobilePreview ? 'w-6 h-6' : 'w-9 h-9 xs:w-10 xs:h-10 sm:w-12 sm:h-12 xs:rounded-xl'
@@ -615,8 +676,8 @@ function PortfolioPreviewComponent({
                     <Phone size={isMobilePreview ? 12 : 18} className={isMobilePreview ? '' : 'xs:w-5 xs:h-5 sm:w-6 sm:h-6'} />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className={`text-slate-500 dark:text-slate-400 ${isMobilePreview ? 'text-[8px]' : 'text-[10px] xs:text-xs sm:text-sm'}`}>Téléphone</p>
-                    <p className={`font-semibold text-slate-900 dark:text-white truncate ${isMobilePreview ? 'text-[9px]' : 'text-xs xs:text-sm sm:text-base'}`}>{profile_data.phone}</p>
+                    <p className={`${darkClass('text-slate-500', 'text-slate-400')} ${isMobilePreview ? 'text-[8px]' : 'text-[10px] xs:text-xs sm:text-sm'}`}>Téléphone</p>
+                    <p className={`font-semibold ${darkClass('text-slate-900', 'text-white')} truncate ${isMobilePreview ? 'text-[9px]' : 'text-xs xs:text-sm sm:text-base'}`}>{profile_data.phone}</p>
                   </div>
                 </a>
               </div>
@@ -624,64 +685,64 @@ function PortfolioPreviewComponent({
                 {profile_data.socials.linkedin !== '#' && (
                   <a
                     href={profile_data.socials.linkedin}
-                    className={`rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center flex-shrink-0 ${isMobilePreview ? 'w-6 h-6' : 'w-9 h-9 xs:w-10 xs:h-10 sm:w-11 sm:h-11 md:w-12 md:h-12 xs:rounded-xl hover:border-slate-300 dark:hover:border-slate-600 hover:shadow-lg transition-all group hover:bg-slate-100 dark:hover:bg-slate-700'
+                    className={`rounded-lg ${darkClass('bg-white', 'bg-slate-800')} border ${darkClass('border-slate-200', 'border-slate-700')} flex items-center justify-center flex-shrink-0 ${isMobilePreview ? 'w-6 h-6' : `w-9 h-9 xs:w-10 xs:h-10 sm:w-11 sm:h-11 md:w-12 md:h-12 xs:rounded-xl hover:${darkClass('border-slate-300', 'border-slate-600')} hover:shadow-lg transition-all group hover:${darkClass('bg-slate-100', 'bg-slate-700')}`
                       }`}
                   >
-                    <Linkedin size={isMobilePreview ? 12 : 18} className={`text-slate-600 dark:text-slate-400 ${isMobilePreview ? '' : 'xs:w-5 xs:h-5 sm:w-6 sm:h-6 group-hover:text-slate-900 dark:group-hover:text-white transition-colors'}`} />
+                    <Linkedin size={isMobilePreview ? 12 : 18} className={`${darkClass('text-slate-600', 'text-slate-400')} ${isMobilePreview ? '' : `xs:w-5 xs:h-5 sm:w-6 sm:h-6 group-hover:${darkClass('text-slate-900', 'text-white')} transition-colors`}`} />
                   </a>
                 )}
                 {profile_data.socials.twitter !== '#' && (
                   <a
                     href={profile_data.socials.twitter}
-                    className={`rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center flex-shrink-0 ${isMobilePreview ? 'w-6 h-6' : 'w-9 h-9 xs:w-10 xs:h-10 sm:w-11 sm:h-11 md:w-12 md:h-12 xs:rounded-xl hover:border-slate-300 dark:hover:border-slate-600 hover:shadow-lg transition-all group hover:bg-slate-100 dark:hover:bg-slate-700'
+                    className={`rounded-lg ${darkClass('bg-white', 'bg-slate-800')} border ${darkClass('border-slate-200', 'border-slate-700')} flex items-center justify-center flex-shrink-0 ${isMobilePreview ? 'w-6 h-6' : `w-9 h-9 xs:w-10 xs:h-10 sm:w-11 sm:h-11 md:w-12 md:h-12 xs:rounded-xl hover:${darkClass('border-slate-300', 'border-slate-600')} hover:shadow-lg transition-all group hover:${darkClass('bg-slate-100', 'bg-slate-700')}`
                       }`}
                   >
-                    <Twitter size={isMobilePreview ? 12 : 18} className={`text-slate-600 dark:text-slate-400 ${isMobilePreview ? '' : 'xs:w-5 xs:h-5 sm:w-6 sm:h-6 group-hover:text-slate-900 dark:group-hover:text-white transition-colors'}`} />
+                    <Twitter size={isMobilePreview ? 12 : 18} className={`${darkClass('text-slate-600', 'text-slate-400')} ${isMobilePreview ? '' : `xs:w-5 xs:h-5 sm:w-6 sm:h-6 group-hover:${darkClass('text-slate-900', 'text-white')} transition-colors`}`} />
                   </a>
                 )}
                 {profile_data.socials.instagram !== '#' && (
                   <a
                     href={profile_data.socials.instagram}
-                    className={`rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center flex-shrink-0 ${isMobilePreview ? 'w-6 h-6' : 'w-9 h-9 xs:w-10 xs:h-10 sm:w-11 sm:h-11 md:w-12 md:h-12 xs:rounded-xl hover:border-slate-300 dark:hover:border-slate-600 hover:shadow-lg transition-all group hover:bg-slate-100 dark:hover:bg-slate-700'
+                    className={`rounded-lg ${darkClass('bg-white', 'bg-slate-800')} border ${darkClass('border-slate-200', 'border-slate-700')} flex items-center justify-center flex-shrink-0 ${isMobilePreview ? 'w-6 h-6' : `w-9 h-9 xs:w-10 xs:h-10 sm:w-11 sm:h-11 md:w-12 md:h-12 xs:rounded-xl hover:${darkClass('border-slate-300', 'border-slate-600')} hover:shadow-lg transition-all group hover:${darkClass('bg-slate-100', 'bg-slate-700')}`
                       }`}
                   >
-                    <Instagram size={isMobilePreview ? 12 : 18} className={`text-slate-600 dark:text-slate-400 ${isMobilePreview ? '' : 'xs:w-5 xs:h-5 sm:w-6 sm:h-6 group-hover:text-slate-900 dark:group-hover:text-white transition-colors'}`} />
+                    <Instagram size={isMobilePreview ? 12 : 18} className={`${darkClass('text-slate-600', 'text-slate-400')} ${isMobilePreview ? '' : `xs:w-5 xs:h-5 sm:w-6 sm:h-6 group-hover:${darkClass('text-slate-900', 'text-white')} transition-colors`}`} />
                   </a>
                 )}
               </div>
             </div>
             {!isMobilePreview && (
               <form
-                className="bg-white dark:bg-slate-800 p-4 xs:p-5 sm:p-6 md:p-8 lg:p-10 shadow-xl border border-slate-200 dark:border-slate-700"
+                className={`${darkClass('bg-white', 'bg-slate-800')} p-4 xs:p-5 sm:p-6 md:p-8 lg:p-10 shadow-xl border ${darkClass('border-slate-200', 'border-slate-700')}`}
                 style={{ borderRadius: style_config.radius }}
                 onSubmit={(e) => {
                   e.preventDefault();
                   alert('Message envoyé (Simulation)!');
                 }}
               >
-                <h3 className="text-base xs:text-lg sm:text-xl md:text-2xl font-bold text-slate-900 dark:text-white mb-3 xs:mb-4 sm:mb-5 md:mb-6">Envoyez un message</h3>
+                <h3 className={`text-base xs:text-lg sm:text-xl md:text-2xl font-bold ${darkClass('text-slate-900', 'text-white')} mb-3 xs:mb-4 sm:mb-5 md:mb-6`}>Envoyez un message</h3>
                 <div className="space-y-2.5 xs:space-y-3 sm:space-y-4">
                   <div className="grid grid-cols-2 gap-2 xs:gap-2.5 sm:gap-3 md:gap-4">
                     <input
                       type="text"
                       placeholder="Prénom"
-                      className="w-full bg-slate-50 dark:bg-slate-800/50 border-2 border-slate-200 dark:border-slate-600 rounded-lg xs:rounded-xl px-2.5 xs:px-3 sm:px-4 py-2 xs:py-2.5 sm:py-3 outline-none focus:border-blue-500 transition-colors text-xs xs:text-sm sm:text-base text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500"
+                      className={`w-full ${darkClass('bg-slate-50', 'bg-slate-800/50')} border-2 ${darkClass('border-slate-200', 'border-slate-600')} rounded-lg xs:rounded-xl px-2.5 xs:px-3 sm:px-4 py-2 xs:py-2.5 sm:py-3 outline-none focus:border-blue-500 transition-colors text-xs xs:text-sm sm:text-base ${darkClass('text-slate-900', 'text-slate-100')} ${darkClass('placeholder:text-slate-400', 'placeholder:text-slate-500')}`}
                     />
                     <input
                       type="text"
                       placeholder="Nom"
-                      className="w-full bg-slate-50 dark:bg-slate-800/50 border-2 border-slate-200 dark:border-slate-600 rounded-lg xs:rounded-xl px-2.5 xs:px-3 sm:px-4 py-2 xs:py-2.5 sm:py-3 outline-none focus:border-blue-500 transition-colors text-xs xs:text-sm sm:text-base text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500"
+                      className={`w-full ${darkClass('bg-slate-50', 'bg-slate-800/50')} border-2 ${darkClass('border-slate-200', 'border-slate-600')} rounded-lg xs:rounded-xl px-2.5 xs:px-3 sm:px-4 py-2 xs:py-2.5 sm:py-3 outline-none focus:border-blue-500 transition-colors text-xs xs:text-sm sm:text-base ${darkClass('text-slate-900', 'text-slate-100')} ${darkClass('placeholder:text-slate-400', 'placeholder:text-slate-500')}`}
                     />
                   </div>
                   <input
                     type="email"
                     placeholder="Email"
-                    className="w-full bg-slate-50 dark:bg-slate-800/50 border-2 border-slate-200 dark:border-slate-600 rounded-lg xs:rounded-xl px-2.5 xs:px-3 sm:px-4 py-2 xs:py-2.5 sm:py-3 outline-none focus:border-blue-500 transition-colors text-xs xs:text-sm sm:text-base text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500"
+                    className={`w-full ${darkClass('bg-slate-50', 'bg-slate-800/50')} border-2 ${darkClass('border-slate-200', 'border-slate-600')} rounded-lg xs:rounded-xl px-2.5 xs:px-3 sm:px-4 py-2 xs:py-2.5 sm:py-3 outline-none focus:border-blue-500 transition-colors text-xs xs:text-sm sm:text-base ${darkClass('text-slate-900', 'text-slate-100')} ${darkClass('placeholder:text-slate-400', 'placeholder:text-slate-500')}`}
                   />
                   <textarea
                     rows={4}
                     placeholder="Votre message..."
-                    className="w-full bg-slate-50 dark:bg-slate-800/50 border-2 border-slate-200 dark:border-slate-600 rounded-lg xs:rounded-xl px-2.5 xs:px-3 sm:px-4 py-2 xs:py-2.5 sm:py-3 outline-none focus:border-blue-500 transition-colors resize-none text-xs xs:text-sm sm:text-base text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500"
+                    className={`w-full ${darkClass('bg-slate-50', 'bg-slate-800/50')} border-2 ${darkClass('border-slate-200', 'border-slate-600')} rounded-lg xs:rounded-xl px-2.5 xs:px-3 sm:px-4 py-2 xs:py-2.5 sm:py-3 outline-none focus:border-blue-500 transition-colors resize-none text-xs xs:text-sm sm:text-base ${darkClass('text-slate-900', 'text-slate-100')} ${darkClass('placeholder:text-slate-400', 'placeholder:text-slate-500')}`}
                   ></textarea>
                   <button
                     type="submit"
@@ -694,7 +755,7 @@ function PortfolioPreviewComponent({
               </form>
             )}
           </div>
-          <div className={`border-t border-slate-200 dark:border-slate-700 text-center text-slate-500 dark:text-slate-400 ${isMobilePreview ? 'mt-3 pt-3' : 'mt-6 xs:mt-8 sm:mt-10 md:mt-12 lg:mt-16 pt-4 xs:pt-5 sm:pt-6 md:pt-8 px-2'
+          <div className={`border-t ${darkClass('border-slate-200', 'border-slate-700')} text-center ${darkClass('text-slate-500', 'text-slate-400')} ${isMobilePreview ? 'mt-3 pt-3' : 'mt-6 xs:mt-8 sm:mt-10 md:mt-12 lg:mt-16 pt-4 xs:pt-5 sm:pt-6 md:pt-8 px-2'
             }`}>
             <p className={isMobilePreview ? 'text-[8px]' : 'text-xs xs:text-sm sm:text-base'}>&copy; {new Date().getFullYear()} {profile_data.name}. Tous droits réservés.</p>
           </div>

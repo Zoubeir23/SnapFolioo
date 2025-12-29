@@ -1,6 +1,6 @@
-import { Portfolio } from '../lib/supabase';
+import { Portfolio } from '../../lib/supabase';
 import { PortfolioPreview } from './PortfolioPreview';
-import { useDarkMode } from '../hooks/useDarkMode';
+import { useDarkMode } from '../../hooks/useDarkMode';
 
 interface iPhoneTemplatePreviewProps {
   portfolio: Portfolio;
@@ -12,14 +12,15 @@ interface iPhoneTemplatePreviewProps {
  * Composant de preview iPhone pour les templates
  * Affiche un portfolio dans un mockup iPhone réaliste et compact
  */
-export function iPhoneTemplatePreview({ 
-  portfolio, 
-  className = '', 
-  scale = 1 
-}: iPhoneTemplatePreviewProps) {
+export function iPhoneTemplatePreview({
+  portfolio,
+  className = '',
+  scale = 1
+}: iPhoneTemplatePreviewProps): JSX.Element {
+  // eslint-disable-next-line react-hooks/rules-of-hooks
   const { isDark } = useDarkMode();
-  const width = 280 * scale;
-  const height = 580 * scale;
+  const width = 390 * scale; // Taille iPhone standard (375-390px de largeur)
+  const height = 844 * scale; // Ratio 19.5:9 similaire aux iPhones modernes
 
   return (
     <div 
@@ -43,24 +44,27 @@ export function iPhoneTemplatePreview({
         <div className="absolute -left-[1px] top-32 w-[1px] h-12 bg-slate-700 dark:bg-slate-800 rounded-l shadow-inner"></div>
         <div className="absolute -right-[1px] top-28 w-[1px] h-14 bg-slate-700 dark:bg-slate-800 rounded-r shadow-inner"></div>
 
-        {/* Écran interne avec ombre intérieure */}
-        <div className="relative w-full h-full bg-white dark:bg-slate-800 rounded-[2rem] overflow-hidden shadow-[inset_0_2px_8px_rgba(0,0,0,0.2)] ring-1 ring-slate-300/50 dark:ring-slate-700/50">
+        {/* Écran interne avec ombre intérieure + Container Query */}
+        <div className="relative w-full h-full bg-white dark:bg-slate-800 rounded-[2rem] overflow-hidden shadow-[inset_0_2px_8px_rgba(0,0,0,0.2)] ring-1 ring-slate-300/50 dark:ring-slate-700/50 @container">
           {/* Preview du Portfolio - Scrollable */}
-          <div className="overflow-y-auto bg-white dark:bg-slate-900 h-full" style={{ 
+          <div className="overflow-y-auto overflow-x-hidden bg-white dark:bg-slate-900 h-full" style={{
             scrollbarWidth: 'none',
             msOverflowStyle: 'none',
+            WebkitOverflowScrolling: 'touch',
           }}>
             <style>{`
               div::-webkit-scrollbar {
                 display: none;
               }
             `}</style>
-            <PortfolioPreview 
-              portfolio={portfolio}
-              forceDarkMode={isDark}
-              isMobilePreview={true}
-              containerWidth={width}
-            />
+            <div className="w-full relative">
+              <PortfolioPreview
+                portfolio={portfolio}
+                forceDarkMode={isDark}
+                isMobilePreview={true}
+                containerWidth={width}
+              />
+            </div>
           </div>
         </div>
       </div>
@@ -84,8 +88,8 @@ export function iPhoneThumbnail({
   className = '',
   scale = 1
 }: iPhoneThumbnailProps) {
-  const width = 280 * scale;
-  const height = 580 * scale;
+  const width = 390 * scale; // Taille iPhone standard
+  const height = 844 * scale; // Ratio 19.5:9
 
   return (
     <div

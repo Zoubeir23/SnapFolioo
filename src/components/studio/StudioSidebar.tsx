@@ -1,5 +1,5 @@
 import { Home, User, Briefcase, Image as ImageIcon, Settings } from 'lucide-react';
-import { Logo } from '../Logo';
+import { Logo } from '../common/Logo';
 
 type Section = 'hero' | 'profile' | 'services' | 'projects' | 'experience' | 'testimonials' | 'blog' | 'style';
 

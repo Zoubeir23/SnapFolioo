@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
-import { Portfolio, supabase } from '../lib/supabase';
+import { Portfolio, supabase } from '../../lib/supabase';
+import { logger } from '../../lib/logger';
 import {
   ArrowLeft,
   Home as HomeIcon,
@@ -17,16 +18,17 @@ import {
   History,
   Moon,
   Sun,
+  CheckCircle,
 } from 'lucide-react';
-import { useDarkMode } from '../hooks/useDarkMode';
-import { PortfolioPreview } from './PortfolioPreview';
-import { downloadHTML } from '../utils/htmlExporter';
-import { ImageUploader } from './ImageUploader';
+import { useDarkMode } from '../../hooks/useDarkMode';
+import { PortfolioPreview } from '../portfolio/PortfolioPreview';
+import { downloadHTML } from '../../utils/htmlExporter';
+import { ImageUploader } from '../features/ImageUploader';
 import { SEOPanel } from './SEOPanel';
-import { VersionHistory } from './VersionHistory';
-import { useDebouncedCallback } from '../hooks/useDebouncedCallback';
-import { ErrorNotification } from './ErrorNotification';
-import { Logo } from './Logo';
+import { VersionHistory } from '../features/VersionHistory';
+import { useDebouncedCallback } from '../../hooks/useDebouncedCallback';
+import { ErrorNotification } from '../common/ErrorNotification';
+import { Logo } from '../common/Logo';
 
 interface EditorProps {
   portfolio: Portfolio;
@@ -79,8 +81,10 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
         setLastSaved(new Date());
       }
     } catch (err) {
-      console.error('Error saving:', err);
-      setError(err instanceof Error ? err.message : 'Une erreur est survenue lors de la sauvegarde');
+      const errorMessage = err instanceof Error ? err.message : 'Une erreur est survenue lors de la sauvegarde';
+      setError(errorMessage);
+      
+      logger.error('Error saving', err);
     } finally {
       setSaving(false);
     }
@@ -108,7 +112,7 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
   }, [savePortfolio]);
 
   // Fonction updateData optimisée avec useCallback
-  const updateData = useCallback((key: keyof Portfolio, value: any) => {
+  const updateData = useCallback(<K extends keyof Portfolio>(key: K, value: Portfolio[K]) => {
     setData((prevData) => ({ ...prevData, [key]: value }));
   }, []);
 
@@ -297,11 +301,19 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
             {sections.find((s) => s.id === activeSection)?.label}
           </h2>
           <p className="text-xs text-slate-500 dark:text-slate-400">Personnalisez cette section</p>
-          {lastSaved && (
-            <p className="text-xs text-green-600 dark:text-green-400 mt-1">
-              {saving ? 'Enregistrement...' : `Sauvegardé à ${lastSaved.toLocaleTimeString()}`}
-            </p>
-          )}
+          <div className="flex items-center gap-2 mt-2">
+            {saving ? (
+              <div className="flex items-center gap-2 text-xs text-blue-600 dark:text-blue-400">
+                <div className="w-3 h-3 border-2 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
+                <span>Sauvegarde en cours...</span>
+              </div>
+            ) : lastSaved ? (
+              <div className="flex items-center gap-2 text-xs text-green-600 dark:text-green-400">
+                <CheckCircle className="w-3 h-3" />
+                <span>Sauvegardé à {lastSaved.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}</span>
+              </div>
+            ) : null}
+          </div>
         </div>
 
         <div className="p-6 space-y-6">

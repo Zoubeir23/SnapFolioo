@@ -1,16 +1,17 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { History, RotateCcw, Clock } from 'lucide-react';
-import { supabase } from '../lib/supabase';
+import { supabase, Portfolio } from '../../lib/supabase';
+import { logger } from '../../lib/logger';
 
 interface VersionHistoryProps {
   portfolioId: string;
-  onRestore: (versionData: any) => void;
+  onRestore: (versionData: Portfolio) => void;
 }
 
 interface Version {
   id: string;
   version_number: number;
-  data: any;
+  data: Portfolio;
   comment: string;
   created_at: string;
   created_by: string;
@@ -21,11 +22,7 @@ export function VersionHistory({ portfolioId, onRestore }: VersionHistoryProps) 
   const [loading, setLoading] = useState(true);
   const [selectedVersion, setSelectedVersion] = useState<Version | null>(null);
 
-  useEffect(() => {
-    loadVersions();
-  }, [portfolioId]);
-
-  const loadVersions = async () => {
+  const loadVersions = useCallback(async () => {
     try {
       setLoading(true);
       const { data, error } = await supabase
@@ -37,11 +34,15 @@ export function VersionHistory({ portfolioId, onRestore }: VersionHistoryProps) 
       if (error) throw error;
       setVersions(data || []);
     } catch (error) {
-      console.error('Error loading versions:', error);
+      logger.error('Error loading versions', error);
     } finally {
       setLoading(false);
     }
-  };
+  }, [portfolioId]);
+
+  useEffect(() => {
+    loadVersions();
+  }, [loadVersions]);
 
   const restoreVersion = async (version: Version) => {
     if (!confirm(`Restaurer la version ${version.version_number} ? Les modifications non sauvegardées seront perdues.`)) {
@@ -52,7 +53,7 @@ export function VersionHistory({ portfolioId, onRestore }: VersionHistoryProps) 
       onRestore(version.data);
       setSelectedVersion(null);
     } catch (error) {
-      console.error('Error restoring version:', error);
+      logger.error('Error restoring version', error);
       alert('Erreur lors de la restauration de la version');
     }
   };

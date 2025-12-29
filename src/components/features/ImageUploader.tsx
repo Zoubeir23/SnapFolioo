@@ -1,8 +1,9 @@
 import { useState, useRef } from 'react';
 import { Upload, X, Loader } from 'lucide-react';
-import { supabase } from '../lib/supabase';
-import { useAuth } from '../contexts/AuthContext';
-import { useToast } from '../contexts/ToastContext';
+import { supabase } from '../../lib/supabase';
+import { useAuth } from '../../contexts/AuthContext';
+import { useToast } from '../../contexts/ToastContext';
+import { logger } from '../../lib/logger';
 
 interface ImageUploaderProps {
   onUploadComplete: (url: string) => void;
@@ -101,9 +102,22 @@ export function ImageUploader({ onUploadComplete, onClose, currentImage }: Image
 
       onUploadComplete(urlData.publicUrl);
       showToast('success', 'Image téléchargée avec succès!');
-    } catch (error: any) {
-      console.error('Error uploading image:', error);
-      showToast('error', 'Erreur lors de l\'upload : ' + error.message);
+    } catch (error: unknown) {
+      const errorMessage = error instanceof Error ? error.message : 'Erreur inconnue lors de l\'upload';
+      
+      logger.error('Error uploading image', error);
+      
+      // Messages d'erreur spécifiques
+      let userMessage = errorMessage;
+      if (errorMessage.includes('Bucket not found')) {
+        userMessage = 'Le bucket de stockage n\'existe pas. Veuillez créer le bucket "portfolio-images" dans Supabase.';
+      } else if (errorMessage.includes('new row violates row-level security')) {
+        userMessage = 'Erreur de permissions. Vérifiez les politiques RLS du bucket.';
+      } else if (errorMessage.includes('File size exceeds')) {
+        userMessage = 'Le fichier est trop volumineux. Taille maximale: 5MB.';
+      }
+      
+      showToast('error', `Erreur lors de l'upload : ${userMessage}`);
     } finally {
       setUploading(false);
     }
@@ -116,8 +130,8 @@ export function ImageUploader({ onUploadComplete, onClose, currentImage }: Image
   };
 
   return (
-    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-      <div className="bg-white rounded-2xl max-w-2xl w-full shadow-2xl overflow-hidden">
+    <div className="overlay">
+      <div className="modal max-w-2xl overflow-hidden">
         <div className="flex justify-between items-center p-6 border-b border-slate-200">
           <h2 className="text-2xl font-bold text-slate-900">Ajouter une image</h2>
           <button
@@ -212,14 +226,14 @@ export function ImageUploader({ onUploadComplete, onClose, currentImage }: Image
                 <div className="mt-6 flex gap-3">
                   <button
                     onClick={onClose}
-                    className="flex-1 py-3 px-6 bg-slate-100 text-slate-700 rounded-lg font-semibold hover:bg-slate-200 transition"
+                    className="btn-secondary flex-1"
                   >
                     Annuler
                   </button>
                   <button
                     onClick={uploadImage}
                     disabled={uploading}
-                    className="flex-1 py-3 px-6 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                    className="btn-primary flex-1"
                   >
                     {uploading ? (
                       <>
@@ -241,7 +255,7 @@ export function ImageUploader({ onUploadComplete, onClose, currentImage }: Image
               {/* URL input */}
               <div className="space-y-4">
                 <div>
-                  <label className="text-sm font-bold text-slate-700 mb-2 block">
+                  <label className="label">
                     URL de l'image
                   </label>
                   <input
@@ -249,7 +263,7 @@ export function ImageUploader({ onUploadComplete, onClose, currentImage }: Image
                     value={urlInput}
                     onChange={(e) => setUrlInput(e.target.value)}
                     placeholder="https://exemple.com/image.jpg"
-                    className="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none"
+                    className="input"
                   />
                 </div>
 
@@ -270,14 +284,14 @@ export function ImageUploader({ onUploadComplete, onClose, currentImage }: Image
                 <div className="flex gap-3">
                   <button
                     onClick={onClose}
-                    className="flex-1 py-3 px-6 bg-slate-100 text-slate-700 rounded-lg font-semibold hover:bg-slate-200 transition"
+                    className="btn-secondary flex-1"
                   >
                     Annuler
                   </button>
                   <button
                     onClick={handleUrlSubmit}
                     disabled={!urlInput.trim()}
-                    className="flex-1 py-3 px-6 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="btn-primary flex-1"
                   >
                     Utiliser cette URL
                   </button>
