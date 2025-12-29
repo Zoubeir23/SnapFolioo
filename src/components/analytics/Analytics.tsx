@@ -91,24 +91,24 @@ export function Analytics({ portfolioId }: AnalyticsProps) {
   };
 
   return (
-    <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden">
-      <div className="p-6 border-b border-slate-200 dark:border-slate-700">
+    <div className="bg-white dark:bg-neutral-800 rounded-xl border border-neutral-200 dark:border-neutral-700 overflow-hidden">
+      <div className="p-6 border-b border-neutral-200 dark:border-neutral-700">
         <div className="flex justify-between items-center">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-blue-100 dark:bg-blue-900/30 rounded-lg flex items-center justify-center">
-              <BarChart3 className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+            <div className="w-10 h-10 bg-brand-100 dark:bg-brand-900/30 rounded-xl flex items-center justify-center">
+              <BarChart3 className="w-5 h-5 text-brand-600 dark:text-brand-400" />
             </div>
             <div>
-              <h3 className="text-lg font-bold text-slate-900 dark:text-white">Analytics</h3>
-              <p className="text-sm text-slate-500 dark:text-slate-400">Statistiques de votre portfolio</p>
+              <h3 className="text-lg font-bold text-neutral-900 dark:text-white">Analytics</h3>
+              <p className="text-sm text-neutral-500 dark:text-neutral-400">Statistiques de votre portfolio</p>
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <Calendar className="w-4 h-4 text-slate-400 dark:text-slate-500" />
+            <Calendar className="w-4 h-4 text-neutral-400 dark:text-neutral-500" />
             <select
               value={period}
               onChange={(e) => setPeriod(e.target.value as '7d' | '30d' | '90d')}
-              className="px-3 py-1.5 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-200 outline-none focus:ring-2 focus:ring-blue-600 dark:focus:ring-blue-500"
+              className="px-3 py-1.5 bg-neutral-50 dark:bg-neutral-700 border border-neutral-200 dark:border-neutral-600 rounded-xl text-sm font-medium text-neutral-700 dark:text-neutral-200 outline-none focus:ring-2 focus:ring-brand-600 dark:focus:ring-brand-500"
             >
               <option value="7d">7 derniers jours</option>
               <option value="30d">30 derniers jours</option>
@@ -121,7 +121,7 @@ export function Analytics({ portfolioId }: AnalyticsProps) {
       {loading ? (
         <div className="p-12 text-center">
           <div className="inline-block w-8 h-8 border-4 border-blue-600 dark:border-blue-400 border-t-transparent rounded-full animate-spin"></div>
-          <p className="mt-4 text-slate-600 dark:text-slate-400">Chargement des analytics...</p>
+          <p className="mt-4 text-neutral-600 dark:text-neutral-400">Chargement des analytics...</p>
         </div>
       ) : (
         <div className="p-6">
@@ -160,10 +160,10 @@ export function Analytics({ portfolioId }: AnalyticsProps) {
           </div>
 
           {stats.every(s => s.value === 0) && (
-            <div className="mt-8 text-center py-8 bg-slate-50 dark:bg-slate-700/50 rounded-lg border border-slate-200 dark:border-slate-600">
-              <BarChart3 className="w-12 h-12 text-slate-300 dark:text-slate-600 mx-auto mb-3" />
-              <p className="text-slate-600 dark:text-slate-300 font-semibold">Aucune donnée pour cette période</p>
-              <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+            <div className="mt-8 text-center py-8 bg-neutral-50 dark:bg-neutral-700/50 rounded-xl border border-neutral-200 dark:border-neutral-600">
+              <BarChart3 className="w-12 h-12 text-neutral-300 dark:text-neutral-600 mx-auto mb-3" />
+              <p className="text-neutral-600 dark:text-neutral-300 font-semibold">Aucune donnée pour cette période</p>
+              <p className="text-sm text-neutral-500 dark:text-neutral-400 mt-1">
                 Les analytics commenceront à apparaître dès que votre portfolio sera consulté
               </p>
             </div>

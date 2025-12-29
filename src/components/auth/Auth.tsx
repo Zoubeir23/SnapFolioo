@@ -257,11 +257,11 @@ export function Auth() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-neutral-50 via-indigo-50/40 to-cyan-50/30 dark:from-neutral-950 dark:via-neutral-900 dark:to-neutral-950 flex items-center justify-center p-4 sm:p-6 relative overflow-hidden">
+    <div className="min-h-screen bg-gradient-to-br from-neutral-50 via-brand-50/40 to-accent-50/30 dark:from-neutral-950 dark:via-neutral-900 dark:to-neutral-950 flex items-center justify-center p-4 sm:p-6 relative overflow-hidden">
       {/* Effets de fond décoratifs organiques */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-0 left-1/4 w-96 h-96 bg-indigo-400/15 rounded-full blur-3xl animate-pulse"></div>
-        <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-cyan-400/15 rounded-full blur-3xl animate-pulse delay-1000"></div>
+        <div className="absolute top-0 left-1/4 w-96 h-96 bg-brand-400/15 rounded-full blur-3xl animate-pulse"></div>
+        <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-accent-400/15 rounded-full blur-3xl animate-pulse delay-1000"></div>
       </div>
       
       <div className="w-full max-w-md animate-fade-in relative z-10">
@@ -269,22 +269,22 @@ export function Auth() {
           <div className="flex justify-center mb-6">
             <Logo size="lg" showText={true} />
           </div>
-          <h1 className="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-neutral-800 via-indigo-700 to-neutral-800 dark:from-neutral-100 dark:via-indigo-200 dark:to-neutral-100 bg-clip-text text-transparent mb-3">
+          <h1 className="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-neutral-800 via-brand-700 to-neutral-800 dark:from-neutral-100 dark:via-brand-200 dark:to-neutral-100 bg-clip-text text-transparent mb-3">
             Bienvenue sur SnapFolio
           </h1>
-          <p className="text-stone-600 dark:text-stone-400 text-base sm:text-lg mt-2 px-4">
+          <p className="text-neutral-600 dark:text-neutral-400 text-base sm:text-lg mt-2 px-4">
             Créez votre portfolio professionnel en quelques minutes
           </p>
         </div>
 
-        <div className="card card-body bg-white/90 dark:bg-stone-800/90 backdrop-blur-xl border-2 border-stone-200/60 dark:border-stone-700/60 shadow-2xl">
-          <div className="flex gap-2 mb-8 bg-gradient-to-r from-neutral-100 to-indigo-50 dark:from-neutral-700 dark:to-neutral-800 p-1.5 rounded-xl shadow-inner">
+        <div className="card card-body bg-white/90 dark:bg-neutral-800/90 backdrop-blur-xl border-2 border-neutral-200/60 dark:border-neutral-700/60 shadow-large">
+          <div className="flex gap-2 mb-8 bg-gradient-to-r from-neutral-100 to-brand-50 dark:from-neutral-700 dark:to-neutral-800 p-1.5 rounded-xl shadow-inner">
             <button
               onClick={() => switchMode(false)}
-              className={`flex-1 py-3 px-4 rounded-lg font-semibold text-base transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 ${
+              className={`flex-1 py-3 px-4 rounded-xl font-semibold text-base transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 ${
                 !isSignUp
-                  ? 'bg-gradient-to-r from-indigo-500 to-cyan-500 text-white shadow-lg transform scale-105'
-                  : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white'
+                  ? 'bg-gradient-to-r from-brand-500 to-accent-500 text-white shadow-medium transform scale-105'
+                  : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white'
               }`}
               aria-label="Mode connexion"
             >
@@ -292,10 +292,10 @@ export function Auth() {
             </button>
             <button
               onClick={() => switchMode(true)}
-              className={`flex-1 py-3 px-4 rounded-lg font-semibold text-base transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 ${
+              className={`flex-1 py-3 px-4 rounded-xl font-semibold text-base transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 ${
                 isSignUp
-                  ? 'bg-gradient-to-r from-indigo-500 to-cyan-500 text-white shadow-lg transform scale-105'
-                  : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white'
+                  ? 'bg-gradient-to-r from-brand-500 to-accent-500 text-white shadow-medium transform scale-105'
+                  : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white'
               }`}
               aria-label="Mode inscription"
             >
@@ -305,7 +305,7 @@ export function Auth() {
 
           <form onSubmit={handleSubmit} className="space-y-6">
             <div>
-              <label htmlFor="email" className="label text-stone-700 dark:text-stone-300 font-semibold">
+              <label htmlFor="email" className="label text-neutral-700 dark:text-neutral-300 font-semibold">
                 Email
               </label>
               <input
@@ -314,14 +314,15 @@ export function Auth() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
-                className="input bg-white dark:bg-neutral-800/50 border-2 border-neutral-200 dark:border-neutral-700 focus:border-indigo-500 dark:focus:border-indigo-400 focus:ring-2 focus:ring-indigo-500/20 dark:focus:ring-indigo-400/20 shadow-sm hover:shadow-md transition-all duration-200"
+                autoComplete="email"
+                className="input bg-white dark:bg-neutral-800/50 border-2 border-neutral-200 dark:border-neutral-700 focus:border-brand-500 dark:focus:border-brand-400 focus:ring-2 focus:ring-brand-500/20 dark:focus:ring-brand-400/20 shadow-soft hover:shadow-medium transition-all duration-200"
                 placeholder="vous@example.com"
                 aria-required="true"
               />
             </div>
 
             <div>
-              <label htmlFor="password" className="label text-stone-700 dark:text-stone-300 font-semibold">
+              <label htmlFor="password" className="label text-neutral-700 dark:text-neutral-300 font-semibold">
                 Mot de passe
               </label>
               <div className="relative group">
@@ -332,14 +333,15 @@ export function Auth() {
                   onChange={(e) => setPassword(e.target.value)}
                   required
                   minLength={6}
-                  className="input pr-12 bg-white dark:bg-neutral-800/50 border-2 border-neutral-200 dark:border-neutral-700 focus:border-indigo-500 dark:focus:border-indigo-400 focus:ring-2 focus:ring-indigo-500/20 dark:focus:ring-indigo-400/20 shadow-sm hover:shadow-md transition-all duration-200"
+                  autoComplete={isSignUp ? 'new-password' : 'current-password'}
+                  className="input pr-12 bg-white dark:bg-neutral-800/50 border-2 border-neutral-200 dark:border-neutral-700 focus:border-brand-500 dark:focus:border-brand-400 focus:ring-2 focus:ring-brand-500/20 dark:focus:ring-brand-400/20 shadow-soft hover:shadow-medium transition-all duration-200"
                   placeholder="••••••••"
                   aria-required="true"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors p-2 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-700"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-brand-600 dark:hover:text-brand-400 transition-colors p-2 rounded-xl hover:bg-neutral-100 dark:hover:bg-neutral-700"
                   aria-label={showPassword ? 'Cacher le mot de passe' : 'Afficher le mot de passe'}
                 >
                   {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
@@ -349,7 +351,7 @@ export function Auth() {
 
             {isSignUp && (
               <div>
-                <label htmlFor="confirmPassword" className="label text-stone-700 dark:text-stone-300 font-semibold">
+                <label htmlFor="confirmPassword" className="label text-neutral-700 dark:text-neutral-300 font-semibold">
                   Confirmer le mot de passe
                 </label>
                 <div className="relative group">
@@ -360,14 +362,15 @@ export function Auth() {
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     required
                     minLength={6}
-                    className="input pr-12 bg-white dark:bg-neutral-800/50 border-2 border-neutral-200 dark:border-neutral-700 focus:border-indigo-500 dark:focus:border-indigo-400 focus:ring-2 focus:ring-indigo-500/20 dark:focus:ring-indigo-400/20 shadow-sm hover:shadow-md transition-all duration-200"
+                    autoComplete="new-password"
+                    className="input pr-12 bg-white dark:bg-neutral-800/50 border-2 border-neutral-200 dark:border-neutral-700 focus:border-brand-500 dark:focus:border-brand-400 focus:ring-2 focus:ring-brand-500/20 dark:focus:ring-brand-400/20 shadow-soft hover:shadow-medium transition-all duration-200"
                     placeholder="••••••••"
                     aria-required="true"
                   />
                   <button
                     type="button"
                     onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors p-2 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-700"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-brand-600 dark:hover:text-brand-400 transition-colors p-2 rounded-xl hover:bg-neutral-100 dark:hover:bg-neutral-700"
                     aria-label={showConfirmPassword ? 'Cacher le mot de passe' : 'Afficher le mot de passe'}
                   >
                     {showConfirmPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
@@ -402,7 +405,7 @@ export function Auth() {
                           text: 'Mode connexion activé. Entrez votre mot de passe pour vous connecter, ou utilisez Google si le compte a été créé via OAuth.',
                         });
                       }}
-                      className="text-sm font-semibold underline hover:no-underline text-blue-600 dark:text-blue-400"
+                      className="text-sm font-semibold underline hover:no-underline text-brand-600 dark:text-brand-400"
                     >
                       Se connecter avec mot de passe
                     </button>
@@ -410,7 +413,7 @@ export function Auth() {
                     <button
                       type="button"
                       onClick={handleGoogleSignIn}
-                      className="text-sm font-semibold underline hover:no-underline text-blue-600 dark:text-blue-400"
+                      className="text-sm font-semibold underline hover:no-underline text-brand-600 dark:text-brand-400"
                     >
                       Se connecter avec Google
                     </button>
@@ -422,7 +425,7 @@ export function Auth() {
             <button
               type="submit"
               disabled={loading}
-              className="btn-primary w-full group relative overflow-hidden py-3.5 text-base font-semibold shadow-lg hover:shadow-xl"
+              className="btn-primary w-full group relative overflow-hidden"
               aria-label={isSignUp ? 'Créer mon compte' : 'Se connecter'}
             >
               <span className="relative z-10 flex items-center justify-center gap-2">
@@ -438,16 +441,15 @@ export function Auth() {
                   </>
                 )}
               </span>
-              <div className="absolute inset-0 bg-gradient-to-r from-purple-600 to-pink-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
             </button>
           </form>
 
           <div className="relative my-8">
             <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-stone-200 dark:border-stone-700"></div>
+              <div className="w-full border-t border-neutral-200 dark:border-neutral-700"></div>
             </div>
             <div className="relative flex justify-center text-sm">
-              <span className="px-4 bg-white dark:bg-stone-800/80 text-stone-500 dark:text-stone-400 font-medium">Ou continuer avec</span>
+              <span className="px-4 bg-white dark:bg-neutral-800/80 text-neutral-500 dark:text-neutral-400 font-medium">Ou continuer avec</span>
             </div>
           </div>
 
@@ -455,7 +457,7 @@ export function Auth() {
             type="button"
             onClick={handleGoogleSignIn}
             disabled={loading}
-            className="btn-secondary w-full group hover:border-indigo-400 dark:hover:border-indigo-500 hover:bg-indigo-50 dark:hover:bg-indigo-900/20 transition-all duration-300 py-3.5"
+            className="btn-secondary w-full group hover:border-brand-400 dark:hover:border-brand-500 hover:bg-brand-50 dark:hover:bg-brand-900/20 transition-all duration-300"
             aria-label="Se connecter avec Google"
           >
             <svg className="w-5 h-5 group-hover:scale-110 transition-transform duration-200" viewBox="0 0 24 24">
@@ -468,9 +470,9 @@ export function Auth() {
           </button>
 
           {isSignUp && (
-            <p className="text-xs text-stone-500 text-center mt-4 leading-relaxed">
+            <p className="text-xs text-neutral-500 text-center mt-4 leading-relaxed">
               En créant un compte, vous acceptez nos{' '}
-              <a href="#" className="text-indigo-600 hover:text-indigo-700 underline">conditions d'utilisation</a>.
+              <a href="#" className="text-brand-600 hover:text-brand-700 underline">conditions d'utilisation</a>.
             </p>
           )}
         </div>

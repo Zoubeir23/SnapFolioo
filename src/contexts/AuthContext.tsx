@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import { User, Session, AuthError } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase';
+import { logger } from '../lib/logger';
 
 interface AuthContextType {
   user: User | null;
@@ -30,19 +31,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       try {
         // Supabase gère automatiquement les tokens OAuth dans l'URL grâce à detectSessionInUrl
         const { data: { session }, error } = await supabase.auth.getSession();
-        
+
         if (error) {
-          console.error('❌ Erreur getSession:', error.message);
+          logger.error('Erreur getSession', error);
           if (mounted) setError(error);
         }
-        
+
         if (mounted) {
           setSession(session);
           setUser(session?.user ?? null);
           setLoading(false);
         }
       } catch (err) {
-        console.error('❌ Erreur inattendue lors de l\'initialisation:', err);
+        logger.error('Erreur inattendue lors de l\'initialisation', err);
         if (mounted) setLoading(false);
       }
     };
@@ -52,16 +53,27 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     // Écouter les changements d'état d'authentification
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       async (event, session) => {
-        console.log('🔔 Auth event:', event);
-        
+        logger.debug('Auth event', { event, hasSession: !!session });
+
         if (mounted) {
           setSession(session);
           setUser(session?.user ?? null);
           setLoading(false);
-          
+
           // Nettoyer l'erreur lors d'une connexion réussie
-          if (event === 'SIGNED_IN') {
+          if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') {
             setError(null);
+
+            // Pour OAuth, forcer une récupération de session après un court délai
+            if (event === 'SIGNED_IN' && window.location.hash.includes('access_token')) {
+              setTimeout(async () => {
+                const { data: { session: newSession } } = await supabase.auth.getSession();
+                if (mounted && newSession) {
+                  setSession(newSession);
+                  setUser(newSession.user);
+                }
+              }, 500);
+            }
           }
         }
       }
@@ -96,7 +108,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     // Si pas de session ET qu'il y a un utilisateur, alors confirmation nécessaire
     const needsConfirmation = !data.session && !!data.user;
 
-    console.log('📧 SignUp:', {
+    logger.debug('SignUp', {
       hasSession: !!data.session,
       hasUser: !!data.user,
       needsConfirmation
@@ -107,47 +119,52 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const signIn = useCallback(async (email: string, password: string) => {
     setError(null);
-    console.log('🔑 Tentative de connexion pour:', email);
-
-    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    const { error } = await supabase.auth.signInWithPassword({
+      email: email.trim(),
+      password
+    });
 
     if (error) {
-      console.error('❌ Erreur de connexion:', error.message);
       setError(error);
       throw error;
     }
-
-    console.log('✅ Connexion réussie:', {
-      hasSession: !!data.session,
-      hasUser: !!data.user,
-      email: data.user?.email
-    });
   }, []);
 
   const signInWithGoogle = useCallback(async () => {
     setError(null);
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: 'google',
-      options: {
-        redirectTo: `${window.location.origin}${window.location.pathname}`,
-        queryParams: {
-          access_type: 'offline',
-          prompt: 'consent',
+    setLoading(true);
+
+    try {
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo: `${window.location.origin}${window.location.pathname}`,
+          queryParams: {
+            access_type: 'offline',
+            prompt: 'consent',
+          },
         },
-      },
-    });
-    
-    if (error) {
-      setError(error);
-      throw error;
+      });
+
+      if (error) {
+        setError(error);
+        setLoading(false);
+        throw error;
+      }
+
+      // Note: signInWithOAuth redirige automatiquement vers Google
+      // Le code suivant ne sera exécuté qu'en cas d'erreur avant la redirection
+      logger.debug('Redirection vers Google OAuth');
+    } catch (err) {
+      setLoading(false);
+      throw err;
     }
-    // La redirection est gérée automatiquement par Supabase
   }, []);
 
   const signOut = useCallback(async () => {
     setError(null);
     const { error } = await supabase.auth.signOut();
-    
+
     if (error) {
       setError(error);
       throw error;

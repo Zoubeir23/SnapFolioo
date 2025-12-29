@@ -4,7 +4,7 @@ import { useCallback, useRef, useEffect } from 'react';
  * Hook pour créer une fonction debounced
  * Utile pour limiter la fréquence d'appel d'une fonction
  */
-export function useDebouncedCallback<T extends (...args: any[]) => any>(
+export function useDebouncedCallback<T extends (...args: unknown[]) => unknown>(
   callback: T,
   delay: number = 300
 ): T {
@@ -40,6 +40,10 @@ export function useDebouncedCallback<T extends (...args: any[]) => any>(
 
   return debouncedCallback;
 }
+
+
+
+
 
 
 

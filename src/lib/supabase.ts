@@ -1,19 +1,37 @@
 import { createClient } from '@supabase/supabase-js';
+import { logger } from './logger';
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 
-// Validation des variables d'environnement
-const isConfigValid = Boolean(supabaseUrl && supabaseAnonKey);
+// Validation stricte des variables d'environnement
+const isConfigValid = Boolean(
+  supabaseUrl && 
+  supabaseAnonKey && 
+  supabaseUrl.startsWith('http') && 
+  supabaseAnonKey.length > 20
+);
 
-if (!isConfigValid && import.meta.env.DEV) {
-  console.error('❌ Variables d\'environnement Supabase manquantes !');
-  console.error('📝 Créez un fichier .env à la racine avec :');
-  console.error('   VITE_SUPABASE_URL=https://votre-projet.supabase.co');
-  console.error('   VITE_SUPABASE_ANON_KEY=votre_cle_anonyme');
+// En production, on doit avoir les variables configurées
+if (!isConfigValid) {
+  logger.error('Variables d\'environnement Supabase manquantes', {
+    hasUrl: !!supabaseUrl,
+    hasKey: !!supabaseAnonKey,
+    urlValid: supabaseUrl?.startsWith('http'),
+    keyLength: supabaseAnonKey?.length || 0
+  });
+  
+  if (import.meta.env.DEV) {
+    logger.info('Créez un fichier .env à la racine avec :\n  VITE_SUPABASE_URL=https://votre-projet.supabase.co\n  VITE_SUPABASE_ANON_KEY=votre_cle_anonyme');
+  } else {
+    // En production, on ne peut pas continuer sans configuration
+    throw new Error(
+      'Configuration Supabase manquante. Vérifiez les variables d\'environnement VITE_SUPABASE_URL et VITE_SUPABASE_ANON_KEY.'
+    );
+  }
 }
 
-// Créer un client Supabase avec les options d'authentification optimisées
+// Créer un client Supabase avec configuration d'authentification optimisée
 export const supabase = createClient(
   supabaseUrl || 'https://placeholder.supabase.co',
   supabaseAnonKey || 'placeholder-key',
@@ -21,10 +39,17 @@ export const supabase = createClient(
     auth: {
       autoRefreshToken: true,
       persistSession: true,
-      // Supabase gère automatiquement la détection des tokens dans l'URL
       detectSessionInUrl: true,
-      // Utiliser le flow PKCE pour plus de sécurité (recommandé)
       flowType: 'pkce',
+      // Sécurité renforcée en production
+      storage: typeof window !== 'undefined' ? window.localStorage : undefined,
+      storageKey: 'snapfolio-auth',
+    },
+    // Configuration globale pour la production
+    global: {
+      headers: {
+        'x-client-info': 'snapfolio-web@1.0.0',
+      },
     },
   }
 );

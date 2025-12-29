@@ -169,37 +169,37 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
           }
         />
       )}
-      <div className="h-screen flex overflow-hidden bg-slate-50 dark:bg-slate-900">
-      <aside className="w-20 lg:w-64 bg-white dark:bg-slate-800 border-r border-slate-200 dark:border-slate-700 flex flex-col shrink-0">
-        <div className="h-16 flex items-center justify-between lg:px-6 px-2 border-b border-slate-100 dark:border-slate-700">
+      <div className="h-screen flex overflow-hidden bg-neutral-50 dark:bg-neutral-900">
+      <aside className="w-20 lg:w-64 bg-white dark:bg-neutral-800 border-r border-neutral-200 dark:border-neutral-700 flex flex-col shrink-0">
+        <div className="h-16 flex items-center justify-between lg:px-6 px-2 border-b border-neutral-100 dark:border-neutral-700">
           <Logo size="sm" showText={false} className="lg:hidden" />
           <Logo size="sm" showText={true} className="hidden lg:flex" />
           <div className="flex items-center gap-2">
             <button
               onClick={toggleDarkMode}
-              className="p-2 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg transition-colors"
+              className="p-2 hover:bg-neutral-100 dark:hover:bg-neutral-700 rounded-xl transition-colors"
               aria-label={isDark ? 'Mode clair' : 'Mode sombre'}
               title={isDark ? 'Passer en mode clair' : 'Passer en mode sombre'}
             >
               {isDark ? (
-                <Sun className="w-5 h-5 text-slate-400" />
+                <Sun className="w-5 h-5 text-neutral-400" />
               ) : (
-                <Moon className="w-5 h-5 text-slate-600" />
+                <Moon className="w-5 h-5 text-neutral-600" />
               )}
             </button>
             <button
               onClick={onBack}
-              className="lg:hidden p-2 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg transition-colors"
+              className="lg:hidden p-2 hover:bg-neutral-100 dark:hover:bg-neutral-700 rounded-xl transition-colors"
               aria-label="Retour au tableau de bord"
               title="Retour à l'accueil"
             >
-              <HomeIcon className="w-5 h-5 text-slate-600 dark:text-slate-400" />
+              <HomeIcon className="w-5 h-5 text-neutral-600 dark:text-neutral-400" />
             </button>
           </div>
         </div>
 
         <nav className="flex-1 overflow-y-auto py-6 space-y-1">
-          <p className="hidden lg:block px-6 text-xs font-bold text-slate-400 dark:text-slate-500 uppercase mb-2">
+          <p className="hidden lg:block px-6 text-xs font-bold text-neutral-400 dark:text-neutral-500 uppercase mb-2">
             Contenu
           </p>
           {sections.slice(0, 7).map((section) => {
@@ -210,8 +210,8 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
                 onClick={() => setActiveSection(section.id as Section)}
                 className={`w-full h-12 px-4 lg:px-6 flex items-center gap-3 transition ${
                   activeSection === section.id
-                    ? 'bg-slate-100 dark:bg-slate-700 text-slate-900 dark:text-white border-r-4 border-blue-600 dark:border-blue-400'
-                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-700'
+                    ? 'bg-neutral-100 dark:bg-neutral-700 text-neutral-900 dark:text-white border-r-4 border-brand-600 dark:border-brand-400'
+                    : 'text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-50 dark:hover:bg-neutral-700'
                 }`}
                 title={section.label}
               >
@@ -221,9 +221,9 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
             );
           })}
 
-          <div className="my-4 border-t border-slate-100 dark:border-slate-700"></div>
+          <div className="my-4 border-t border-neutral-100 dark:border-neutral-700"></div>
 
-          <p className="hidden lg:block px-6 text-xs font-bold text-slate-400 dark:text-slate-500 uppercase mb-2">Paramètres</p>
+          <p className="hidden lg:block px-6 text-xs font-bold text-neutral-400 dark:text-neutral-500 uppercase mb-2">Paramètres</p>
           <button
             onClick={() => setActiveSection('style')}
             className={`w-full h-12 px-4 lg:px-6 flex items-center gap-3 transition ${
@@ -1025,7 +1025,7 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
             <span className="hidden sm:inline text-xs text-slate-400">Modification en temps réel</span>
             <button
               onClick={() => setPortfolioDarkMode(!portfolioDarkMode)}
-              className="p-2 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg transition-colors"
+              className="p-2 hover:bg-neutral-100 dark:hover:bg-neutral-700 rounded-xl transition-colors"
               aria-label={portfolioDarkMode ? 'Mode clair du portfolio' : 'Mode sombre du portfolio'}
               title={portfolioDarkMode ? 'Passer en mode clair' : 'Passer en mode sombre'}
             >

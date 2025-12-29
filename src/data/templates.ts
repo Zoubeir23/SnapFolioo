@@ -2983,6 +2983,611 @@ export const templates: PortfolioTemplate[] = [
       is_published: false,
     },
   },
+  // ============================================
+  // NOUVEAUX TEMPLATES - STYLES VARIÉS
+  // ============================================
+  
+  // Template Neo-Brutalism - Soft Pop Style
+  {
+    id: 'neo-brutalism',
+    name: 'Neo-Brutalism Pop',
+    description: 'Style audacieux avec couleurs vives, formes arrondies et ombres dures. Parfait pour les créatifs qui veulent se démarquer',
+    category: 'Creative',
+    thumbnail: 'https://images.unsplash.com/photo-1558655146-9f40138edfeb?q=80&w=600',
+    data: {
+      title: 'Portfolio Neo-Brutalism',
+      hero_data: {
+        title: 'Créatif. Audacieux. Mémorable.',
+        subtitle: 'Designer qui ose sortir des sentiers battus. Chaque projet est une aventure visuelle unique.',
+        ctaPrimary: 'Voir mes créations',
+        ctaSecondary: 'On discute ?',
+        bgImage: '',
+      },
+      profile_data: {
+        name: 'Votre Nom',
+        role: 'Creative Director',
+        email: 'hello@exemple.com',
+        phone: '+33 6 12 34 56 78',
+        bio: 'Passionné par le design audacieux et les couleurs vives. Je crée des expériences visuelles qui marquent les esprits.',
+        avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=400',
+        socials: { linkedin: '#', twitter: '#', instagram: '#' },
+      },
+      services: [
+        { title: 'Brand Identity', desc: 'Identités visuelles audacieuses et mémorables', icon: 'ph-paint-brush' },
+        { title: 'UI/UX Design', desc: 'Interfaces créatives et intuitives', icon: 'ph-devices' },
+        { title: 'Motion Design', desc: 'Animations et vidéos créatives', icon: 'ph-film' },
+      ],
+      skills: ['Figma', 'After Effects', 'Illustrator', 'Photoshop', 'Blender', 'Webflow'],
+      projects: [
+        { title: 'Rebranding Startup', category: 'Branding', img: 'https://images.unsplash.com/photo-1561070791-36c11767b26a?q=80&w=600' },
+        { title: 'App Mobile Gaming', category: 'UI Design', img: 'https://images.unsplash.com/photo-1551650975-87deedd944c3?q=80&w=600' },
+        { title: 'Site E-commerce Bold', category: 'Web Design', img: 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?q=80&w=600' },
+        { title: 'Packaging Design', category: 'Print Design', img: 'https://images.unsplash.com/photo-1586717791821-3f44a563fa4c?q=80&w=600' },
+        { title: 'Landing Page Pop', category: 'Web Design', img: 'https://images.unsplash.com/photo-1467232004584-a241de8bcf5d?q=80&w=600' },
+        { title: 'Animation Brand', category: 'Motion', img: 'https://images.unsplash.com/photo-1563986768494-4dee2763ff3f?q=80&w=600' },
+      ],
+      experience: [
+        { role: 'Creative Director', company: 'Design Studio', date: '2021 - Présent', desc: 'Direction créative sur des projets innovants' },
+        { role: 'Senior Designer', company: 'Digital Agency', date: '2018 - 2021', desc: 'Création d\'identités visuelles et interfaces' },
+      ],
+      testimonials: [
+        { name: 'Marie L.', role: 'CEO Startup', text: 'Un design qui sort vraiment du lot ! Notre rebranding a été un succès total.', avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=400' },
+        { name: 'Thomas M.', role: 'Product Manager', text: 'Créativité et professionnalisme au rendez-vous. Un plaisir de collaborer.', avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?q=80&w=400' },
+      ],
+      blog_posts: [
+        { title: 'Le Neo-Brutalism : Guide complet', date: '18 Déc 2024', excerpt: 'Découvrez ce style audacieux qui révolutionne le design moderne...' },
+        { title: 'Couleurs vives : Comment les utiliser', date: '10 Déc 2024', excerpt: 'Les secrets pour créer des palettes de couleurs impactantes...' },
+      ],
+      style_config: {
+        primary: '#FF007F', // Rose électrique
+        fontBody: 'Manrope',
+        fontHead: 'Inter',
+        radius: '1.5rem', // Bordures très arrondies
+      },
+      is_published: false,
+    },
+  },
+  
+  // Template Minimal Clean
+  {
+    id: 'minimal-clean',
+    name: 'Minimal Clean',
+    description: 'Style épuré et minimaliste, mettant l\'accent sur le contenu. Parfait pour les portfolios professionnels élégants',
+    category: 'Minimal',
+    thumbnail: 'https://images.unsplash.com/photo-1558655146-9f40138edfeb?q=80&w=600',
+    data: {
+      title: 'Portfolio Minimal',
+      hero_data: {
+        title: 'Simplicité. Élégance. Impact.',
+        subtitle: 'Designer minimaliste créant des expériences épurées et efficaces.',
+        ctaPrimary: 'Découvrir',
+        ctaSecondary: 'Contact',
+        bgImage: '',
+      },
+      profile_data: {
+        name: 'Votre Nom',
+        role: 'Designer Minimal',
+        email: 'contact@exemple.com',
+        phone: '+33 6 12 34 56 78',
+        bio: 'Moins c\'est plus. Je crée des designs épurés qui communiquent avec clarté et élégance.',
+        avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=400',
+        socials: { linkedin: '#', twitter: '#', instagram: '#' },
+      },
+      services: [
+        { title: 'Design Minimal', desc: 'Interfaces épurées et fonctionnelles', icon: 'ph-paint-brush' },
+        { title: 'Branding Élégant', desc: 'Identités visuelles sobres et raffinées', icon: 'ph-palette' },
+        { title: 'Typography', desc: 'Composition typographique soignée', icon: 'ph-text-aa' },
+      ],
+      skills: ['Figma', 'Sketch', 'Typography', 'Grid Systems', 'White Space'],
+      projects: [
+        { title: 'Branding Luxe', category: 'Branding', img: 'https://images.unsplash.com/photo-1561070791-36c11767b26a?q=80&w=600' },
+        { title: 'Site Portfolio', category: 'Web Design', img: 'https://images.unsplash.com/photo-1467232004584-a241de8bcf5d?q=80&w=600' },
+        { title: 'App Minimal', category: 'UI Design', img: 'https://images.unsplash.com/photo-1551650975-87deedd944c3?q=80&w=600' },
+      ],
+      experience: [
+        { role: 'Designer Senior', company: 'Studio Minimal', date: '2020 - Présent', desc: 'Création de designs épurés pour clients premium' },
+      ],
+      testimonials: [
+        { name: 'Sophie D.', role: 'Art Director', text: 'Un sens du détail et de l\'élégance remarquable. Design minimaliste parfait.', avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=400' },
+      ],
+      blog_posts: [
+        { title: 'L\'art du minimalisme en design', date: '15 Déc 2024', excerpt: 'Comment créer des designs épurés et impactants...' },
+      ],
+      style_config: {
+        primary: '#000000', // Noir pour le minimalisme
+        fontBody: 'Inter',
+        fontHead: 'Inter',
+        radius: '0.25rem', // Bordures très subtiles
+      },
+      is_published: false,
+    },
+  },
+  
+  // Template Dark Modern
+  {
+    id: 'dark-modern',
+    name: 'Dark Modern',
+    description: 'Style sombre et moderne avec des accents lumineux. Parfait pour les développeurs et créateurs tech',
+    category: 'Tech',
+    thumbnail: 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?q=80&w=600',
+    data: {
+      title: 'Portfolio Dark',
+      hero_data: {
+        title: 'Code. Design. Innovation.',
+        subtitle: 'Développeur créatif spécialisé dans les interfaces sombres et modernes.',
+        ctaPrimary: 'Voir mes projets',
+        ctaSecondary: 'Me contacter',
+        bgImage: '',
+      },
+      profile_data: {
+        name: 'Votre Nom',
+        role: 'Full-Stack Developer',
+        email: 'dev@exemple.com',
+        phone: '+33 6 12 34 56 78',
+        bio: 'Passionné par le code et le design. Je crée des expériences digitales sombres et élégantes.',
+        avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=400',
+        socials: { linkedin: '#', twitter: '#', instagram: '#' },
+      },
+      services: [
+        { title: 'Web Development', desc: 'Applications web modernes et performantes', icon: 'ph-code' },
+        { title: 'UI/UX Dark Mode', desc: 'Interfaces sombres élégantes', icon: 'ph-moon' },
+        { title: 'API Development', desc: 'Backend robuste et scalable', icon: 'ph-database' },
+      ],
+      skills: ['React', 'TypeScript', 'Node.js', 'Tailwind', 'Next.js', 'PostgreSQL'],
+      projects: [
+        { title: 'Dashboard Dark', category: 'Web App', img: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=80&w=600' },
+        { title: 'App Mobile Dark', category: 'Mobile', img: 'https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?q=80&w=600' },
+        { title: 'API Platform', category: 'Backend', img: 'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?q=80&w=600' },
+      ],
+      experience: [
+        { role: 'Senior Developer', company: 'Tech Corp', date: '2021 - Présent', desc: 'Développement d\'applications web modernes' },
+      ],
+      testimonials: [
+        { name: 'Alex R.', role: 'CTO', text: 'Code propre et design moderne. Un développeur de talent.', avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?q=80&w=400' },
+      ],
+      blog_posts: [
+        { title: 'Dark Mode : Best Practices', date: '12 Déc 2024', excerpt: 'Comment créer des interfaces sombres élégantes...' },
+      ],
+      style_config: {
+        primary: '#00D9FF', // Cyan lumineux sur fond sombre
+        fontBody: 'Inter',
+        fontHead: 'Inter',
+        radius: '0.75rem',
+      },
+      is_published: false,
+    },
+  },
+  
+  // Template Gradient Bold
+  {
+    id: 'gradient-bold',
+    name: 'Gradient Bold',
+    description: 'Style avec des gradients audacieux et des effets visuels modernes. Parfait pour les créatifs visuels',
+    category: 'Creative',
+    thumbnail: 'https://images.unsplash.com/photo-1558655146-9f40138edfeb?q=80&w=600',
+    data: {
+      title: 'Portfolio Gradient',
+      hero_data: {
+        title: 'Couleurs. Mouvement. Énergie.',
+        subtitle: 'Designer visuel créant des expériences avec des gradients audacieux et des animations fluides.',
+        ctaPrimary: 'Explorer',
+        ctaSecondary: 'Collaborer',
+        bgImage: '',
+      },
+      profile_data: {
+        name: 'Votre Nom',
+        role: 'Visual Designer',
+        email: 'hello@exemple.com',
+        phone: '+33 6 12 34 56 78',
+        bio: 'Spécialiste des gradients et des effets visuels modernes. Chaque projet est une explosion de couleurs.',
+        avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=400',
+        socials: { linkedin: '#', twitter: '#', instagram: '#' },
+      },
+      services: [
+        { title: 'Gradient Design', desc: 'Créations avec gradients audacieux', icon: 'ph-palette' },
+        { title: 'Motion Graphics', desc: 'Animations et effets visuels', icon: 'ph-film' },
+        { title: 'Brand Identity', desc: 'Identités visuelles colorées', icon: 'ph-paint-brush' },
+      ],
+      skills: ['After Effects', 'Figma', 'Illustrator', 'Blender', 'WebGL'],
+      projects: [
+        { title: 'Branding Gradient', category: 'Branding', img: 'https://images.unsplash.com/photo-1561070791-36c11767b26a?q=80&w=600' },
+        { title: 'Animation Colorée', category: 'Motion', img: 'https://images.unsplash.com/photo-1586717791821-3f44a563fa4c?q=80&w=600' },
+        { title: 'Site Gradient', category: 'Web Design', img: 'https://images.unsplash.com/photo-1467232004584-a241de8bcf5d?q=80&w=600' },
+      ],
+      experience: [
+        { role: 'Visual Designer', company: 'Creative Studio', date: '2020 - Présent', desc: 'Création d\'identités visuelles avec gradients' },
+      ],
+      testimonials: [
+        { name: 'Julie M.', role: 'Brand Manager', text: 'Des designs qui captent l\'attention immédiatement. Gradients parfaits !', avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=400' },
+      ],
+      blog_posts: [
+        { title: 'Gradients modernes : Guide 2025', date: '10 Déc 2024', excerpt: 'Les tendances des gradients et comment les utiliser...' },
+      ],
+      style_config: {
+        primary: '#6366F1', // Indigo pour les gradients
+        fontBody: 'Manrope',
+        fontHead: 'Manrope',
+        radius: '1rem',
+      },
+      is_published: false,
+    },
+  },
+  
+  // Template Creative Interactive (avec effets canvas)
+  {
+    id: 'creative-interactive',
+    name: 'Creative Interactive',
+    description: 'Template interactif avec effets canvas animés et animations fluides. Parfait pour les créatifs tech',
+    category: 'Creative',
+    thumbnail: 'https://images.unsplash.com/photo-1558655146-9f40138edfeb?q=80&w=600',
+    data: {
+      title: 'Portfolio Interactive',
+      hero_data: {
+        title: 'Créatif. Interactif. Innovant.',
+        subtitle: 'Designer développeur créant des expériences web interactives et mémorables.',
+        ctaPrimary: 'Découvrir',
+        ctaSecondary: 'Contact',
+        bgImage: '',
+      },
+      profile_data: {
+        name: 'Votre Nom',
+        role: 'Creative Developer',
+        email: 'hello@exemple.com',
+        phone: '+33 6 12 34 56 78',
+        bio: 'À la croisée du design et du code. Je crée des expériences web interactives qui marquent.',
+        avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=400',
+        socials: { linkedin: '#', twitter: '#', instagram: '#' },
+      },
+      services: [
+        { title: 'Web Interactive', desc: 'Sites web avec animations et interactions', icon: 'ph-code' },
+        { title: 'Motion Design', desc: 'Animations et transitions fluides', icon: 'ph-film' },
+        { title: 'Creative Coding', desc: 'Art génératif et visualisations', icon: 'ph-cpu' },
+      ],
+      skills: ['React', 'Three.js', 'Framer Motion', 'Canvas API', 'WebGL', 'GSAP'],
+      projects: [
+        { title: 'Site Interactif', category: 'Web', img: 'https://images.unsplash.com/photo-1467232004584-a241de8bcf5d?q=80&w=600' },
+        { title: 'Animation 3D', category: '3D', img: 'https://images.unsplash.com/photo-1551650975-87deedd944c3?q=80&w=600' },
+        { title: 'Visualisation Data', category: 'DataViz', img: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=80&w=600' },
+      ],
+      experience: [
+        { role: 'Creative Developer', company: 'Digital Studio', date: '2021 - Présent', desc: 'Création d\'expériences web interactives' },
+      ],
+      testimonials: [
+        { name: 'Marc L.', role: 'Creative Director', text: 'Des interactions fluides et créatives. Un talent rare !', avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?q=80&w=400' },
+      ],
+      blog_posts: [
+        { title: 'Canvas API : Créer des effets interactifs', date: '8 Déc 2024', excerpt: 'Guide pour créer des animations canvas fluides...' },
+      ],
+      style_config: {
+        primary: '#8B5CF6', // Violet pour le créatif
+        fontBody: 'Manrope',
+        fontHead: 'Manrope',
+        radius: '1rem',
+      },
+      is_published: false,
+    },
+  },
+  {
+    id: 'glassmorphism-modern',
+    name: 'Glassmorphism Modern',
+    description: 'Design ultra-moderne avec effets de verre, flou et transparence. Style glassmorphism tendance 2025',
+    category: 'Modern',
+    thumbnail: 'https://images.unsplash.com/photo-1557683316-973673baf926?q=80&w=600',
+    data: {
+      title: 'Portfolio Glassmorphism',
+      hero_data: {
+        title: 'Design transparent. Impact visible.',
+        subtitle: 'Créateur de solutions digitales élégantes avec un design glassmorphism moderne et sophistiqué.',
+        ctaPrimary: 'Explorer',
+        ctaSecondary: 'Contact',
+        bgImage: 'https://images.unsplash.com/photo-1557683316-973673baf926?q=80&w=2000',
+      },
+      profile_data: {
+        name: 'Votre Nom',
+        role: 'Digital Creator',
+        email: 'hello@exemple.com',
+        phone: '+33 6 12 34 56 78',
+        bio: 'Spécialiste en design moderne et interfaces utilisateur élégantes. Passionné par les dernières tendances UI/UX.',
+        avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=400',
+        socials: { linkedin: '#', twitter: '#', instagram: '#' },
+      },
+      services: [
+        { title: 'UI Design Moderne', desc: 'Interfaces glassmorphism et design systems', icon: 'ph-paint-brush' },
+        { title: 'Développement Frontend', desc: 'React, Next.js et animations fluides', icon: 'ph-code' },
+        { title: 'Branding Digital', desc: 'Identité visuelle et stratégie de marque', icon: 'ph-palette' },
+      ],
+      skills: ['Figma', 'React', 'TypeScript', 'Tailwind CSS', 'Framer Motion', 'Design Systems'],
+      projects: [
+        { title: 'App Glassmorphism', category: 'Mobile', img: 'https://images.unsplash.com/photo-1551650975-87deedd944c3?q=80&w=600' },
+        { title: 'Dashboard Moderne', category: 'Web', img: 'https://images.unsplash.com/photo-1586717791821-3f44a563fa4c?q=80&w=600' },
+        { title: 'Landing Page Premium', category: 'Web', img: 'https://images.unsplash.com/photo-1467232004584-a241de8bcf5d?q=80&w=600' },
+      ],
+      experience: [
+        { role: 'Senior UI Designer', company: 'Tech Studio', date: '2022 - Présent', desc: 'Création de designs modernes et interfaces innovantes' },
+      ],
+      testimonials: [
+        { name: 'Sophie M.', role: 'Product Manager', text: 'Design exceptionnel qui allie modernité et élégance. Un vrai talent !', avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=400' },
+      ],
+      blog_posts: [
+        { title: 'Glassmorphism : Le design tendance 2025', date: '10 Jan 2025', excerpt: 'Découvrez comment créer des interfaces glassmorphism modernes...' },
+      ],
+      style_config: {
+        primary: '#6366F1', // Indigo moderne
+        fontBody: 'Inter',
+        fontHead: 'Inter',
+        radius: '1.5rem',
+      },
+      is_published: false,
+    },
+  },
+  {
+    id: 'retro-wave',
+    name: 'Retro Wave 80s',
+    description: 'Style rétro années 80 avec néons, gradients vibrants et esthétique synthwave. Parfait pour les créatifs audacieux',
+    category: 'Creative',
+    thumbnail: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=600',
+    data: {
+      title: 'Portfolio Retro Wave',
+      hero_data: {
+        title: 'Back to the Future.',
+        subtitle: 'Designer créatif spécialisé dans l\'esthétique rétro-futuriste et les designs audacieux des années 80.',
+        ctaPrimary: 'Enter the Matrix',
+        ctaSecondary: 'Contact',
+        bgImage: 'https://images.unsplash.com/photo-1618005198919-d3d4b5a92ead?q=80&w=2000',
+      },
+      profile_data: {
+        name: 'Votre Nom',
+        role: 'Retro Designer',
+        email: 'hello@exemple.com',
+        phone: '+33 6 12 34 56 78',
+        bio: 'Passionné par l\'esthétique rétro-futuriste et les designs audacieux. Je crée des expériences visuelles mémorables.',
+        avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=400',
+        socials: { linkedin: '#', twitter: '#', instagram: '#' },
+      },
+      services: [
+        { title: 'Retro Branding', desc: 'Identité visuelle rétro-futuriste', icon: 'ph-palette' },
+        { title: 'Motion Graphics', desc: 'Animations synthwave et néon', icon: 'ph-film-strip' },
+        { title: 'Digital Art', desc: 'Créations artistiques rétro', icon: 'ph-paint-brush' },
+      ],
+      skills: ['After Effects', 'Illustrator', 'Photoshop', 'Cinema 4D', 'Blender', 'Figma'],
+      projects: [
+        { title: 'Synthwave Album Cover', category: 'Music', img: 'https://images.unsplash.com/photo-1579546929518-9e396f3cc809?q=80&w=600' },
+        { title: 'Retro Game UI', category: 'Gaming', img: 'https://images.unsplash.com/photo-1633356122544-f134324a6cee?q=80&w=600' },
+        { title: 'Neon Brand Identity', category: 'Branding', img: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=600' },
+      ],
+      experience: [
+        { role: 'Creative Director', company: 'Retro Studio', date: '2021 - Présent', desc: 'Direction créative de projets rétro-futuristes' },
+      ],
+      testimonials: [
+        { name: 'Alex R.', role: 'Music Producer', text: 'Design incroyable qui capture parfaitement l\'esprit synthwave !', avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?q=80&w=400' },
+      ],
+      blog_posts: [
+        { title: 'L\'esthétique Synthwave : Guide complet', date: '5 Jan 2025', excerpt: 'Plongez dans l\'univers du design synthwave...' },
+      ],
+      style_config: {
+        primary: '#FF006E', // Rose néon
+        fontBody: 'Manrope',
+        fontHead: 'Manrope',
+        radius: '0.5rem',
+      },
+      is_published: false,
+    },
+  },
+  {
+    id: 'corporate-elite',
+    name: 'Corporate Elite',
+    description: 'Design professionnel et élégant pour entreprises et consultants. Style corporate premium avec une touche moderne',
+    category: 'Business',
+    thumbnail: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?q=80&w=600',
+    data: {
+      title: 'Portfolio Corporate',
+      hero_data: {
+        title: 'Excellence. Performance. Résultats.',
+        subtitle: 'Consultant en stratégie d\'entreprise avec 15 ans d\'expérience. Accompagnement des leaders vers le succès.',
+        ctaPrimary: 'Découvrir nos services',
+        ctaSecondary: 'Planifier un appel',
+        bgImage: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?q=80&w=2000',
+      },
+      profile_data: {
+        name: 'Votre Nom',
+        role: 'Senior Consultant',
+        email: 'contact@exemple.com',
+        phone: '+33 6 12 34 56 78',
+        bio: 'Expert en stratégie d\'entreprise et transformation digitale. J\'accompagne les entreprises dans leur croissance.',
+        avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=400',
+        socials: { linkedin: '#', twitter: '#', instagram: '#' },
+      },
+      services: [
+        { title: 'Stratégie d\'Entreprise', desc: 'Conseil en stratégie et transformation', icon: 'ph-chart-line' },
+        { title: 'Digital Transformation', desc: 'Accompagnement dans la transformation digitale', icon: 'ph-devices' },
+        { title: 'Leadership Coaching', desc: 'Formation et coaching des dirigeants', icon: 'ph-users' },
+      ],
+      skills: ['Stratégie', 'Management', 'Digital', 'Finance', 'Marketing', 'Innovation'],
+      projects: [
+        { title: 'Transformation Digitale Fortune 500', category: 'Consulting', img: 'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?q=80&w=600' },
+        { title: 'Stratégie de Croissance Startup', category: 'Strategy', img: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=80&w=600' },
+        { title: 'Restructuration Organisationnelle', category: 'Management', img: 'https://images.unsplash.com/photo-1556761175-5973dc0f32e7?q=80&w=600' },
+      ],
+      experience: [
+        { role: 'Senior Partner', company: 'Consulting Group', date: '2018 - Présent', desc: 'Direction de projets stratégiques majeurs' },
+        { role: 'Strategy Director', company: 'Global Corp', date: '2010 - 2018', desc: 'Développement de stratégies de croissance' },
+      ],
+      testimonials: [
+        { name: 'Pierre D.', role: 'CEO, TechCorp', text: 'Expertise exceptionnelle et accompagnement de qualité. Résultats remarquables.', avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?q=80&w=400' },
+      ],
+      blog_posts: [
+        { title: 'Les 5 piliers de la transformation digitale', date: '12 Jan 2025', excerpt: 'Guide complet pour réussir votre transformation...' },
+      ],
+      style_config: {
+        primary: '#1E40AF', // Bleu corporate
+        fontBody: 'Inter',
+        fontHead: 'Inter',
+        radius: '0.5rem',
+      },
+      is_published: false,
+    },
+  },
+  {
+    id: 'minimal-luxury',
+    name: 'Minimal Luxury',
+    description: 'Design minimaliste et luxueux avec espace blanc généreux et typographie élégante. Parfait pour les marques premium',
+    category: 'Luxury',
+    thumbnail: 'https://images.unsplash.com/photo-1561070791-2526d30994b5?q=80&w=600',
+    data: {
+      title: 'Portfolio Minimal Luxury',
+      hero_data: {
+        title: 'Less is More.',
+        subtitle: 'Designer spécialisé dans le minimalisme luxueux. Création d\'expériences élégantes et raffinées.',
+        ctaPrimary: 'Découvrir',
+        ctaSecondary: 'Contact',
+        bgImage: '',
+      },
+      profile_data: {
+        name: 'Votre Nom',
+        role: 'Luxury Designer',
+        email: 'hello@exemple.com',
+        phone: '+33 6 12 34 56 78',
+        bio: 'Passionné par l\'élégance du minimalisme et la sophistication du design. Chaque détail compte.',
+        avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=400',
+        socials: { linkedin: '#', twitter: '#', instagram: '#' },
+      },
+      services: [
+        { title: 'Brand Identity', desc: 'Identité visuelle premium et minimaliste', icon: 'ph-palette' },
+        { title: 'Luxury Packaging', desc: 'Design d\'emballage haut de gamme', icon: 'ph-package' },
+        { title: 'Editorial Design', desc: 'Mise en page élégante et raffinée', icon: 'ph-book' },
+      ],
+      skills: ['Typography', 'Branding', 'Editorial', 'Packaging', 'Art Direction'],
+      projects: [
+        { title: 'Luxury Brand Identity', category: 'Branding', img: 'https://images.unsplash.com/photo-1561070791-36c11767b26a?q=80&w=600' },
+        { title: 'Premium Packaging Design', category: 'Packaging', img: 'https://images.unsplash.com/photo-1556740758-90de374c12ad?q=80&w=600' },
+        { title: 'Editorial Magazine', category: 'Editorial', img: 'https://images.unsplash.com/photo-1586717791821-3f44a563fa4c?q=80&w=600' },
+      ],
+      experience: [
+        { role: 'Creative Director', company: 'Luxury Agency', date: '2020 - Présent', desc: 'Direction créative de marques premium' },
+      ],
+      testimonials: [
+        { name: 'Marie L.', role: 'Brand Manager', text: 'Design d\'une élégance rare. Parfaitement aligné avec notre vision premium.', avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=400' },
+      ],
+      blog_posts: [
+        { title: 'L\'art du minimalisme en design', date: '8 Jan 2025', excerpt: 'Comment créer des designs minimalistes et impactants...' },
+      ],
+      style_config: {
+        primary: '#000000', // Noir élégant
+        fontBody: 'Playfair Display',
+        fontHead: 'Playfair Display',
+        radius: '0rem',
+      },
+      is_published: false,
+    },
+  },
+  {
+    id: 'tech-startup',
+    name: 'Tech Startup',
+    description: 'Design moderne et dynamique pour startups tech. Style jeune, énergique avec animations et couleurs vives',
+    category: 'Tech',
+    thumbnail: 'https://images.unsplash.com/photo-1551650975-87deedd944c3?q=80&w=600',
+    data: {
+      title: 'Portfolio Tech Startup',
+      hero_data: {
+        title: 'Building the Future.',
+        subtitle: 'Fondateur de startup tech passionné par l\'innovation. Création de produits qui changent le monde.',
+        ctaPrimary: 'Voir les produits',
+        ctaSecondary: 'Rejoindre l\'aventure',
+        bgImage: 'https://images.unsplash.com/photo-1551650975-87deedd944c3?q=80&w=2000',
+      },
+      profile_data: {
+        name: 'Votre Nom',
+        role: 'Founder & CEO',
+        email: 'hello@startup.com',
+        phone: '+33 6 12 34 56 78',
+        bio: 'Entrepreneur tech avec une vision : démocratiser l\'innovation. Fondateur de plusieurs startups à succès.',
+        avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=400',
+        socials: { linkedin: '#', twitter: '#', instagram: '#' },
+      },
+      services: [
+        { title: 'Product Development', desc: 'Développement de produits innovants', icon: 'ph-rocket' },
+        { title: 'Tech Consulting', desc: 'Conseil en technologies émergentes', icon: 'ph-code' },
+        { title: 'Startup Mentoring', desc: 'Accompagnement de jeunes entrepreneurs', icon: 'ph-lightbulb' },
+      ],
+      skills: ['Product Strategy', 'Tech Leadership', 'Innovation', 'Scaling', 'Fundraising'],
+      projects: [
+        { title: 'AI SaaS Platform', category: 'SaaS', img: 'https://images.unsplash.com/photo-1677442136019-21780ecad995?q=80&w=600' },
+        { title: 'Mobile App Success', category: 'Mobile', img: 'https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?q=80&w=600' },
+        { title: 'Blockchain Solution', category: 'Blockchain', img: 'https://images.unsplash.com/photo-1633356122544-f134324a6cee?q=80&w=600' },
+      ],
+      experience: [
+        { role: 'Founder & CEO', company: 'Tech Startup', date: '2021 - Présent', desc: 'Création et développement d\'une startup tech innovante' },
+        { role: 'Product Manager', company: 'Big Tech', date: '2018 - 2021', desc: 'Gestion de produits à grande échelle' },
+      ],
+      testimonials: [
+        { name: 'Thomas B.', role: 'Investor', text: 'Visionnaire et exécuteur exceptionnel. Une startup à suivre !', avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?q=80&w=400' },
+      ],
+      blog_posts: [
+        { title: 'Comment lever des fonds pour sa startup', date: '15 Jan 2025', excerpt: 'Guide pratique pour les entrepreneurs...' },
+      ],
+      style_config: {
+        primary: '#10B981', // Vert tech
+        fontBody: 'Inter',
+        fontHead: 'Inter',
+        radius: '1rem',
+      },
+      is_published: false,
+    },
+  },
+  {
+    id: 'creative-agency',
+    name: 'Creative Agency',
+    description: 'Design créatif et dynamique pour agences créatives. Style coloré, énergique avec animations et interactions',
+    category: 'Creative',
+    thumbnail: 'https://images.unsplash.com/photo-1558655146-9f40138edfeb?q=80&w=600',
+    data: {
+      title: 'Portfolio Creative Agency',
+      hero_data: {
+        title: 'We Create. You Inspire.',
+        subtitle: 'Agence créative spécialisée dans le branding, le design digital et les campagnes créatives mémorables.',
+        ctaPrimary: 'Voir nos réalisations',
+        ctaSecondary: 'Travailler ensemble',
+        bgImage: 'https://images.unsplash.com/photo-1558655146-9f40138edfeb?q=80&w=2000',
+      },
+      profile_data: {
+        name: 'Votre Nom',
+        role: 'Creative Director',
+        email: 'hello@agency.com',
+        phone: '+33 6 12 34 56 78',
+        bio: 'Directeur créatif avec 10 ans d\'expérience. Passionné par la création de marques et d\'expériences mémorables.',
+        avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=400',
+        socials: { linkedin: '#', twitter: '#', instagram: '#' },
+      },
+      services: [
+        { title: 'Branding & Identity', desc: 'Création d\'identités visuelles fortes', icon: 'ph-palette' },
+        { title: 'Digital Campaigns', desc: 'Campagnes digitales créatives', icon: 'ph-megaphone' },
+        { title: 'Creative Strategy', desc: 'Stratégie créative et storytelling', icon: 'ph-lightbulb' },
+      ],
+      skills: ['Branding', 'Creative Direction', 'Campaigns', 'Storytelling', 'Art Direction'],
+      projects: [
+        { title: 'Rebranding Global Brand', category: 'Branding', img: 'https://images.unsplash.com/photo-1561070791-36c11767b26a?q=80&w=600' },
+        { title: 'Viral Campaign Success', category: 'Campaign', img: 'https://images.unsplash.com/photo-1467232004584-a241de8bcf5d?q=80&w=600' },
+        { title: 'Creative Website', category: 'Web', img: 'https://images.unsplash.com/photo-1551650975-87deedd944c3?q=80&w=600' },
+      ],
+      experience: [
+        { role: 'Creative Director', company: 'Creative Agency', date: '2019 - Présent', desc: 'Direction créative de projets majeurs' },
+        { role: 'Senior Designer', company: 'Design Studio', date: '2015 - 2019', desc: 'Création de designs innovants' },
+      ],
+      testimonials: [
+        { name: 'Julie M.', role: 'Marketing Director', text: 'Agence créative exceptionnelle. Résultats dépassant nos attentes !', avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=400' },
+      ],
+      blog_posts: [
+        { title: 'Les tendances créatives 2025', date: '18 Jan 2025', excerpt: 'Découvrez les tendances qui marqueront 2025...' },
+      ],
+      style_config: {
+        primary: '#F59E0B', // Orange créatif
+        fontBody: 'Manrope',
+        fontHead: 'Manrope',
+        radius: '1.25rem',
+      },
+      is_published: false,
+    },
+  },
 ];
 
 export function getTemplateById(id: string): PortfolioTemplate | undefined {

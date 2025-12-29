@@ -285,25 +285,26 @@ export function Dashboard() {
           />
         </Suspense>
       )}
-      <div className="min-h-screen bg-gradient-to-br from-neutral-50 via-indigo-50/30 to-cyan-50/20 dark:from-neutral-950 dark:via-neutral-900 dark:to-neutral-950">
-      <nav className="bg-white/90 dark:bg-stone-900/90 backdrop-blur-xl border-b border-stone-200/60 dark:border-stone-800/60 px-4 sm:px-6 py-4 sticky top-0 z-50 shadow-sm dark:shadow-stone-900/50 transition-all duration-300">
-        <div className="max-w-7xl mx-auto flex justify-between items-center">
-          <Logo size="md" showText={true} />
-          <div className="flex items-center gap-3 sm:gap-4">
+      <div className="min-h-screen bg-gradient-to-br from-neutral-50 via-brand-50/30 to-accent-50/20 dark:from-neutral-950 dark:via-neutral-900 dark:to-neutral-950">
+      <nav className="bg-white/90 dark:bg-neutral-900/90 backdrop-blur-xl border-b border-neutral-200/60 dark:border-neutral-800/60 px-3 xs:px-4 sm:px-6 py-3 xs:py-4 sticky top-0 z-50 shadow-soft dark:shadow-neutral-900/50 transition-all duration-300">
+        <div className="max-w-7xl mx-auto flex justify-between items-center gap-2 xs:gap-3">
+          <Logo size="sm" showText={false} className="xs:hidden" />
+          <Logo size="md" showText={true} className="hidden xs:flex" />
+          <div className="flex items-center gap-2 xs:gap-3 sm:gap-4">
             <button
               onClick={toggleDarkMode}
-              className="p-2.5 text-neutral-600 dark:text-neutral-300 hover:bg-gradient-to-br hover:from-neutral-100 hover:to-indigo-50 dark:hover:from-neutral-800 dark:hover:to-neutral-700 rounded-xl transition-all duration-300 hover:scale-105 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 dark:focus:ring-offset-neutral-900 shadow-sm hover:shadow-md"
+              className="p-2.5 text-neutral-600 dark:text-neutral-300 hover:bg-gradient-to-br hover:from-neutral-100 hover:to-brand-50 dark:hover:from-neutral-800 dark:hover:to-neutral-700 rounded-xl transition-all duration-300 hover:scale-105 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 dark:focus:ring-offset-neutral-900 shadow-soft hover:shadow-medium"
               aria-label="Basculer le mode sombre"
             >
               {isDark ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
             </button>
-            <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 bg-stone-100 dark:bg-stone-800 rounded-lg">
-              <div className="w-2 h-2 bg-cyan-500 rounded-full animate-pulse"></div>
-              <p className="text-sm font-medium text-stone-600 dark:text-stone-300">{user?.email}</p>
+            <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 bg-neutral-100 dark:bg-neutral-800 rounded-xl">
+              <div className="w-2 h-2 bg-accent-500 rounded-full animate-pulse"></div>
+              <p className="text-sm font-medium text-neutral-600 dark:text-neutral-300">{user?.email}</p>
             </div>
             <button
               onClick={() => signOut()}
-              className="flex items-center gap-2 px-4 py-2.5 text-stone-600 dark:text-stone-300 hover:text-white bg-stone-100 dark:bg-stone-800 hover:bg-gradient-to-r hover:from-amber-600 hover:to-amber-500 rounded-xl transition-all duration-300 text-sm font-medium shadow-sm hover:shadow-lg hover:scale-105 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 dark:focus:ring-offset-stone-900"
+              className="flex items-center gap-2 px-4 py-2.5 text-neutral-600 dark:text-neutral-300 hover:text-white bg-neutral-100 dark:bg-neutral-800 hover:bg-gradient-to-r hover:from-amber-600 hover:to-amber-500 rounded-xl transition-all duration-300 text-sm font-medium shadow-soft hover:shadow-medium hover:scale-105 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 dark:focus:ring-offset-neutral-900"
               aria-label="Se déconnecter"
             >
               <LogOut className="w-4 h-4" />
@@ -313,13 +314,13 @@ export function Dashboard() {
         </div>
       </nav>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12 lg:py-16">
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6 mb-8">
-          <div className="space-y-2">
-            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold bg-gradient-to-r from-neutral-800 via-indigo-700 to-neutral-800 dark:from-neutral-100 dark:via-indigo-200 dark:to-neutral-100 bg-clip-text text-transparent mb-2">
+      <div className="max-w-7xl mx-auto px-3 xs:px-4 sm:px-6 py-6 xs:py-8 sm:py-12 lg:py-16">
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 xs:gap-6 mb-6 xs:mb-8">
+          <div className="space-y-1 xs:space-y-2">
+            <h2 className="text-2xl xs:text-3xl sm:text-4xl lg:text-5xl font-bold bg-gradient-to-r from-neutral-800 via-brand-700 to-neutral-800 dark:from-neutral-100 dark:via-brand-200 dark:to-neutral-100 bg-clip-text text-transparent mb-1 xs:mb-2">
               Mes Portfolios
             </h2>
-            <p className="text-stone-600 dark:text-stone-400 text-base sm:text-lg">Créez et gérez vos portfolios professionnels en toute simplicité</p>
+            <p className="text-neutral-600 dark:text-neutral-400 text-sm xs:text-base sm:text-lg">Créez et gérez vos portfolios professionnels en toute simplicité</p>
           </div>
           <button
             onClick={createPortfolio}
@@ -330,7 +331,7 @@ export function Dashboard() {
               <Plus className="w-5 h-5 group-hover:rotate-90 transition-transform duration-300" />
               <span>Nouveau Portfolio</span>
             </span>
-            <div className="absolute inset-0 bg-gradient-to-r from-cyan-600 to-indigo-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+            <div className="absolute inset-0 bg-gradient-to-r from-accent-600 to-brand-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
           </button>
         </div>
 
@@ -340,13 +341,13 @@ export function Dashboard() {
             <div className="flex flex-col sm:flex-row gap-4">
               {/* Recherche */}
               <div className="flex-1 relative group">
-                <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-neutral-400 group-focus-within:text-indigo-600 transition-colors duration-200" />
+                <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-neutral-400 group-focus-within:text-brand-600 transition-colors duration-200" />
                 <input
                   type="text"
                   placeholder="Rechercher un portfolio..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="input pl-12 pr-4 bg-white dark:bg-neutral-800/50 border-neutral-200 dark:border-neutral-700 focus:border-indigo-500 dark:focus:border-indigo-400 focus:ring-2 focus:ring-indigo-500/20 dark:focus:ring-indigo-400/20 shadow-sm hover:shadow-md transition-all duration-200"
+                  className="input pl-12 pr-4 bg-white dark:bg-neutral-800/50 border-neutral-200 dark:border-neutral-700 focus:border-brand-500 dark:focus:border-brand-400 focus:ring-2 focus:ring-brand-500/20 dark:focus:ring-brand-400/20 shadow-soft hover:shadow-medium transition-all duration-200"
                   aria-label="Rechercher un portfolio"
                 />
               </div>
@@ -354,11 +355,11 @@ export function Dashboard() {
               {/* Filtres */}
               <div className="flex gap-3">
                 <div className="relative flex-1 sm:flex-none group">
-                  <Filter className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-400 group-focus-within:text-cyan-600 transition-colors duration-200 pointer-events-none z-10" />
+                  <Filter className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-400 group-focus-within:text-accent-600 transition-colors duration-200 pointer-events-none z-10" />
                   <select
                     value={filterBy}
                     onChange={(e) => setFilterBy(e.target.value as FilterOption)}
-                    className="select pl-11 pr-10 bg-white dark:bg-neutral-800/50 border-neutral-200 dark:border-neutral-700 focus:border-cyan-500 dark:focus:border-cyan-400 focus:ring-2 focus:ring-cyan-500/20 dark:focus:ring-cyan-400/20 shadow-sm hover:shadow-md transition-all duration-200 cursor-pointer"
+                    className="select pl-11 pr-10 bg-white dark:bg-neutral-800/50 border-neutral-200 dark:border-neutral-700 focus:border-accent-500 dark:focus:border-accent-400 focus:ring-2 focus:ring-accent-500/20 dark:focus:ring-accent-400/20 shadow-soft hover:shadow-medium transition-all duration-200 cursor-pointer"
                   >
                     <option value="all">Tous</option>
                     <option value="published">Publiés</option>
@@ -367,11 +368,11 @@ export function Dashboard() {
                 </div>
 
                 <div className="relative flex-1 sm:flex-none group">
-                  <ArrowUpDown className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-400 group-focus-within:text-indigo-600 transition-colors duration-200 pointer-events-none z-10" />
+                  <ArrowUpDown className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-400 group-focus-within:text-brand-600 transition-colors duration-200 pointer-events-none z-10" />
                   <select
                     value={sortBy}
                     onChange={(e) => setSortBy(e.target.value as SortOption)}
-                    className="select pl-11 pr-10 bg-white dark:bg-neutral-800/50 border-neutral-200 dark:border-neutral-700 focus:border-indigo-500 dark:focus:border-indigo-400 focus:ring-2 focus:ring-indigo-500/20 dark:focus:ring-indigo-400/20 shadow-sm hover:shadow-md transition-all duration-200 cursor-pointer"
+                    className="select pl-11 pr-10 bg-white dark:bg-neutral-800/50 border-neutral-200 dark:border-neutral-700 focus:border-brand-500 dark:focus:border-brand-400 focus:ring-2 focus:ring-brand-500/20 dark:focus:ring-brand-400/20 shadow-soft hover:shadow-medium transition-all duration-200 cursor-pointer"
                   >
                     <option value="newest">Plus récents</option>
                     <option value="oldest">Plus anciens</option>
@@ -384,7 +385,7 @@ export function Dashboard() {
 
             {/* Résultats de recherche */}
             {debouncedSearch && (
-              <p className="text-base text-stone-600 dark:text-stone-400">
+              <p className="text-base text-neutral-600 dark:text-neutral-400">
                 {filteredAndSortedPortfolios.length} portfolio{filteredAndSortedPortfolios.length > 1 ? 's' : ''} trouvé{filteredAndSortedPortfolios.length > 1 ? 's' : ''}
               </p>
             )}
@@ -395,14 +396,14 @@ export function Dashboard() {
           <Loading text="Chargement de vos portfolios..." />
         ) : portfolios.length === 0 ? (
           <div className="text-center py-16 sm:py-24">
-            <div className="w-28 h-28 sm:w-36 sm:h-36 bg-gradient-to-br from-indigo-500 via-cyan-500 to-indigo-600 rounded-3xl flex items-center justify-center mx-auto mb-8 shadow-2xl relative overflow-hidden group">
+            <div className="w-28 h-28 sm:w-36 sm:h-36 bg-gradient-to-br from-brand-500 via-accent-500 to-brand-600 rounded-2xl flex items-center justify-center mx-auto mb-8 shadow-large relative overflow-hidden group">
               <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000"></div>
               <Plus className="w-14 h-14 sm:w-18 sm:h-18 text-white relative z-10 group-hover:rotate-90 transition-transform duration-300" />
             </div>
-            <h3 className="text-2xl sm:text-3xl lg:text-4xl font-bold bg-gradient-to-r from-neutral-800 to-indigo-700 dark:from-neutral-100 dark:to-indigo-200 bg-clip-text text-transparent mb-3">
+            <h3 className="text-2xl sm:text-3xl lg:text-4xl font-bold bg-gradient-to-r from-neutral-800 to-brand-700 dark:from-neutral-100 dark:to-brand-200 bg-clip-text text-transparent mb-3">
               Aucun portfolio
             </h3>
-            <p className="text-stone-600 dark:text-stone-400 mb-8 text-base sm:text-lg max-w-md mx-auto">
+            <p className="text-neutral-600 dark:text-neutral-400 mb-8 text-base sm:text-lg max-w-md mx-auto">
               Créez votre premier portfolio professionnel en quelques minutes et commencez à impressionner vos clients
             </p>
             <button
@@ -413,25 +414,25 @@ export function Dashboard() {
                 <Plus className="w-5 h-5 group-hover:rotate-90 transition-transform duration-300" />
                 Créer mon premier portfolio
               </span>
-              <div className="absolute inset-0 bg-gradient-to-r from-cyan-600 to-indigo-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+              <div className="absolute inset-0 bg-gradient-to-r from-accent-600 to-brand-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
             </button>
           </div>
         ) : filteredAndSortedPortfolios.length === 0 ? (
           <div className="text-center py-16">
-            <div className="w-24 h-24 bg-gradient-to-br from-neutral-100 to-indigo-100 dark:from-neutral-800 dark:to-neutral-700 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-lg">
-              <Search className="w-12 h-12 text-stone-400 dark:text-stone-500" />
+            <div className="w-24 h-24 bg-gradient-to-br from-neutral-100 to-brand-100 dark:from-neutral-800 dark:to-neutral-700 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-medium">
+              <Search className="w-12 h-12 text-neutral-400 dark:text-neutral-500" />
             </div>
-            <h3 className="text-xl sm:text-2xl font-bold text-stone-900 dark:text-white mb-2">Aucun résultat</h3>
-            <p className="text-stone-600 dark:text-stone-400 text-base">Aucun portfolio ne correspond à votre recherche. Essayez avec d'autres mots-clés.</p>
+            <h3 className="text-xl sm:text-2xl font-bold text-neutral-900 dark:text-white mb-2">Aucun résultat</h3>
+            <p className="text-neutral-600 dark:text-neutral-400 text-base">Aucun portfolio ne correspond à votre recherche. Essayez avec d'autres mots-clés.</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 xs:gap-6 sm:gap-8">
             {filteredAndSortedPortfolios.map((portfolio) => (
               <div
                 key={portfolio.id}
-                className="group card card-interactive overflow-hidden hover:scale-[1.02] transition-all duration-300 bg-white dark:bg-neutral-800/50 border-2 border-neutral-200 dark:border-neutral-700 hover:border-indigo-400/50 dark:hover:border-indigo-500/50 shadow-lg hover:shadow-2xl"
+                className="group card card-interactive overflow-hidden hover:scale-[1.02] transition-all duration-300 bg-white dark:bg-neutral-800/50 border-2 border-neutral-200 dark:border-neutral-700 hover:border-brand-400/50 dark:hover:border-brand-500/50 shadow-medium hover:shadow-large"
               >
-                <div className="h-56 bg-gradient-to-br from-indigo-500 via-cyan-500 to-indigo-600 relative overflow-hidden">
+                <div className="h-56 bg-gradient-to-br from-brand-500 via-accent-500 to-brand-600 relative overflow-hidden">
                   {portfolio.hero_data.bgImage && (
                     <img
                       src={portfolio.hero_data.bgImage}
@@ -449,7 +450,7 @@ export function Dashboard() {
                     </div>
                   </div>
                   {portfolio.is_published && (
-                    <div className="absolute top-4 right-4 badge badge-success flex items-center gap-2 px-3 py-1.5 shadow-xl backdrop-blur-sm bg-cyan-500/90 dark:bg-cyan-600/90">
+                    <div className="absolute top-4 right-4 badge badge-success flex items-center gap-2 px-3 py-1.5 shadow-large backdrop-blur-sm bg-accent-500/90 dark:bg-accent-600/90">
                       <div className="w-2 h-2 bg-white rounded-full animate-pulse"></div>
                       <span className="text-xs font-semibold">Publié</span>
                     </div>
@@ -458,22 +459,22 @@ export function Dashboard() {
 
                 <div className="p-6 space-y-4">
                   <div>
-                    <h3 className="text-xl font-bold text-neutral-900 dark:text-white mb-2 line-clamp-1 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors duration-200">{portfolio.title}</h3>
-                    <p className="text-sm text-stone-500 dark:text-stone-400 truncate font-mono">{portfolio.slug}</p>
+                    <h3 className="text-xl font-bold text-neutral-900 dark:text-white mb-2 line-clamp-1 group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors duration-200">{portfolio.title}</h3>
+                    <p className="text-sm text-neutral-500 dark:text-neutral-400 truncate font-mono">{portfolio.slug}</p>
                   </div>
 
                   <div className="flex flex-wrap gap-2">
                     <button
                       onClick={() => editPortfolio(portfolio)}
-                      className="flex-1 min-w-[120px] flex items-center justify-center gap-2 px-4 py-2.5 bg-gradient-to-r from-indigo-500 to-indigo-600 text-white font-semibold rounded-xl hover:from-indigo-600 hover:to-indigo-700 shadow-md hover:shadow-lg transform hover:scale-105 transition-all duration-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+                      className="flex-1 min-w-[100px] xs:min-w-[120px] flex items-center justify-center gap-1.5 xs:gap-2 px-3 xs:px-4 py-2 xs:py-2.5 bg-gradient-to-r from-brand-500 to-brand-600 text-white font-semibold rounded-xl hover:from-brand-600 hover:to-brand-700 shadow-medium hover:shadow-large transform hover:scale-105 transition-all duration-200 text-xs xs:text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2"
                       aria-label="Éditer le portfolio"
                     >
-                      <Edit className="w-4 h-4" />
-                      <span className="hidden sm:inline">Éditer</span>
+                      <Edit className="w-3.5 h-3.5 xs:w-4 xs:h-4" />
+                      <span className="hidden xs:inline">Éditer</span>
                     </button>
                     <button
                       onClick={() => setShowAnalytics(portfolio.id)}
-                      className="px-4 py-2.5 bg-gradient-to-r from-cyan-500 to-cyan-600 text-white rounded-xl hover:from-cyan-600 hover:to-cyan-700 shadow-md hover:shadow-lg transform hover:scale-105 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:ring-offset-2"
+                      className="px-4 py-2.5 bg-gradient-to-r from-accent-500 to-accent-600 text-white rounded-xl hover:from-accent-600 hover:to-accent-700 shadow-medium hover:shadow-large transform hover:scale-105 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-accent-500 focus:ring-offset-2"
                       title="Analytics"
                       aria-label="Voir les statistiques"
                     >
@@ -481,7 +482,7 @@ export function Dashboard() {
                     </button>
                     {portfolio.is_published && (
                       <button 
-                        className="px-4 py-2.5 bg-stone-200 dark:bg-stone-700 text-stone-700 dark:text-stone-200 rounded-xl hover:bg-stone-300 dark:hover:bg-stone-600 shadow-md hover:shadow-lg transform hover:scale-105 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-stone-500 focus:ring-offset-2"
+                        className="px-4 py-2.5 bg-neutral-200 dark:bg-neutral-700 text-neutral-700 dark:text-neutral-200 rounded-xl hover:bg-neutral-300 dark:hover:bg-neutral-600 shadow-medium hover:shadow-large transform hover:scale-105 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-neutral-500 focus:ring-offset-2"
                         title="Voir le portfolio"
                         aria-label="Voir le portfolio publié"
                       >
@@ -490,7 +491,7 @@ export function Dashboard() {
                     )}
                     <button
                       onClick={() => exportPortfolioAsJSON(portfolio)}
-                      className="px-4 py-2.5 bg-gradient-to-r from-cyan-500 to-cyan-600 text-white rounded-xl hover:from-cyan-600 hover:to-cyan-700 shadow-md hover:shadow-lg transform hover:scale-105 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:ring-offset-2"
+                      className="px-4 py-2.5 bg-gradient-to-r from-accent-500 to-accent-600 text-white rounded-xl hover:from-accent-600 hover:to-accent-700 shadow-medium hover:shadow-large transform hover:scale-105 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-accent-500 focus:ring-offset-2"
                       title="Exporter en JSON"
                       aria-label="Exporter le portfolio"
                     >
@@ -505,7 +506,7 @@ export function Dashboard() {
                           showToast('error', 'Erreur lors du partage');
                         }
                       }}
-                      className="px-4 py-2.5 bg-gradient-to-r from-amber-500 to-amber-600 text-white rounded-xl hover:from-amber-600 hover:to-amber-700 shadow-md hover:shadow-lg transform hover:scale-105 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2"
+                      className="px-4 py-2.5 bg-gradient-to-r from-amber-500 to-amber-600 text-white rounded-xl hover:from-amber-600 hover:to-amber-700 shadow-medium hover:shadow-large transform hover:scale-105 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2"
                       title="Partager"
                       aria-label="Partager le portfolio"
                     >
@@ -513,7 +514,7 @@ export function Dashboard() {
                     </button>
                     <button
                       onClick={() => deletePortfolio(portfolio.id)}
-                      className="px-4 py-2.5 bg-gradient-to-r from-red-500 to-red-600 text-white rounded-xl hover:from-red-600 hover:to-red-700 shadow-md hover:shadow-lg transform hover:scale-105 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2"
+                      className="px-4 py-2.5 bg-gradient-to-r from-red-500 to-red-600 text-white rounded-xl hover:from-red-600 hover:to-red-700 shadow-medium hover:shadow-large transform hover:scale-105 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2"
                       title="Supprimer"
                       aria-label="Supprimer le portfolio"
                     >
@@ -532,7 +533,7 @@ export function Dashboard() {
               <button
                 onClick={() => setCurrentPage((prev) => Math.max(1, prev - 1))}
                 disabled={currentPage === 1}
-                className="px-4 py-2 rounded-xl border-2 border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 hover:border-indigo-500 dark:hover:border-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-900/20 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 flex items-center gap-2"
+                className="px-4 py-2 rounded-xl border-2 border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 hover:border-brand-500 dark:hover:border-brand-400 hover:bg-brand-50 dark:hover:bg-brand-900/20 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 flex items-center gap-2"
               >
                 <ChevronLeft size={18} />
                 Précédent
@@ -557,8 +558,8 @@ export function Dashboard() {
                       onClick={() => setCurrentPage(pageNum)}
                       className={`px-4 py-2 rounded-xl font-semibold transition-all duration-200 ${
                         currentPage === pageNum
-                          ? 'bg-gradient-to-r from-indigo-500 to-cyan-500 text-white shadow-lg'
-                          : 'border-2 border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 hover:border-indigo-500 dark:hover:border-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-900/20'
+                          ? 'bg-gradient-to-r from-brand-500 to-accent-500 text-white shadow-medium'
+                          : 'border-2 border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 hover:border-brand-500 dark:hover:border-brand-400 hover:bg-brand-50 dark:hover:bg-brand-900/20'
                       }`}
                     >
                       {pageNum}
@@ -570,7 +571,7 @@ export function Dashboard() {
               <button
                 onClick={() => setCurrentPage((prev) => Math.min(totalPages, prev + 1))}
                 disabled={currentPage === totalPages}
-                className="px-4 py-2 rounded-xl border-2 border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 hover:border-indigo-500 dark:hover:border-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-900/20 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 flex items-center gap-2"
+                className="px-4 py-2 rounded-xl border-2 border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 hover:border-brand-500 dark:hover:border-brand-400 hover:bg-brand-50 dark:hover:bg-brand-900/20 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 flex items-center gap-2"
               >
                 Suivant
                 <ChevronRight size={18} />
@@ -589,7 +590,7 @@ export function Dashboard() {
           <div className="mt-8">
             <button
               onClick={() => setShowAnalytics(null)}
-              className="mb-4 px-4 py-2 bg-stone-100 dark:bg-stone-700 text-stone-700 dark:text-stone-200 rounded-lg hover:bg-stone-200 dark:hover:bg-stone-600 transition font-semibold"
+              className="mb-4 px-4 py-2 bg-neutral-100 dark:bg-neutral-700 text-neutral-700 dark:text-neutral-200 rounded-xl hover:bg-neutral-200 dark:hover:bg-neutral-600 transition font-semibold"
             >
               ← Retour aux portfolios
             </button>

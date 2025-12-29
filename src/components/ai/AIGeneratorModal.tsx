@@ -107,13 +107,13 @@ export function AIGeneratorModal({
       onKeyDown={handleKeyDown}
     >
       <div
-        className="relative w-full max-w-2xl bg-white dark:bg-neutral-900 rounded-2xl shadow-2xl border border-neutral-200 dark:border-neutral-700 overflow-hidden"
+        className="relative w-full max-w-2xl bg-white dark:bg-neutral-900 rounded-2xl shadow-large border border-neutral-200 dark:border-neutral-700 overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b border-neutral-200 dark:border-neutral-700 bg-gradient-to-r from-indigo-50 to-cyan-50 dark:from-indigo-900/20 dark:to-cyan-900/20">
+        <div className="flex items-center justify-between p-6 border-b border-neutral-200 dark:border-neutral-700 bg-gradient-to-r from-brand-50 to-accent-50 dark:from-brand-900/20 dark:to-accent-900/20">
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-gradient-to-br from-indigo-500 to-cyan-500 rounded-lg shadow-lg">
+            <div className="p-2 bg-gradient-to-br from-brand-500 to-accent-500 rounded-xl shadow-medium">
               <Sparkles size={20} className="text-white" />
             </div>
             <div>
@@ -137,21 +137,24 @@ export function AIGeneratorModal({
         {/* Content */}
         <div className="p-6 space-y-4">
           {/* Instructions */}
-          <div className="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
-            <p className="text-sm text-blue-900 dark:text-blue-200">
-              <strong>💡 Astuce :</strong> Décrivez ce que vous souhaitez générer. L'IA créera du contenu professionnel adapté à votre section.
-              {!import.meta.env.VITE_OPENAI_API_KEY ? (
-                <span className="block mt-2 text-xs text-blue-700 dark:text-blue-300">
-                  ✅ <strong>Mode gratuit activé</strong> : Génération intelligente basée sur vos données existantes (aucun coût).
-                  <br />
-                  💰 Pour utiliser l'API OpenAI (payante ~$0.001/génération), configurez VITE_OPENAI_API_KEY dans votre .env
-                </span>
-              ) : (
-                <span className="block mt-2 text-xs text-blue-700 dark:text-blue-300">
-                  ⚡ Mode API OpenAI activé - Coût approximatif : ~$0.001 par génération
-                </span>
-              )}
-            </p>
+          <div className="p-4 bg-brand-50 dark:bg-brand-900/20 rounded-xl border border-brand-200 dark:border-brand-800">
+            <div className="space-y-3">
+              <p className="text-sm text-brand-900 dark:text-brand-200">
+                <strong>💡 Comment ça marche ?</strong>
+              </p>
+              <p className="text-sm text-brand-800 dark:text-brand-300 leading-relaxed">
+                Décrivez simplement ce que vous voulez et l'IA créera du contenu professionnel adapté à votre portfolio.
+                Soyez précis pour de meilleurs résultats !
+              </p>
+              <div className="p-3 bg-white/50 dark:bg-neutral-800/50 rounded-lg">
+                <p className="text-xs font-medium text-brand-700 dark:text-brand-300 mb-1">
+                  📝 Exemple pour cette section :
+                </p>
+                <p className="text-xs text-brand-600 dark:text-brand-400 italic">
+                  "{defaultPrompts[section]}"
+                </p>
+              </div>
+            </div>
           </div>
 
           {/* Prompt Input */}
@@ -164,7 +167,7 @@ export function AIGeneratorModal({
               onChange={(e) => setPrompt(e.target.value)}
               placeholder={defaultPrompts[section]}
               rows={5}
-              className="w-full bg-neutral-50 dark:bg-neutral-800/50 text-neutral-900 dark:text-white text-sm rounded-xl p-4 border-2 border-neutral-200 dark:border-neutral-700 focus:border-indigo-500 dark:focus:border-indigo-400 focus:ring-2 focus:ring-indigo-500/20 dark:focus:ring-indigo-400/20 outline-none transition-all resize-none placeholder-neutral-400 dark:placeholder-neutral-500"
+              className="w-full bg-neutral-50 dark:bg-neutral-800/50 text-neutral-900 dark:text-white text-sm rounded-xl p-4 border-2 border-neutral-200 dark:border-neutral-700 focus:border-brand-500 dark:focus:border-brand-400 focus:ring-2 focus:ring-brand-500/20 dark:focus:ring-brand-400/20 outline-none transition-all resize-none placeholder-neutral-400 dark:placeholder-neutral-500"
               disabled={isGenerating || success}
               autoFocus
             />
@@ -212,7 +215,7 @@ export function AIGeneratorModal({
           <button
             onClick={handleGenerate}
             disabled={isGenerating || success || !prompt.trim()}
-            className="px-6 py-2 text-sm font-medium text-white bg-gradient-to-r from-indigo-500 to-cyan-500 hover:from-indigo-600 hover:to-cyan-600 rounded-lg shadow-lg hover:shadow-xl transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+            className="px-6 py-2 text-sm font-medium text-white bg-gradient-to-r from-brand-500 to-accent-500 hover:from-brand-600 hover:to-accent-600 rounded-xl shadow-medium hover:shadow-large transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
           >
             {isGenerating ? (
               <>

@@ -1,4 +1,5 @@
 import { Portfolio } from '../lib/supabase';
+import { logger } from '../lib/logger';
 
 export function exportPortfolioAsJSON(portfolio: Portfolio): void {
   const dataStr = JSON.stringify(portfolio, null, 2);
@@ -29,9 +30,9 @@ export async function sharePortfolio(portfolio: Portfolio, baseUrl: string): Pro
   if (navigator.share) {
     try {
       await navigator.share(shareData);
-    } catch (err) {
+    } catch {
       // L'utilisateur a annulé le partage
-      console.log('Partage annulé');
+      logger.debug('Partage annulé par l\'utilisateur');
     }
   } else {
     // Fallback : copier dans le presse-papiers

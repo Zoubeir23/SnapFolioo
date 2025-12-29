@@ -43,8 +43,35 @@
   }
 
   body {
-    @apply text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900;
+    @apply text-neutral-900 dark:text-neutral-100 bg-neutral-50 dark:bg-neutral-950;
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    overflow-x: hidden;
+    max-width: 100vw;
+    width: 100%;
+  }
+
+  /* Prévention des débordements horizontaux */
+  html {
+    overflow-x: hidden;
+    max-width: 100vw;
+  }
+
+  /* Conteneurs principaux */
+  #root, main, [role="main"] {
+    max-width: 100vw;
+    overflow-x: hidden;
+  }
+
+  /* Prévention des débordements sur les images */
+  img {
+    max-width: 100%;
+    height: auto;
+  }
+
+  /* Prévention des débordements sur les textes */
+  p, h1, h2, h3, h4, h5, h6, span, div {
+    word-break: break-word;
+    overflow-wrap: break-word;
   }
 
   /* Amélioration du scrollbar pour un look moderne */
@@ -53,15 +80,15 @@
   }
 
   ::-webkit-scrollbar-track {
-    @apply bg-slate-100 dark:bg-slate-800;
+    @apply bg-neutral-100 dark:bg-neutral-800;
   }
 
   ::-webkit-scrollbar-thumb {
-    @apply bg-slate-300 dark:bg-slate-600 rounded-full;
+    @apply bg-neutral-300 dark:bg-neutral-600 rounded-full;
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    @apply bg-slate-400 dark:bg-slate-500;
+    @apply bg-neutral-400 dark:bg-neutral-500;
   }
 
   /* Scrollbar personnalisée pour le Studio - Fine et discrète */
@@ -74,27 +101,27 @@
   }
 
   .custom-scrollbar::-webkit-scrollbar-thumb {
-    background: #334155;
+    background: #525252;
     border-radius: 3px;
   }
 
   .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-    background: #475569;
+    background: #737373;
   }
 
   /* Support pour les scrollbars dans Firefox */
   * {
     scrollbar-width: thin;
-    scrollbar-color: rgb(203 213 225) rgb(241 245 249);
+    scrollbar-color: rgb(212 212 212) rgb(245 245 245);
   }
 
   .dark * {
-    scrollbar-color: rgb(71 85 105) rgb(30 41 59);
+    scrollbar-color: rgb(82 82 82) rgb(23 23 23);
   }
 
   /* Focus visible pour l'accessibilité */
   :focus-visible {
-    @apply outline-2 outline-offset-2 outline-blue-600 dark:outline-blue-400 ring-2 ring-blue-500 ring-offset-2;
+    @apply outline-2 outline-offset-2 outline-brand-600 dark:outline-brand-400 ring-2 ring-brand-500 ring-offset-2;
   }
 
   /* Amélioration des transitions globales */
@@ -106,7 +133,7 @@
 
   /* Amélioration de la sélection de texte */
   ::selection {
-    @apply bg-blue-200 dark:bg-blue-800 text-blue-900 dark:text-blue-100;
+    @apply bg-brand-200 dark:bg-brand-800 text-brand-900 dark:text-brand-100;
   }
 }
 
@@ -119,24 +146,34 @@
      BOUTONS - Styles unifiés
      --------------------------------------------------------------------------- */
   
-  /* Bouton primaire - Gradient brand */
+  /* Bouton primaire - Gradient premium */
   .btn-primary {
     @apply inline-flex items-center justify-center gap-2 px-6 py-3 
-           bg-gradient-to-r from-brand-500 to-purple-600 
+           bg-gradient-to-r from-brand-500 via-brand-600 to-brand-700 
            text-white font-semibold rounded-xl 
-           shadow-lg hover:shadow-xl 
-           transform hover:-translate-y-0.5 
-           transition-all duration-200 
+           shadow-lg shadow-brand-500/30 hover:shadow-xl hover:shadow-brand-500/40
+           transform hover:-translate-y-0.5 hover:scale-105
+           transition-all duration-300 
            focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 
-           disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none;
+           disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none
+           relative overflow-hidden;
+  }
+  
+  .btn-primary::before {
+    content: '';
+    @apply absolute inset-0 bg-gradient-to-r from-brand-600 via-accent-500 to-brand-700 opacity-0 transition-opacity duration-300;
+  }
+  
+  .btn-primary:hover::before {
+    @apply opacity-100;
   }
 
   /* Bouton secondaire - Outline */
   .btn-secondary {
     @apply inline-flex items-center justify-center gap-2 px-6 py-3 
-           bg-transparent border-2 border-slate-200 dark:border-slate-700 
-           text-slate-700 dark:text-slate-300 font-semibold rounded-xl 
-           hover:bg-slate-50 dark:hover:bg-slate-800 hover:border-slate-300 dark:hover:border-slate-600 
+           bg-transparent border-2 border-neutral-200 dark:border-neutral-700 
+           text-neutral-700 dark:text-neutral-300 font-semibold rounded-xl 
+           hover:bg-neutral-50 dark:hover:bg-neutral-800 hover:border-brand-400 dark:hover:border-brand-500 
            transition-all duration-200 
            focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2;
   }
@@ -144,8 +181,8 @@
   /* Bouton ghost - Minimal */
   .btn-ghost {
     @apply inline-flex items-center justify-center gap-2 px-4 py-2 
-           text-slate-600 dark:text-slate-400 font-medium rounded-xl 
-           hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white 
+           text-neutral-600 dark:text-neutral-400 font-medium rounded-xl 
+           hover:bg-neutral-100 dark:hover:bg-neutral-800 hover:text-neutral-900 dark:hover:text-white 
            transition-all duration-200 
            focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2;
   }
@@ -153,8 +190,8 @@
   /* Bouton icon - Carré */
   .btn-icon {
     @apply inline-flex items-center justify-center p-2.5 
-           text-slate-600 dark:text-slate-400 rounded-xl 
-           hover:bg-slate-100 dark:hover:bg-slate-700 hover:text-slate-900 dark:hover:text-white 
+           text-neutral-600 dark:text-neutral-400 rounded-xl 
+           hover:bg-neutral-100 dark:hover:bg-neutral-700 hover:text-neutral-900 dark:hover:text-white 
            transition-all duration-200 
            focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2;
   }
@@ -174,16 +211,18 @@
   
   /* Carte de base */
   .card {
-    @apply bg-white dark:bg-dark-surface 
-           rounded-2xl border-2 border-slate-200 dark:border-dark-border 
-           shadow-sm hover:shadow-lg 
-           transition-all duration-300;
+    @apply bg-white dark:bg-neutral-800/50 
+           rounded-2xl border border-neutral-200 dark:border-neutral-700 
+           shadow-soft hover:shadow-medium 
+           transition-all duration-300
+           backdrop-blur-sm;
   }
 
   /* Carte interactive */
   .card-interactive {
     @apply card cursor-pointer 
-           hover:border-brand-500/50 dark:hover:border-brand-500/50 
+           hover:border-brand-400/50 dark:hover:border-brand-500/50 
+           hover:scale-[1.02]
            focus-within:ring-2 focus-within:ring-brand-500 focus-within:ring-offset-2;
   }
 
@@ -199,12 +238,13 @@
   /* Input de base */
   .input {
     @apply w-full px-4 py-3 
-           bg-white dark:bg-slate-800 
-           border-2 border-slate-200 dark:border-slate-700 
-           rounded-xl text-slate-900 dark:text-white 
-           placeholder-slate-400 dark:placeholder-slate-500 
+           bg-white dark:bg-neutral-800/50 
+           border border-neutral-200 dark:border-neutral-700 
+           rounded-xl text-neutral-900 dark:text-white 
+           placeholder-neutral-400 dark:placeholder-neutral-500 
            outline-none 
-           focus:ring-2 focus:ring-brand-500 focus:border-brand-500 
+           focus:ring-2 focus:ring-brand-500/20 dark:focus:ring-brand-400/20 focus:border-brand-500 dark:focus:border-brand-400
+           shadow-soft hover:shadow-medium
            transition-all duration-200;
   }
 
@@ -220,7 +260,7 @@
 
   /* Label */
   .label {
-    @apply block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2;
+    @apply block text-sm font-semibold text-neutral-700 dark:text-neutral-300 mb-2;
   }
 
   /* ---------------------------------------------------------------------------
@@ -233,11 +273,11 @@
   }
 
   .badge-primary {
-    @apply badge bg-brand-500/15 text-brand-500;
+    @apply badge bg-brand-500/15 text-brand-700 dark:text-brand-400;
   }
 
   .badge-success {
-    @apply badge bg-green-500/15 text-green-600 dark:text-green-400;
+    @apply badge bg-success-500/20 text-success-600 dark:text-success-500 shadow-sm;
   }
 
   .badge-warning {
@@ -281,14 +321,14 @@
   
   .nav-link {
     @apply px-4 py-2 text-sm font-medium 
-           text-slate-600 dark:text-slate-400 
-           hover:text-slate-900 dark:hover:text-white 
-           hover:bg-slate-100 dark:hover:bg-slate-800 
+           text-neutral-600 dark:text-neutral-400 
+           hover:text-neutral-900 dark:hover:text-white 
+           hover:bg-neutral-100 dark:hover:bg-neutral-800 
            rounded-xl transition-all duration-200;
   }
 
   .nav-link-active {
-    @apply nav-link bg-brand-500/10 text-brand-600 dark:text-brand-400;
+    @apply nav-link bg-brand-500/10 text-brand-700 dark:text-brand-400;
   }
 
   /* ---------------------------------------------------------------------------
@@ -301,9 +341,9 @@
   }
 
   .modal {
-    @apply bg-white dark:bg-dark-surface 
-           rounded-2xl shadow-2xl 
-           border border-slate-200 dark:border-dark-border 
+    @apply bg-white dark:bg-neutral-900 
+           rounded-2xl shadow-large 
+           border border-neutral-200 dark:border-neutral-700 
            max-w-lg w-full max-h-[90vh] overflow-auto;
   }
 
@@ -316,7 +356,7 @@
   }
 
   .section-dark {
-    @apply section bg-dark-bg text-white;
+    @apply section bg-neutral-950 text-white;
   }
 
   .container-narrow {
@@ -376,8 +416,39 @@
     will-change: opacity;
   }
 
-  /* Text gradient utility */
+  /* Text gradient utility - Gradient premium */
   .text-gradient-brand {
-    @apply bg-gradient-to-r from-brand-500 via-purple-600 to-pink-600 bg-clip-text text-transparent;
+    @apply bg-gradient-to-r from-brand-600 via-brand-500 to-accent-500 bg-clip-text text-transparent;
+  }
+  
+  /* Animations personnalisées */
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  
+  @keyframes slide-in {
+    from {
+      opacity: 0;
+      transform: translateX(-20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+  
+  .animate-fade-in {
+    animation: fade-in 0.5s ease-out;
+  }
+  
+  .animate-slide-in {
+    animation: slide-in 0.5s ease-out;
   }
 }

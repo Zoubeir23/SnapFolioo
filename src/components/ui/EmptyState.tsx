@@ -14,7 +14,7 @@ interface EmptyStateProps {
 export function EmptyState({ icon: Icon, title, description, action, className = '' }: EmptyStateProps) {
   return (
     <div className={`flex flex-col items-center justify-center py-12 px-4 text-center ${className}`}>
-      <div className="w-20 h-20 bg-gradient-to-br from-neutral-100 to-indigo-100 dark:from-neutral-800 dark:to-indigo-900/30 rounded-2xl flex items-center justify-center mb-6 shadow-lg">
+      <div className="w-20 h-20 bg-gradient-to-br from-neutral-100 to-brand-100 dark:from-neutral-800 dark:to-brand-900/30 rounded-2xl flex items-center justify-center mb-6 shadow-medium">
         <Icon className="w-10 h-10 text-neutral-400 dark:text-neutral-500" />
       </div>
       <h3 className="text-xl font-bold text-neutral-900 dark:text-white mb-2">{title}</h3>
@@ -22,7 +22,7 @@ export function EmptyState({ icon: Icon, title, description, action, className =
       {action && (
         <button
           onClick={action.onClick}
-          className="px-6 py-3 bg-gradient-to-r from-indigo-500 to-indigo-600 text-white font-semibold rounded-xl hover:from-indigo-600 hover:to-indigo-700 shadow-md hover:shadow-lg transform hover:scale-105 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+          className="px-6 py-3 bg-gradient-to-r from-brand-500 to-brand-600 text-white font-semibold rounded-xl hover:from-brand-600 hover:to-brand-700 shadow-medium hover:shadow-large transform hover:scale-105 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2"
         >
           {action.label}
         </button>

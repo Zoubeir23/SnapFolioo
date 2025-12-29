@@ -57,8 +57,9 @@ export async function checkAuthUsers() {
       session: sessionData.session,
       user: userData.user,
     };
-  } catch (error: any) {
-    console.error('❌ Erreur lors de la vérification:', error.message);
+  } catch (error: unknown) {
+    const errorMessage = error instanceof Error ? error.message : 'Erreur inconnue';
+    console.error('❌ Erreur lors de la vérification:', errorMessage);
     throw error;
   }
 }
@@ -88,9 +89,10 @@ export async function testEmailAuth(email: string, password: string) {
     });
 
     return { success: true, user: data.user, session: data.session };
-  } catch (error: any) {
-    console.error('❌ Erreur inattendue:', error.message);
-    return { success: false, error: error.message };
+  } catch (error: unknown) {
+    const errorMessage = error instanceof Error ? error.message : 'Erreur inconnue';
+    console.error('❌ Erreur inattendue:', errorMessage);
+    return { success: false, error: errorMessage };
   }
 }
 
@@ -127,17 +129,26 @@ export async function createTestUser(email: string, password: string) {
     }
 
     return { success: true, user: data.user, needsConfirmation };
-  } catch (error: any) {
-    console.error('❌ Erreur inattendue:', error.message);
-    return { success: false, error: error.message };
+  } catch (error: unknown) {
+    const errorMessage = error instanceof Error ? error.message : 'Erreur inconnue';
+    console.error('❌ Erreur inattendue:', errorMessage);
+    return { success: false, error: errorMessage };
   }
+}
+
+// Interface pour étendre Window avec nos fonctions de debug
+interface WindowWithDebug extends Window {
+  checkAuthUsers?: typeof checkAuthUsers;
+  testEmailAuth?: typeof testEmailAuth;
+  createTestUser?: typeof createTestUser;
 }
 
 // Exporter les fonctions pour utilisation dans la console
 if (typeof window !== 'undefined') {
-  (window as any).checkAuthUsers = checkAuthUsers;
-  (window as any).testEmailAuth = testEmailAuth;
-  (window as any).createTestUser = createTestUser;
+  const win = window as WindowWithDebug;
+  win.checkAuthUsers = checkAuthUsers;
+  win.testEmailAuth = testEmailAuth;
+  win.createTestUser = createTestUser;
 
   console.log(`
 🔧 Fonctions de debug disponibles dans la console:

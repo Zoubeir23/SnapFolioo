@@ -27,9 +27,9 @@ const navItems: NavItem[] = [
  */
 export function StudioSidebar({ activeSection, onSectionChange }: StudioSidebarProps) {
   return (
-    <nav className="w-16 flex flex-col items-center py-6 border-r border-white/10 bg-slate-900 z-20">
+    <nav className="w-16 flex flex-col items-center py-6 border-r border-white/10 bg-neutral-900 z-20">
       {/* Logo avec gradient */}
-      <div className="mb-8 p-2 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-lg shadow-lg shadow-indigo-500/30">
+      <div className="mb-8 p-2 bg-gradient-to-br from-brand-500 to-accent-500 rounded-xl shadow-medium shadow-brand-500/30">
         <Logo size="sm" className="text-white" />
       </div>
 
@@ -47,7 +47,7 @@ export function StudioSidebar({ activeSection, onSectionChange }: StudioSidebarP
                 group relative flex justify-center items-center w-full aspect-square rounded-xl transition-all
                 ${isActive
                   ? 'bg-white/10 text-white shadow-inner ring-1 ring-white/20'
-                  : 'text-slate-400 hover:bg-white/5 hover:text-white'
+                  : 'text-neutral-400 hover:bg-white/5 hover:text-white'
                 }
               `}
               aria-label={item.label}
@@ -55,7 +55,7 @@ export function StudioSidebar({ activeSection, onSectionChange }: StudioSidebarP
               <Icon size={18} />
 
               {/* Tooltip au survol */}
-              <span className="absolute left-14 bg-slate-800 text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition whitespace-nowrap border border-white/10 pointer-events-none z-50">
+              <span className="absolute left-14 bg-neutral-800 text-xs px-2 py-1 rounded-xl opacity-0 group-hover:opacity-100 transition whitespace-nowrap border border-white/10 pointer-events-none z-50 shadow-medium">
                 {item.label}
               </span>
             </button>
@@ -66,7 +66,7 @@ export function StudioSidebar({ activeSection, onSectionChange }: StudioSidebarP
       {/* Bouton Settings en bas */}
       <button
         onClick={() => onSectionChange('style')}
-        className="flex justify-center items-center w-10 h-10 rounded-full hover:bg-white/5 text-slate-400 transition"
+        className="flex justify-center items-center w-10 h-10 rounded-full hover:bg-white/5 text-neutral-400 transition"
         aria-label="Paramètres"
       >
         <Settings size={18} />

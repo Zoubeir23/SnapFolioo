@@ -71,25 +71,25 @@ export function VersionHistory({ portfolioId, onRestore }: VersionHistoryProps) 
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-3 mb-6">
-        <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
-          <History className="w-5 h-5 text-blue-600" />
+        <div className="w-10 h-10 bg-brand-100 rounded-xl flex items-center justify-center">
+          <History className="w-5 h-5 text-brand-600" />
         </div>
         <div>
-          <h3 className="text-lg font-bold text-slate-900">Historique des versions</h3>
-          <p className="text-sm text-slate-500">Restaurez une version antérieure de votre portfolio</p>
+          <h3 className="text-lg font-bold text-neutral-900">Historique des versions</h3>
+          <p className="text-sm text-neutral-500">Restaurez une version antérieure de votre portfolio</p>
         </div>
       </div>
 
       {loading ? (
         <div className="text-center py-12">
-          <div className="inline-block w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
-          <p className="mt-4 text-slate-600">Chargement de l'historique...</p>
+          <div className="inline-block w-8 h-8 border-4 border-brand-600 border-t-transparent rounded-full animate-spin"></div>
+          <p className="mt-4 text-neutral-600">Chargement de l'historique...</p>
         </div>
       ) : versions.length === 0 ? (
-        <div className="text-center py-12 bg-slate-50 rounded-lg border-2 border-dashed border-slate-200">
-          <History className="w-12 h-12 text-slate-300 mx-auto mb-3" />
-          <p className="text-slate-600 font-semibold">Aucune version sauvegardée</p>
-          <p className="text-sm text-slate-500 mt-1">
+        <div className="text-center py-12 bg-neutral-50 rounded-xl border-2 border-dashed border-neutral-200">
+          <History className="w-12 h-12 text-neutral-300 mx-auto mb-3" />
+          <p className="text-neutral-600 font-semibold">Aucune version sauvegardée</p>
+          <p className="text-sm text-neutral-500 mt-1">
             Les versions sont automatiquement créées toutes les 5 minutes
           </p>
         </div>
@@ -100,24 +100,24 @@ export function VersionHistory({ portfolioId, onRestore }: VersionHistoryProps) 
               key={version.id}
               className={`border-2 rounded-lg p-4 transition cursor-pointer ${
                 selectedVersion?.id === version.id
-                  ? 'border-blue-600 bg-blue-50'
-                  : 'border-slate-200 bg-white hover:border-slate-300'
+                  ? 'border-brand-600 bg-brand-50'
+                  : 'border-neutral-200 bg-white hover:border-neutral-300'
               }`}
               onClick={() => setSelectedVersion(version)}
             >
               <div className="flex items-start justify-between gap-4">
                 <div className="flex-1">
                   <div className="flex items-center gap-3 mb-2">
-                    <span className="px-3 py-1 bg-slate-900 text-white text-sm font-bold rounded">
+                    <span className="px-3 py-1 bg-neutral-900 text-white text-sm font-bold rounded-xl">
                       v{version.version_number}
                     </span>
-                    <span className="text-sm text-slate-600 flex items-center gap-1">
+                    <span className="text-sm text-neutral-600 flex items-center gap-1">
                       <Clock className="w-4 h-4" />
                       {formatDate(version.created_at)}
                     </span>
                   </div>
                   {version.comment && (
-                    <p className="text-sm text-slate-700 mt-2">{version.comment}</p>
+                    <p className="text-sm text-neutral-700 mt-2">{version.comment}</p>
                   )}
                 </div>
                 {selectedVersion?.id === version.id && (
@@ -126,7 +126,7 @@ export function VersionHistory({ portfolioId, onRestore }: VersionHistoryProps) 
                       e.stopPropagation();
                       restoreVersion(version);
                     }}
-                    className="px-4 py-2 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition flex items-center gap-2 whitespace-nowrap"
+                    className="px-4 py-2 bg-brand-600 text-white rounded-xl font-semibold hover:bg-brand-700 transition flex items-center gap-2 whitespace-nowrap"
                   >
                     <RotateCcw className="w-4 h-4" />
                     Restaurer
