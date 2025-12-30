@@ -1,10 +1,9 @@
 import { useState, useEffect, useMemo, useCallback, lazy, Suspense } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
 import { supabase, Portfolio } from '../../lib/supabase';
-import { Plus, LogOut, Edit, Trash2, ExternalLink, BarChart3, Search, Filter, ArrowUpDown, Moon, Sun, Download, Share2, ChevronLeft, ChevronRight, X, Settings, HelpCircle, Home, Layout, Share } from 'lucide-react';
+import { Plus, Edit, Trash2, ExternalLink, BarChart3, Search, Filter, ArrowUpDown, Moon, Sun, Download, Share2, ChevronLeft, ChevronRight, Settings, HelpCircle, Home, Layout, Share } from 'lucide-react';
 import { SidebarIcon } from '../ui/SidebarIcon';
 import { PortfolioTemplate } from '../../data/templates';
-import { Logo } from '../common/Logo';
 import { Loading } from '../common/Loading';
 import { useToast } from '../../contexts/ToastContext';
 import { useDebounce } from '../../hooks/useDebounce';

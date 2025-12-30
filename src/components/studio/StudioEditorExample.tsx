@@ -256,7 +256,7 @@ export function StudioEditorExample({ portfolio, onUpdate, onBack }: StudioEdito
           }
         }}
         existingData={
-          aiSection === 'hero' ? data.hero_data : aiSection === 'profile' ? data.profile_data : undefined
+          aiSection === 'hero' ? (data.hero_data as unknown as Record<string, unknown>) : aiSection === 'profile' ? (data.profile_data as unknown as Record<string, unknown>) : undefined
         }
       />
     </StudioLayout>

@@ -29,7 +29,23 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     const initializeAuth = async () => {
       try {
-        // Supabase gère automatiquement les tokens OAuth dans l'URL grâce à detectSessionInUrl
+        // Vérifier si on a un callback OAuth dans l'URL (paramètres de requête ou hash)
+        const urlParams = new URLSearchParams(window.location.search);
+        const hasOAuthCode = urlParams.has('code');
+        const hasOAuthHash = window.location.hash.includes('access_token');
+
+        // Si on a un callback OAuth, laisser Supabase le traiter
+        if (hasOAuthCode || hasOAuthHash) {
+          logger.debug('OAuth callback détecté', { 
+            hasCode: hasOAuthCode, 
+            hasHash: hasOAuthHash,
+            search: window.location.search,
+            hash: window.location.hash.substring(0, 50) + '...'
+          });
+        }
+
+        // Supabase gère automatiquement les tokens OAuth dans l'URL
+        // Pour les callbacks avec ?code=, Supabase doit échanger le code contre un token
         const { data: { session }, error } = await supabase.auth.getSession();
 
         if (error) {
@@ -65,7 +81,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             setError(null);
 
             // Pour OAuth, forcer une récupération de session après un court délai
-            if (event === 'SIGNED_IN' && window.location.hash.includes('access_token')) {
+            // Cela fonctionne pour les callbacks avec hash (#access_token) ou query params (?code=)
+            const urlParams = new URLSearchParams(window.location.search);
+            const hasOAuthCode = urlParams.has('code');
+            const hasOAuthHash = window.location.hash.includes('access_token');
+
+            if (event === 'SIGNED_IN' && (hasOAuthCode || hasOAuthHash)) {
               setTimeout(async () => {
                 const { data: { session: newSession } } = await supabase.auth.getSession();
                 if (mounted && newSession) {
@@ -135,10 +156,38 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setLoading(true);
 
     try {
+      // Déterminer l'URL de redirection
+      // Priorité 1: Variable d'environnement VITE_APP_URL
+      // Priorité 2: window.location.origin (mais éviter localhost en production)
+      const productionUrl = import.meta.env.VITE_APP_URL;
+      const currentOrigin = window.location.origin;
+      
+      // Si on est sur localhost mais qu'on a une URL de production configurée, l'utiliser
+      // Sinon, utiliser l'origine actuelle (qui devrait être correcte en production)
+      let redirectUrl: string;
+      
+      if (productionUrl) {
+        // Utiliser l'URL de production configurée
+        redirectUrl = `${productionUrl}${window.location.pathname}`;
+      } else if (currentOrigin.includes('localhost') || currentOrigin.includes('127.0.0.1')) {
+        // En développement local, utiliser localhost
+        redirectUrl = `${currentOrigin}${window.location.pathname}`;
+      } else {
+        // En production, utiliser l'origine actuelle (devrait être snapfolioo.com)
+        redirectUrl = `${currentOrigin}${window.location.pathname}`;
+      }
+
+      logger.debug('OAuth redirect URL', { 
+        redirectUrl, 
+        productionUrl, 
+        currentOrigin,
+        isProduction: !currentOrigin.includes('localhost') && !currentOrigin.includes('127.0.0.1')
+      });
+
       const { error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
         options: {
-          redirectTo: `${window.location.origin}${window.location.pathname}`,
+          redirectTo: redirectUrl,
           queryParams: {
             access_type: 'offline',
             prompt: 'consent',

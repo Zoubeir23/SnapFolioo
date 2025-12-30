@@ -1,5 +1,4 @@
 import { memo } from 'react';
-import { useDarkMode } from '../../hooks/useDarkMode';
 
 interface LogoProps {
   size?: 'sm' | 'md' | 'lg';
@@ -8,7 +7,6 @@ interface LogoProps {
 }
 
 function LogoComponent({ size = 'md', showText = true, className = '' }: LogoProps) {
-  const { isDark } = useDarkMode();
 
   const sizeClasses = {
     sm: 'w-8 h-8',
