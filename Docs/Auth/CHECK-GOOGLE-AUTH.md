@@ -3,21 +3,22 @@
 ## 🔴 Problème : Connexion Google ne fonctionne pas
 
 ### ✅ Étape 1 : Vérifier Supabase
-1. Allez sur : https://app.supabase.com/project/vifwjazwfiysucvuffri/auth/providers
+1. Allez sur votre projet Supabase : https://app.supabase.com/project/[VOTRE_PROJECT_ID]/auth/providers
 2. Cherchez **Google** dans la liste
 3. Vérifiez que le toggle **"Enable Sign in with Google"** est **ACTIVÉ** (vert)
-4. Vérifiez les identifiants :
-   - Client ID : `39391372540-i9u66ul2g42qgfm9ju5dmf823k6ea5d9.apps.googleusercontent.com`
-   - Client Secret : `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`
+4. Vérifiez que les identifiants sont remplis :
+   - Client ID : (vérifiez qu'il est présent)
+   - Client Secret : (vérifiez qu'il est présent - **NE PAS EXPOSER EN PUBLIC**)
 5. Cliquez sur **Save** si vous avez fait des modifications
 
 ### ✅ Étape 2 : Vérifier Google Cloud Console
 1. Allez sur : https://console.cloud.google.com/apis/credentials
-2. Cliquez sur l'ID client : `39391372540-i9u66ul2g42qgfm9ju5dmf823k6ea5d9`
+2. Cliquez sur votre ID client OAuth
 3. Dans **"URI de redirection autorisés"**, ajoutez EXACTEMENT :
    ```
-   https://vifwjazwfiysucvuffri.supabase.co/auth/v1/callback
+   https://[VOTRE_PROJECT_ID].supabase.co/auth/v1/callback
    ```
+   Remplacez `[VOTRE_PROJECT_ID]` par votre ID de projet Supabase
 4. Dans **"Origines JavaScript autorisées"**, ajoutez :
    ```
    http://localhost:5173

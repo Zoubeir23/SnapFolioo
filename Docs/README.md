@@ -1,108 +1,54 @@
-# 📚 Documentation Snapfolio
+# 📚 Documentation Portfoli.io
 
-Bienvenue dans la documentation de **Snapfolio**, votre plateforme de création de portfolios professionnels.
+Bienvenue dans la documentation du projet Portfoli.io!
 
-## 📖 Structure de la Documentation
+## 📁 Structure de la Documentation
 
-### 🚀 [Getting Started](./Getting-Started/)
-Guides de démarrage rapide pour commencer avec Snapfolio.
+### 🔐 [Auth/](./Auth/)
+Documentation sur l'authentification et la sécurité
+- **[CORRECTIF_AUTHENTIFICATION.md](./Auth/CORRECTIF_AUTHENTIFICATION.md)** - Guide principal de résolution des problèmes d'authentification
+- **[AUTHENTICATION_FIX.md](./Auth/AUTHENTICATION_FIX.md)** - Configuration détaillée de l'authentification Supabase
+- **[CHECKLIST_SUPABASE.md](./Auth/CHECKLIST_SUPABASE.md)** - Checklist complète de vérification Supabase
+- **[GOOGLE-OAUTH-SETUP.md](./Auth/GOOGLE-OAUTH-SETUP.md)** - Configuration Google OAuth
+- Autres guides d'authentification
 
-- **[QUICK-START.md](./Getting-Started/QUICK-START.md)** - Guide de démarrage rapide
-- **[GUIDE-RAPIDE.md](./Getting-Started/GUIDE-RAPIDE.md)** - Guide rapide en français
-- **[TEST-AUTH.md](./Getting-Started/TEST-AUTH.md)** - Guide de test de l'authentification
+### 🛠️ [Development/](./Development/)
+Guides de développement, tests et améliorations
+- **[RAPPORT_TESTS_CROSS_BROWSER.md](./Development/RAPPORT_TESTS_CROSS_BROWSER.md)** - Rapport des tests cross-browser
+- **[AMELIORATIONS-RECOMMANDEES.md](./Development/AMELIORATIONS-RECOMMANDEES.md)** - Améliorations recommandées
+- **[BUGFIXES/](./Development/BUGFIXES/)** - Correctifs de bugs
+- **[PERFORMANCE/](./Development/PERFORMANCE/)** - Optimisations de performance
+- **[PLANS/](./Development/PLANS/)** - Plans de développement
 
-### 🔐 [Auth](./Auth/)
-Documentation complète sur l'authentification et la configuration OAuth.
+### 🎨 [Design/](./Design/)
+Documentation sur le design et l'UI/UX
+- Améliorations de design
+- Refonte de l'éditeur
+- Prévisualisations de templates
 
-- **[GOOGLE-OAUTH-SETUP.md](./Auth/GOOGLE-OAUTH-SETUP.md)** - Configuration OAuth Google
-- **[CHECK-GOOGLE-AUTH.md](./Auth/CHECK-GOOGLE-AUTH.md)** - Vérification de l'authentification Google
-- **[AUTH-FIXES.md](./Auth/AUTH-FIXES.md)** - Corrections d'authentification
-- **[AUTHENTIFICATION-GOOGLE-RESUME.md](./Auth/AUTHENTIFICATION-GOOGLE-RESUME.md)** - Résumé de l'authentification Google
-- **[GOOGLE-AUTH-DEBUG.md](./Auth/GOOGLE-AUTH-DEBUG.md)** - Débogage de l'authentification Google
-- **[ETAPES-CONFIGURATION-GOOGLE.md](./Auth/ETAPES-CONFIGURATION-GOOGLE.md)** - Étapes de configuration Google
-- **[RECUPERER-CLE-API.md](./Auth/RECUPERER-CLE-API.md)** - Récupération des clés API
+### ⚡ [Features/](./Features/)
+Documentation des fonctionnalités
+- **[DarkMode/](./Features/DarkMode/)** - Mode sombre
+- **[Editor/](./Features/Editor/)** - Éditeur de portfolio
+- **[Preview/](./Features/Preview/)** - Système de prévisualisation
+- **[Studio/](./Features/Studio/)** - Studio de création
 
-### ✨ [Features](./Features/)
-Documentation des fonctionnalités principales de Snapfolio.
+### 🚀 [Getting-Started/](./Getting-Started/)
+Guides de démarrage rapide
 
-#### Editor
-- **[CORRECTIONS-EDITOR.md](./Features/Editor/CORRECTIONS-EDITOR.md)** - Corrections de l'éditeur
-
-#### Preview
-- **[PREVIEW-UPDATE.md](./Features/Preview/PREVIEW-UPDATE.md)** - Mises à jour de la prévisualisation
-
-#### Studio
-- **[STUDIO-ARCHITECTURE.md](./Features/Studio/STUDIO-ARCHITECTURE.md)** - Architecture du Studio
-- **[STUDIO-IMPLEMENTATION-SUMMARY.md](./Features/Studio/STUDIO-IMPLEMENTATION-SUMMARY.md)** - Résumé de l'implémentation
-- **[STUDIO-INTEGRATION-SUCCESS.md](./Features/Studio/STUDIO-INTEGRATION-SUCCESS.md)** - Succès de l'intégration
-- **[STUDIO-MIGRATION-GUIDE.md](./Features/Studio/STUDIO-MIGRATION-GUIDE.md)** - Guide de migration
-- **[STUDIO-QUICK-START.md](./Features/Studio/STUDIO-QUICK-START.md)** - Démarrage rapide du Studio
-- **[STUDIO-VISUAL-GUIDE.md](./Features/Studio/STUDIO-VISUAL-GUIDE.md)** - Guide visuel du Studio
-
-#### DarkMode
-- **[PORTFOLIO-DARK-MODE.md](./Features/DarkMode/PORTFOLIO-DARK-MODE.md)** - Mode sombre des portfolios
-
-#### Templates
-- **[TEMPLATES-GUIDE.md](./Features/TEMPLATES-GUIDE.md)** - Guide des templates
-
-### 🛠️ [Development](./Development/)
-Documentation technique pour les développeurs.
-
-- **[BUGFIXES.md](./Development/BUGFIXES.md)** - Corrections de bugs
-- **[README-CORRECTIONS.md](./Development/README-CORRECTIONS.md)** - Corrections du README
-
-#### Performance
-- **[SETUP.md](./Development/PERFORMANCE/SETUP.md)** - Configuration de performance
-- **[OPTIMIZATIONS.md](./Development/PERFORMANCE/OPTIMIZATIONS.md)** - Optimisations
-- **[LATENCY-FIXES.md](./Development/PERFORMANCE/LATENCY-FIXES.md)** - Corrections de latence
-
-### 📝 [Changelog](./Changelog/)
-Historique des changements et corrections.
-
-- **[CHANGELOG-17-DEC-2025.md](./Changelog/CHANGELOG-17-DEC-2025.md)** - Changelog du 17 décembre 2025
-- **[CORRECTIONS-RESUMÉ.md](./Changelog/CORRECTIONS-RESUMÉ.md)** - Résumé des corrections
-
-### 🎨 [Design](./Design/)
-Documentation sur le design et les améliorations visuelles.
-
-- **[DESIGN-IMPROVEMENTS.md](./Design/DESIGN-IMPROVEMENTS.md)** - Améliorations de design
-- **[DESIGN-CORRECTIONS-2025.md](./Design/DESIGN-CORRECTIONS-2025.md)** - Corrections de design 2025
+### 📝 [Changelog/](./Changelog/)
+Historique des modifications
 
 ---
 
-## 🗺️ Navigation Rapide
+## 🎯 Par Où Commencer?
 
-### Pour les Nouveaux Utilisateurs
-1. Commencez par **[QUICK-START.md](./Getting-Started/QUICK-START.md)**
-2. Consultez **[GUIDE-RAPIDE.md](./Getting-Started/GUIDE-RAPIDE.md)** pour une vue d'ensemble
-3. Explorez les **[Features](./Features/)** pour découvrir les fonctionnalités
+1️⃣ **Nouveau sur le projet?** → Lisez le [README principal](../README.md)
 
-### Pour les Développeurs
-1. Consultez **[Development](./Development/)** pour la documentation technique
-2. Explorez **[Studio](./Features/Studio/)** pour comprendre l'architecture
-3. Vérifiez **[Changelog](./Changelog/)** pour les dernières modifications
+2️⃣ **Problème de connexion?** → [Auth/CORRECTIF_AUTHENTIFICATION.md](./Auth/CORRECTIF_AUTHENTIFICATION.md)
 
-### Pour la Configuration
-1. Suivez **[GOOGLE-OAUTH-SETUP.md](./Auth/GOOGLE-OAUTH-SETUP.md)** pour OAuth
-2. Consultez **[PERFORMANCE/SETUP.md](./Development/PERFORMANCE/SETUP.md)** pour l'optimisation
+3️⃣ **Configuration initiale?** → [Auth/AUTHENTICATION_FIX.md](./Auth/AUTHENTICATION_FIX.md)
 
----
+4️⃣ **Tester la compatibilité?** → [Development/RAPPORT_TESTS_CROSS_BROWSER.md](./Development/RAPPORT_TESTS_CROSS_BROWSER.md)
 
-## 📅 Dernière Mise à Jour
-
-**17 Décembre 2025** - Réorganisation complète de la documentation et corrections de design
-
----
-
-## 🤝 Contribution
-
-Si vous souhaitez améliorer la documentation :
-1. Suivez la structure existante
-2. Utilisez le format Markdown
-3. Ajoutez des exemples de code quand c'est pertinent
-4. Mettez à jour ce README si vous ajoutez de nouvelles sections
-
----
-
-**Snapfolio** - Créez des portfolios professionnels en quelques minutes 🚀
-
+5️⃣ **Voir les améliorations futures?** → [Development/AMELIORATIONS-RECOMMANDEES.md](./Development/AMELIORATIONS-RECOMMANDEES.md)

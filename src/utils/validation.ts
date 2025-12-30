@@ -5,20 +5,71 @@ export function validateEmail(email: string): boolean {
   return emailRegex.test(email.trim());
 }
 
-export function validatePassword(password: string): { valid: boolean; errors: string[] } {
+export function validatePassword(password: string): { valid: boolean; errors: string[]; strength: 'weak' | 'medium' | 'strong' } {
   const errors: string[] = [];
+  let strength: 'weak' | 'medium' | 'strong' = 'weak';
+  let score = 0;
 
-  if (password.length < 6) {
-    errors.push('Le mot de passe doit contenir au moins 6 caractères');
+  // Longueur minimale
+  if (password.length < 8) {
+    errors.push('Le mot de passe doit contenir au moins 8 caractères');
+  } else {
+    score += 1;
   }
 
+  // Longueur maximale
   if (password.length > 128) {
     errors.push('Le mot de passe ne peut pas dépasser 128 caractères');
   }
 
+  // Vérifier la présence de différents types de caractères
+  const hasLowercase = /[a-z]/.test(password);
+  const hasUppercase = /[A-Z]/.test(password);
+  const hasNumbers = /[0-9]/.test(password);
+  const hasSpecialChars = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(password);
+
+  // Recommandations (non bloquantes mais informatives)
+  if (!hasLowercase) {
+    errors.push('Recommandation: Ajoutez des lettres minuscules pour plus de sécurité');
+  } else {
+    score += 1;
+  }
+
+  if (!hasUppercase) {
+    errors.push('Recommandation: Ajoutez des lettres majuscules pour plus de sécurité');
+  } else {
+    score += 1;
+  }
+
+  if (!hasNumbers) {
+    errors.push('Recommandation: Ajoutez des chiffres pour plus de sécurité');
+  } else {
+    score += 1;
+  }
+
+  if (!hasSpecialChars) {
+    errors.push('Recommandation: Ajoutez des caractères spéciaux pour plus de sécurité');
+  } else {
+    score += 1;
+  }
+
+  // Déterminer la force du mot de passe
+  if (score >= 4 && password.length >= 12) {
+    strength = 'strong';
+  } else if (score >= 2 && password.length >= 8) {
+    strength = 'medium';
+  } else {
+    strength = 'weak';
+  }
+
+  // En production, on pourrait être plus strict
+  // Pour l'instant, on accepte les mots de passe de 8+ caractères
+  const valid = password.length >= 8 && password.length <= 128;
+
   return {
-    valid: errors.length === 0,
-    errors,
+    valid,
+    errors: valid ? errors.filter(e => e.startsWith('Recommandation:')) : errors,
+    strength,
   };
 }
 

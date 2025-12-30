@@ -1,31 +1,64 @@
-import { useState, useEffect } from 'react';
+import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 
-export function useDarkMode() {
+interface DarkModeContextType {
+  isDark: boolean;
+  toggle: () => void;
+  setIsDark: (value: boolean) => void;
+}
+
+const DarkModeContext = createContext<DarkModeContextType | undefined>(undefined);
+
+export function DarkModeProvider({ children }: { children: ReactNode }) {
   const [isDark, setIsDark] = useState(() => {
-    // Vérifier la préférence système ou le localStorage
+    // Toujours démarrer en mode sombre par défaut
     if (typeof window !== 'undefined') {
       const stored = localStorage.getItem('darkMode');
       if (stored !== null) {
         return stored === 'true';
       }
-      return window.matchMedia('(prefers-color-scheme: dark)').matches;
+      // Par défaut, toujours en mode sombre
+      return true;
     }
-    return false;
+    return true;
   });
 
   useEffect(() => {
     const root = window.document.documentElement;
+    const body = window.document.body;
+    
+    // Supprimer les styles inline qui pourraient bloquer
+    root.style.backgroundColor = '';
+    body.style.backgroundColor = '';
+    body.style.color = '';
+    
     if (isDark) {
       root.classList.add('dark');
+      body.classList.add('dark');
       localStorage.setItem('darkMode', 'true');
     } else {
       root.classList.remove('dark');
+      body.classList.remove('dark');
       localStorage.setItem('darkMode', 'false');
     }
+    
+    // Forcer la mise à jour immédiate
+    root.style.colorScheme = isDark ? 'dark' : 'light';
   }, [isDark]);
 
   const toggle = () => setIsDark(!isDark);
 
-  return { isDark, toggle, setIsDark };
+  return (
+    <DarkModeContext.Provider value={{ isDark, toggle, setIsDark }}>
+      {children}
+    </DarkModeContext.Provider>
+  );
+}
+
+export function useDarkMode() {
+  const context = useContext(DarkModeContext);
+  if (context === undefined) {
+    throw new Error('useDarkMode must be used within a DarkModeProvider');
+  }
+  return context;
 }
 

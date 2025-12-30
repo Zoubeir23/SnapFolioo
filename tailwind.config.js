@@ -9,13 +9,6 @@ export default {
         'fade-in': 'fadeIn 0.2s ease-out',
         'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
         'bounce-slow': 'bounce 2s infinite',
-        'curtain-left': 'curtainLeft 1.5s cubic-bezier(0.77, 0, 0.175, 1) forwards',
-        'curtain-right': 'curtainRight 1.5s cubic-bezier(0.77, 0, 0.175, 1) forwards',
-        'energy-flash': 'energyFlash 1.5s ease-out',
-        'ecg-draw': 'ecgDraw 2s linear infinite',
-        'heartbeat': 'heartbeat 2s ease-in-out infinite',
-        'scanline': 'scanline 8s linear infinite',
-        'beam-rotate': 'beamRotate 3s linear infinite',
         'float': 'float 6s ease-in-out infinite',
         'glow-pulse': 'glowPulse 2s ease-in-out infinite',
         'spin-slow': 'spin 3s linear infinite',
@@ -29,46 +22,14 @@ export default {
           '0%': { opacity: '0' },
           '100%': { opacity: '1' },
         },
-        curtainLeft: {
-          '0%': { transform: 'translateX(0)' },
-          '100%': { transform: 'translateX(-100%)' },
-        },
-        curtainRight: {
-          '0%': { transform: 'translateX(0)' },
-          '100%': { transform: 'translateX(100%)' },
-        },
-        energyFlash: {
-          '0%': { opacity: '0', transform: 'scaleY(0)' },
-          '50%': { opacity: '1', transform: 'scaleY(1)' },
-          '100%': { opacity: '0', transform: 'scaleY(1)' },
-        },
-        ecgDraw: {
-          '0%': { strokeDashoffset: '1000' },
-          '100%': { strokeDashoffset: '0' },
-        },
-        heartbeat: {
-          '0%, 100%': { transform: 'scale(1)', opacity: '1' },
-          '14%': { transform: 'scale(1.3)', opacity: '0.8' },
-          '28%': { transform: 'scale(1)', opacity: '1' },
-          '42%': { transform: 'scale(1.3)', opacity: '0.8' },
-          '56%': { transform: 'scale(1)', opacity: '1' },
-        },
-        scanline: {
-          '0%': { transform: 'translateY(-100%)' },
-          '100%': { transform: 'translateY(100vh)' },
-        },
-        beamRotate: {
-          '0%': { transform: 'rotate(0deg)' },
-          '100%': { transform: 'rotate(360deg)' },
-        },
         float: {
           '0%, 100%': { transform: 'translateY(0) rotate(0deg)' },
           '33%': { transform: 'translateY(-20px) rotate(2deg)' },
           '66%': { transform: 'translateY(10px) rotate(-2deg)' },
         },
         glowPulse: {
-          '0%, 100%': { opacity: '0.5', boxShadow: '0 0 20px rgba(59, 130, 246, 0.5)' },
-          '50%': { opacity: '1', boxShadow: '0 0 40px rgba(59, 130, 246, 1)' },
+          '0%, 100%': { opacity: '0.5', boxShadow: '0 0 20px rgba(99, 102, 241, 0.5)' },
+          '50%': { opacity: '1', boxShadow: '0 0 40px rgba(99, 102, 241, 1)' },
         },
       },
       screens: {
@@ -76,26 +37,86 @@ export default {
         'xs': '375px',
       },
       colors: {
-        dark: {
-          bg: '#0f172a',
-          surface: '#1e293b',
-          border: '#334155',
-        },
+        // PALETTE PREMIUM "NOIR & INDIGO" - Design élégant et moderne
+        // Inspirée des meilleurs SaaS (Linear, Vercel, Stripe) mais avec une identité unique
         brand: {
-          500: '#6366f1', // Indigo moderne pour le Studio
-          600: '#4f46e5',
+          // Indigo profond - Couleur principale premium
+          50: '#EEF2FF',
+          100: '#E0E7FF',
+          200: '#C7D2FE',
+          300: '#A5B4FC',
+          400: '#818CF8',
+          500: '#6366F1', // Indigo principal - Élégant et professionnel
+          600: '#4F46E5',
+          700: '#4338CA',
+          800: '#3730A3',
+          900: '#312E81',
+          950: '#1E1B4B',
+        },
+        accent: {
+          // Cyan électrique - Accent moderne et dynamique
+          50: '#ECFEFF',
+          100: '#CFFAFE',
+          200: '#A5F3FC',
+          300: '#67E8F9',
+          400: '#22D3EE',
+          500: '#06B6D4', // Cyan principal - Énergique et moderne
+          600: '#0891B2',
+          700: '#0E7490',
+          800: '#155E75',
+          900: '#164E63',
+        },
+        neutral: {
+          // Gris neutres premium - Base élégante
+          50: '#FAFAFA',
+          100: '#F5F5F5',
+          200: '#E5E5E5',
+          300: '#D4D4D4',
+          400: '#A3A3A3',
+          500: '#737373',
+          600: '#525252',
+          700: '#404040',
+          800: '#262626',
+          900: '#171717',
+          950: '#0A0A0A',
+        },
+        success: {
+          50: '#F0FDF4',
+          500: '#22C55E',
+          600: '#16A34A',
+        },
+        warning: {
+          50: '#FFFBEB',
+          500: '#F59E0B',
+          600: '#D97706',
+        },
+        error: {
+          50: '#FEF2F2',
+          500: '#EF4444',
+          600: '#DC2626',
         },
       },
       fontFamily: {
         sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'sans-serif'],
+        display: ['Inter', 'system-ui', 'sans-serif'],
       },
       backgroundImage: {
         'grid-white': 'linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px), linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px)',
+        'grid-dark': 'linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px), linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px)',
       },
       backgroundSize: {
         'grid': '50px 50px',
       },
+      boxShadow: {
+        'soft': '0 2px 8px rgba(0, 0, 0, 0.04)',
+        'medium': '0 4px 16px rgba(0, 0, 0, 0.08)',
+        'large': '0 8px 32px rgba(0, 0, 0, 0.12)',
+        'glow': '0 0 20px rgba(99, 102, 241, 0.3)',
+        'glow-lg': '0 0 40px rgba(99, 102, 241, 0.4)',
+      },
     },
   },
-  plugins: [],
+  plugins: [
+    require('@tailwindcss/container-queries'),
+  ],
 };

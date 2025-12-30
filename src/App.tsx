@@ -5,6 +5,7 @@ import { SetupRequired } from './components/features/SetupRequired';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { Loading } from './components/common/Loading';
 import { ToastProvider, ToastContainer } from './contexts/ToastContext';
+import { DarkModeProvider } from './hooks/useDarkMode';
 import { useHistoryBlocker, replaceUrlWithoutHistory } from './hooks/useHistoryBlocker';
 import { isSupabaseConfigured } from './lib/supabase';
 
@@ -26,10 +27,12 @@ function App() {
 
   return (
     <ErrorBoundary>
-      <ToastProvider>
-        <AuthenticatedApp />
-        <ToastContainer />
-      </ToastProvider>
+      <DarkModeProvider>
+        <ToastProvider>
+          <AuthenticatedApp />
+          <ToastContainer />
+        </ToastProvider>
+      </DarkModeProvider>
     </ErrorBoundary>
   );
 }
@@ -69,7 +72,7 @@ function AuthenticatedApp() {
   useHistoryBlocker(!!user && (window.location.search.includes('code') || window.location.hash.includes('access_token')));
 
   if (loading) {
-    return <Loading fullScreen text="Chargement de SnapFolio..." />;
+    return <Loading fullScreen text="Chargement de SnapFolioo..." />;
   }
 
   if (!user) {

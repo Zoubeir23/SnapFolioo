@@ -1,7 +1,8 @@
 import { useState, useEffect, useMemo, useCallback, lazy, Suspense } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
 import { supabase, Portfolio } from '../../lib/supabase';
-import { Plus, LogOut, Edit, Trash2, ExternalLink, BarChart3, Search, Filter, ArrowUpDown, Moon, Sun, Download, Share2, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Plus, LogOut, Edit, Trash2, ExternalLink, BarChart3, Search, Filter, ArrowUpDown, Moon, Sun, Download, Share2, ChevronLeft, ChevronRight, X, Settings, HelpCircle, Home, Layout, Share } from 'lucide-react';
+import { SidebarIcon } from '../ui/SidebarIcon';
 import { PortfolioTemplate } from '../../data/templates';
 import { Logo } from '../common/Logo';
 import { Loading } from '../common/Loading';
@@ -35,6 +36,13 @@ export function Dashboard() {
   const [filterBy, setFilterBy] = useState<FilterOption>('all');
   const [currentPage, setCurrentPage] = useState(1);
   const [totalCount, setTotalCount] = useState(0);
+  const [sidebarOpen, setSidebarOpen] = useState(() => {
+    // Sur desktop, la sidebar est toujours ouverte
+    if (typeof window !== 'undefined' && window.innerWidth >= 1024) {
+      return true;
+    }
+    return false;
+  });
   const itemsPerPage = 12;
   const debouncedSearch = useDebounce(searchQuery, 300);
 
@@ -44,7 +52,7 @@ export function Dashboard() {
   const loadPortfolios = useCallback(async () => {
     try {
       setLoading(true);
-      
+
       // Compter le total (pour la pagination)
       const { count, error: countError } = await supabase
         .from('portfolios')
@@ -285,322 +293,404 @@ export function Dashboard() {
           />
         </Suspense>
       )}
-      <div className="min-h-screen bg-gradient-to-br from-neutral-50 via-brand-50/30 to-accent-50/20 dark:from-neutral-950 dark:via-neutral-900 dark:to-neutral-950">
-      <nav className="bg-white/90 dark:bg-neutral-900/90 backdrop-blur-xl border-b border-neutral-200/60 dark:border-neutral-800/60 px-3 xs:px-4 sm:px-6 py-3 xs:py-4 sticky top-0 z-50 shadow-soft dark:shadow-neutral-900/50 transition-all duration-300">
-        <div className="max-w-7xl mx-auto flex justify-between items-center gap-2 xs:gap-3">
-          <Logo size="sm" showText={false} className="xs:hidden" />
-          <Logo size="md" showText={true} className="hidden xs:flex" />
-          <div className="flex items-center gap-2 xs:gap-3 sm:gap-4">
+
+      <div className="h-screen max-h-screen overflow-hidden overscroll-none bg-white dark:bg-black relative flex" style={{ overscrollBehavior: 'none' }}>
+        {/* Icône fixe pour ouvrir/fermer la sidebar - Toujours visible */}
+        <button
+          onClick={() => {
+            setSidebarOpen(prev => !prev);
+          }}
+          className="fixed top-4 left-4 z-[1000] p-2.5 text-neutral-900 dark:text-white hover:opacity-80 transition-all duration-300 cursor-pointer bg-white/90 dark:bg-black/90 backdrop-blur-sm rounded-lg border border-neutral-200 dark:border-neutral-800 shadow-lg"
+          aria-label="Toggle Sidebar"
+          type="button"
+        >
+          <SidebarIcon className="w-6 h-6 text-current" size={24} strokeWidth={2} />
+        </button>
+
+        {/* Overlay pour mobile - NE PAS bloquer le bouton toggle */}
+        {sidebarOpen && (
+          <div
+            className="fixed inset-0 bg-black/50 backdrop-blur-sm z-[999] lg:hidden"
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              setSidebarOpen(false);
+            }}
+            style={{ pointerEvents: 'auto' }}
+          />
+        )}
+
+        {/* Sidebar minimaliste - Navigation par icônes */}
+        <aside className={`fixed left-0 top-0 h-full w-20 bg-white dark:bg-black border-r border-neutral-200 dark:border-neutral-900 z-[998] flex flex-col transition-transform duration-300 ease-in-out ${sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}`}>
+          {/* Section supérieure - Navigation */}
+          <div className="p-4 flex flex-col items-center gap-4">
             <button
-              onClick={toggleDarkMode}
-              className="p-2.5 text-neutral-600 dark:text-neutral-300 hover:bg-gradient-to-br hover:from-neutral-100 hover:to-brand-50 dark:hover:from-neutral-800 dark:hover:to-neutral-700 rounded-xl transition-all duration-300 hover:scale-105 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 dark:focus:ring-offset-neutral-900 shadow-soft hover:shadow-medium"
-              aria-label="Basculer le mode sombre"
+              onClick={() => {
+                setSidebarOpen(false);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              className="w-12 h-12 flex items-center justify-center rounded-xl hover:bg-neutral-900 transition-colors"
+              aria-label="Accueil"
             >
-              {isDark ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+              <Home className="w-6 h-6 text-neutral-900 dark:text-white" strokeWidth={1.5} />
             </button>
-            <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 bg-neutral-100 dark:bg-neutral-800 rounded-xl">
-              <div className="w-2 h-2 bg-accent-500 rounded-full animate-pulse"></div>
-              <p className="text-sm font-medium text-neutral-600 dark:text-neutral-300">{user?.email}</p>
-            </div>
+            <button
+              className="w-12 h-12 flex items-center justify-center rounded-xl hover:bg-neutral-100 dark:hover:bg-neutral-900 transition-colors"
+              aria-label="Layout"
+            >
+              <Layout className="w-6 h-6 text-neutral-400" strokeWidth={1.5} />
+            </button>
+          </div>
+
+          {/* Section centrale - Action principale */}
+          <div className="flex-1 flex items-center justify-center px-3">
+            <button
+              onClick={() => {
+                setSidebarOpen(false);
+                createPortfolio();
+              }}
+              className="w-14 h-14 flex items-center justify-center rounded-xl bg-brand-500 hover:bg-brand-600 active:bg-brand-700 transition-all duration-200 shadow-lg hover:shadow-xl hover:scale-105 active:scale-95"
+              aria-label="Nouveau Portfolio"
+            >
+              <Plus className="w-7 h-7 text-white" strokeWidth={3} />
+            </button>
+          </div>
+
+          {/* Section inférieure - Actions */}
+          <div className="p-4 flex flex-col items-center gap-4">
+            <button
+              className="w-12 h-12 flex items-center justify-center rounded-xl hover:bg-neutral-100 dark:hover:bg-neutral-900 transition-colors"
+              aria-label="Paramètres"
+            >
+              <Settings className="w-6 h-6 text-neutral-400" strokeWidth={1.5} />
+            </button>
             <button
               onClick={() => signOut()}
-              className="flex items-center gap-2 px-4 py-2.5 text-neutral-600 dark:text-neutral-300 hover:text-white bg-neutral-100 dark:bg-neutral-800 hover:bg-gradient-to-r hover:from-amber-600 hover:to-amber-500 rounded-xl transition-all duration-300 text-sm font-medium shadow-soft hover:shadow-medium hover:scale-105 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 dark:focus:ring-offset-neutral-900"
-              aria-label="Se déconnecter"
+              className="w-12 h-12 flex items-center justify-center rounded-xl hover:bg-neutral-100 dark:hover:bg-neutral-900 transition-colors"
+              aria-label="Déconnexion"
             >
-              <LogOut className="w-4 h-4" />
-              <span className="hidden sm:inline">Déconnexion</span>
+              <Share className="w-6 h-6 text-neutral-400" strokeWidth={1.5} />
             </button>
           </div>
-        </div>
-      </nav>
+        </aside>
 
-      <div className="max-w-7xl mx-auto px-3 xs:px-4 sm:px-6 py-6 xs:py-8 sm:py-12 lg:py-16">
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 xs:gap-6 mb-6 xs:mb-8">
-          <div className="space-y-1 xs:space-y-2">
-            <h2 className="text-2xl xs:text-3xl sm:text-4xl lg:text-5xl font-bold bg-gradient-to-r from-neutral-800 via-brand-700 to-neutral-800 dark:from-neutral-100 dark:via-brand-200 dark:to-neutral-100 bg-clip-text text-transparent mb-1 xs:mb-2">
-              Mes Portfolios
-            </h2>
-            <p className="text-neutral-600 dark:text-neutral-400 text-sm xs:text-base sm:text-lg">Créez et gérez vos portfolios professionnels en toute simplicité</p>
-          </div>
-          <button
-            onClick={createPortfolio}
-            className="btn-primary w-full sm:w-auto group relative overflow-hidden"
-            aria-label="Créer un nouveau portfolio"
-          >
-            <span className="relative z-10 flex items-center gap-2">
-              <Plus className="w-5 h-5 group-hover:rotate-90 transition-transform duration-300" />
-              <span>Nouveau Portfolio</span>
-            </span>
-            <div className="absolute inset-0 bg-gradient-to-r from-accent-600 to-brand-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-          </button>
-        </div>
-
-        {/* Barre de recherche et filtres */}
-        {portfolios.length > 0 && (
-          <div className="mb-8 space-y-4">
-            <div className="flex flex-col sm:flex-row gap-4">
-              {/* Recherche */}
-              <div className="flex-1 relative group">
-                <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-neutral-400 group-focus-within:text-brand-600 transition-colors duration-200" />
-                <input
-                  type="text"
-                  placeholder="Rechercher un portfolio..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="input pl-12 pr-4 bg-white dark:bg-neutral-800/50 border-neutral-200 dark:border-neutral-700 focus:border-brand-500 dark:focus:border-brand-400 focus:ring-2 focus:ring-brand-500/20 dark:focus:ring-brand-400/20 shadow-soft hover:shadow-medium transition-all duration-200"
-                  aria-label="Rechercher un portfolio"
-                />
+        <div className="flex-1 flex flex-col overflow-hidden bg-white dark:bg-black lg:ml-20">
+          <nav className="bg-white dark:bg-black border-b border-neutral-200 dark:border-neutral-900 px-4 sm:px-6 py-3 z-30">
+            <div className="flex justify-between items-center">
+              <div className="flex items-center gap-3">
+                <h1 className="text-xl font-bold text-neutral-900 dark:text-white">SnapFolioo</h1>
               </div>
-
-              {/* Filtres */}
-              <div className="flex gap-3">
-                <div className="relative flex-1 sm:flex-none group">
-                  <Filter className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-400 group-focus-within:text-accent-600 transition-colors duration-200 pointer-events-none z-10" />
-                  <select
-                    value={filterBy}
-                    onChange={(e) => setFilterBy(e.target.value as FilterOption)}
-                    className="select pl-11 pr-10 bg-white dark:bg-neutral-800/50 border-neutral-200 dark:border-neutral-700 focus:border-accent-500 dark:focus:border-accent-400 focus:ring-2 focus:ring-accent-500/20 dark:focus:ring-accent-400/20 shadow-soft hover:shadow-medium transition-all duration-200 cursor-pointer"
-                  >
-                    <option value="all">Tous</option>
-                    <option value="published">Publiés</option>
-                    <option value="draft">Brouillons</option>
-                  </select>
-                </div>
-
-                <div className="relative flex-1 sm:flex-none group">
-                  <ArrowUpDown className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-400 group-focus-within:text-brand-600 transition-colors duration-200 pointer-events-none z-10" />
-                  <select
-                    value={sortBy}
-                    onChange={(e) => setSortBy(e.target.value as SortOption)}
-                    className="select pl-11 pr-10 bg-white dark:bg-neutral-800/50 border-neutral-200 dark:border-neutral-700 focus:border-brand-500 dark:focus:border-brand-400 focus:ring-2 focus:ring-brand-500/20 dark:focus:ring-brand-400/20 shadow-soft hover:shadow-medium transition-all duration-200 cursor-pointer"
-                  >
-                    <option value="newest">Plus récents</option>
-                    <option value="oldest">Plus anciens</option>
-                    <option value="title-asc">Titre A-Z</option>
-                    <option value="title-desc">Titre Z-A</option>
-                  </select>
-                </div>
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={toggleDarkMode}
+                  className="p-2 text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-900 rounded-lg transition-colors"
+                  aria-label="Basculer le mode sombre"
+                  type="button"
+                >
+                  {isDark ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+                </button>
+                <button
+                  className="p-2 text-neutral-400 hover:text-white hover:bg-neutral-900 rounded-lg transition-colors"
+                  aria-label="Aide"
+                >
+                  <HelpCircle className="w-5 h-5" />
+                </button>
+                {user?.email && (
+                  <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 bg-neutral-100 dark:bg-neutral-900 rounded-lg">
+                    <div className="w-2 h-2 bg-accent-500 rounded-full animate-pulse"></div>
+                    <p className="text-sm font-medium text-neutral-600 dark:text-neutral-400 truncate max-w-[150px]">{user.email}</p>
+                  </div>
+                )}
               </div>
             </div>
+          </nav>
 
-            {/* Résultats de recherche */}
-            {debouncedSearch && (
-              <p className="text-base text-neutral-600 dark:text-neutral-400">
-                {filteredAndSortedPortfolios.length} portfolio{filteredAndSortedPortfolios.length > 1 ? 's' : ''} trouvé{filteredAndSortedPortfolios.length > 1 ? 's' : ''}
-              </p>
-            )}
-          </div>
-        )}
+        <div className="flex-1 overflow-y-auto overscroll-none bg-white dark:bg-black" style={{ overscrollBehavior: 'none' }}>
+          <div className="min-h-full flex flex-col items-center justify-center px-4 py-12">
+            <div className="w-full max-w-3xl mx-auto text-center space-y-8">
+              <div className="space-y-4">
+                <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold leading-tight">
+                  <span className="text-neutral-900 dark:text-white">Mes</span>{' '}
+                  <span className="text-brand-400">Portfolios</span>
+                </h1>
+                
+                <p className="text-base sm:text-lg text-neutral-600 dark:text-neutral-400 max-w-xl mx-auto">
+                  Créez et gérez vos portfolios professionnels en toute simplicité
+                </p>
+              </div>
 
-        {loading ? (
-          <Loading text="Chargement de vos portfolios..." />
+              <div className="w-full max-w-2xl mx-auto">
+                <div className="relative">
+                  <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-neutral-500 pointer-events-none z-10" />
+                  <input
+                    type="text"
+                    placeholder="Rechercher un portfolio..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="w-full pl-12 pr-4 py-3.5 text-base bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 focus:border-brand-500 focus:outline-none rounded-lg transition-colors placeholder:text-neutral-400 dark:placeholder:text-neutral-500 text-neutral-900 dark:text-white"
+                    aria-label="Rechercher un portfolio"
+                  />
+                </div>
+              </div>
+
+                <div>
+                  <button
+                    onClick={createPortfolio}
+                    className="px-6 py-3 bg-brand-500 hover:bg-brand-600 text-white text-sm font-semibold rounded-lg transition-all duration-200"
+                    aria-label="Créer un nouveau portfolio"
+                  >
+                    <span className="flex items-center gap-2 justify-center">
+                      <Plus className="w-4 h-4" />
+                      <span>Nouveau Portfolio</span>
+                    </span>
+                  </button>
+                </div>
+              </div>
+              {portfolios.length > 0 && (
+                <div className="w-full max-w-4xl mx-auto mt-12 space-y-6 px-4">
+                  <div className="flex flex-col sm:flex-row gap-3 justify-center">
+                    <div className="relative flex-1 sm:flex-none max-w-xs mx-auto sm:mx-0">
+                      <Filter className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-500 pointer-events-none z-10" />
+                      <select
+                        value={filterBy}
+                        onChange={(e) => setFilterBy(e.target.value as FilterOption)}
+                        className="w-full pl-10 pr-8 py-2.5 bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 focus:border-brand-500 focus:outline-none rounded-lg transition-all duration-200 cursor-pointer text-sm text-neutral-900 dark:text-white"
+                      >
+                        <option value="all">Tous les portfolios</option>
+                        <option value="published">Publiés</option>
+                        <option value="draft">Brouillons</option>
+                      </select>
+                    </div>
+
+                    <div className="relative flex-1 sm:flex-none max-w-xs mx-auto sm:mx-0">
+                      <ArrowUpDown className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-500 dark:text-neutral-500 pointer-events-none z-10" />
+                      <select
+                        value={sortBy}
+                        onChange={(e) => setSortBy(e.target.value as SortOption)}
+                        className="w-full pl-10 pr-8 py-2.5 bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 focus:border-brand-500 focus:outline-none rounded-lg transition-all duration-200 cursor-pointer text-sm text-neutral-900 dark:text-white"
+                      >
+                        <option value="newest">Plus récents</option>
+                        <option value="oldest">Plus anciens</option>
+                        <option value="title-asc">Titre A-Z</option>
+                        <option value="title-desc">Titre Z-A</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  {debouncedSearch && (
+                    <p className="text-center text-sm text-neutral-600 dark:text-neutral-500">
+                      {filteredAndSortedPortfolios.length} portfolio{filteredAndSortedPortfolios.length > 1 ? 's' : ''} trouvé{filteredAndSortedPortfolios.length > 1 ? 's' : ''}
+                    </p>
+                  )}
+                </div>
+              )}
+
+              {loading ? (
+                <div className="w-full max-w-4xl mx-auto mt-16 px-4">
+                  <Loading text="Chargement de vos portfolios..." />
+                </div>
         ) : portfolios.length === 0 ? (
-          <div className="text-center py-16 sm:py-24">
-            <div className="w-28 h-28 sm:w-36 sm:h-36 bg-gradient-to-br from-brand-500 via-accent-500 to-brand-600 rounded-2xl flex items-center justify-center mx-auto mb-8 shadow-large relative overflow-hidden group">
-              <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000"></div>
-              <Plus className="w-14 h-14 sm:w-18 sm:h-18 text-white relative z-10 group-hover:rotate-90 transition-transform duration-300" />
-            </div>
-            <h3 className="text-2xl sm:text-3xl lg:text-4xl font-bold bg-gradient-to-r from-neutral-800 to-brand-700 dark:from-neutral-100 dark:to-brand-200 bg-clip-text text-transparent mb-3">
-              Aucun portfolio
-            </h3>
-            <p className="text-neutral-600 dark:text-neutral-400 mb-8 text-base sm:text-lg max-w-md mx-auto">
-              Créez votre premier portfolio professionnel en quelques minutes et commencez à impressionner vos clients
-            </p>
+          <div className="w-full max-w-2xl mx-auto text-center mt-12 space-y-6 px-4">
             <button
               onClick={createPortfolio}
-              className="btn-primary group relative overflow-hidden px-8 py-4 text-lg"
+              className="w-14 h-14 bg-brand-500 hover:bg-brand-600 active:bg-brand-700 rounded-xl flex items-center justify-center mx-auto transition-all duration-200 shadow-lg hover:shadow-xl hover:scale-105 active:scale-95"
+              aria-label="Créer un portfolio"
             >
-              <span className="relative z-10 flex items-center gap-2">
-                <Plus className="w-5 h-5 group-hover:rotate-90 transition-transform duration-300" />
-                Créer mon premier portfolio
-              </span>
-              <div className="absolute inset-0 bg-gradient-to-r from-accent-600 to-brand-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+              <Plus className="w-7 h-7 text-white" strokeWidth={3} />
             </button>
+            <h3 className="text-xl font-bold text-white">
+              Aucun portfolio
+            </h3>
+            <p className="text-sm text-neutral-400">
+              Créez votre premier portfolio professionnel en quelques minutes
+            </p>
           </div>
-        ) : filteredAndSortedPortfolios.length === 0 ? (
-          <div className="text-center py-16">
-            <div className="w-24 h-24 bg-gradient-to-br from-neutral-100 to-brand-100 dark:from-neutral-800 dark:to-neutral-700 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-medium">
-              <Search className="w-12 h-12 text-neutral-400 dark:text-neutral-500" />
-            </div>
-            <h3 className="text-xl sm:text-2xl font-bold text-neutral-900 dark:text-white mb-2">Aucun résultat</h3>
-            <p className="text-neutral-600 dark:text-neutral-400 text-base">Aucun portfolio ne correspond à votre recherche. Essayez avec d'autres mots-clés.</p>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 xs:gap-6 sm:gap-8">
-            {filteredAndSortedPortfolios.map((portfolio) => (
-              <div
-                key={portfolio.id}
-                className="group card card-interactive overflow-hidden hover:scale-[1.02] transition-all duration-300 bg-white dark:bg-neutral-800/50 border-2 border-neutral-200 dark:border-neutral-700 hover:border-brand-400/50 dark:hover:border-brand-500/50 shadow-medium hover:shadow-large"
-              >
-                <div className="h-56 bg-gradient-to-br from-brand-500 via-accent-500 to-brand-600 relative overflow-hidden">
-                  {portfolio.hero_data.bgImage && (
-                    <img
-                      src={portfolio.hero_data.bgImage}
-                      alt={portfolio.title}
-                      className="w-full h-full object-cover opacity-70 group-hover:opacity-90 transition-all duration-500 group-hover:scale-110"
-                    />
-                  )}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent"></div>
-                  <div className="absolute inset-0 flex items-center justify-center p-4">
-                    <div className="text-white text-center">
-                      <h3 className="text-2xl sm:text-3xl font-bold mb-2 line-clamp-1 drop-shadow-2xl">
-                        {portfolio.profile_data.name}
-                      </h3>
-                      <p className="text-sm sm:text-base opacity-95 line-clamp-1 drop-shadow-lg font-medium">{portfolio.profile_data.role}</p>
-                    </div>
+              ) : filteredAndSortedPortfolios.length === 0 ? (
+                <div className="text-center py-12 px-4">
+                  <div className="w-16 h-16 bg-neutral-900 rounded-lg flex items-center justify-center mx-auto mb-4">
+                    <Search className="w-8 h-8 text-neutral-500" />
                   </div>
-                  {portfolio.is_published && (
-                    <div className="absolute top-4 right-4 badge badge-success flex items-center gap-2 px-3 py-1.5 shadow-large backdrop-blur-sm bg-accent-500/90 dark:bg-accent-600/90">
-                      <div className="w-2 h-2 bg-white rounded-full animate-pulse"></div>
-                      <span className="text-xs font-semibold">Publié</span>
-                    </div>
-                  )}
+                  <h3 className="text-lg font-bold text-white mb-2">Aucun résultat</h3>
+                  <p className="text-neutral-500 text-sm">Aucun portfolio ne correspond à votre recherche. Essayez avec d'autres mots-clés.</p>
                 </div>
-
-                <div className="p-6 space-y-4">
-                  <div>
-                    <h3 className="text-xl font-bold text-neutral-900 dark:text-white mb-2 line-clamp-1 group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors duration-200">{portfolio.title}</h3>
-                    <p className="text-sm text-neutral-500 dark:text-neutral-400 truncate font-mono">{portfolio.slug}</p>
-                  </div>
-
-                  <div className="flex flex-wrap gap-2">
-                    <button
-                      onClick={() => editPortfolio(portfolio)}
-                      className="flex-1 min-w-[100px] xs:min-w-[120px] flex items-center justify-center gap-1.5 xs:gap-2 px-3 xs:px-4 py-2 xs:py-2.5 bg-gradient-to-r from-brand-500 to-brand-600 text-white font-semibold rounded-xl hover:from-brand-600 hover:to-brand-700 shadow-medium hover:shadow-large transform hover:scale-105 transition-all duration-200 text-xs xs:text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2"
-                      aria-label="Éditer le portfolio"
-                    >
-                      <Edit className="w-3.5 h-3.5 xs:w-4 xs:h-4" />
-                      <span className="hidden xs:inline">Éditer</span>
-                    </button>
-                    <button
-                      onClick={() => setShowAnalytics(portfolio.id)}
-                      className="px-4 py-2.5 bg-gradient-to-r from-accent-500 to-accent-600 text-white rounded-xl hover:from-accent-600 hover:to-accent-700 shadow-medium hover:shadow-large transform hover:scale-105 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-accent-500 focus:ring-offset-2"
-                      title="Analytics"
-                      aria-label="Voir les statistiques"
-                    >
-                      <BarChart3 className="w-4 h-4" />
-                    </button>
-                    {portfolio.is_published && (
-                      <button 
-                        className="px-4 py-2.5 bg-neutral-200 dark:bg-neutral-700 text-neutral-700 dark:text-neutral-200 rounded-xl hover:bg-neutral-300 dark:hover:bg-neutral-600 shadow-medium hover:shadow-large transform hover:scale-105 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-neutral-500 focus:ring-offset-2"
-                        title="Voir le portfolio"
-                        aria-label="Voir le portfolio publié"
+              ) : (
+                <div className="w-full max-w-7xl mx-auto mt-12 px-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                    {filteredAndSortedPortfolios.map((portfolio) => (
+                      <div
+                        key={portfolio.id}
+                        className="group card card-interactive overflow-hidden hover:scale-[1.01] transition-all duration-300 bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 hover:border-brand-500/50"
                       >
-                        <ExternalLink className="w-4 h-4" />
-                      </button>
-                    )}
-                    <button
-                      onClick={() => exportPortfolioAsJSON(portfolio)}
-                      className="px-4 py-2.5 bg-gradient-to-r from-accent-500 to-accent-600 text-white rounded-xl hover:from-accent-600 hover:to-accent-700 shadow-medium hover:shadow-large transform hover:scale-105 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-accent-500 focus:ring-offset-2"
-                      title="Exporter en JSON"
-                      aria-label="Exporter le portfolio"
-                    >
-                      <Download className="w-4 h-4" />
-                    </button>
-                    <button
-                      onClick={async () => {
-                        try {
-                          await sharePortfolio(portfolio, window.location.origin);
-                          showToast('success', 'Lien copié dans le presse-papiers !');
-                        } catch {
-                          showToast('error', 'Erreur lors du partage');
-                        }
-                      }}
-                      className="px-4 py-2.5 bg-gradient-to-r from-amber-500 to-amber-600 text-white rounded-xl hover:from-amber-600 hover:to-amber-700 shadow-medium hover:shadow-large transform hover:scale-105 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2"
-                      title="Partager"
-                      aria-label="Partager le portfolio"
-                    >
-                      <Share2 className="w-4 h-4" />
-                    </button>
-                    <button
-                      onClick={() => deletePortfolio(portfolio.id)}
-                      className="px-4 py-2.5 bg-gradient-to-r from-red-500 to-red-600 text-white rounded-xl hover:from-red-600 hover:to-red-700 shadow-medium hover:shadow-large transform hover:scale-105 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2"
-                      title="Supprimer"
-                      aria-label="Supprimer le portfolio"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
+                        <div className="h-56 bg-gradient-to-br from-brand-500 via-accent-500 to-brand-600 relative overflow-hidden">
+                          {portfolio.hero_data.bgImage && (
+                            <img
+                              src={portfolio.hero_data.bgImage}
+                              alt={portfolio.title}
+                              className="w-full h-full object-cover opacity-70 group-hover:opacity-90 transition-all duration-500 group-hover:scale-110"
+                            />
+                          )}
+                          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent"></div>
+                          <div className="absolute inset-0 flex items-center justify-center p-4">
+                            <div className="text-white text-center">
+                              <h3 className="text-2xl sm:text-3xl font-bold mb-2 line-clamp-1 drop-shadow-2xl">
+                                {portfolio.profile_data.name}
+                              </h3>
+                              <p className="text-sm sm:text-base opacity-95 line-clamp-1 drop-shadow-lg font-medium">{portfolio.profile_data.role}</p>
+                            </div>
+                          </div>
+                          {portfolio.is_published && (
+                            <div className="absolute top-4 right-4 badge badge-success flex items-center gap-2 px-3 py-1.5 shadow-large backdrop-blur-sm bg-accent-500/90 dark:bg-accent-600/90">
+                              <div className="w-2 h-2 bg-white rounded-full animate-pulse"></div>
+                              <span className="text-xs font-semibold">Publié</span>
+                            </div>
+                          )}
+                        </div>
+
+                        <div className="p-5 space-y-3">
+                          <div>
+                            <h3 className="text-lg font-bold text-neutral-900 dark:text-white mb-1 line-clamp-1 group-hover:text-brand-400 transition-colors duration-200">{portfolio.title}</h3>
+                            <p className="text-xs text-neutral-500 dark:text-neutral-500 truncate font-mono">{portfolio.slug}</p>
+                          </div>
+
+                          <div className="flex flex-wrap gap-2">
+                            <button
+                              onClick={() => editPortfolio(portfolio)}
+                              className="flex-1 min-w-[100px] xs:min-w-[120px] flex items-center justify-center gap-1.5 xs:gap-2 px-3 xs:px-4 py-2 xs:py-2.5 bg-gradient-to-r from-brand-500 to-brand-600 text-white font-semibold rounded-xl hover:from-brand-600 hover:to-brand-700 shadow-medium hover:shadow-large transform hover:scale-105 transition-all duration-200 text-xs xs:text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2"
+                              aria-label="Éditer le portfolio"
+                            >
+                              <Edit className="w-3.5 h-3.5 xs:w-4 xs:h-4" />
+                              <span className="hidden xs:inline">Éditer</span>
+                            </button>
+                            <button
+                              onClick={() => setShowAnalytics(portfolio.id)}
+                              className="px-4 py-2.5 bg-gradient-to-r from-accent-500 to-accent-600 text-white rounded-xl hover:from-accent-600 hover:to-accent-700 shadow-medium hover:shadow-large transform hover:scale-105 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-accent-500 focus:ring-offset-2"
+                              title="Analytics"
+                              aria-label="Voir les statistiques"
+                            >
+                              <BarChart3 className="w-4 h-4" />
+                            </button>
+                            {portfolio.is_published && (
+                              <button
+                                className="px-4 py-2.5 bg-neutral-200 dark:bg-neutral-700 text-neutral-700 dark:text-neutral-200 rounded-xl hover:bg-neutral-300 dark:hover:bg-neutral-600 shadow-medium hover:shadow-large transform hover:scale-105 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-neutral-500 focus:ring-offset-2"
+                                title="Voir le portfolio"
+                                aria-label="Voir le portfolio publié"
+                              >
+                                <ExternalLink className="w-4 h-4" />
+                              </button>
+                            )}
+                            <button
+                              onClick={() => exportPortfolioAsJSON(portfolio)}
+                              className="px-4 py-2.5 bg-gradient-to-r from-accent-500 to-accent-600 text-white rounded-xl hover:from-accent-600 hover:to-accent-700 shadow-medium hover:shadow-large transform hover:scale-105 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-accent-500 focus:ring-offset-2"
+                              title="Exporter en JSON"
+                              aria-label="Exporter le portfolio"
+                            >
+                              <Download className="w-4 h-4" />
+                            </button>
+                            <button
+                              onClick={async () => {
+                                try {
+                                  await sharePortfolio(portfolio, window.location.origin);
+                                  showToast('success', 'Lien copié dans le presse-papiers !');
+                                } catch {
+                                  showToast('error', 'Erreur lors du partage');
+                                }
+                              }}
+                              className="px-4 py-2.5 bg-gradient-to-r from-amber-500 to-amber-600 text-white rounded-xl hover:from-amber-600 hover:to-amber-700 shadow-medium hover:shadow-large transform hover:scale-105 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2"
+                              title="Partager"
+                              aria-label="Partager le portfolio"
+                            >
+                              <Share2 className="w-4 h-4" />
+                            </button>
+                            <button
+                              onClick={() => deletePortfolio(portfolio.id)}
+                              className="px-4 py-2.5 bg-gradient-to-r from-red-500 to-red-600 text-white rounded-xl hover:from-red-600 hover:to-red-700 shadow-medium hover:shadow-large transform hover:scale-105 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2"
+                              title="Supprimer"
+                              aria-label="Supprimer le portfolio"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
                   </div>
                 </div>
-              </div>
-            ))}
-          </div>
-        )}
+              )}
 
-        {/* Pagination */}
-        {!loading && portfolios.length > 0 && filteredAndSortedPortfolios.length > 0 && totalPages > 1 && (
-            <div className="flex items-center justify-center gap-2 mt-8 pb-8">
-              <button
-                onClick={() => setCurrentPage((prev) => Math.max(1, prev - 1))}
-                disabled={currentPage === 1}
-                className="px-4 py-2 rounded-xl border-2 border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 hover:border-brand-500 dark:hover:border-brand-400 hover:bg-brand-50 dark:hover:bg-brand-900/20 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 flex items-center gap-2"
-              >
-                <ChevronLeft size={18} />
-                Précédent
-              </button>
+              {!loading && portfolios.length > 0 && filteredAndSortedPortfolios.length > 0 && totalPages > 1 && (
+                <div className="flex items-center justify-center gap-2 mt-8 pb-8 px-4">
+                  <button
+                    onClick={() => setCurrentPage((prev) => Math.max(1, prev - 1))}
+                    disabled={currentPage === 1}
+                    className="px-3 py-2 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-neutral-600 dark:text-neutral-400 hover:border-brand-500 hover:text-neutral-900 dark:hover:text-white disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 flex items-center gap-2 text-sm"
+                  >
+                    <ChevronLeft size={16} />
+                    Précédent
+                  </button>
 
-              <div className="flex items-center gap-1">
-                {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
-                  let pageNum: number;
-                  if (totalPages <= 5) {
-                    pageNum = i + 1;
-                  } else if (currentPage <= 3) {
-                    pageNum = i + 1;
-                  } else if (currentPage >= totalPages - 2) {
-                    pageNum = totalPages - 4 + i;
-                  } else {
-                    pageNum = currentPage - 2 + i;
-                  }
+                  <div className="flex items-center gap-1">
+                    {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
+                      let pageNum: number;
+                      if (totalPages <= 5) {
+                        pageNum = i + 1;
+                      } else if (currentPage <= 3) {
+                        pageNum = i + 1;
+                      } else if (currentPage >= totalPages - 2) {
+                        pageNum = totalPages - 4 + i;
+                      } else {
+                        pageNum = currentPage - 2 + i;
+                      }
 
-                  return (
-                    <button
-                      key={pageNum}
-                      onClick={() => setCurrentPage(pageNum)}
-                      className={`px-4 py-2 rounded-xl font-semibold transition-all duration-200 ${
-                        currentPage === pageNum
-                          ? 'bg-gradient-to-r from-brand-500 to-accent-500 text-white shadow-medium'
-                          : 'border-2 border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 hover:border-brand-500 dark:hover:border-brand-400 hover:bg-brand-50 dark:hover:bg-brand-900/20'
-                      }`}
-                    >
-                      {pageNum}
-                    </button>
-                  );
-                })}
-              </div>
+                      return (
+                        <button
+                          key={pageNum}
+                          onClick={() => setCurrentPage(pageNum)}
+                          className={`px-3 py-2 rounded-lg font-medium transition-all duration-200 text-sm ${currentPage === pageNum
+                            ? 'bg-brand-500 text-white'
+                            : 'border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-neutral-600 dark:text-neutral-400 hover:border-brand-500 hover:text-neutral-900 dark:hover:text-white'
+                            }`}
+                        >
+                          {pageNum}
+                        </button>
+                      );
+                    })}
+                  </div>
 
-              <button
-                onClick={() => setCurrentPage((prev) => Math.min(totalPages, prev + 1))}
-                disabled={currentPage === totalPages}
-                className="px-4 py-2 rounded-xl border-2 border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 hover:border-brand-500 dark:hover:border-brand-400 hover:bg-brand-50 dark:hover:bg-brand-900/20 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 flex items-center gap-2"
-              >
-                Suivant
-                <ChevronRight size={18} />
-              </button>
+                  <button
+                    onClick={() => setCurrentPage((prev) => Math.min(totalPages, prev + 1))}
+                    disabled={currentPage === totalPages}
+                    className="px-3 py-2 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-neutral-600 dark:text-neutral-400 hover:border-brand-500 hover:text-neutral-900 dark:hover:text-white disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 flex items-center gap-2 text-sm"
+                  >
+                    Suivant
+                    <ChevronRight size={16} />
+                  </button>
+                </div>
+              )}
+
+              {/* Info de pagination */}
+              {!loading && portfolios.length > 0 && filteredAndSortedPortfolios.length > 0 && totalPages > 1 && (
+                <div className="text-center text-xs text-neutral-600 dark:text-neutral-500 mt-4 pb-4 px-4">
+                  Page {currentPage} sur {totalPages} • {totalCount} portfolio{totalCount > 1 ? 's' : ''} au total
+                </div>
+              )}
+
+              {showAnalytics && (
+                <div className="mt-8 px-4">
+                  <button
+                    onClick={() => setShowAnalytics(null)}
+                    className="mb-4 px-4 py-2 bg-neutral-100 dark:bg-neutral-800 text-neutral-900 dark:text-neutral-200 rounded-xl hover:bg-neutral-200 dark:hover:bg-neutral-700 transition font-semibold"
+                  >
+                    ← Retour aux portfolios
+                  </button>
+                  <Suspense fallback={<Loading text="Chargement des statistiques..." />}>
+                    <Analytics portfolioId={showAnalytics} />
+                  </Suspense>
+                </div>
+              )}
             </div>
-          )}
-
-        {/* Info de pagination */}
-        {!loading && portfolios.length > 0 && filteredAndSortedPortfolios.length > 0 && totalPages > 1 && (
-          <div className="text-center text-sm text-neutral-500 dark:text-neutral-400 mt-4 pb-4">
-            Page {currentPage} sur {totalPages} • {totalCount} portfolio{totalCount > 1 ? 's' : ''} au total
           </div>
-        )}
-
-        {showAnalytics && (
-          <div className="mt-8">
-            <button
-              onClick={() => setShowAnalytics(null)}
-              className="mb-4 px-4 py-2 bg-neutral-100 dark:bg-neutral-700 text-neutral-700 dark:text-neutral-200 rounded-xl hover:bg-neutral-200 dark:hover:bg-neutral-600 transition font-semibold"
-            >
-              ← Retour aux portfolios
-            </button>
-            <Suspense fallback={<Loading text="Chargement des statistiques..." />}>
-              <Analytics portfolioId={showAnalytics} />
-            </Suspense>
-          </div>
-        )}
+        </div>
       </div>
-    </div>
     </>
   );
 }

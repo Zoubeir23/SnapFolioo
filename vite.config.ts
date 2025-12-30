@@ -2,7 +2,7 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
 // https://vitejs.dev/config/
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   plugins: [react()],
   optimizeDeps: {
     include: ['lucide-react', '@phosphor-icons/react'],
@@ -50,6 +50,9 @@ export default defineConfig({
     },
   },
   esbuild: {
-    drop: ['console', 'debugger'], // Retirer console.log et debugger en production
+    // En production, retirer console.log et debugger
+    // En développement, garder les console.log pour le débogage
+    drop: mode === 'production' ? ['console', 'debugger'] : [],
+    legalComments: 'none', // Retirer les commentaires légaux pour réduire la taille
   },
-});
+}));

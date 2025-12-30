@@ -43,12 +43,12 @@ export const supabase = createClient(
       flowType: 'pkce',
       // Sécurité renforcée en production
       storage: typeof window !== 'undefined' ? window.localStorage : undefined,
-      storageKey: 'snapfolio-auth',
+      storageKey: 'snapfolioo-auth',
     },
     // Configuration globale pour la production
     global: {
       headers: {
-        'x-client-info': 'snapfolio-web@1.0.0',
+        'x-client-info': 'snapfolioo-web@1.0.0',
       },
     },
   }

@@ -1,0 +1,10 @@
+# Robots.txt pour SnapFolio
+User-agent: *
+Allow: /
+Disallow: /dashboard
+Disallow: /editor
+Disallow: /api/
+
+# Sitemap (à mettre à jour avec votre URL de production)
+Sitemap: https://votre-domaine.com/sitemap.xml
+

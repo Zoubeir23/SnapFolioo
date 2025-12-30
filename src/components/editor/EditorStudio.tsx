@@ -179,8 +179,8 @@ export function EditorStudio({ portfolio, onBack, onUpdate }: EditorStudioProps)
       // Fonction pour s'assurer que le scroll peut remonter en haut
       const ensureScrollable = () => {
         // S'assurer qu'il n'y a pas de limite de scroll minimale
-        scrollContainer.style.overscrollBehavior = 'auto';
-        scrollContainer.style.overscrollBehaviorY = 'auto';
+        scrollContainer.style.overscrollBehavior = 'none';
+        scrollContainer.style.overscrollBehaviorY = 'none';
         
         // S'assurer que scrollTop peut être mis à 0
         if (scrollContainer.scrollTop > 0) {
@@ -324,7 +324,7 @@ export function EditorStudio({ portfolio, onBack, onUpdate }: EditorStudioProps)
       )}
 
       {/* Layout Studio */}
-      <div className="h-screen flex overflow-hidden bg-neutral-50 dark:bg-neutral-900 text-neutral-900 dark:text-white selection:bg-brand-500 selection:text-white">
+      <div className="h-screen max-h-screen flex overflow-hidden overscroll-none bg-neutral-50 dark:bg-neutral-900 text-neutral-900 dark:text-white selection:bg-brand-500 selection:text-white" style={{ overscrollBehavior: 'none' }}>
         {/* Menu mobile overlay */}
         {mobileMenuOpen && (
           <div
@@ -1387,7 +1387,8 @@ export function EditorStudio({ portfolio, onBack, onUpdate }: EditorStudioProps)
                         scrollBehavior: 'auto',
                         scrollbarWidth: 'none',
                         msOverflowStyle: 'none',
-                        overscrollBehavior: 'auto'
+                        overscrollBehavior: 'none',
+                        overscrollBehaviorY: 'none'
                       }}
                     >
                       {/* Contenu du portfolio - Commence en haut */}
