@@ -33,24 +33,69 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         const urlParams = new URLSearchParams(window.location.search);
         const hasOAuthCode = urlParams.has('code');
         const hasOAuthHash = window.location.hash.includes('access_token');
+        const hasOAuthError = urlParams.has('error') || window.location.hash.includes('error');
 
         // Si on a un callback OAuth, laisser Supabase le traiter
         if (hasOAuthCode || hasOAuthHash) {
           logger.debug('OAuth callback détecté', { 
             hasCode: hasOAuthCode, 
             hasHash: hasOAuthHash,
-            search: window.location.search,
+            hasError: hasOAuthError,
+            search: window.location.search.substring(0, 100) + '...',
             hash: window.location.hash.substring(0, 50) + '...'
           });
         }
 
+        // Si on a une erreur OAuth dans l'URL, la logger
+        if (hasOAuthError) {
+          const errorParam = urlParams.get('error') || new URLSearchParams(window.location.hash.substring(1)).get('error');
+          const errorDescription = urlParams.get('error_description') || new URLSearchParams(window.location.hash.substring(1)).get('error_description');
+          logger.error('Erreur OAuth dans l\'URL', { 
+            error: errorParam, 
+            description: errorDescription 
+          });
+          if (mounted) {
+            setError({
+              name: 'OAuthError',
+              message: errorDescription || errorParam || 'Erreur lors de l\'authentification OAuth',
+              status: 400
+            } as AuthError);
+          }
+        }
+
         // Supabase gère automatiquement les tokens OAuth dans l'URL
         // Pour les callbacks avec ?code=, Supabase doit échanger le code contre un token
+        // Avec detectSessionInUrl: true, Supabase fait cela automatiquement
         const { data: { session }, error } = await supabase.auth.getSession();
 
         if (error) {
-          logger.error('Erreur getSession', error);
+          logger.error('Erreur getSession', { 
+            error: error.message, 
+            status: error.status,
+            hasOAuthCode,
+            hasOAuthHash
+          });
           if (mounted) setError(error);
+        }
+
+        // Si on a un code OAuth mais pas de session, il y a probablement un problème
+        if (hasOAuthCode && !session && !error) {
+          logger.warn('Code OAuth présent mais aucune session créée', {
+            code: urlParams.get('code')?.substring(0, 20) + '...'
+          });
+          // Attendre un peu plus pour laisser Supabase traiter le code
+          setTimeout(async () => {
+            const { data: { session: retrySession }, error: retryError } = await supabase.auth.getSession();
+            if (mounted) {
+              if (retryError) {
+                logger.error('Erreur getSession après retry', retryError);
+                setError(retryError);
+              } else if (retrySession) {
+                setSession(retrySession);
+                setUser(retrySession.user);
+              }
+            }
+          }, 2000);
         }
 
         if (mounted) {
@@ -60,7 +105,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         }
       } catch (err) {
         logger.error('Erreur inattendue lors de l\'initialisation', err);
-        if (mounted) setLoading(false);
+        if (mounted) {
+          setLoading(false);
+          if (err instanceof Error) {
+            setError({
+              name: 'UnexpectedError',
+              message: err.message,
+              status: 500
+            } as AuthError);
+          }
+        }
       }
     };
 

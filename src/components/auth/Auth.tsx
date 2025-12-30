@@ -20,9 +20,22 @@ export function Auth() {
 
   useEffect(() => {
     if (authError && !loading) {
-      const errorMessage = authError.message || 'Une erreur est survenue';
+      let errorMessage = authError.message || 'Une erreur est survenue';
+      
+      // Messages d'erreur plus explicites pour les erreurs OAuth courantes
+      if (authError.status === 500 || authError.message?.includes('unexpected_failure')) {
+        errorMessage = 'Erreur lors de l\'authentification Google. Veuillez vérifier la configuration OAuth dans Supabase (Client Secret).';
+      } else if (authError.message?.includes('redirect_uri_mismatch')) {
+        errorMessage = 'L\'URI de redirection ne correspond pas. Vérifiez la configuration dans Google Cloud Console.';
+      } else if (authError.message?.includes('invalid_client')) {
+        errorMessage = 'Identifiants OAuth incorrects. Vérifiez le Client ID et Client Secret dans Supabase.';
+      } else if (authError.message?.includes('access_denied')) {
+        errorMessage = 'Accès refusé. Vérifiez que votre email est dans la liste des utilisateurs test (Google Cloud Console).';
+      }
+      
       logger.debug('Erreur authError détectée', {
         message: errorMessage,
+        originalMessage: authError.message,
         status: authError.status,
         name: authError.name,
       });
