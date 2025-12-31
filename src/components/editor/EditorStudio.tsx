@@ -16,7 +16,6 @@ import {
   Eye,
   CheckCheck,
   Upload,
-  Sparkles,
   Menu,
   X,
 } from 'lucide-react';
@@ -31,7 +30,6 @@ import { Logo } from '../common/Logo';
 import { useDarkMode } from '../../hooks/useDarkMode';
 import { logger } from '../../lib/logger';
 import { EmptyState } from '../ui/EmptyState';
-import { AIGeneratorModal } from '../ai/AIGeneratorModal';
 
 interface EditorStudioProps {
   portfolio: Portfolio;
@@ -68,8 +66,6 @@ export function EditorStudio({ portfolio, onBack, onUpdate }: EditorStudioProps)
   const [error, setError] = useState<string | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
-  const [showAIModal, setShowAIModal] = useState(false);
-  const [aiSection, setAiSection] = useState<'hero' | 'profile' | 'services' | 'projects' | 'experience' | 'testimonials' | 'blog'>('hero');
   const { isDark } = useDarkMode();
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
@@ -544,18 +540,6 @@ export function EditorStudio({ portfolio, onBack, onUpdate }: EditorStudioProps)
                   />
                 </div>
 
-                <div className="pt-6 border-t border-neutral-200 dark:border-neutral-700/50">
-                  <button
-                    onClick={() => {
-                      setAiSection('hero');
-                      setShowAIModal(true);
-                    }}
-                    className="w-full py-3.5 lg:py-3 rounded-xl border-2 border-neutral-300 dark:border-neutral-600 text-neutral-700 dark:text-neutral-300 hover:border-brand-500 dark:hover:border-brand-400 hover:bg-brand-50 dark:hover:bg-brand-900/20 hover:text-brand-700 dark:hover:text-brand-400 transition-all duration-200 text-base lg:text-sm font-medium flex items-center justify-center gap-2 shadow-soft hover:shadow-medium min-h-[48px] active:scale-[0.98]"
-                  >
-                    <Sparkles size={18} className="text-brand-600" />
-                    Générer avec l'IA
-                  </button>
-                </div>
               </>
             )}
 
@@ -661,18 +645,6 @@ export function EditorStudio({ portfolio, onBack, onUpdate }: EditorStudioProps)
                   />
                 </div>
 
-                <div className="pt-6 border-t border-neutral-200 dark:border-neutral-700/50">
-                  <button
-                    onClick={() => {
-                      setAiSection('profile');
-                      setShowAIModal(true);
-                    }}
-                    className="w-full py-3.5 lg:py-3 rounded-xl border-2 border-neutral-300 dark:border-neutral-600 text-neutral-700 dark:text-neutral-300 hover:border-brand-500 dark:hover:border-brand-400 hover:bg-brand-50 dark:hover:bg-brand-900/20 hover:text-brand-700 dark:hover:text-brand-400 transition-all duration-200 text-base lg:text-sm font-medium flex items-center justify-center gap-2 shadow-soft hover:shadow-medium min-h-[48px] active:scale-[0.98]"
-                  >
-                    <Sparkles size={18} className="text-brand-600" />
-                    Générer avec l'IA
-                  </button>
-                </div>
               </>
             )}
 
@@ -1463,22 +1435,6 @@ export function EditorStudio({ portfolio, onBack, onUpdate }: EditorStudioProps)
         }
       `}</style>
 
-      {/* Modal IA */}
-      <AIGeneratorModal
-        isOpen={showAIModal}
-        onClose={() => setShowAIModal(false)}
-        section={aiSection}
-        onGenerate={(generatedData) => {
-          if (aiSection === 'hero') {
-            updateData('hero_data', { ...data.hero_data, ...generatedData });
-          } else if (aiSection === 'profile') {
-            updateData('profile_data', { ...data.profile_data, ...generatedData });
-          }
-        }}
-        existingData={
-          aiSection === 'hero' ? (data.hero_data as unknown as Record<string, unknown>) : aiSection === 'profile' ? (data.profile_data as unknown as Record<string, unknown>) : undefined
-        }
-      />
     </>
   );
 }

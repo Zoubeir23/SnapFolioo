@@ -135,4 +135,19 @@ export interface StyleConfig {
   fontBody: string;
   fontHead: string;
   radius: string;
+  // Champs optionnels pour les nouveaux styles
+  secondary?: string;
+  accent?: string;
+  background?: string;
+  shadow?: 'hard' | 'soft' | 'glow' | 'none';
+  style?: string; // Identifiant du style (ex: 'soft-pop-neo-brutalism', 'playful-kinetic', '3d-interactive')
+  splineScene?: string; // URL de la scène Spline pour les templates 3D
+  glassmorphism?: boolean; // Activer glassmorphism
+  blur?: 'light' | 'medium' | 'heavy'; // Intensité du blur
+  grid?: boolean; // Afficher des grilles visibles
+  monospace?: boolean; // Utiliser typographie monospace
+  gradient?: boolean; // Activer gradients
+  glitch?: boolean; // Activer effets de glitch
+  organic?: boolean; // Formes organiques
+  biophilic?: boolean; // Esthétique biophilique
 }

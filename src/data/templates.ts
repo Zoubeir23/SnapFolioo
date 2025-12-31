@@ -3588,6 +3588,916 @@ export const templates: PortfolioTemplate[] = [
       is_published: false,
     },
   },
+  // Template Soft Pop Neo-Brutalism
+  {
+    id: 'soft-pop-neo-brutalism',
+    name: 'Soft Pop Neo-Brutalism',
+    description: 'Style audacieux et joueur avec couleurs saturées, formes arrondies, ombres dures et typographie bold. Parfait pour les créatifs qui veulent se démarquer',
+    category: 'Creative',
+    thumbnail: 'https://images.unsplash.com/photo-1558655146-9f40138edfeb?q=80&w=600',
+    data: {
+      title: 'Portfolio Soft Pop',
+      hero_data: {
+        title: 'Créatif. Audacieux. Mémorable.',
+        subtitle: 'Designer qui ose sortir des sentiers battus avec un style "toy-like" mais professionnel. Chaque projet est une aventure visuelle unique.',
+        ctaPrimary: 'Voir mes créations',
+        ctaSecondary: 'On discute ?',
+        bgImage: '',
+      },
+      profile_data: {
+        name: 'Votre Nom',
+        role: 'Creative Director',
+        email: 'hello@exemple.com',
+        phone: '+33 6 12 34 56 78',
+        bio: 'Passionné par le design audacieux et les couleurs vives. Je crée des expériences visuelles qui marquent les esprits avec un style "Soft Pop Neo-Brutalism".',
+        avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=400',
+        socials: { linkedin: '#', twitter: '#', instagram: '#' },
+      },
+      services: [
+        { title: 'Brand Identity Bold', desc: 'Identités visuelles audacieuses avec couleurs saturées', icon: 'ph-paint-brush' },
+        { title: 'UI/UX Playful', desc: 'Interfaces créatives avec micro-animations et effets', icon: 'ph-devices' },
+        { title: 'Motion Design', desc: 'Animations et vidéos créatives avec style pop', icon: 'ph-film' },
+      ],
+      skills: ['Figma', 'After Effects', 'Illustrator', 'Framer Motion', 'Blender', 'Webflow'],
+      projects: [
+        { title: 'Rebranding Startup Pop', category: 'Branding', img: 'https://images.unsplash.com/photo-1561070791-36c11767b26a?q=80&w=600' },
+        { title: 'App Mobile Gaming', category: 'UI Design', img: 'https://images.unsplash.com/photo-1551650975-87deedd944c3?q=80&w=600' },
+        { title: 'Site E-commerce Bold', category: 'Web Design', img: 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?q=80&w=600' },
+        { title: 'Packaging Design Coloré', category: 'Print Design', img: 'https://images.unsplash.com/photo-1586717791821-3f44a563fa4c?q=80&w=600' },
+        { title: 'Landing Page Pop', category: 'Web Design', img: 'https://images.unsplash.com/photo-1467232004584-a241de8bcf5d?q=80&w=600' },
+        { title: 'Animation Brand', category: 'Motion', img: 'https://images.unsplash.com/photo-1563986768494-4dee2763ff3f?q=80&w=600' },
+      ],
+      experience: [
+        { role: 'Creative Director', company: 'Design Studio', date: '2021 - Présent', desc: 'Direction créative sur des projets innovants avec style Neo-Brutalism' },
+        { role: 'Senior Designer', company: 'Digital Agency', date: '2018 - 2021', desc: 'Création d\'identités visuelles audacieuses et interfaces créatives' },
+      ],
+      testimonials: [
+        { name: 'Marie L.', role: 'CEO Startup', text: 'Un design qui sort vraiment du lot ! Notre rebranding a été un succès total avec ce style audacieux.', avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=400' },
+        { name: 'Thomas M.', role: 'Product Manager', text: 'Créativité et professionnalisme au rendez-vous. Le style Soft Pop a transformé notre image.', avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?q=80&w=400' },
+      ],
+      blog_posts: [
+        { title: 'Le Soft Pop Neo-Brutalism : Guide complet', date: '18 Déc 2024', excerpt: 'Découvrez ce style audacieux qui révolutionne le design moderne avec couleurs saturées et ombres dures...' },
+        { title: 'Couleurs vives : Comment les utiliser', date: '10 Déc 2024', excerpt: 'Les secrets pour créer des palettes de couleurs impactantes dans le style Neo-Brutalism...' },
+      ],
+      style_config: {
+        primary: '#00D4FF', // Electric Blue
+        secondary: '#FFD93D', // Pastel Yellow
+        accent: '#FF6B6B', // Coral
+        background: '#FAFAFA', // Off-white
+        fontBody: 'Space Grotesk',
+        fontHead: 'Space Grotesk',
+        radius: '2rem', // Bordures très arrondies
+        shadow: 'hard', // Ombres dures (3px+)
+        style: 'soft-pop-neo-brutalism', // Style identifier
+      },
+      is_published: false,
+    },
+  },
+  // Template Playful Kinetic
+  {
+    id: 'playful-kinetic',
+    name: 'Playful Kinetic',
+    description: 'Style minimaliste joueur, clean brutalism avec couleurs vives. Design Notion-like mais coloré avec animations fluides et formes très arrondies',
+    category: 'Creative',
+    thumbnail: 'https://images.unsplash.com/photo-1558655146-9f40138edfeb?q=80&w=600',
+    data: {
+      title: 'Portfolio Playful',
+      hero_data: {
+        title: 'Créatif. Minimaliste. Dynamique.',
+        subtitle: 'Designer qui allie simplicité et créativité. Un style clean brutalism avec une touche de couleur et d\'animation.',
+        ctaPrimary: 'Découvrir',
+        ctaSecondary: 'Contact',
+        bgImage: '',
+      },
+      profile_data: {
+        name: 'Votre Nom',
+        role: 'UI/UX Designer',
+        email: 'hello@exemple.com',
+        phone: '+33 6 12 34 56 78',
+        bio: 'Passionné par le design minimaliste mais coloré. Je crée des interfaces épurées avec des touches de créativité et d\'animation.',
+        avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=400',
+        socials: { linkedin: '#', twitter: '#', instagram: '#' },
+      },
+      services: [
+        { title: 'UI Design Clean', desc: 'Interfaces minimalistes avec touches colorées', icon: 'ph-devices' },
+        { title: 'Branding Coloré', desc: 'Identités visuelles sobres mais dynamiques', icon: 'ph-palette' },
+        { title: 'Motion Design', desc: 'Animations fluides et micro-interactions', icon: 'ph-film' },
+      ],
+      skills: ['Figma', 'Framer', 'After Effects', 'Principle', 'Webflow', 'React'],
+      projects: [
+        { title: 'App Mobile Minimal', category: 'UI Design', img: 'https://images.unsplash.com/photo-1551650975-87deedd944c3?q=80&w=600' },
+        { title: 'Site Portfolio Clean', category: 'Web Design', img: 'https://images.unsplash.com/photo-1467232004584-a241de8bcf5d?q=80&w=600' },
+        { title: 'Branding Coloré', category: 'Branding', img: 'https://images.unsplash.com/photo-1561070791-36c11767b26a?q=80&w=600' },
+        { title: 'Dashboard Notion-like', category: 'Web App', img: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=80&w=600' },
+        { title: 'Landing Page Kinetic', category: 'Web Design', img: 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?q=80&w=600' },
+        { title: 'Animation Micro', category: 'Motion', img: 'https://images.unsplash.com/photo-1563986768494-4dee2763ff3f?q=80&w=600' },
+      ],
+      experience: [
+        { role: 'UI/UX Designer', company: 'Design Studio', date: '2020 - Présent', desc: 'Création d\'interfaces minimalistes avec style Playful Kinetic' },
+        { role: 'Product Designer', company: 'Tech Startup', date: '2018 - 2020', desc: 'Design de produits avec approche clean brutalism' },
+      ],
+      testimonials: [
+        { name: 'Sophie D.', role: 'Product Manager', text: 'Un design qui allie simplicité et créativité. Parfait pour notre produit !', avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=400' },
+        { name: 'Lucas P.', role: 'CEO', text: 'Le style Playful Kinetic a transformé notre interface. Épuré mais dynamique !', avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?q=80&w=400' },
+      ],
+      blog_posts: [
+        { title: 'Le Clean Brutalism : Guide pratique', date: '15 Déc 2024', excerpt: 'Découvrez comment allier minimalisme et créativité dans vos designs...' },
+        { title: 'Animations fluides : Les meilleures pratiques', date: '8 Déc 2024', excerpt: 'Comment créer des micro-animations qui améliorent l\'expérience utilisateur...' },
+      ],
+      style_config: {
+        primary: '#E3F53C', // Jaune Acide
+        secondary: '#FF5A5A', // Rouge Vif
+        accent: '#FFC02D', // Jaune Moutarde
+        background: '#F2F4F8', // Gris Clair
+        fontBody: 'Inter',
+        fontHead: 'Inter',
+        radius: '100px', // Forme pillule pour boutons
+        shadow: 'soft', // Ombres douces
+        style: 'playful-kinetic', // Style identifier
+      },
+      is_published: false,
+    },
+  },
+  // Template 3D Interactive
+  {
+    id: '3d-interactive',
+    name: '3D Interactive',
+    description: 'Portfolio avec scènes 3D interactives utilisant Spline. Design moderne avec effets 3D immersifs et animations fluides',
+    category: 'Tech',
+    thumbnail: 'https://images.unsplash.com/photo-1558655146-9f40138edfeb?q=80&w=600',
+    data: {
+      title: 'Portfolio 3D',
+      hero_data: {
+        title: 'Expériences 3D Immersives.',
+        subtitle: 'Développeur créatif spécialisé dans les expériences 3D interactives. Je transforme vos idées en scènes 3D immersives avec Spline.',
+        ctaPrimary: 'Explorer',
+        ctaSecondary: 'Contact',
+        bgImage: '',
+      },
+      profile_data: {
+        name: 'Votre Nom',
+        role: '3D Developer',
+        email: 'hello@exemple.com',
+        phone: '+33 6 12 34 56 78',
+        bio: 'Passionné par la 3D interactive et les expériences immersives. Je crée des scènes 3D avec Spline pour des portfolios uniques.',
+        avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=400',
+        socials: { linkedin: '#', twitter: '#', instagram: '#' },
+      },
+      services: [
+        { title: '3D Interactive', desc: 'Scènes 3D interactives avec Spline', icon: 'ph-cube' },
+        { title: 'WebGL Development', desc: 'Développement WebGL et Three.js', icon: 'ph-code' },
+        { title: 'Motion 3D', desc: 'Animations et interactions 3D', icon: 'ph-film' },
+      ],
+      skills: ['Spline', 'Three.js', 'WebGL', 'React', 'Framer Motion', 'Blender'],
+      projects: [
+        { title: 'Portfolio 3D Immersif', category: '3D Web', img: 'https://images.unsplash.com/photo-1551650975-87deedd944c3?q=80&w=600' },
+        { title: 'Landing Page 3D', category: '3D Web', img: 'https://images.unsplash.com/photo-1467232004584-a241de8bcf5d?q=80&w=600' },
+        { title: 'App Interactive 3D', category: '3D Mobile', img: 'https://images.unsplash.com/photo-1551650975-87deedd944c3?q=80&w=600' },
+        { title: 'Visualisation Produit 3D', category: '3D E-commerce', img: 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?q=80&w=600' },
+        { title: 'Expérience VR Web', category: 'VR/AR', img: 'https://images.unsplash.com/photo-1563986768494-4dee2763ff3f?q=80&w=600' },
+        { title: 'Animation 3D Brand', category: '3D Motion', img: 'https://images.unsplash.com/photo-1561070791-36c11767b26a?q=80&w=600' },
+      ],
+      experience: [
+        { role: '3D Developer', company: 'Creative Studio', date: '2021 - Présent', desc: 'Développement d\'expériences 3D interactives avec Spline et Three.js' },
+        { role: 'Frontend Developer', company: 'Tech Agency', date: '2019 - 2021', desc: 'Création d\'interfaces web avec intégration 3D' },
+      ],
+      testimonials: [
+        { name: 'Emma R.', role: 'Creative Director', text: 'Les expériences 3D créées sont absolument époustouflantes ! Un niveau de qualité exceptionnel.', avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=400' },
+        { name: 'Alex T.', role: 'Product Manager', text: 'L\'intégration 3D a transformé notre produit. Les utilisateurs adorent l\'expérience immersive !', avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?q=80&w=400' },
+      ],
+      blog_posts: [
+        { title: 'Spline 3D : Guide complet pour débutants', date: '20 Déc 2024', excerpt: 'Découvrez comment créer des scènes 3D interactives avec Spline pour vos projets web...' },
+        { title: 'WebGL vs Spline : Comparaison', date: '12 Déc 2024', excerpt: 'Quand utiliser WebGL natif vs Spline pour vos projets 3D interactifs...' },
+      ],
+      style_config: {
+        primary: '#6366F1', // Indigo moderne
+        secondary: '#8B5CF6', // Violet
+        accent: '#EC4899', // Rose
+        background: '#000000', // Noir profond
+        fontBody: 'Inter',
+        fontHead: 'Inter',
+        radius: '1rem',
+        shadow: 'glow', // Effets de lueur pour 3D
+        style: '3d-interactive', // Style identifier
+        splineScene: 'https://prod.spline.design/kZDDjO5HuC9GJUM2/scene.splinecode', // URL de la scène Spline
+      },
+      is_published: false,
+    },
+  },
+  // ============================================
+  // VARIATIONS SOFT POP NEO-BRUTALISM (4 templates)
+  // ============================================
+  {
+    id: 'neo-brutalism-electric',
+    name: 'Neo-Brutalism Electric',
+    description: 'Style Neo-Brutalism avec couleurs électriques vives, ombres dures prononcées et typographie extra-bold',
+    category: 'Creative',
+    thumbnail: 'https://images.unsplash.com/photo-1558655146-9f40138edfeb?q=80&w=600',
+    data: {
+      title: 'Portfolio Electric',
+      hero_data: {
+        title: 'ÉLECTRIQUE. AUDACIEUX. IMMÉDIAT.',
+        subtitle: 'Designer qui pousse les limites avec des couleurs saturées et des formes géométriques hardcore.',
+        ctaPrimary: 'VOIR MON TRAVAIL',
+        ctaSecondary: 'CONTACT',
+        bgImage: '',
+      },
+      profile_data: {
+        name: 'Votre Nom',
+        role: 'Creative Director',
+        email: 'hello@exemple.com',
+        phone: '+33 6 12 34 56 78',
+        bio: 'Spécialiste du design électrique et audacieux. Chaque projet est une explosion de couleurs et de formes.',
+        avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=400',
+        socials: { linkedin: '#', twitter: '#', instagram: '#' },
+      },
+      services: [
+        { title: 'Branding Électrique', desc: 'Identités visuelles avec couleurs saturées', icon: 'ph-lightning' },
+        { title: 'UI Bold', desc: 'Interfaces avec ombres dures et formes arrondies', icon: 'ph-devices' },
+        { title: 'Motion Brutal', desc: 'Animations hardcore et micro-interactions', icon: 'ph-film' },
+      ],
+      skills: ['Figma', 'After Effects', 'Illustrator', 'Framer Motion', 'Blender'],
+      projects: [
+        { title: 'Rebranding Startup', category: 'Branding', img: 'https://images.unsplash.com/photo-1561070791-36c11767b26a?q=80&w=600' },
+        { title: 'App Mobile Gaming', category: 'UI Design', img: 'https://images.unsplash.com/photo-1551650975-87deedd944c3?q=80&w=600' },
+        { title: 'Site E-commerce Bold', category: 'Web Design', img: 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?q=80&w=600' },
+      ],
+      experience: [
+        { role: 'Creative Director', company: 'Design Studio', date: '2021 - Présent', desc: 'Direction créative avec style Neo-Brutalism électrique' },
+      ],
+      testimonials: [
+        { name: 'Marie L.', role: 'CEO', text: 'Un design qui électrise ! Notre image de marque a été transformée.', avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=400' },
+      ],
+      blog_posts: [
+        { title: 'Le Neo-Brutalism : Guide complet', date: '18 Déc 2024', excerpt: 'Découvrez ce style audacieux qui révolutionne le design...' },
+      ],
+      style_config: {
+        primary: '#FF006E', // Rose électrique
+        secondary: '#00F5FF', // Cyan électrique
+        accent: '#FFD93D', // Jaune vif
+        background: '#FFFFFF', // Blanc pur
+        fontBody: 'Space Grotesk',
+        fontHead: 'Space Grotesk',
+        radius: '1rem',
+        shadow: 'hard',
+        style: 'neo-brutalism-electric',
+      },
+      is_published: false,
+    },
+  },
+  {
+    id: 'neo-brutalism-pastel',
+    name: 'Neo-Brutalism Pastel',
+    description: 'Style Neo-Brutalism avec palette pastel douce, ombres dures subtiles et formes très arrondies',
+    category: 'Creative',
+    thumbnail: 'https://images.unsplash.com/photo-1558655146-9f40138edfeb?q=80&w=600',
+    data: {
+      title: 'Portfolio Pastel',
+      hero_data: {
+        title: 'Douceur. Audace. Élégance.',
+        subtitle: 'Designer qui allie la douceur des pastels avec la force du Neo-Brutalism. Un style unique et raffiné.',
+        ctaPrimary: 'Découvrir',
+        ctaSecondary: 'Contact',
+        bgImage: '',
+      },
+      profile_data: {
+        name: 'Votre Nom',
+        role: 'Designer',
+        email: 'hello@exemple.com',
+        phone: '+33 6 12 34 56 78',
+        bio: 'Passionné par les couleurs pastel et le design audacieux. Je crée des expériences visuelles douces mais impactantes.',
+        avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=400',
+        socials: { linkedin: '#', twitter: '#', instagram: '#' },
+      },
+      services: [
+        { title: 'Branding Pastel', desc: 'Identités visuelles avec palette pastel', icon: 'ph-palette' },
+        { title: 'UI Douce', desc: 'Interfaces pastel avec ombres subtiles', icon: 'ph-devices' },
+        { title: 'Motion Soft', desc: 'Animations douces et fluides', icon: 'ph-film' },
+      ],
+      skills: ['Figma', 'After Effects', 'Illustrator', 'Framer Motion'],
+      projects: [
+        { title: 'Branding Pastel', category: 'Branding', img: 'https://images.unsplash.com/photo-1561070791-36c11767b26a?q=80&w=600' },
+        { title: 'App Mobile Soft', category: 'UI Design', img: 'https://images.unsplash.com/photo-1551650975-87deedd944c3?q=80&w=600' },
+        { title: 'Site E-commerce Pastel', category: 'Web Design', img: 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?q=80&w=600' },
+      ],
+      experience: [
+        { role: 'Designer', company: 'Studio', date: '2020 - Présent', desc: 'Création de designs pastel avec style Neo-Brutalism' },
+      ],
+      testimonials: [
+        { name: 'Sophie D.', role: 'Art Director', text: 'Un style unique qui allie douceur et audace parfaitement.', avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=400' },
+      ],
+      blog_posts: [
+        { title: 'Pastel Neo-Brutalism : Le nouveau style', date: '15 Déc 2024', excerpt: 'Comment allier douceur et audace dans le design...' },
+      ],
+      style_config: {
+        primary: '#FFB3D9', // Rose pastel
+        secondary: '#B3E5FC', // Bleu pastel
+        accent: '#FFF9C4', // Jaune pastel
+        background: '#FFF8E1', // Crème
+        fontBody: 'Inter',
+        fontHead: 'Inter',
+        radius: '2.5rem', // Très arrondi
+        shadow: 'soft',
+        style: 'neo-brutalism-pastel',
+      },
+      is_published: false,
+    },
+  },
+  {
+    id: 'neo-brutalism-dark',
+    name: 'Neo-Brutalism Dark',
+    description: 'Style Neo-Brutalism sur fond sombre avec couleurs néon, ombres dures lumineuses et contraste élevé',
+    category: 'Creative',
+    thumbnail: 'https://images.unsplash.com/photo-1558655146-9f40138edfeb?q=80&w=600',
+    data: {
+      title: 'Portfolio Dark',
+      hero_data: {
+        title: 'SOMBRE. NÉON. BRUTAL.',
+        subtitle: 'Designer qui explore le Neo-Brutalism sur fond sombre avec des accents néon et des ombres lumineuses.',
+        ctaPrimary: 'EXPLORER',
+        ctaSecondary: 'CONTACT',
+        bgImage: '',
+      },
+      profile_data: {
+        name: 'Votre Nom',
+        role: 'Dark Designer',
+        email: 'hello@exemple.com',
+        phone: '+33 6 12 34 56 78',
+        bio: 'Spécialiste du design sombre avec accents néon. Je crée des expériences visuelles intenses et mémorables.',
+        avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=400',
+        socials: { linkedin: '#', twitter: '#', instagram: '#' },
+      },
+      services: [
+        { title: 'Branding Dark', desc: 'Identités visuelles sombres avec néon', icon: 'ph-lightning' },
+        { title: 'UI Néon', desc: 'Interfaces sombres avec accents lumineux', icon: 'ph-devices' },
+        { title: 'Motion Dark', desc: 'Animations sombres et intenses', icon: 'ph-film' },
+      ],
+      skills: ['Figma', 'After Effects', 'Illustrator', 'Framer Motion'],
+      projects: [
+        { title: 'Rebranding Dark', category: 'Branding', img: 'https://images.unsplash.com/photo-1561070791-36c11767b26a?q=80&w=600' },
+        { title: 'App Mobile Dark', category: 'UI Design', img: 'https://images.unsplash.com/photo-1551650975-87deedd944c3?q=80&w=600' },
+        { title: 'Site E-commerce Néon', category: 'Web Design', img: 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?q=80&w=600' },
+      ],
+      experience: [
+        { role: 'Dark Designer', company: 'Studio', date: '2021 - Présent', desc: 'Création de designs sombres avec style Neo-Brutalism' },
+      ],
+      testimonials: [
+        { name: 'Thomas M.', role: 'Product Manager', text: 'Un style sombre et intense qui marque les esprits !', avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?q=80&w=400' },
+      ],
+      blog_posts: [
+        { title: 'Neo-Brutalism Dark : Guide', date: '12 Déc 2024', excerpt: 'Comment créer des designs sombres avec style...' },
+      ],
+      style_config: {
+        primary: '#00FF88', // Vert néon
+        secondary: '#FF0080', // Rose néon
+        accent: '#00D4FF', // Cyan néon
+        background: '#0A0A0A', // Noir profond
+        fontBody: 'Space Grotesk',
+        fontHead: 'Space Grotesk',
+        radius: '1.5rem',
+        shadow: 'glow', // Ombres lumineuses
+        style: 'neo-brutalism-dark',
+      },
+      is_published: false,
+    },
+  },
+  {
+    id: 'neo-brutalism-minimal',
+    name: 'Neo-Brutalism Minimal',
+    description: 'Style Neo-Brutalism épuré avec peu de couleurs, ombres dures subtiles et espace blanc généreux',
+    category: 'Creative',
+    thumbnail: 'https://images.unsplash.com/photo-1558655146-9f40138edfeb?q=80&w=600',
+    data: {
+      title: 'Portfolio Minimal Brutal',
+      hero_data: {
+        title: 'MINIMAL. BRUTAL. PUR.',
+        subtitle: 'Designer qui allie minimalisme et Neo-Brutalism. Moins c\'est plus, mais avec impact.',
+        ctaPrimary: 'VOIR',
+        ctaSecondary: 'CONTACT',
+        bgImage: '',
+      },
+      profile_data: {
+        name: 'Votre Nom',
+        role: 'Minimal Designer',
+        email: 'hello@exemple.com',
+        phone: '+33 6 12 34 56 78',
+        bio: 'Spécialiste du design minimal avec touche Neo-Brutalism. Simplicité et impact.',
+        avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=400',
+        socials: { linkedin: '#', twitter: '#', instagram: '#' },
+      },
+      services: [
+        { title: 'Branding Minimal', desc: 'Identités visuelles épurées', icon: 'ph-paint-brush' },
+        { title: 'UI Clean', desc: 'Interfaces minimales avec impact', icon: 'ph-devices' },
+        { title: 'Motion Subtle', desc: 'Animations subtiles et élégantes', icon: 'ph-film' },
+      ],
+      skills: ['Figma', 'After Effects', 'Illustrator', 'Framer Motion'],
+      projects: [
+        { title: 'Branding Minimal', category: 'Branding', img: 'https://images.unsplash.com/photo-1561070791-36c11767b26a?q=80&w=600' },
+        { title: 'App Mobile Clean', category: 'UI Design', img: 'https://images.unsplash.com/photo-1551650975-87deedd944c3?q=80&w=600' },
+        { title: 'Site Minimal', category: 'Web Design', img: 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?q=80&w=600' },
+      ],
+      experience: [
+        { role: 'Minimal Designer', company: 'Studio', date: '2020 - Présent', desc: 'Création de designs minimalistes avec style Neo-Brutalism' },
+      ],
+      testimonials: [
+        { name: 'Emma R.', role: 'Creative Director', text: 'Un style minimal mais impactant. Parfait équilibre !', avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=400' },
+      ],
+      blog_posts: [
+        { title: 'Minimal Neo-Brutalism', date: '10 Déc 2024', excerpt: 'Comment allier minimalisme et audace...' },
+      ],
+      style_config: {
+        primary: '#000000', // Noir
+        secondary: '#FFFFFF', // Blanc
+        accent: '#FF6B6B', // Rouge unique
+        background: '#FAFAFA', // Off-white
+        fontBody: 'Inter',
+        fontHead: 'Inter',
+        radius: '0.5rem', // Moins arrondi
+        shadow: 'hard',
+        style: 'neo-brutalism-minimal',
+      },
+      is_published: false,
+    },
+  },
+  // ============================================
+  // VARIATIONS PLAYFUL KINETIC (4 templates)
+  // ============================================
+  {
+    id: 'playful-kinetic-bento',
+    name: 'Playful Kinetic Bento',
+    description: 'Style Playful Kinetic avec grille Bento colorée, animations fluides et formes très arrondies',
+    category: 'Creative',
+    thumbnail: 'https://images.unsplash.com/photo-1558655146-9f40138edfeb?q=80&w=600',
+    data: {
+      title: 'Portfolio Bento',
+      hero_data: {
+        title: 'Créatif. Organisé. Dynamique.',
+        subtitle: 'Designer qui organise le contenu en grille Bento colorée avec animations fluides et interactions joueuses.',
+        ctaPrimary: 'Explorer',
+        ctaSecondary: 'Contact',
+        bgImage: '',
+      },
+      profile_data: {
+        name: 'Votre Nom',
+        role: 'UI/UX Designer',
+        email: 'hello@exemple.com',
+        phone: '+33 6 12 34 56 78',
+        bio: 'Passionné par les grilles Bento et les animations fluides. Je crée des interfaces organisées mais créatives.',
+        avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=400',
+        socials: { linkedin: '#', twitter: '#', instagram: '#' },
+      },
+      services: [
+        { title: 'UI Bento', desc: 'Interfaces avec grille Bento colorée', icon: 'ph-grid-four' },
+        { title: 'Motion Fluide', desc: 'Animations fluides et micro-interactions', icon: 'ph-film' },
+        { title: 'Layout Créatif', desc: 'Mises en page organisées et créatives', icon: 'ph-layout' },
+      ],
+      skills: ['Figma', 'Framer', 'After Effects', 'Webflow', 'React'],
+      projects: [
+        { title: 'Dashboard Bento', category: 'UI Design', img: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=80&w=600' },
+        { title: 'App Mobile Bento', category: 'Mobile', img: 'https://images.unsplash.com/photo-1551650975-87deedd944c3?q=80&w=600' },
+        { title: 'Site Portfolio Bento', category: 'Web Design', img: 'https://images.unsplash.com/photo-1467232004584-a241de8bcf5d?q=80&w=600' },
+      ],
+      experience: [
+        { role: 'UI/UX Designer', company: 'Studio', date: '2021 - Présent', desc: 'Création d\'interfaces Bento avec style Playful Kinetic' },
+      ],
+      testimonials: [
+        { name: 'Lucas P.', role: 'CEO', text: 'Le style Bento a transformé notre interface. Organisé et créatif !', avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?q=80&w=400' },
+      ],
+      blog_posts: [
+        { title: 'Grille Bento : Guide complet', date: '14 Déc 2024', excerpt: 'Comment créer des interfaces avec grille Bento...' },
+      ],
+      style_config: {
+        primary: '#E3F53C', // Jaune Acide
+        secondary: '#FF5A5A', // Rouge Vif
+        accent: '#FFC02D', // Jaune Moutarde
+        background: '#F2F4F8', // Gris Clair
+        fontBody: 'Inter',
+        fontHead: 'Inter',
+        radius: '2rem', // Très arrondi
+        shadow: 'soft',
+        style: 'playful-kinetic-bento',
+      },
+      is_published: false,
+    },
+  },
+  {
+    id: 'playful-kinetic-glass',
+    name: 'Playful Kinetic Glass',
+    description: 'Style Playful Kinetic avec glassmorphism, couleurs vives et animations fluides',
+    category: 'Creative',
+    thumbnail: 'https://images.unsplash.com/photo-1558655146-9f40138edfeb?q=80&w=600',
+    data: {
+      title: 'Portfolio Glass',
+      hero_data: {
+        title: 'Transparent. Coloré. Fluide.',
+        subtitle: 'Designer qui allie glassmorphism et couleurs vives avec animations fluides et effets de transparence.',
+        ctaPrimary: 'Découvrir',
+        ctaSecondary: 'Contact',
+        bgImage: '',
+      },
+      profile_data: {
+        name: 'Votre Nom',
+        role: 'UI Designer',
+        email: 'hello@exemple.com',
+        phone: '+33 6 12 34 56 78',
+        bio: 'Spécialiste du glassmorphism coloré. Je crée des interfaces transparentes avec couleurs vives et animations.',
+        avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=400',
+        socials: { linkedin: '#', twitter: '#', instagram: '#' },
+      },
+      services: [
+        { title: 'UI Glass', desc: 'Interfaces avec glassmorphism coloré', icon: 'ph-sparkle' },
+        { title: 'Motion Fluide', desc: 'Animations fluides et transparentes', icon: 'ph-film' },
+        { title: 'Effects Modern', desc: 'Effets de transparence et blur', icon: 'ph-magic-wand' },
+      ],
+      skills: ['Figma', 'Framer', 'After Effects', 'CSS', 'React'],
+      projects: [
+        { title: 'App Glass', category: 'UI Design', img: 'https://images.unsplash.com/photo-1551650975-87deedd944c3?q=80&w=600' },
+        { title: 'Site Glass', category: 'Web Design', img: 'https://images.unsplash.com/photo-1467232004584-a241de8bcf5d?q=80&w=600' },
+        { title: 'Dashboard Glass', category: 'Dashboard', img: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=80&w=600' },
+      ],
+      experience: [
+        { role: 'UI Designer', company: 'Studio', date: '2020 - Présent', desc: 'Création d\'interfaces glassmorphism avec style Playful Kinetic' },
+      ],
+      testimonials: [
+        { name: 'Sophie D.', role: 'Product Manager', text: 'Le glassmorphism coloré est magnifique ! Interface moderne et fluide.', avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=400' },
+      ],
+      blog_posts: [
+        { title: 'Glassmorphism Coloré', date: '13 Déc 2024', excerpt: 'Comment créer des interfaces transparentes colorées...' },
+      ],
+      style_config: {
+        primary: '#E3F53C', // Jaune Acide
+        secondary: '#FF5A5A', // Rouge Vif
+        accent: '#00D4FF', // Cyan
+        background: '#F2F4F8', // Gris Clair
+        fontBody: 'Inter',
+        fontHead: 'Inter',
+        radius: '2rem',
+        shadow: 'soft',
+        style: 'playful-kinetic-glass',
+        glassmorphism: true, // Activer glassmorphism
+      },
+      is_published: false,
+    },
+  },
+  {
+    id: 'playful-kinetic-dark',
+    name: 'Playful Kinetic Dark',
+    description: 'Style Playful Kinetic sur fond sombre avec couleurs néon, animations fluides et formes arrondies',
+    category: 'Creative',
+    thumbnail: 'https://images.unsplash.com/photo-1558655146-9f40138edfeb?q=80&w=600',
+    data: {
+      title: 'Portfolio Dark Kinetic',
+      hero_data: {
+        title: 'Sombre. Coloré. Dynamique.',
+        subtitle: 'Designer qui allie fond sombre et couleurs néon avec animations fluides et interactions joueuses.',
+        ctaPrimary: 'Explorer',
+        ctaSecondary: 'Contact',
+        bgImage: '',
+      },
+      profile_data: {
+        name: 'Votre Nom',
+        role: 'Dark UI Designer',
+        email: 'hello@exemple.com',
+        phone: '+33 6 12 34 56 78',
+        bio: 'Spécialiste du design sombre avec couleurs néon. Je crée des interfaces sombres mais colorées et dynamiques.',
+        avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=400',
+        socials: { linkedin: '#', twitter: '#', instagram: '#' },
+      },
+      services: [
+        { title: 'UI Dark', desc: 'Interfaces sombres avec néon', icon: 'ph-lightning' },
+        { title: 'Motion Néon', desc: 'Animations fluides avec effets néon', icon: 'ph-film' },
+        { title: 'Effects Glow', desc: 'Effets de lueur et néon', icon: 'ph-sparkle' },
+      ],
+      skills: ['Figma', 'Framer', 'After Effects', 'CSS', 'React'],
+      projects: [
+        { title: 'App Dark', category: 'UI Design', img: 'https://images.unsplash.com/photo-1551650975-87deedd944c3?q=80&w=600' },
+        { title: 'Site Dark', category: 'Web Design', img: 'https://images.unsplash.com/photo-1467232004584-a241de8bcf5d?q=80&w=600' },
+        { title: 'Dashboard Dark', category: 'Dashboard', img: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=80&w=600' },
+      ],
+      experience: [
+        { role: 'Dark UI Designer', company: 'Studio', date: '2021 - Présent', desc: 'Création d\'interfaces sombres avec style Playful Kinetic' },
+      ],
+      testimonials: [
+        { name: 'Alex T.', role: 'Product Manager', text: 'Le style dark avec néon est époustouflant ! Interface moderne et dynamique.', avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?q=80&w=400' },
+      ],
+      blog_posts: [
+        { title: 'Dark Playful Kinetic', date: '11 Déc 2024', excerpt: 'Comment créer des interfaces sombres colorées...' },
+      ],
+      style_config: {
+        primary: '#E3F53C', // Jaune Acide
+        secondary: '#FF5A5A', // Rouge Vif
+        accent: '#00D4FF', // Cyan
+        background: '#0A0A0A', // Noir
+        fontBody: 'Inter',
+        fontHead: 'Inter',
+        radius: '2rem',
+        shadow: 'glow',
+        style: 'playful-kinetic-dark',
+      },
+      is_published: false,
+    },
+  },
+  {
+    id: 'playful-kinetic-minimal',
+    name: 'Playful Kinetic Minimal',
+    description: 'Style Playful Kinetic épuré avec peu de couleurs, animations subtiles et espace blanc',
+    category: 'Creative',
+    thumbnail: 'https://images.unsplash.com/photo-1558655146-9f40138edfeb?q=80&w=600',
+    data: {
+      title: 'Portfolio Minimal Kinetic',
+      hero_data: {
+        title: 'Minimal. Fluide. Élégant.',
+        subtitle: 'Designer qui allie minimalisme et animations fluides. Simplicité avec une touche de mouvement.',
+        ctaPrimary: 'Découvrir',
+        ctaSecondary: 'Contact',
+        bgImage: '',
+      },
+      profile_data: {
+        name: 'Votre Nom',
+        role: 'Minimal Designer',
+        email: 'hello@exemple.com',
+        phone: '+33 6 12 34 56 78',
+        bio: 'Spécialiste du design minimal avec animations fluides. Je crée des interfaces épurées mais dynamiques.',
+        avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=400',
+        socials: { linkedin: '#', twitter: '#', instagram: '#' },
+      },
+      services: [
+        { title: 'UI Minimal', desc: 'Interfaces épurées avec animations', icon: 'ph-paint-brush' },
+        { title: 'Motion Subtle', desc: 'Animations subtiles et élégantes', icon: 'ph-film' },
+        { title: 'Layout Clean', desc: 'Mises en page épurées et aérées', icon: 'ph-layout' },
+      ],
+      skills: ['Figma', 'Framer', 'After Effects', 'CSS', 'React'],
+      projects: [
+        { title: 'App Minimal', category: 'UI Design', img: 'https://images.unsplash.com/photo-1551650975-87deedd944c3?q=80&w=600' },
+        { title: 'Site Minimal', category: 'Web Design', img: 'https://images.unsplash.com/photo-1467232004584-a241de8bcf5d?q=80&w=600' },
+        { title: 'Dashboard Clean', category: 'Dashboard', img: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=80&w=600' },
+      ],
+      experience: [
+        { role: 'Minimal Designer', company: 'Studio', date: '2020 - Présent', desc: 'Création d\'interfaces minimales avec style Playful Kinetic' },
+      ],
+      testimonials: [
+        { name: 'Emma R.', role: 'Creative Director', text: 'Le style minimal avec animations est parfait ! Épuré mais dynamique.', avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=400' },
+      ],
+      blog_posts: [
+        { title: 'Minimal Playful Kinetic', date: '9 Déc 2024', excerpt: 'Comment allier minimalisme et animations...' },
+      ],
+      style_config: {
+        primary: '#000000', // Noir
+        secondary: '#E3F53C', // Jaune Acide (accent unique)
+        accent: '#FFFFFF', // Blanc
+        background: '#FFFFFF', // Blanc
+        fontBody: 'Inter',
+        fontHead: 'Inter',
+        radius: '100px', // Forme pillule
+        shadow: 'none',
+        style: 'playful-kinetic-minimal',
+      },
+      is_published: false,
+    },
+  },
+  // ============================================
+  // STYLES COMPLÈTEMENT DIFFÉRENTS (4 templates)
+  // ============================================
+  {
+    id: 'glassmorphism-luxury',
+    name: 'Glassmorphism Luxury',
+    description: 'Style glassmorphism premium avec effets de transparence, blur et couleurs élégantes',
+    category: 'Luxury',
+    thumbnail: 'https://images.unsplash.com/photo-1558655146-9f40138edfeb?q=80&w=600',
+    data: {
+      title: 'Portfolio Luxury',
+      hero_data: {
+        title: 'Luxe. Transparent. Élégant.',
+        subtitle: 'Designer qui crée des expériences premium avec glassmorphism, effets de transparence et couleurs raffinées.',
+        ctaPrimary: 'Découvrir',
+        ctaSecondary: 'Contact',
+        bgImage: '',
+      },
+      profile_data: {
+        name: 'Votre Nom',
+        role: 'Luxury Designer',
+        email: 'hello@exemple.com',
+        phone: '+33 6 12 34 56 78',
+        bio: 'Spécialiste du design premium avec glassmorphism. Je crée des interfaces luxueuses et élégantes.',
+        avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=400',
+        socials: { linkedin: '#', twitter: '#', instagram: '#' },
+      },
+      services: [
+        { title: 'Branding Luxury', desc: 'Identités visuelles premium', icon: 'ph-crown' },
+        { title: 'UI Premium', desc: 'Interfaces glassmorphism élégantes', icon: 'ph-devices' },
+        { title: 'Motion Elegant', desc: 'Animations raffinées et fluides', icon: 'ph-film' },
+      ],
+      skills: ['Figma', 'After Effects', 'Illustrator', 'Framer Motion'],
+      projects: [
+        { title: 'Branding Luxury', category: 'Branding', img: 'https://images.unsplash.com/photo-1561070791-36c11767b26a?q=80&w=600' },
+        { title: 'App Premium', category: 'UI Design', img: 'https://images.unsplash.com/photo-1551650975-87deedd944c3?q=80&w=600' },
+        { title: 'Site Luxury', category: 'Web Design', img: 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?q=80&w=600' },
+      ],
+      experience: [
+        { role: 'Luxury Designer', company: 'Studio', date: '2021 - Présent', desc: 'Création de designs premium avec glassmorphism' },
+      ],
+      testimonials: [
+        { name: 'Sophie D.', role: 'Art Director', text: 'Le glassmorphism luxury est magnifique ! Interface premium et élégante.', avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=400' },
+      ],
+      blog_posts: [
+        { title: 'Glassmorphism Luxury', date: '8 Déc 2024', excerpt: 'Comment créer des interfaces premium avec glassmorphism...' },
+      ],
+      style_config: {
+        primary: '#8B5CF6', // Violet premium
+        secondary: '#EC4899', // Rose élégant
+        accent: '#F59E0B', // Or
+        background: '#0F172A', // Bleu foncé
+        fontBody: 'Inter',
+        fontHead: 'Playfair Display',
+        radius: '1.5rem',
+        shadow: 'soft',
+        style: 'glassmorphism-luxury',
+        glassmorphism: true,
+        blur: 'heavy', // Blur prononcé
+      },
+      is_published: false,
+    },
+  },
+  {
+    id: 'cyber-dark',
+    name: 'Cyber Dark',
+    description: 'Style cyberpunk sombre avec effets néon, grilles, typographie monospace et esthétique futuriste',
+    category: 'Tech',
+    thumbnail: 'https://images.unsplash.com/photo-1558655146-9f40138edfeb?q=80&w=600',
+    data: {
+      title: 'Portfolio Cyber',
+      hero_data: {
+        title: 'CYBER. FUTURISTE. IMMERSIF.',
+        subtitle: 'Designer qui explore l\'esthétique cyberpunk avec effets néon, grilles et typographie monospace.',
+        ctaPrimary: 'ACCÉDER',
+        ctaSecondary: 'CONTACT',
+        bgImage: '',
+      },
+      profile_data: {
+        name: 'Votre Nom',
+        role: 'Cyber Designer',
+        email: 'hello@exemple.com',
+        phone: '+33 6 12 34 56 78',
+        bio: 'Spécialiste du design cyberpunk. Je crée des expériences futuristes avec effets néon et esthétique cyber.',
+        avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=400',
+        socials: { linkedin: '#', twitter: '#', instagram: '#' },
+      },
+      services: [
+        { title: 'Branding Cyber', desc: 'Identités visuelles cyberpunk', icon: 'ph-circuit-board' },
+        { title: 'UI Futuriste', desc: 'Interfaces avec effets néon et grilles', icon: 'ph-devices' },
+        { title: 'Motion Cyber', desc: 'Animations futuristes et immersives', icon: 'ph-film' },
+      ],
+      skills: ['Figma', 'After Effects', 'Blender', 'Three.js', 'WebGL'],
+      projects: [
+        { title: 'Branding Cyber', category: 'Branding', img: 'https://images.unsplash.com/photo-1561070791-36c11767b26a?q=80&w=600' },
+        { title: 'App Cyber', category: 'UI Design', img: 'https://images.unsplash.com/photo-1551650975-87deedd944c3?q=80&w=600' },
+        { title: 'Site Futuriste', category: 'Web Design', img: 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?q=80&w=600' },
+      ],
+      experience: [
+        { role: 'Cyber Designer', company: 'Studio', date: '2021 - Présent', desc: 'Création de designs cyberpunk avec effets néon' },
+      ],
+      testimonials: [
+        { name: 'Thomas M.', role: 'Product Manager', text: 'Le style cyber est époustouflant ! Interface futuriste et immersive.', avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?q=80&w=400' },
+      ],
+      blog_posts: [
+        { title: 'Design Cyberpunk', date: '7 Déc 2024', excerpt: 'Comment créer des interfaces cyberpunk avec effets néon...' },
+      ],
+      style_config: {
+        primary: '#00FF41', // Vert néon cyber
+        secondary: '#FF0080', // Rose néon
+        accent: '#00D4FF', // Cyan néon
+        background: '#000000', // Noir
+        fontBody: 'JetBrains Mono',
+        fontHead: 'JetBrains Mono',
+        radius: '0rem', // Angles droits
+        shadow: 'glow',
+        style: 'cyber-dark',
+        grid: true, // Grilles visibles
+        monospace: true, // Typographie monospace
+      },
+      is_published: false,
+    },
+  },
+  {
+    id: 'retro-vaporwave',
+    name: 'Retro Vaporwave',
+    description: 'Style rétro vaporwave avec couleurs pastel néon, esthétique 80s/90s et effets de glitch',
+    category: 'Creative',
+    thumbnail: 'https://images.unsplash.com/photo-1558655146-9f40138edfeb?q=80&w=600',
+    data: {
+      title: 'Portfolio Vaporwave',
+      hero_data: {
+        title: 'RETRO. NÉON. VAPORWAVE.',
+        subtitle: 'Designer qui revisite l\'esthétique 80s/90s avec couleurs pastel néon, effets de glitch et ambiance vaporwave.',
+        ctaPrimary: 'EXPLORER',
+        ctaSecondary: 'CONTACT',
+        bgImage: '',
+      },
+      profile_data: {
+        name: 'Votre Nom',
+        role: 'Vaporwave Designer',
+        email: 'hello@exemple.com',
+        phone: '+33 6 12 34 56 78',
+        bio: 'Spécialiste du design vaporwave. Je crée des expériences rétro-futuristes avec couleurs pastel néon.',
+        avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=400',
+        socials: { linkedin: '#', twitter: '#', instagram: '#' },
+      },
+      services: [
+        { title: 'Branding Vaporwave', desc: 'Identités visuelles rétro-futuristes', icon: 'ph-sun' },
+        { title: 'UI Retro', desc: 'Interfaces avec esthétique 80s/90s', icon: 'ph-devices' },
+        { title: 'Motion Glitch', desc: 'Animations avec effets de glitch', icon: 'ph-film' },
+      ],
+      skills: ['Figma', 'After Effects', 'Illustrator', 'Photoshop'],
+      projects: [
+        { title: 'Branding Vaporwave', category: 'Branding', img: 'https://images.unsplash.com/photo-1561070791-36c11767b26a?q=80&w=600' },
+        { title: 'App Retro', category: 'UI Design', img: 'https://images.unsplash.com/photo-1551650975-87deedd944c3?q=80&w=600' },
+        { title: 'Site Vaporwave', category: 'Web Design', img: 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?q=80&w=600' },
+      ],
+      experience: [
+        { role: 'Vaporwave Designer', company: 'Studio', date: '2021 - Présent', desc: 'Création de designs vaporwave avec esthétique rétro' },
+      ],
+      testimonials: [
+        { name: 'Marie L.', role: 'CEO', text: 'Le style vaporwave est unique ! Interface rétro-futuriste et mémorable.', avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=400' },
+      ],
+      blog_posts: [
+        { title: 'Design Vaporwave', date: '6 Déc 2024', excerpt: 'Comment créer des interfaces vaporwave avec esthétique 80s...' },
+      ],
+      style_config: {
+        primary: '#FF006E', // Rose néon
+        secondary: '#00F5FF', // Cyan néon
+        accent: '#8338EC', // Violet néon
+        background: '#0A0A0A', // Noir
+        fontBody: 'Inter',
+        fontHead: 'Inter',
+        radius: '0.5rem',
+        shadow: 'glow',
+        style: 'retro-vaporwave',
+        gradient: true, // Gradients vaporwave
+        glitch: true, // Effets de glitch
+      },
+      is_published: false,
+    },
+  },
+  {
+    id: 'organic-nature',
+    name: 'Organic Nature',
+    description: 'Style organique avec formes fluides, couleurs naturelles, typographie douce et esthétique biophilique',
+    category: 'Creative',
+    thumbnail: 'https://images.unsplash.com/photo-1558655146-9f40138edfeb?q=80&w=600',
+    data: {
+      title: 'Portfolio Nature',
+      hero_data: {
+        title: 'Organique. Naturel. Fluide.',
+        subtitle: 'Designer qui s\'inspire de la nature avec formes fluides, couleurs organiques et esthétique biophilique.',
+        ctaPrimary: 'Découvrir',
+        ctaSecondary: 'Contact',
+        bgImage: '',
+      },
+      profile_data: {
+        name: 'Votre Nom',
+        role: 'Nature Designer',
+        email: 'hello@exemple.com',
+        phone: '+33 6 12 34 56 78',
+        bio: 'Spécialiste du design organique. Je crée des expériences inspirées de la nature avec formes fluides et couleurs douces.',
+        avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=400',
+        socials: { linkedin: '#', twitter: '#', instagram: '#' },
+      },
+      services: [
+        { title: 'Branding Nature', desc: 'Identités visuelles organiques', icon: 'ph-leaf' },
+        { title: 'UI Fluide', desc: 'Interfaces avec formes organiques', icon: 'ph-devices' },
+        { title: 'Motion Nature', desc: 'Animations fluides et naturelles', icon: 'ph-film' },
+      ],
+      skills: ['Figma', 'After Effects', 'Illustrator', 'Blender'],
+      projects: [
+        { title: 'Branding Nature', category: 'Branding', img: 'https://images.unsplash.com/photo-1561070791-36c11767b26a?q=80&w=600' },
+        { title: 'App Organique', category: 'UI Design', img: 'https://images.unsplash.com/photo-1551650975-87deedd944c3?q=80&w=600' },
+        { title: 'Site Nature', category: 'Web Design', img: 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?q=80&w=600' },
+      ],
+      experience: [
+        { role: 'Nature Designer', company: 'Studio', date: '2021 - Présent', desc: 'Création de designs organiques inspirés de la nature' },
+      ],
+      testimonials: [
+        { name: 'Emma R.', role: 'Creative Director', text: 'Le style organique est apaisant ! Interface naturelle et fluide.', avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=400' },
+      ],
+      blog_posts: [
+        { title: 'Design Organique', date: '5 Déc 2024', excerpt: 'Comment créer des interfaces inspirées de la nature...' },
+      ],
+      style_config: {
+        primary: '#10B981', // Vert nature
+        secondary: '#F59E0B', // Orange terre
+        accent: '#8B5CF6', // Violet doux
+        background: '#F9FAFB', // Blanc cassé
+        fontBody: 'Inter',
+        fontHead: 'Inter',
+        radius: '3rem', // Très arrondi (formes fluides)
+        shadow: 'soft',
+        style: 'organic-nature',
+        organic: true, // Formes organiques
+        biophilic: true, // Esthétique biophilique
+      },
+      is_published: false,
+    },
+  },
 ];
 
 export function getTemplateById(id: string): PortfolioTemplate | undefined {

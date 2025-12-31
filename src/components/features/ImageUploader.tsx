@@ -130,37 +130,42 @@ export function ImageUploader({ onUploadComplete, onClose, currentImage }: Image
   };
 
   return (
-    <div className="overlay">
-      <div className="modal max-w-2xl overflow-hidden">
-        <div className="flex justify-between items-center p-6 border-b border-slate-200">
-          <h2 className="text-2xl font-bold text-slate-900">Ajouter une image</h2>
+    <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" onClick={onClose}>
+      <div 
+        className="relative w-full max-w-2xl bg-white dark:bg-neutral-900 rounded-2xl shadow-2xl border border-neutral-200 dark:border-neutral-700 overflow-hidden"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Header */}
+        <div className="flex justify-between items-center p-6 border-b border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-800/50">
+          <h2 className="text-xl font-bold text-neutral-900 dark:text-white">Ajouter une image</h2>
           <button
             onClick={onClose}
-            className="p-2 hover:bg-slate-100 rounded-lg transition"
+            className="p-2 rounded-lg text-neutral-500 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-700 hover:text-neutral-900 dark:hover:text-white transition-colors"
+            aria-label="Fermer"
           >
-            <X className="w-6 h-6" />
+            <X className="w-5 h-5" />
           </button>
         </div>
 
-        <div className="p-6">
+        <div className="p-6 bg-white dark:bg-neutral-900">
           {/* Mode selector */}
           <div className="flex gap-2 mb-6">
             <button
               onClick={() => setMode('upload')}
-              className={`flex-1 py-2 px-4 rounded-lg font-semibold transition ${
+              className={`flex-1 py-2.5 px-4 rounded-xl font-semibold text-sm transition-all duration-200 ${
                 mode === 'upload'
-                  ? 'bg-blue-600 text-white'
-                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                  ? 'bg-gradient-to-r from-brand-500 to-brand-600 text-white shadow-lg shadow-brand-500/30'
+                  : 'bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-400 hover:bg-neutral-200 dark:hover:bg-neutral-700'
               }`}
             >
               Télécharger une image
             </button>
             <button
               onClick={() => setMode('url')}
-              className={`flex-1 py-2 px-4 rounded-lg font-semibold transition ${
+              className={`flex-1 py-2.5 px-4 rounded-xl font-semibold text-sm transition-all duration-200 ${
                 mode === 'url'
-                  ? 'bg-blue-600 text-white'
-                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                  ? 'bg-gradient-to-r from-brand-500 to-brand-600 text-white shadow-lg shadow-brand-500/30'
+                  : 'bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-400 hover:bg-neutral-200 dark:hover:bg-neutral-700'
               }`}
             >
               URL d'image
@@ -175,18 +180,18 @@ export function ImageUploader({ onUploadComplete, onClose, currentImage }: Image
                 onDragOver={handleDragOver}
                 onDragLeave={handleDragLeave}
                 onDrop={handleDrop}
-                className={`border-2 border-dashed rounded-xl p-12 text-center cursor-pointer transition ${
+                className={`border-2 border-dashed rounded-xl p-12 text-center cursor-pointer transition-all duration-200 ${
                   isDragging
-                    ? 'border-blue-500 bg-blue-50 scale-105'
-                    : 'border-slate-300 hover:border-blue-500 hover:bg-blue-50/50'
+                    ? 'border-brand-500 bg-brand-50 dark:bg-brand-900/20 scale-[1.02]'
+                    : 'border-neutral-300 dark:border-neutral-600 hover:border-brand-500 dark:hover:border-brand-400 hover:bg-neutral-50 dark:hover:bg-neutral-800/50'
                 }`}
               >
                 {preview ? (
-                  <div className="relative">
+                  <div className="relative inline-block">
                     <img
                       src={preview}
                       alt="Aperçu"
-                      className="max-h-64 mx-auto rounded-lg shadow-lg"
+                      className="max-h-64 max-w-full rounded-xl shadow-xl object-contain"
                     />
                     <button
                       onClick={(e) => {
@@ -197,18 +202,19 @@ export function ImageUploader({ onUploadComplete, onClose, currentImage }: Image
                           fileInputRef.current.value = '';
                         }
                       }}
-                      className="absolute top-2 right-2 p-2 bg-red-500 text-white rounded-full hover:bg-red-600 transition"
+                      className="absolute top-2 right-2 p-2 bg-red-500 text-white rounded-full hover:bg-red-600 transition shadow-lg z-10"
+                      aria-label="Supprimer l'image"
                     >
                       <X className="w-4 h-4" />
                     </button>
                   </div>
                 ) : (
                   <>
-                    <Upload className="w-16 h-16 mx-auto text-slate-400 mb-4" />
-                    <p className="text-lg font-semibold text-slate-700 mb-2">
+                    <Upload className="w-16 h-16 mx-auto text-neutral-400 dark:text-neutral-500 mb-4" />
+                    <p className="text-base font-semibold text-neutral-700 dark:text-neutral-300 mb-2">
                       {isDragging ? 'Déposez l\'image ici' : 'Glissez-déposez ou cliquez pour sélectionner'}
                     </p>
-                    <p className="text-sm text-slate-500">
+                    <p className="text-sm text-neutral-500 dark:text-neutral-400">
                       PNG, JPG, GIF jusqu'à 5MB
                     </p>
                   </>
@@ -226,14 +232,14 @@ export function ImageUploader({ onUploadComplete, onClose, currentImage }: Image
                 <div className="mt-6 flex gap-3">
                   <button
                     onClick={onClose}
-                    className="btn-secondary flex-1"
+                    className="flex-1 px-4 py-3 rounded-xl border-2 border-neutral-200 dark:border-neutral-700 text-neutral-700 dark:text-neutral-300 font-semibold hover:bg-neutral-50 dark:hover:bg-neutral-800 hover:border-brand-400 dark:hover:border-brand-500 transition-all duration-200"
                   >
                     Annuler
                   </button>
                   <button
                     onClick={uploadImage}
                     disabled={uploading}
-                    className="btn-primary flex-1"
+                    className="flex-1 px-4 py-3 rounded-xl bg-gradient-to-r from-brand-500 to-brand-600 text-white font-semibold hover:from-brand-600 hover:to-brand-700 shadow-lg shadow-brand-500/30 hover:shadow-xl hover:shadow-brand-500/40 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                   >
                     {uploading ? (
                       <>
@@ -255,7 +261,7 @@ export function ImageUploader({ onUploadComplete, onClose, currentImage }: Image
               {/* URL input */}
               <div className="space-y-4">
                 <div>
-                  <label className="label">
+                  <label className="block text-sm font-semibold text-neutral-700 dark:text-neutral-300 mb-2">
                     URL de l'image
                   </label>
                   <input
@@ -263,35 +269,37 @@ export function ImageUploader({ onUploadComplete, onClose, currentImage }: Image
                     value={urlInput}
                     onChange={(e) => setUrlInput(e.target.value)}
                     placeholder="https://exemple.com/image.jpg"
-                    className="input"
+                    className="w-full px-4 py-3 bg-neutral-50 dark:bg-neutral-800 border-2 border-neutral-200 dark:border-neutral-700 rounded-xl text-neutral-900 dark:text-white placeholder-neutral-400 dark:placeholder-neutral-500 focus:border-brand-500 dark:focus:border-brand-400 focus:ring-2 focus:ring-brand-500/20 dark:focus:ring-brand-400/20 outline-none transition-all duration-200"
                   />
                 </div>
 
                 {urlInput && (
-                  <div className="border border-slate-200 rounded-lg p-4 bg-slate-50">
-                    <p className="text-sm font-semibold text-slate-700 mb-2">Aperçu :</p>
-                    <img
-                      src={urlInput}
-                      alt="Aperçu"
-                      className="max-h-48 mx-auto rounded-lg"
-                      onError={(e) => {
-                        e.currentTarget.src = 'https://via.placeholder.com/400x300?text=Image+invalide';
-                      }}
-                    />
+                  <div className="border-2 border-neutral-200 dark:border-neutral-700 rounded-xl p-4 bg-neutral-50 dark:bg-neutral-800/50">
+                    <p className="text-sm font-semibold text-neutral-700 dark:text-neutral-300 mb-3">Aperçu :</p>
+                    <div className="relative">
+                      <img
+                        src={urlInput}
+                        alt="Aperçu"
+                        className="max-h-64 w-full mx-auto rounded-lg object-contain"
+                        onError={(e) => {
+                          e.currentTarget.src = 'https://via.placeholder.com/400x300?text=Image+invalide';
+                        }}
+                      />
+                    </div>
                   </div>
                 )}
 
-                <div className="flex gap-3">
+                <div className="flex gap-3 pt-2">
                   <button
                     onClick={onClose}
-                    className="btn-secondary flex-1"
+                    className="flex-1 px-4 py-3 rounded-xl border-2 border-neutral-200 dark:border-neutral-700 text-neutral-700 dark:text-neutral-300 font-semibold hover:bg-neutral-50 dark:hover:bg-neutral-800 hover:border-brand-400 dark:hover:border-brand-500 transition-all duration-200"
                   >
                     Annuler
                   </button>
                   <button
                     onClick={handleUrlSubmit}
                     disabled={!urlInput.trim()}
-                    className="btn-primary flex-1"
+                    className="flex-1 px-4 py-3 rounded-xl bg-gradient-to-r from-brand-500 to-brand-600 text-white font-semibold hover:from-brand-600 hover:to-brand-700 shadow-lg shadow-brand-500/30 hover:shadow-xl hover:shadow-brand-500/40 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     Utiliser cette URL
                   </button>

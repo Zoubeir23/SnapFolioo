@@ -24,15 +24,15 @@ export function TemplateSelector({ onSelect, onClose }: TemplateSelectorProps) {
     const updateScale = () => {
       const width = window.innerWidth;
       if (width < 640) {
-        setScale(0.35);  // Mobile - réduit pour tenir dans la carte
+        setScale(0.45);  // Mobile - augmenté pour meilleure visibilité
       } else if (width < 768) {
-        setScale(0.4);  // Small tablet
+        setScale(0.5);  // Small tablet
       } else if (width < 1024) {
-        setScale(0.42); // Tablet
+        setScale(0.55); // Tablet
       } else if (width < 1280) {
-        setScale(0.45); // Small desktop
+        setScale(0.6); // Small desktop
       } else {
-        setScale(0.48); // Desktop - optimisé pour la hauteur de carte
+        setScale(0.65); // Desktop - augmenté pour meilleure visibilité
       }
     };
 
@@ -86,7 +86,7 @@ export function TemplateSelector({ onSelect, onClose }: TemplateSelectorProps) {
             {filteredTemplates.map(template => (
               <div
                 key={template.id}
-                className="group bg-white dark:bg-neutral-900 border-2 border-neutral-200 dark:border-neutral-700 rounded-2xl overflow-hidden hover:shadow-large hover:border-brand-300 dark:hover:border-brand-600 transition-all duration-300 cursor-pointer transform hover:-translate-y-1 focus-within:ring-2 focus-within:ring-brand-500 focus-within:ring-offset-2"
+                className="group bg-white dark:bg-neutral-900 border-2 border-neutral-200 dark:border-neutral-700 rounded-2xl overflow-hidden hover:shadow-large hover:border-brand-400 dark:hover:border-brand-500 transition-all duration-300 cursor-pointer transform hover:-translate-y-2 hover:scale-[1.02] focus-within:ring-2 focus-within:ring-brand-500 focus-within:ring-offset-2"
                 onClick={() => onSelect(template)}
                 role="button"
                 tabIndex={0}
@@ -98,28 +98,32 @@ export function TemplateSelector({ onSelect, onClose }: TemplateSelectorProps) {
                 }}
                 aria-label={`Sélectionner le template ${template.name}`}
               >
-                <div className="relative h-48 xs:h-56 sm:h-64 md:h-72 bg-gradient-to-br from-neutral-50 to-neutral-100 dark:from-neutral-900 dark:to-neutral-950 overflow-hidden flex items-center justify-center p-2 sm:p-4">
+                <div className="relative h-64 xs:h-72 sm:h-80 md:h-96 bg-gradient-to-br from-neutral-100 via-white to-neutral-50 dark:from-neutral-800 dark:via-neutral-850 dark:to-neutral-900 overflow-hidden flex items-center justify-center p-3 sm:p-5">
                   {/* Mockup iPhone avec thumbnail */}
-                  <div className="transform group-hover:scale-105 transition-transform duration-500 flex items-center justify-center">
-                    <IPhoneThumbnail
-                      imageUrl={template.thumbnail}
-                      alt={template.name}
-                      scale={scale}
-                      className="group-hover:shadow-large transition-shadow duration-500"
-                    />
+                  <div className="transform group-hover:scale-110 transition-transform duration-500 flex items-center justify-center">
+                    <div className="relative">
+                      {/* Glow effect derrière le mockup */}
+                      <div className="absolute inset-0 bg-brand-500/20 blur-3xl rounded-full scale-110 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                      <IPhoneThumbnail
+                        imageUrl={template.thumbnail}
+                        alt={template.name}
+                        scale={scale}
+                        className="relative z-10 drop-shadow-2xl group-hover:drop-shadow-[0_0_30px_rgba(79,70,229,0.5)] transition-all duration-500"
+                      />
+                    </div>
                   </div>
-                  
+
                   {/* Overlay au survol */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end justify-center pb-4 z-10">
-                    <button className="px-6 py-3 bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white font-bold rounded-xl flex items-center gap-2 shadow-large transform group-hover:scale-105 transition-transform">
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end justify-center pb-6 z-10">
+                    <button className="px-6 py-3 bg-gradient-to-r from-brand-600 to-brand-700 hover:from-brand-700 hover:to-brand-800 text-white font-bold rounded-xl flex items-center gap-2 shadow-large transform translate-y-4 group-hover:translate-y-0 transition-all duration-300">
                       <Check className="w-5 h-5" />
                       Utiliser ce template
                     </button>
                   </div>
-                  
-                  {/* Badge catégorie */}
-                  <div className="absolute top-3 left-3 opacity-0 group-hover:opacity-100 transition-opacity z-10">
-                    <span className="px-3 py-1 bg-white/90 dark:bg-neutral-800/90 backdrop-blur-sm text-neutral-900 dark:text-white text-xs font-semibold rounded-full shadow-medium">
+
+                  {/* Badge catégorie - toujours visible */}
+                  <div className="absolute top-4 left-4 z-10">
+                    <span className="px-3 py-1.5 bg-white/95 dark:bg-neutral-800/95 backdrop-blur-md text-neutral-900 dark:text-white text-xs font-bold rounded-lg shadow-lg border border-neutral-200 dark:border-neutral-700">
                       {template.category}
                     </span>
                   </div>

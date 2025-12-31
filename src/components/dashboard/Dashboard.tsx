@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo, useCallback, useRef, lazy, Suspense } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
 import { supabase, Portfolio } from '../../lib/supabase';
-import { Plus, Edit, Trash2, ExternalLink, BarChart3, Search, ArrowUpDown, Moon, Sun, Download, Share2, Settings, HelpCircle, Home, LogOut, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Plus, Edit, Trash2, ExternalLink, BarChart3, Search, ArrowUpDown, Moon, Sun, Download, Share2, Settings, HelpCircle, Home, LogOut, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { SidebarIcon } from '../ui/SidebarIcon';
 import { SidebarToggleIcon } from '../ui/SidebarToggleIcon';
 import { PortfolioTemplate } from '../../data/templates';
@@ -48,29 +48,48 @@ export function Dashboard() {
     return false;
   });
 
-  // Gérer le responsive - mettre à jour sidebarOpen quand la taille de l'écran change
+  // State pour suivre si on est en mode desktop
+  const [isDesktop, setIsDesktop] = useState(() => {
+    if (typeof window !== 'undefined') {
+      return window.innerWidth >= 1024;
+    }
+    return false;
+  });
+
+  // Gérer le responsive - mettre à jour isDesktop et sidebarOpen quand la taille de l'écran change
   useEffect(() => {
     const handleResize = () => {
       if (typeof window !== 'undefined') {
-        if (window.innerWidth >= 1024) {
+        const desktop = window.innerWidth >= 1024;
+        setIsDesktop(desktop);
+        
+        if (desktop) {
           // Desktop : sidebar toujours ouverte
           setSidebarOpen(true);
+        } else {
+          // Mobile : fermer le sidebar seulement si on passe de desktop à mobile
+          // Ne pas forcer la fermeture si l'utilisateur l'a ouvert manuellement
+          if (isDesktop) {
+            setSidebarOpen(false);
+          }
         }
-        // Sur mobile, on garde l'état actuel (ne pas forcer la fermeture)
-        // pour permettre à l'utilisateur de contrôler l'ouverture/fermeture
       }
     };
 
     // Vérifier la taille initiale
     if (typeof window !== 'undefined') {
-      if (window.innerWidth >= 1024) {
+      const desktop = window.innerWidth >= 1024;
+      setIsDesktop(desktop);
+      if (desktop) {
         setSidebarOpen(true);
+      } else {
+        setSidebarOpen(false);
       }
     }
 
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
-  }, []);
+  }, [isDesktop]);
 
   // État du sidebar collapsed/expanded (inspiré d'AfyaSearch)
   // true = collapsed (80px), false = expanded (260px)
@@ -537,7 +556,7 @@ export function Dashboard() {
       )}
 
       <div
-        className="h-screen max-h-screen overflow-hidden overscroll-none bg-white dark:bg-black relative flex"
+        className="h-screen max-h-screen overflow-x-visible overflow-y-auto overscroll-none bg-white dark:bg-black relative flex"
         style={{
           overscrollBehavior: 'none',
           backdropFilter: 'none',
@@ -546,45 +565,49 @@ export function Dashboard() {
           WebkitFilter: 'none'
         }}
       >
-        {/* Overlay pour mobile - COMPLETELY TRANSPARENT - NO BLUR - NO FILTER */}
-        <div
-          className={`fixed inset-0 bg-black/50 z-[999] lg:hidden transition-opacity duration-300 ease-out ${sidebarOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
-            }`}
-          style={{
-            backdropFilter: 'none',
-            WebkitBackdropFilter: 'none',
-            filter: 'none',
-            WebkitFilter: 'none',
-            transform: 'translateZ(0)',
-            willChange: 'opacity',
-            isolation: 'isolate',
-            WebkitBackfaceVisibility: 'hidden',
-            backfaceVisibility: 'hidden'
-          } as React.CSSProperties}
-          onClick={(e) => {
-            // Ne pas fermer si on clique sur la sidebar ou le bouton de fermeture
-            const target = e.target as HTMLElement;
-            if (target.closest('aside') || target.closest('button[aria-label="Fermer le menu"]')) {
-              return;
-            }
-            e.preventDefault();
-            e.stopPropagation();
-            setSidebarOpen(false);
-          }}
-        />
+        {/* Overlay pour mobile - Cliquable pour fermer */}
+        {/* Overlay - Toujours visible sur mobile quand sidebar ouvert */}
+        {sidebarOpen && (
+          <div
+            className="fixed inset-0 bg-black/60 z-[9998] lg:hidden transition-opacity duration-300 ease-out"
+            style={{
+              backdropFilter: 'none',
+              WebkitBackdropFilter: 'none',
+              filter: 'none',
+              WebkitFilter: 'none',
+              pointerEvents: 'auto',
+              touchAction: 'manipulation',
+            } as React.CSSProperties}
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              setSidebarOpen(false);
+            }}
+            onTouchStart={(e) => {
+              e.stopPropagation();
+            }}
+            onTouchEnd={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              setSidebarOpen(false);
+            }}
+            aria-hidden="true"
+          />
+        )}
 
-        {/* Sidebar minimaliste - Navigation par icônes avec mode collapsed/expanded (inspiré d'AfyaSearch) */}
+        {/* Sidebar - OVERLAY SUR MOBILE, STATIQUE SUR DESKTOP */}
         <aside
           className={`
-            fixed left-0 top-0 h-full
+            fixed lg:relative left-0 top-0 h-full
             ${isSidebarCollapsed ? 'w-20 lg:w-20' : 'w-72 lg:w-72'}
             border-r border-neutral-200 dark:border-neutral-800
-            z-[998]
+            z-[9999]
             flex flex-col
-            transition-all duration-300 ease-out
-            shadow-xl lg:shadow-none
-            overflow-y-auto overflow-x-hidden
-            ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'} lg:!translate-x-0
+            transition-transform duration-300 ease-out
+            shadow-2xl lg:shadow-none
+            overflow-y-auto overflow-x-visible
+            ${isDesktop ? 'translate-x-0' : (sidebarOpen ? 'translate-x-0' : '-translate-x-full')}
+            ${!isDesktop && !sidebarOpen ? 'pointer-events-none' : 'pointer-events-auto'}
             no-blur-sidebar
           `}
           style={{
@@ -598,23 +621,25 @@ export function Dashboard() {
             imageRendering: 'crisp-edges',
             WebkitFontSmoothing: 'antialiased',
             MozOsxFontSmoothing: 'grayscale',
-            transform: (sidebarOpen || (typeof window !== 'undefined' && window.innerWidth >= 1024)) ? 'translateX(0) translateZ(0)' : 'translateX(-100%) translateZ(0)',
-            WebkitTransform: (sidebarOpen || (typeof window !== 'undefined' && window.innerWidth >= 1024)) ? 'translateX(0) translateZ(0)' : 'translateX(-100%) translateZ(0)',
+            // Sur mobile, forcer le transform pour garantir la fermeture
+            transform: isDesktop 
+              ? 'translateX(0) translateZ(0)' 
+              : (sidebarOpen ? 'translateX(0) translateZ(0)' : 'translateX(-100%) translateZ(0)'),
+            WebkitTransform: isDesktop
+              ? 'translateX(0) translateZ(0)'
+              : (sidebarOpen ? 'translateX(0) translateZ(0)' : 'translateX(-100%) translateZ(0)'),
             isolation: 'isolate',
             WebkitBackfaceVisibility: 'hidden',
             backfaceVisibility: 'hidden',
-            WebkitPerspective: '1000px',
-            perspective: '1000px',
-            WebkitTransformStyle: 'preserve-3d',
-            transformStyle: 'preserve-3d',
-            contain: 'layout style paint'
+            // Sur mobile, cacher complètement quand fermé
+            visibility: !isDesktop && !sidebarOpen ? 'hidden' : 'visible',
           } as React.CSSProperties}
           aria-label="Navigation principale"
         >
-          {/* Header avec Logo et Toggle - Section fixe non scrollable (EXACTEMENT comme AfyaSearch) */}
-          <div className="relative flex-shrink-0">
+          {/* Header avec Logo et Toggle - Section fixe non scrollable */}
+          <div className="relative flex-shrink-0 z-[10001]">
             {/* Logo - Centré en haut avec tooltip */}
-            <div className={`pt-5 pb-3 ${isSidebarCollapsed ? 'px-3' : 'px-4 sm:px-6'} flex items-center ${isSidebarCollapsed ? 'justify-center' : 'justify-between'}`}>
+            <div className={`pt-5 pb-3 ${isSidebarCollapsed ? 'px-3' : 'px-4 sm:px-6'} flex items-center ${isSidebarCollapsed ? 'justify-center' : 'justify-between'} relative`}>
               <div className="relative group cursor-pointer flex-1">
                 {isSidebarCollapsed ? (
                   // Mode collapsed : Logo icône seule avec GLOW EFFECT au hover
@@ -654,49 +679,50 @@ export function Dashboard() {
                     </span>
                   </div>
                 )}
-                {/* Tooltip au hover - Visible seulement en mode collapsed sur desktop - ENHANCED WITH SLIDE-IN */}
+                {/* Tooltip au hover - Visible seulement en mode collapsed sur desktop */}
                 {isSidebarCollapsed && (
-                  <span className="hidden lg:block absolute left-full ml-3 px-2 py-1 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-xs font-medium rounded-lg opacity-0 group-hover:opacity-100 group-hover:translate-x-1 transition-all duration-200 whitespace-nowrap pointer-events-none z-50 shadow-lg">
+                  <span className="hidden lg:block absolute left-full ml-2 top-1/2 -translate-y-1/2 px-2.5 py-1.5 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-xs font-medium rounded-lg opacity-0 group-hover:opacity-100 transition-all duration-200 whitespace-nowrap pointer-events-none z-[10001] shadow-xl border border-neutral-700 dark:border-neutral-300">
                     SnapFolioo
                   </span>
                 )}
               </div>
 
-              {/* Bouton Close dans la sidebar - À droite du logo (mobile uniquement) */}
-              {!isSidebarCollapsed && (
-                <button
-                  onClick={(e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    setSidebarOpen(false);
-                  }}
-                  className="lg:hidden w-8 h-8 flex items-center justify-center rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white transition-all duration-200 active:scale-95 focus:outline-none focus:ring-2 focus:ring-brand-500"
-                  aria-label="Fermer le menu"
-                  type="button"
-                  style={{
-                    pointerEvents: 'auto',
-                    zIndex: 1003,
-                    position: 'relative'
-                  } as React.CSSProperties}
-                >
-                  <svg
-                    width="20"
-                    height="20"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <line x1="18" y1="6" x2="6" y2="18" />
-                    <line x1="6" y1="6" x2="18" y2="18" />
-                  </svg>
-                </button>
-              )}
+              {/* Bouton X - TOUJOURS VISIBLE SUR MOBILE */}
+              <button
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  console.log('Bouton X cliqué - fermeture sidebar');
+                  setSidebarOpen(false);
+                }}
+                onTouchStart={(e) => {
+                  e.stopPropagation();
+                }}
+                onTouchEnd={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  console.log('Bouton X touché - fermeture sidebar');
+                  setSidebarOpen(false);
+                }}
+                className="lg:hidden flex-shrink-0 w-11 h-11 flex items-center justify-center rounded-xl bg-white dark:bg-neutral-800 hover:bg-red-50 dark:hover:bg-red-900/20 active:bg-red-100 dark:active:bg-red-900/30 text-neutral-900 dark:text-white border-2 border-neutral-300 dark:border-neutral-600 hover:border-red-500 dark:hover:border-red-400 transition-all duration-150 active:scale-90 focus:outline-none focus:ring-2 focus:ring-red-500 shadow-xl"
+                aria-label="Fermer le menu"
+                type="button"
+                style={{
+                  pointerEvents: 'auto',
+                  cursor: 'pointer',
+                  touchAction: 'manipulation',
+                  WebkitTapHighlightColor: 'rgba(239, 68, 68, 0.2)',
+                  userSelect: 'none',
+                  WebkitUserSelect: 'none',
+                  position: 'relative',
+                  zIndex: 10001,
+                } as React.CSSProperties}
+              >
+                <X className="w-6 h-6" strokeWidth={3} />
+              </button>
             </div>
 
-            {/* Toggle Collapse/Expand - SOUS le logo (EXACTEMENT comme AfyaSearch) */}
+            {/* Toggle Collapse/Expand - SOUS le logo */}
             <div className={`pb-3 ${isSidebarCollapsed ? 'px-3' : 'px-4 sm:px-6'} hidden lg:flex ${isSidebarCollapsed ? 'justify-center' : 'justify-start'}`}>
               <button
                 onClick={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
@@ -720,9 +746,9 @@ export function Dashboard() {
             <div className="border-b border-neutral-200/50 dark:border-neutral-800/50"></div>
           </div>
 
-          {/* Section supérieure - Navigation (Home uniquement) - ENHANCED WITH MICRO-INTERACTIONS */}
+          {/* Section supérieure - Navigation (Home uniquement) */}
           <div className={`${isSidebarCollapsed ? 'px-3' : 'px-3 sm:px-4'} py-3 sm:py-4 flex flex-col gap-2 sm:gap-2.5 flex-shrink-0`}>
-            {/* Bouton Home - ACTIF avec fond bleu solide + ENHANCED HOVER */}
+            {/* Bouton Home - ACTIF avec fond bleu solide */}
             <button
               onClick={() => {
                 setSidebarOpen(false);
@@ -738,16 +764,16 @@ export function Dashboard() {
               {!isSidebarCollapsed && (
                 <span className="ml-2 sm:ml-3 text-xs sm:text-sm font-semibold text-white whitespace-nowrap">Accueil</span>
               )}
-              {/* Tooltip en mode collapsed - Desktop uniquement - ENHANCED WITH SLIDE-IN */}
+              {/* Tooltip en mode collapsed - Desktop uniquement */}
               {isSidebarCollapsed && (
-                <span className="hidden lg:block absolute left-full ml-3 px-2.5 py-1.5 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-xs font-semibold rounded-lg opacity-0 group-hover:opacity-100 group-hover:translate-x-1 transition-all duration-200 whitespace-nowrap pointer-events-none z-50 shadow-lg">
+                <span className="hidden lg:block absolute left-full ml-2 top-1/2 -translate-y-1/2 px-2.5 py-1.5 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-xs font-semibold rounded-lg opacity-0 group-hover:opacity-100 transition-all duration-200 whitespace-nowrap pointer-events-none z-[10001] shadow-xl border border-neutral-700 dark:border-neutral-300">
                   Accueil
                 </span>
               )}
             </button>
           </div>
 
-          {/* Section centrale - Action principale (Bouton +) - ENHANCED WITH DELIGHTFUL ANIMATIONS */}
+          {/* Section centrale - Action principale (Bouton +) */}
           <div className={`flex-1 flex items-center ${isSidebarCollapsed ? 'justify-center px-3' : 'justify-start px-3 sm:px-4'} py-3 sm:py-4 min-h-0 flex-shrink-0`}>
             <button
               onClick={() => {
@@ -762,18 +788,18 @@ export function Dashboard() {
               {!isSidebarCollapsed && (
                 <span className="ml-2 sm:ml-3 text-xs sm:text-sm font-semibold text-white whitespace-nowrap">Nouveau Portfolio</span>
               )}
-              {/* Tooltip en mode collapsed - Desktop uniquement - ENHANCED WITH SLIDE-IN */}
+              {/* Tooltip en mode collapsed - Desktop uniquement */}
               {isSidebarCollapsed && (
-                <span className="hidden lg:block absolute left-full ml-3 px-2.5 py-1.5 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-xs font-semibold rounded-lg opacity-0 group-hover:opacity-100 group-hover:translate-x-1 transition-all duration-200 whitespace-nowrap pointer-events-none z-50 shadow-lg">
+                <span className="hidden lg:block absolute left-full ml-2 top-1/2 -translate-y-1/2 px-2.5 py-1.5 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-xs font-semibold rounded-lg opacity-0 group-hover:opacity-100 transition-all duration-200 whitespace-nowrap pointer-events-none z-[10001] shadow-xl border border-neutral-700 dark:border-neutral-300">
                   Nouveau Portfolio
                 </span>
               )}
             </button>
           </div>
 
-          {/* Section inférieure - Actions (Settings & Logout) - ENHANCED WITH MICRO-INTERACTIONS */}
+          {/* Section inférieure - Actions (Settings & Logout) */}
           <div className={`${isSidebarCollapsed ? 'px-3' : 'px-3 sm:px-4'} py-3 sm:py-4 flex flex-col gap-2 sm:gap-2.5 flex-shrink-0 mt-auto pb-4 sm:pb-6`}>
-            {/* Bouton Settings - ENHANCED WITH ICON ROTATION */}
+            {/* Bouton Settings */}
             <button
               onClick={() => {
                 setSidebarOpen(false);
@@ -787,15 +813,15 @@ export function Dashboard() {
               {!isSidebarCollapsed && (
                 <span className="ml-2 sm:ml-3 text-xs sm:text-sm font-semibold text-neutral-700 dark:text-white whitespace-nowrap">Paramètres</span>
               )}
-              {/* Tooltip en mode collapsed - Desktop uniquement - ENHANCED WITH SLIDE-IN */}
+              {/* Tooltip en mode collapsed - Desktop uniquement */}
               {isSidebarCollapsed && (
-                <span className="hidden lg:block absolute left-full ml-3 px-2.5 py-1.5 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-xs font-semibold rounded-lg opacity-0 group-hover:opacity-100 group-hover:translate-x-1 transition-all duration-200 whitespace-nowrap pointer-events-none z-50 shadow-lg">
+                <span className="hidden lg:block absolute left-full ml-2 top-1/2 -translate-y-1/2 px-2.5 py-1.5 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-xs font-semibold rounded-lg opacity-0 group-hover:opacity-100 transition-all duration-200 whitespace-nowrap pointer-events-none z-[10001] shadow-xl border border-neutral-700 dark:border-neutral-300">
                   Paramètres
                 </span>
               )}
             </button>
 
-            {/* Bouton Logout - ENHANCED WITH ICON ANIMATION */}
+            {/* Bouton Logout */}
             <button
               onClick={() => {
                 if (confirm('Êtes-vous sûr de vouloir vous déconnecter ?')) {
@@ -810,9 +836,9 @@ export function Dashboard() {
               {!isSidebarCollapsed && (
                 <span className="ml-2 sm:ml-3 text-xs sm:text-sm font-semibold text-white dark:text-white whitespace-nowrap">Déconnexion</span>
               )}
-              {/* Tooltip en mode collapsed - ENHANCED WITH SLIDE-IN */}
+              {/* Tooltip en mode collapsed */}
               {isSidebarCollapsed && (
-                <span className="hidden lg:block absolute left-full ml-3 px-2.5 py-1.5 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-xs font-semibold rounded-lg opacity-0 group-hover:opacity-100 group-hover:translate-x-1 transition-all duration-200 whitespace-nowrap pointer-events-none z-50 shadow-lg">
+                <span className="hidden lg:block absolute left-full ml-2 top-1/2 -translate-y-1/2 px-2.5 py-1.5 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-xs font-semibold rounded-lg opacity-0 group-hover:opacity-100 transition-all duration-200 whitespace-nowrap pointer-events-none z-[10001] shadow-xl border border-neutral-700 dark:border-neutral-300">
                   Déconnexion
                 </span>
               )}
@@ -822,7 +848,7 @@ export function Dashboard() {
         </aside>
 
         <div
-          className={`flex-1 flex flex-col overflow-hidden bg-white dark:bg-black transition-all duration-300 ease-out ${isSidebarCollapsed ? 'lg:ml-20' : 'lg:ml-72'}`}
+          className={`flex-1 flex flex-col overflow-visible bg-white dark:bg-black transition-all duration-300 ease-out ${isSidebarCollapsed ? 'lg:ml-0' : 'lg:ml-0'} relative z-0`}
           style={{
             backdropFilter: 'none',
             WebkitBackdropFilter: 'none',
@@ -831,15 +857,22 @@ export function Dashboard() {
             MozFilter: 'none'
           } as React.CSSProperties}
         >
-          {/* ENHANCED NAVBAR WITH SMOOTH DARK MODE TOGGLE */}
+          {/* NAVBAR */}
           <nav className="bg-white dark:bg-black border-b border-neutral-200 dark:border-neutral-900 px-4 sm:px-6 py-3 z-30">
             <div className="flex justify-between items-center">
               <div className="flex items-center gap-3">
-                {/* Toggle Sidebar - ENHANCED WITH SMOOTH ANIMATION */}
+                {/* Toggle Sidebar - MOBILE UNIQUEMENT */}
                 <button
                   onClick={(e) => {
                     e.preventDefault();
                     e.stopPropagation();
+                    console.log('Hamburger clicked - opening sidebar');
+                    setSidebarOpen(prev => !prev);
+                  }}
+                  onTouchEnd={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    console.log('Hamburger touched - opening sidebar');
                     setSidebarOpen(prev => !prev);
                   }}
                   className="group relative lg:hidden p-2 text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-900 rounded-lg transition-all duration-200 active:scale-95 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 z-50"
@@ -847,7 +880,9 @@ export function Dashboard() {
                   type="button"
                   style={{
                     pointerEvents: 'auto',
-                    zIndex: 50
+                    zIndex: 50,
+                    touchAction: 'manipulation',
+                    WebkitTapHighlightColor: 'transparent'
                   } as React.CSSProperties}
                 >
                   <SidebarIcon
@@ -857,17 +892,17 @@ export function Dashboard() {
                     className="text-neutral-900 dark:text-white transition-all duration-300"
                   />
                   {/* Tooltip */}
-                  <span className="absolute bottom-full left-0 mb-2 px-2.5 py-1.5 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-xs font-medium rounded-lg opacity-0 group-hover:opacity-100 transition-all duration-200 whitespace-nowrap pointer-events-none z-50 shadow-lg">
+                  <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2.5 py-1.5 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-xs font-medium rounded-lg opacity-0 group-hover:opacity-100 transition-all duration-200 whitespace-nowrap pointer-events-none z-[10001] shadow-xl border border-neutral-700 dark:border-neutral-300">
                     {sidebarOpen ? 'Fermer le menu' : 'Ouvrir le menu'}
                   </span>
                 </button>
                 <h1 className="text-xl font-bold text-neutral-900 dark:text-white">SnapFolioo</h1>
               </div>
               <div className="flex items-center gap-2">
-                {/* ENHANCED DARK MODE TOGGLE WITH ROTATION */}
+                {/* DARK MODE TOGGLE */}
                 <button
                   onClick={toggleDarkMode}
-                  className="group p-2 text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-900 rounded-lg transition-all duration-200 active:scale-95"
+                  className="group relative p-2 text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-900 rounded-lg transition-all duration-200 active:scale-95"
                   aria-label="Basculer le mode sombre"
                   type="button"
                 >
@@ -875,20 +910,28 @@ export function Dashboard() {
                     <Sun className="w-5 h-5 transition-transform duration-300 group-hover:rotate-45 group-hover:scale-110" /> :
                     <Moon className="w-5 h-5 transition-transform duration-300 group-hover:-rotate-12 group-hover:scale-110" />
                   }
+                  {/* Tooltip */}
+                  <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2.5 py-1.5 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-xs font-medium rounded-lg opacity-0 group-hover:opacity-100 transition-all duration-200 whitespace-nowrap pointer-events-none z-[10001] shadow-xl border border-neutral-700 dark:border-neutral-300">
+                    Basculer le mode sombre
+                  </span>
                 </button>
-                {/* ENHANCED HELP BUTTON */}
+                {/* HELP BUTTON */}
                 <button
-                  className="group p-2 text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-900 rounded-lg transition-all duration-200 active:scale-95"
+                  className="group relative p-2 text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-900 rounded-lg transition-all duration-200 active:scale-95"
                   aria-label="Aide"
                 >
                   <HelpCircle className="w-5 h-5 transition-transform duration-200 group-hover:scale-110" />
+                  {/* Tooltip */}
+                  <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2.5 py-1.5 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-xs font-medium rounded-lg opacity-0 group-hover:opacity-100 transition-all duration-200 whitespace-nowrap pointer-events-none z-[10001] shadow-xl border border-neutral-700 dark:border-neutral-300">
+                    Aide
+                  </span>
                 </button>
                 {user?.email && (
                   <div className="group relative hidden sm:flex items-center gap-2 px-3 py-1.5 bg-neutral-100 dark:bg-neutral-900 rounded-lg cursor-default">
                     <div className="w-2 h-2 bg-accent-500 rounded-full animate-pulse"></div>
                     <p className="text-sm font-medium text-neutral-600 dark:text-neutral-400 truncate max-w-[150px]">{user.email}</p>
                     {/* Tooltip avec email complet */}
-                    <span className="absolute bottom-full left-0 mb-2 px-2.5 py-1.5 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-xs font-medium rounded-lg opacity-0 group-hover:opacity-100 transition-all duration-200 whitespace-nowrap pointer-events-none z-50 shadow-lg">
+                    <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2.5 py-1.5 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-xs font-medium rounded-lg opacity-0 group-hover:opacity-100 transition-all duration-200 whitespace-nowrap pointer-events-none z-[10001] shadow-xl border border-neutral-700 dark:border-neutral-300">
                       {user.email}
                     </span>
                   </div>
@@ -900,7 +943,7 @@ export function Dashboard() {
           <div className="flex-1 overflow-y-auto overscroll-none bg-white dark:bg-black" style={{ overscrollBehavior: 'none' }}>
             <div className="min-h-full flex flex-col items-center justify-center px-4 py-12">
               <div className="w-full max-w-3xl mx-auto text-center space-y-8">
-                {/* ENHANCED HEADER WITH GRADIENT TEXT */}
+                {/* HEADER */}
                 <div className="space-y-4 animate-fade-in">
                   <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold leading-tight">
                     <span className="text-neutral-900 dark:text-white">Mes</span>{' '}
@@ -912,7 +955,7 @@ export function Dashboard() {
                   </p>
                 </div>
 
-                {/* ENHANCED SEARCH BAR WITH PULSE ANIMATION ON FOCUS - MOBILE OPTIMIZED */}
+                {/* SEARCH BAR */}
                 <div className="w-full max-w-2xl mx-auto px-4">
                   <div className="relative group">
                     <Search className="absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-neutral-500 pointer-events-none z-10 transition-all duration-200 group-focus-within:text-brand-500 group-focus-within:scale-110" />
@@ -923,12 +966,12 @@ export function Dashboard() {
                       onChange={(e) => setSearchQuery(e.target.value)}
                       className="w-full pl-10 sm:pl-12 pr-4 py-3.5 sm:py-3.5 text-base bg-neutral-50 dark:bg-neutral-900 border-2 border-neutral-200 dark:border-neutral-800 focus:border-brand-500 focus:outline-none rounded-xl transition-all duration-200 placeholder:text-neutral-400 dark:placeholder:text-neutral-500 text-neutral-900 dark:text-white hover:border-neutral-300 dark:hover:border-neutral-700 focus:ring-2 focus:ring-brand-500/20 min-h-[48px]"
                       aria-label="Rechercher un portfolio"
-                      style={{ fontSize: '16px' }} // Prevent zoom on iOS
+                      style={{ fontSize: '16px' }}
                     />
                   </div>
                 </div>
 
-                {/* ENHANCED CREATE BUTTON WITH RIPPLE EFFECT - MOBILE OPTIMIZED */}
+                {/* CREATE BUTTON */}
                 <div className="px-4">
                   <button
                     onClick={createPortfolio}
@@ -947,7 +990,7 @@ export function Dashboard() {
               </div>
               {portfolios.length > 0 && (
                 <div className="w-full max-w-4xl mx-auto mt-12 space-y-6 px-4">
-                  {/* ENHANCED SORT WITH SMOOTH TRANSITIONS */}
+                  {/* SORT */}
                   <div className="flex flex-col sm:flex-row gap-3 justify-center">
                     <div className="relative flex-1 sm:flex-none max-w-xs mx-auto sm:mx-0 group">
                       <ArrowUpDown className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-500 dark:text-neutral-500 pointer-events-none z-10 transition-all duration-200 group-focus-within:text-brand-500" />
@@ -1002,18 +1045,18 @@ export function Dashboard() {
                 </div>
               ) : (
                 <div className="w-full max-w-7xl mx-auto mt-12 px-4">
-                  {/* ENHANCED PORTFOLIO CARDS WITH STAGGER ANIMATION */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                  {/* PORTFOLIO CARDS */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 overflow-visible">
                     {filteredAndSortedPortfolios.map((portfolio, index) => (
                       <div
                         key={portfolio.id}
-                        className="group card card-interactive overflow-hidden hover:scale-[1.01] transition-all duration-300 bg-white dark:bg-neutral-900 border-2 border-neutral-200 dark:border-neutral-800 hover:border-brand-500 dark:hover:border-brand-400 rounded-2xl hover:shadow-xl shadow-md animate-card-entrance"
+                        className="group card card-interactive overflow-visible hover:scale-[1.01] transition-all duration-300 bg-white dark:bg-neutral-900 border-2 border-neutral-200 dark:border-neutral-800 hover:border-brand-500 dark:hover:border-brand-400 rounded-2xl hover:shadow-xl shadow-md animate-card-entrance"
                         style={{
                           animationDelay: `${index * 50}ms`,
                           animationFillMode: 'backwards'
                         }}
                       >
-                        {/* ENHANCED IMAGE WITH SMOOTH ZOOM & IMPROVED DESIGN */}
+                        {/* IMAGE */}
                         <div className="h-56 bg-gradient-to-br from-brand-500 via-accent-500 to-brand-600 relative overflow-hidden rounded-t-2xl">
                           {portfolio.hero_data.bgImage && (
                             <img
@@ -1039,83 +1082,115 @@ export function Dashboard() {
                           )}
                         </div>
 
-                        <div className="p-5 sm:p-6 space-y-4">
-                          <div>
+                        <div className="p-5 sm:p-6 space-y-4 overflow-visible relative">
+                          <div className="overflow-hidden">
                             <h3 className="text-lg sm:text-xl font-bold text-neutral-900 dark:text-white mb-1.5 line-clamp-1 group-hover:text-brand-500 dark:group-hover:text-brand-400 transition-colors duration-200">{portfolio.title}</h3>
                             <p className="text-xs text-neutral-400 dark:text-neutral-500 truncate font-mono bg-neutral-50 dark:bg-neutral-800 px-2 py-1 rounded-md inline-block">{portfolio.slug}</p>
                           </div>
 
-                          {/* ENHANCED BUTTONS WITH IMPROVED DESIGN & CONSISTENT ICON SIZES */}
-                          <div className="flex flex-wrap gap-2.5">
-                            {/* Bouton Éditer - Primary Action */}
+                          {/* BUTTONS LAYOUT */}
+                          <div className="flex flex-col gap-2.5 overflow-visible relative z-10">
+                            {/* Première ligne: Éditer (pleine largeur) */}
                             <button
                               onClick={() => editPortfolio(portfolio)}
-                              className="group/btn flex-1 min-w-[100px] xs:min-w-[120px] flex items-center justify-center gap-2 px-4 py-2.5 bg-brand-500 hover:bg-brand-600 dark:bg-brand-600 dark:hover:bg-brand-700 text-white font-semibold rounded-xl shadow-md hover:shadow-lg transform hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2"
+                              className="group/btn w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-brand-600 hover:bg-brand-700 dark:bg-brand-500 dark:hover:bg-brand-600 text-white font-semibold rounded-xl shadow-sm hover:shadow-md transform hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2"
                               aria-label="Éditer le portfolio"
                             >
                               <Edit className="w-4 h-4 flex-shrink-0 transition-transform duration-200 group-hover/btn:rotate-12" strokeWidth={2.5} />
-                              <span className="hidden xs:inline">Éditer</span>
+                              <span>Éditer</span>
                             </button>
 
-                            {/* Bouton Analytics - Info/Action */}
-                            <button
-                              onClick={() => setShowAnalytics(portfolio.id)}
-                              className="group/btn px-4 py-2.5 bg-blue-500 hover:bg-blue-600 dark:bg-blue-600 dark:hover:bg-blue-700 text-white rounded-xl shadow-md hover:shadow-lg transform hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
-                              title="Analytics"
-                              aria-label="Voir les statistiques"
-                            >
-                              <BarChart3 className="w-4 h-4 transition-transform duration-200 group-hover/btn:scale-110" strokeWidth={2.5} />
-                            </button>
-
-                            {/* Bouton Voir (si publié) - Secondary */}
-                            {portfolio.is_published && (
+                            {/* Deuxième ligne: Actions en grille */}
+                            <div className="grid grid-cols-5 gap-2 overflow-visible relative z-20">
+                              {/* Analytics */}
                               <button
-                                className="group/btn px-4 py-2.5 bg-neutral-100 hover:bg-neutral-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 text-neutral-700 dark:text-neutral-300 rounded-xl shadow-md hover:shadow-lg transform hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-neutral-500 focus:ring-offset-2"
-                                title="Voir le portfolio"
-                                aria-label="Voir le portfolio publié"
+                                onClick={() => setShowAnalytics(portfolio.id)}
+                                className="group/btn relative w-full aspect-square flex items-center justify-center bg-indigo-500 hover:bg-indigo-600 dark:bg-indigo-600 dark:hover:bg-indigo-700 text-white rounded-lg shadow-sm hover:shadow-md transform hover:scale-105 active:scale-95 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-1"
+                                aria-label="Voir les statistiques"
                               >
-                                <ExternalLink className="w-4 h-4 transition-transform duration-200 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" strokeWidth={2.5} />
+                                <BarChart3 className="w-4 h-4 transition-transform duration-200 group-hover/btn:scale-110" strokeWidth={2.5} />
+                                {/* Tooltip */}
+                                <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2.5 py-1.5 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-xs font-medium rounded-lg opacity-0 group-hover/btn:opacity-100 transition-all duration-200 whitespace-nowrap pointer-events-none z-[10001] shadow-xl border border-neutral-700 dark:border-neutral-300">
+                                  Statistiques
+                                </span>
                               </button>
-                            )}
 
-                            {/* Bouton Télécharger - Success/Action */}
-                            <button
-                              onClick={() => exportPortfolioAsJSON(portfolio)}
-                              className="group/btn px-4 py-2.5 bg-emerald-500 hover:bg-emerald-600 dark:bg-emerald-600 dark:hover:bg-emerald-700 text-white rounded-xl shadow-md hover:shadow-lg transform hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2"
-                              title="Exporter en JSON"
-                              aria-label="Exporter le portfolio"
-                            >
-                              <Download className="w-4 h-4 transition-transform duration-200 group-hover/btn:translate-y-0.5" strokeWidth={2.5} />
-                            </button>
+                              {/* Voir (si publié) ou Download */}
+                              {portfolio.is_published ? (
+                                <button
+                                  className="group/btn relative w-full aspect-square flex items-center justify-center bg-slate-500 hover:bg-slate-600 dark:bg-slate-600 dark:hover:bg-slate-700 text-white rounded-lg shadow-sm hover:shadow-md transform hover:scale-105 active:scale-95 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-slate-500 focus:ring-offset-1"
+                                  aria-label="Voir le portfolio publié"
+                                >
+                                  <ExternalLink className="w-4 h-4 transition-transform duration-200 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" strokeWidth={2.5} />
+                                  {/* Tooltip */}
+                                  <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2.5 py-1.5 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-xs font-medium rounded-lg opacity-0 group-hover/btn:opacity-100 transition-all duration-200 whitespace-nowrap pointer-events-none z-[10001] shadow-xl border border-neutral-700 dark:border-neutral-300">
+                                    Voir le portfolio
+                                  </span>
+                                </button>
+                              ) : (
+                                <button
+                                  onClick={() => exportPortfolioAsJSON(portfolio)}
+                                  className="group/btn relative w-full aspect-square flex items-center justify-center bg-teal-500 hover:bg-teal-600 dark:bg-teal-600 dark:hover:bg-teal-700 text-white rounded-lg shadow-sm hover:shadow-md transform hover:scale-105 active:scale-95 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-1"
+                                  aria-label="Exporter le portfolio"
+                                >
+                                  <Download className="w-4 h-4 transition-transform duration-200 group-hover/btn:translate-y-0.5" strokeWidth={2.5} />
+                                  {/* Tooltip */}
+                                  <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2.5 py-1.5 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-xs font-medium rounded-lg opacity-0 group-hover/btn:opacity-100 transition-all duration-200 whitespace-nowrap pointer-events-none z-[10001] shadow-xl border border-neutral-700 dark:border-neutral-300">
+                                    Exporter en JSON
+                                  </span>
+                                </button>
+                              )}
 
-                            {/* Bouton Partager - Warning/Action */}
-                            <button
-                              onClick={async () => {
-                                try {
-                                  await sharePortfolio(portfolio, window.location.origin);
-                                  showToast('success', 'Lien copié dans le presse-papiers !');
-                                } catch {
-                                  showToast('error', 'Erreur lors du partage');
-                                }
-                              }}
-                              className="group/btn px-4 py-2.5 bg-amber-500 hover:bg-amber-600 dark:bg-amber-600 dark:hover:bg-amber-700 text-white rounded-xl shadow-md hover:shadow-lg transform hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2"
-                              title="Partager"
-                              aria-label="Partager le portfolio"
-                            >
-                              <Share2 className="w-4 h-4 transition-transform duration-200 group-hover/btn:scale-110" strokeWidth={2.5} />
-                            </button>
+                              {/* Export JSON (toujours visible en 3e position) */}
+                              {portfolio.is_published && (
+                                <button
+                                  onClick={() => exportPortfolioAsJSON(portfolio)}
+                                  className="group/btn relative w-full aspect-square flex items-center justify-center bg-teal-500 hover:bg-teal-600 dark:bg-teal-600 dark:hover:bg-teal-700 text-white rounded-lg shadow-sm hover:shadow-md transform hover:scale-105 active:scale-95 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-1"
+                                  aria-label="Exporter le portfolio"
+                                >
+                                  <Download className="w-4 h-4 transition-transform duration-200 group-hover/btn:translate-y-0.5" strokeWidth={2.5} />
+                                  {/* Tooltip */}
+                                  <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2.5 py-1.5 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-xs font-medium rounded-lg opacity-0 group-hover/btn:opacity-100 transition-all duration-200 whitespace-nowrap pointer-events-none z-[10001] shadow-xl border border-neutral-700 dark:border-neutral-300">
+                                    Exporter en JSON
+                                  </span>
+                                </button>
+                              )}
 
-                            {/* Bouton Supprimer - Danger/Action */}
-                            {user && portfolio.user_id === user.id && (
+                              {/* Partager */}
                               <button
-                                onClick={() => deletePortfolio(portfolio.id)}
-                                className="group/btn px-4 py-2.5 bg-red-500 hover:bg-red-600 dark:bg-red-600 dark:hover:bg-red-700 text-white rounded-xl shadow-md hover:shadow-lg transform hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2"
-                                title="Supprimer"
-                                aria-label="Supprimer le portfolio"
+                                onClick={async () => {
+                                  try {
+                                    await sharePortfolio(portfolio, window.location.origin);
+                                    showToast('success', 'Lien copié dans le presse-papiers !');
+                                  } catch {
+                                    showToast('error', 'Erreur lors du partage');
+                                  }
+                                }}
+                                className="group/btn relative w-full aspect-square flex items-center justify-center bg-amber-500 hover:bg-amber-600 dark:bg-amber-600 dark:hover:bg-amber-700 text-white rounded-lg shadow-sm hover:shadow-md transform hover:scale-105 active:scale-95 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-1"
+                                aria-label="Partager le portfolio"
                               >
-                                <Trash2 className="w-4 h-4 transition-transform duration-200 group-hover/btn:scale-110" strokeWidth={2.5} />
+                                <Share2 className="w-4 h-4 transition-transform duration-200 group-hover/btn:scale-110" strokeWidth={2.5} />
+                                {/* Tooltip */}
+                                <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2.5 py-1.5 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-xs font-medium rounded-lg opacity-0 group-hover/btn:opacity-100 transition-all duration-200 whitespace-nowrap pointer-events-none z-[10001] shadow-xl border border-neutral-700 dark:border-neutral-300">
+                                  Partager
+                                </span>
                               </button>
-                            )}
+
+                              {/* Supprimer (seulement si propriétaire) */}
+                              {user && portfolio.user_id === user.id && (
+                                <button
+                                  onClick={() => deletePortfolio(portfolio.id)}
+                                  className="group/btn relative w-full aspect-square flex items-center justify-center bg-red-500 hover:bg-red-600 dark:bg-red-600 dark:hover:bg-red-700 text-white rounded-lg shadow-sm hover:shadow-md transform hover:scale-105 active:scale-95 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-1"
+                                  aria-label="Supprimer le portfolio"
+                                >
+                                  <Trash2 className="w-4 h-4 transition-transform duration-200 group-hover/btn:scale-110" strokeWidth={2.5} />
+                                  {/* Tooltip */}
+                                  <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2.5 py-1.5 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-xs font-medium rounded-lg opacity-0 group-hover/btn:opacity-100 transition-all duration-200 whitespace-nowrap pointer-events-none z-[10001] shadow-xl border border-neutral-700 dark:border-neutral-300">
+                                    Supprimer
+                                  </span>
+                                </button>
+                              )}
+                            </div>
                           </div>
                         </div>
                       </div>
@@ -1124,7 +1199,7 @@ export function Dashboard() {
                 </div>
               )}
 
-              {/* ENHANCED PAGINATION */}
+              {/* PAGINATION */}
               {!loading && portfolios.length > 0 && filteredAndSortedPortfolios.length > 0 && totalPages > 1 && (
                 <div className="flex items-center justify-center gap-2 mt-8 pb-8 px-4">
                   <button
@@ -1202,7 +1277,7 @@ export function Dashboard() {
         </div>
       </div>
 
-      {/* ENHANCED MODAL WITH SMOOTH ENTRANCE ANIMATION */}
+      {/* MODAL */}
       {portfolioToDelete && (
         <div
           className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/60 animate-fade-in"
@@ -1219,7 +1294,7 @@ export function Dashboard() {
             className="bg-white dark:bg-neutral-900 rounded-2xl shadow-2xl max-w-md w-full p-6 border border-neutral-200 dark:border-neutral-800 animate-modal-entrance"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Icône d'avertissement - ENHANCED WITH PULSE */}
+            {/* Icône d'avertissement */}
             <div className="flex items-center justify-center w-16 h-16 mx-auto mb-4 rounded-full bg-neutral-100 dark:bg-neutral-800 border-2 border-neutral-200 dark:border-neutral-700 animate-pulse-subtle">
               <Trash2 className="w-8 h-8 text-neutral-700 dark:text-neutral-300" strokeWidth={2} />
             </div>
@@ -1234,7 +1309,7 @@ export function Dashboard() {
               Êtes-vous sûr de vouloir supprimer ce portfolio ? Cette action est irréversible.
             </p>
 
-            {/* ENHANCED BUTTONS WITH HOVER EFFECTS */}
+            {/* BUTTONS */}
             <div className="flex gap-3">
               <button
                 onClick={cancelDeletePortfolio}
