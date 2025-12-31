@@ -30,6 +30,7 @@ import { Logo } from '../common/Logo';
 import { useDarkMode } from '../../hooks/useDarkMode';
 import { logger } from '../../lib/logger';
 import { EmptyState } from '../ui/EmptyState';
+import { useToast } from '../../contexts/ToastContext';
 
 interface EditorStudioProps {
   portfolio: Portfolio;
@@ -37,7 +38,7 @@ interface EditorStudioProps {
   onUpdate: (portfolio: Portfolio) => void;
 }
 
-type Section = 'hero' | 'profile' | 'services' | 'projects' | 'experience' | 'testimonials' | 'blog' | 'style' | 'seo' | 'history';
+type Section = 'hero' | 'profile' | 'services' | 'projects' | 'experience' | 'testimonials' | 'blog' | 'style' | 'seo' | 'history' | 'contact';
 type Viewport = 'desktop' | 'mobile';
 
 // iPhone 8 Specifications (Source: https://yesviz.com/devices/iphone8/)
@@ -56,6 +57,7 @@ const IPHONE_8_VIEWPORT = {
 } as const;
 
 export function EditorStudio({ portfolio, onBack, onUpdate }: EditorStudioProps) {
+  const { showToast } = useToast();
   const [activeSection, setActiveSection] = useState<Section>('hero');
   const [viewport, setViewport] = useState<Viewport>('desktop');
   const [data, setData] = useState(portfolio);
@@ -183,6 +185,12 @@ export function EditorStudio({ portfolio, onBack, onUpdate }: EditorStudioProps)
       updateData('hero_data', { ...data.hero_data, [parts[1]]: url });
     } else if (parts[0] === 'profile_data') {
       updateData('profile_data', { ...data.profile_data, [parts[1]]: url });
+    } else if (parts[0] === 'projects') {
+      // Format: projects.0.img ou projects.1.img
+      const projectIndex = parseInt(parts[1]);
+      const newProjects = [...data.projects];
+      newProjects[projectIndex] = { ...newProjects[projectIndex], img: url };
+      updateData('projects', newProjects);
     }
 
     setShowImageUploader(false);
@@ -194,6 +202,7 @@ export function EditorStudio({ portfolio, onBack, onUpdate }: EditorStudioProps)
     { id: 'profile', icon: User, label: 'Profil & Bio' },
     { id: 'services', icon: Zap, label: 'Services & Skills' },
     { id: 'projects', icon: ImageIcon, label: 'Portfolio' },
+    { id: 'contact', icon: MessageSquare, label: 'Contact & Réseaux' },
     { id: 'experience', icon: Briefcase, label: 'CV & Parcours' },
     { id: 'testimonials', icon: MessageSquare, label: 'Témoignages' },
     { id: 'blog', icon: Newspaper, label: 'Blog / News' },
@@ -220,7 +229,13 @@ export function EditorStudio({ portfolio, onBack, onUpdate }: EditorStudioProps)
             setCurrentImageField(null);
           }}
           currentImage={currentImageField ?
-            (currentImageField.includes('hero_data') ? data.hero_data.bgImage : data.profile_data.avatar)
+            (currentImageField.includes('hero_data') ? data.hero_data.bgImage :
+             currentImageField.includes('profile_data') ? data.profile_data.avatar :
+             currentImageField.includes('projects') ? (() => {
+               const parts = currentImageField.split('.');
+               const projectIndex = parseInt(parts[1]);
+               return data.projects[projectIndex]?.img;
+             })() : undefined)
             : undefined
           }
         />
@@ -231,11 +246,15 @@ export function EditorStudio({ portfolio, onBack, onUpdate }: EditorStudioProps)
         {/* Mobile Menu Button - Fixed at top on mobile - ENHANCED */}
         <button
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className="lg:hidden fixed top-3 left-3 z-50 w-12 h-12 rounded-xl bg-white dark:bg-neutral-800 shadow-xl border-2 border-neutral-200 dark:border-neutral-700 flex items-center justify-center text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50 dark:hover:bg-neutral-700 active:scale-95 transition-all touch-manipulation"
+          className="group relative lg:hidden fixed top-3 left-3 z-50 w-12 h-12 rounded-xl bg-white dark:bg-neutral-800 shadow-xl border-2 border-neutral-200 dark:border-neutral-700 flex items-center justify-center text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50 dark:hover:bg-neutral-700 active:scale-95 transition-all touch-manipulation"
           aria-label="Toggle Menu"
           style={{ WebkitTapHighlightColor: 'transparent' }}
         >
           {mobileMenuOpen ? <X size={22} strokeWidth={2.5} /> : <Menu size={22} strokeWidth={2.5} />}
+          {/* Tooltip */}
+          <span className="absolute top-full left-1/2 -translate-x-1/2 mt-2 px-2.5 py-1.5 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-xs font-medium rounded-lg opacity-0 group-hover:opacity-100 transition-all duration-200 whitespace-nowrap pointer-events-none z-[10001] shadow-xl border border-neutral-700 dark:border-neutral-300">
+            {mobileMenuOpen ? 'Fermer le menu' : 'Ouvrir le menu'}
+          </span>
         </button>
 
         {/* Menu mobile overlay - ENHANCED with smooth fade */}
@@ -340,7 +359,7 @@ export function EditorStudio({ portfolio, onBack, onUpdate }: EditorStudioProps)
         </nav>
 
         {/* Micro-Sidebar Desktop - SCROLLABLE & OPTIMIZED FOR 100% ZOOM */}
-        <nav className="hidden lg:flex w-20 flex-col items-center border-r border-neutral-200 dark:border-white/10 bg-white dark:bg-neutral-900 z-20 overflow-hidden">
+        <nav className="hidden lg:flex w-20 flex-col items-center border-r border-neutral-200 dark:border-white/10 bg-white dark:bg-neutral-900 z-20 overflow-visible">
           {/* Logo - Fixed at top with tooltip */}
           <div className="flex-shrink-0 pt-4 pb-3 px-2 group relative">
             <img
@@ -350,13 +369,13 @@ export function EditorStudio({ portfolio, onBack, onUpdate }: EditorStudioProps)
               style={{ imageRendering: 'crisp-edges' }}
             />
             {/* Tooltip pour le logo */}
-            <span className="absolute left-full ml-3 top-1/2 -translate-y-1/2 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-xs px-2.5 py-1.5 rounded-xl opacity-0 group-hover:opacity-100 transition-all duration-200 whitespace-nowrap pointer-events-none z-50 shadow-lg border border-neutral-200 dark:border-white/10">
+            <span className="absolute left-full ml-3 top-1/2 -translate-y-1/2 bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white text-xs px-2.5 py-1.5 rounded-xl opacity-0 group-hover:opacity-100 transition-all duration-200 whitespace-nowrap pointer-events-none z-[10001] shadow-xl border border-neutral-200 dark:border-white/10">
               SnapFolioo
             </span>
           </div>
 
           {/* Scrollable section with all navigation items - CRITICAL FIX */}
-          <div className="flex-1 w-full overflow-y-auto overflow-x-hidden custom-scrollbar px-2 py-2" style={{ WebkitOverflowScrolling: 'touch' }}>
+          <div className="flex-1 w-full overflow-y-auto overflow-x-visible custom-scrollbar px-2 py-2" style={{ WebkitOverflowScrolling: 'touch' }}>
             <div className="flex flex-col gap-2.5 w-full">
               {/* Main sections - Reduced gap for better fit */}
               {sections.map((section) => {
@@ -375,9 +394,10 @@ export function EditorStudio({ portfolio, onBack, onUpdate }: EditorStudioProps)
                       }
                     `}
                     aria-label={section.label}
+                    title={section.label}
                   >
                     <Icon size={18} className="relative z-10" />
-                    <span className="absolute left-full ml-3 bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white text-xs px-2.5 py-1.5 rounded-xl opacity-0 group-hover:opacity-100 transition-all duration-200 whitespace-nowrap border border-neutral-200 dark:border-white/10 pointer-events-none z-50 shadow-lg">
+                    <span className="absolute left-full ml-3 top-1/2 -translate-y-1/2 bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white text-xs px-2.5 py-1.5 rounded-xl opacity-0 group-hover:opacity-100 transition-all duration-200 whitespace-nowrap border border-neutral-200 dark:border-white/10 pointer-events-none z-[10001] shadow-xl">
                       {section.label}
                     </span>
                   </button>
@@ -396,10 +416,11 @@ export function EditorStudio({ portfolio, onBack, onUpdate }: EditorStudioProps)
                     : 'text-neutral-500 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-white/5 hover:text-neutral-900 dark:hover:text-white'
                 }`}
                 aria-label="Style"
+                title="Style & Couleurs"
               >
                 <Palette size={18} className="relative z-10" />
                 {/* Tooltip */}
-                <span className="absolute left-full ml-3 bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white text-xs px-2.5 py-1.5 rounded-xl opacity-0 group-hover:opacity-100 transition-all duration-200 whitespace-nowrap border border-neutral-200 dark:border-white/10 pointer-events-none z-50 shadow-lg">
+                <span className="absolute left-full ml-3 top-1/2 -translate-y-1/2 bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white text-xs px-2.5 py-1.5 rounded-xl opacity-0 group-hover:opacity-100 transition-all duration-200 whitespace-nowrap border border-neutral-200 dark:border-white/10 pointer-events-none z-[10001] shadow-xl">
                   Style & Couleurs
                 </span>
               </button>
@@ -411,10 +432,11 @@ export function EditorStudio({ portfolio, onBack, onUpdate }: EditorStudioProps)
                     : 'text-neutral-500 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-white/5 hover:text-neutral-900 dark:hover:text-white'
                 }`}
                 aria-label="SEO"
+                title="Référencement (SEO)"
               >
                 <Search size={18} className="relative z-10" />
                 {/* Tooltip */}
-                <span className="absolute left-full ml-3 bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white text-xs px-2.5 py-1.5 rounded-xl opacity-0 group-hover:opacity-100 transition-all duration-200 whitespace-nowrap border border-neutral-200 dark:border-white/10 pointer-events-none z-50 shadow-lg">
+                <span className="absolute left-full ml-3 top-1/2 -translate-y-1/2 bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white text-xs px-2.5 py-1.5 rounded-xl opacity-0 group-hover:opacity-100 transition-all duration-200 whitespace-nowrap border border-neutral-200 dark:border-white/10 pointer-events-none z-[10001] shadow-xl">
                   Référencement (SEO)
                 </span>
               </button>
@@ -427,10 +449,11 @@ export function EditorStudio({ portfolio, onBack, onUpdate }: EditorStudioProps)
               onClick={() => setActiveSection('history')}
               className="group relative flex justify-center items-center w-12 h-12 rounded-xl hover:bg-neutral-100 dark:hover:bg-white/5 text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white transition"
               aria-label="Historique"
+              title="Historique des versions"
             >
               <History size={18} className="relative z-10" />
               {/* Tooltip */}
-              <span className="absolute left-full ml-3 bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white text-xs px-2.5 py-1.5 rounded-xl opacity-0 group-hover:opacity-100 transition-all duration-200 whitespace-nowrap border border-neutral-200 dark:border-white/10 pointer-events-none z-50 shadow-lg">
+              <span className="absolute left-full ml-3 top-1/2 -translate-y-1/2 bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white text-xs px-2.5 py-1.5 rounded-xl opacity-0 group-hover:opacity-100 transition-all duration-200 whitespace-nowrap border border-neutral-200 dark:border-white/10 pointer-events-none z-[10001] shadow-xl">
                 Historique des versions
               </span>
             </button>
@@ -790,17 +813,41 @@ export function EditorStudio({ portfolio, onBack, onUpdate }: EditorStudioProps)
                         className="w-full bg-white dark:bg-neutral-700 text-neutral-900 dark:text-white text-base lg:text-sm rounded-xl p-4 lg:p-3 border-2 border-neutral-200 dark:border-transparent focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 outline-none transition min-h-[48px]"
                       />
 
-                      <input
-                        type="text"
-                        value={project.img}
-                        onChange={(e) => {
-                          const newProjects = [...data.projects];
-                          newProjects[index] = { ...project, img: e.target.value };
-                          updateData('projects', newProjects);
-                        }}
-                        placeholder="URL de l'image"
-                        className="w-full bg-white dark:bg-neutral-700 text-neutral-900 dark:text-white text-base lg:text-sm rounded-xl p-4 lg:p-3 border-2 border-neutral-200 dark:border-transparent focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 outline-none transition min-h-[48px]"
-                      />
+                      <div className="space-y-2">
+                        <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider">
+                          Image du Projet
+                        </label>
+                        <div
+                          onClick={() => openImageUploader(`projects.${index}.img`)}
+                          className="group relative w-full h-32 lg:h-28 rounded-xl border-2 border-dashed border-neutral-300 dark:border-neutral-600 hover:border-brand-500 dark:hover:border-brand-400 hover:bg-brand-50/50 dark:hover:bg-brand-900/10 transition-all duration-200 flex flex-col items-center justify-center cursor-pointer overflow-hidden bg-neutral-50 dark:bg-neutral-800/30 active:scale-[0.98]"
+                        >
+                          {project.img && (
+                            <img
+                              src={project.img}
+                              alt={project.title || 'Project image'}
+                              className="absolute inset-0 w-full h-full object-cover opacity-30 group-hover:opacity-20 transition-opacity duration-200"
+                            />
+                          )}
+                          <div className="relative z-10 flex flex-col items-center gap-2">
+                            <Upload size={20} className="text-neutral-400 dark:text-neutral-500 group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors" />
+                            <span className="text-xs font-medium text-neutral-500 dark:text-neutral-400 group-hover:text-brand-700 dark:group-hover:text-brand-400 transition-colors">
+                              {project.img ? "Changer l'image" : "Upload image"}
+                            </span>
+                          </div>
+                        </div>
+                        {project.img && (
+                          <button
+                            onClick={() => {
+                              const newProjects = [...data.projects];
+                              newProjects[index] = { ...project, img: '' };
+                              updateData('projects', newProjects);
+                            }}
+                            className="text-xs text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 font-medium px-2 py-1 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20 transition"
+                          >
+                            Supprimer l'image
+                          </button>
+                        )}
+                      </div>
                     </div>
                   ))}
 
@@ -815,6 +862,117 @@ export function EditorStudio({ portfolio, onBack, onUpdate }: EditorStudioProps)
                     </button>
                   </div>
                 )}
+              </>
+            )}
+
+            {/* Section Contact & Réseaux sociaux */}
+            {activeSection === 'contact' && (
+              <>
+                <div className="space-y-4">
+                  <div className="bg-blue-50 dark:bg-blue-900/20 border-2 border-blue-200 dark:border-blue-800 rounded-xl p-4 mb-4">
+                    <p className="text-sm text-blue-800 dark:text-blue-200">
+                      💡 <strong>Configurez vos réseaux sociaux</strong> pour que les visiteurs puissent vous contacter facilement. Les liens seront affichés dans la section contact de votre portfolio.
+                    </p>
+                  </div>
+
+                  <div className="space-y-3">
+                    <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-2">
+                      LinkedIn
+                    </label>
+                    <input
+                      type="url"
+                      value={data.profile_data.socials?.linkedin || ''}
+                      onChange={(e) => updateData('profile_data', { 
+                        ...data.profile_data, 
+                        socials: { 
+                          ...data.profile_data.socials, 
+                          linkedin: e.target.value || '#' 
+                        } 
+                      })}
+                      className="w-full bg-neutral-50 dark:bg-neutral-800/50 text-neutral-900 dark:text-white text-base lg:text-sm rounded-xl p-4 lg:p-3.5 border-2 border-neutral-200 dark:border-neutral-700/50 focus:border-brand-500 dark:focus:border-brand-400 focus:ring-2 focus:ring-brand-500/20 dark:focus:ring-brand-400/20 outline-none transition-all duration-200 placeholder-neutral-400 dark:placeholder-neutral-500 shadow-soft hover:border-neutral-300 dark:hover:border-neutral-600 min-h-[52px]"
+                      placeholder="https://linkedin.com/in/votre-profil"
+                    />
+                  </div>
+
+                  <div className="space-y-3">
+                    <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-2">
+                      Twitter / X
+                    </label>
+                    <input
+                      type="url"
+                      value={data.profile_data.socials?.twitter || ''}
+                      onChange={(e) => updateData('profile_data', { 
+                        ...data.profile_data, 
+                        socials: { 
+                          ...data.profile_data.socials, 
+                          twitter: e.target.value || '#' 
+                        } 
+                      })}
+                      className="w-full bg-neutral-50 dark:bg-neutral-800/50 text-neutral-900 dark:text-white text-base lg:text-sm rounded-xl p-4 lg:p-3.5 border-2 border-neutral-200 dark:border-neutral-700/50 focus:border-brand-500 dark:focus:border-brand-400 focus:ring-2 focus:ring-brand-500/20 dark:focus:ring-brand-400/20 outline-none transition-all duration-200 placeholder-neutral-400 dark:placeholder-neutral-500 shadow-soft hover:border-neutral-300 dark:hover:border-neutral-600 min-h-[52px]"
+                      placeholder="https://twitter.com/votre-compte"
+                    />
+                  </div>
+
+                  <div className="space-y-3">
+                    <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-2">
+                      Instagram
+                    </label>
+                    <input
+                      type="url"
+                      value={data.profile_data.socials?.instagram || ''}
+                      onChange={(e) => updateData('profile_data', { 
+                        ...data.profile_data, 
+                        socials: { 
+                          ...data.profile_data.socials, 
+                          instagram: e.target.value || '#' 
+                        } 
+                      })}
+                      className="w-full bg-neutral-50 dark:bg-neutral-800/50 text-neutral-900 dark:text-white text-base lg:text-sm rounded-xl p-4 lg:p-3.5 border-2 border-neutral-200 dark:border-neutral-700/50 focus:border-brand-500 dark:focus:border-brand-400 focus:ring-2 focus:ring-brand-500/20 dark:focus:ring-brand-400/20 outline-none transition-all duration-200 placeholder-neutral-400 dark:placeholder-neutral-500 shadow-soft hover:border-neutral-300 dark:hover:border-neutral-600 min-h-[52px]"
+                      placeholder="https://instagram.com/votre-compte"
+                    />
+                  </div>
+
+                  <div className="space-y-3">
+                    <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-2">
+                      Facebook
+                    </label>
+                    <input
+                      type="url"
+                      value={data.profile_data.socials?.facebook || ''}
+                      onChange={(e) => updateData('profile_data', { 
+                        ...data.profile_data, 
+                        socials: { 
+                          ...data.profile_data.socials, 
+                          facebook: e.target.value || '#' 
+                        } 
+                      })}
+                      className="w-full bg-neutral-50 dark:bg-neutral-800/50 text-neutral-900 dark:text-white text-base lg:text-sm rounded-xl p-4 lg:p-3.5 border-2 border-neutral-200 dark:border-neutral-700/50 focus:border-brand-500 dark:focus:border-brand-400 focus:ring-2 focus:ring-brand-500/20 dark:focus:ring-brand-400/20 outline-none transition-all duration-200 placeholder-neutral-400 dark:placeholder-neutral-500 shadow-soft hover:border-neutral-300 dark:hover:border-neutral-600 min-h-[52px]"
+                      placeholder="https://facebook.com/votre-profil"
+                    />
+                  </div>
+
+                  <div className="space-y-3">
+                    <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-2">
+                      Gmail / Email
+                    </label>
+                    <input
+                      type="email"
+                      value={data.profile_data.socials?.gmail || ''}
+                      onChange={(e) => updateData('profile_data', { 
+                        ...data.profile_data, 
+                        socials: { 
+                          ...data.profile_data.socials, 
+                          gmail: e.target.value || '#' 
+                        } 
+                      })}
+                      className="w-full bg-neutral-50 dark:bg-neutral-800/50 text-neutral-900 dark:text-white text-base lg:text-sm rounded-xl p-4 lg:p-3.5 border-2 border-neutral-200 dark:border-neutral-700/50 focus:border-brand-500 dark:focus:border-brand-400 focus:ring-2 focus:ring-brand-500/20 dark:focus:ring-brand-400/20 outline-none transition-all duration-200 placeholder-neutral-400 dark:placeholder-neutral-500 shadow-soft hover:border-neutral-300 dark:hover:border-neutral-600 min-h-[52px]"
+                      placeholder="votre.email@gmail.com"
+                    />
+                    <p className="text-xs text-neutral-500 dark:text-neutral-400">
+                      L'adresse email sera utilisée pour créer un lien "mailto:" dans le portfolio
+                    </p>
+                  </div>
+                </div>
               </>
             )}
 
@@ -1195,18 +1353,35 @@ export function EditorStudio({ portfolio, onBack, onUpdate }: EditorStudioProps)
             <button
               onClick={onBack}
               className="group relative w-full py-3.5 lg:py-2.5 rounded-xl bg-neutral-200 dark:bg-neutral-800 hover:bg-neutral-300 dark:hover:bg-white/10 text-neutral-700 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white transition text-base lg:text-sm font-medium flex items-center justify-center gap-2 min-h-[48px] active:scale-[0.98]"
+              aria-label="Retour au Dashboard"
               title="Retour au Dashboard"
             >
               <HomeIcon size={18} />
               Retour au Dashboard
+              {/* Tooltip pour mobile/tablette */}
+              <span className="lg:hidden absolute top-full left-1/2 -translate-x-1/2 mt-2 px-2.5 py-1.5 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-xs font-medium rounded-lg opacity-0 group-hover:opacity-100 transition-all duration-200 whitespace-nowrap pointer-events-none z-[10001] shadow-xl border border-neutral-700 dark:border-neutral-300">
+                Retour au Dashboard
+              </span>
             </button>
             <button
-              onClick={() => downloadHTML(data)}
+              onClick={() => {
+                try {
+                  downloadHTML(data);
+                  showToast('success', 'Portfolio exporté en HTML avec succès !');
+                } catch (error) {
+                  showToast('error', 'Erreur lors de l\'export HTML');
+                }
+              }}
               className="group relative w-full py-3.5 lg:py-2.5 rounded-xl bg-gradient-to-r from-accent-500 to-accent-600 hover:from-accent-600 hover:to-accent-700 text-white transition-all duration-200 shadow-medium hover:shadow-large text-base lg:text-sm font-medium flex items-center justify-center gap-2 min-h-[48px] active:scale-[0.98]"
+              aria-label="Exporter le portfolio en HTML"
               title="Exporter le portfolio en HTML"
             >
               <Eye size={18} />
               Export HTML
+              {/* Tooltip pour mobile/tablette */}
+              <span className="lg:hidden absolute top-full left-1/2 -translate-x-1/2 mt-2 px-2.5 py-1.5 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-xs font-medium rounded-lg opacity-0 group-hover:opacity-100 transition-all duration-200 whitespace-nowrap pointer-events-none z-[10001] shadow-xl border border-neutral-700 dark:border-neutral-300">
+                Exporter le portfolio en HTML
+              </span>
             </button>
           </div>
         </aside>
@@ -1224,46 +1399,49 @@ export function EditorStudio({ portfolio, onBack, onUpdate }: EditorStudioProps)
                 onClick={() => setShowPreview(false)}
                 className="group relative lg:hidden p-2.5 rounded-xl text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition min-w-[44px] min-h-[44px] flex items-center justify-center"
                 aria-label="Retour à l'édition"
+                title="Retour à l'édition"
               >
                 <Eye size={20} className="rotate-180" />
                 {/* Tooltip */}
-                <span className="absolute bottom-full left-0 mb-2 px-2.5 py-1.5 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-xs font-medium rounded-lg opacity-0 group-hover:opacity-100 transition-all duration-200 whitespace-nowrap pointer-events-none z-50 shadow-lg">
+                <span className="absolute top-full left-1/2 -translate-x-1/2 mt-2 px-2.5 py-1.5 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-xs font-medium rounded-lg opacity-0 group-hover:opacity-100 transition-all duration-200 whitespace-nowrap pointer-events-none z-[10001] shadow-xl border border-neutral-700 dark:border-neutral-300">
                   Retour à l'édition
                 </span>
               </button>
 
               {/* Switch Desktop/Mobile - Touch-optimized */}
               <div className="flex items-center gap-1.5 bg-neutral-200 dark:bg-neutral-800 rounded-full p-1 border border-neutral-300 dark:border-white/5">
-                <button
-                  onClick={() => setViewport('desktop')}
-                  className={`group relative w-10 h-10 lg:w-9 lg:h-9 rounded-full flex items-center justify-center shadow-soft transition-all ${
-                    viewport === 'desktop'
-                      ? 'bg-brand-600 text-white dark:bg-white dark:text-neutral-900'
-                      : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white'
-                  }`}
-                  aria-label="Vue Desktop"
-                >
-                  <Monitor size={18} />
-                  {/* Tooltip */}
-                  <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2.5 py-1.5 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-xs font-medium rounded-lg opacity-0 group-hover:opacity-100 transition-all duration-200 whitespace-nowrap pointer-events-none z-50 shadow-lg">
-                    Vue Desktop
-                  </span>
-                </button>
-                <button
-                  onClick={() => setViewport('mobile')}
-                  className={`group relative w-10 h-10 lg:w-9 lg:h-9 rounded-full flex items-center justify-center transition-all ${
-                    viewport === 'mobile'
-                      ? 'bg-brand-600 text-white dark:bg-white dark:text-neutral-900'
-                      : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white'
-                  }`}
-                  aria-label="Vue Mobile"
-                >
-                  <Smartphone size={18} />
-                  {/* Tooltip */}
-                  <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2.5 py-1.5 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-xs font-medium rounded-lg opacity-0 group-hover:opacity-100 transition-all duration-200 whitespace-nowrap pointer-events-none z-50 shadow-lg">
-                    Vue Mobile
-                  </span>
-                </button>
+              <button
+                onClick={() => setViewport('desktop')}
+                className={`group relative w-10 h-10 lg:w-9 lg:h-9 rounded-full flex items-center justify-center shadow-soft transition-all ${
+                  viewport === 'desktop'
+                    ? 'bg-brand-600 text-white dark:bg-white dark:text-neutral-900'
+                    : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white'
+                }`}
+                aria-label="Vue Desktop"
+                title="Vue Desktop"
+              >
+                <Monitor size={18} />
+                {/* Tooltip */}
+                <span className="absolute top-full left-1/2 -translate-x-1/2 mt-2 px-2.5 py-1.5 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-xs font-medium rounded-lg opacity-0 group-hover:opacity-100 transition-all duration-200 whitespace-nowrap pointer-events-none z-[10001] shadow-xl border border-neutral-700 dark:border-neutral-300">
+                  Vue Desktop
+                </span>
+              </button>
+              <button
+                onClick={() => setViewport('mobile')}
+                className={`group relative w-10 h-10 lg:w-9 lg:h-9 rounded-full flex items-center justify-center transition-all ${
+                  viewport === 'mobile'
+                    ? 'bg-brand-600 text-white dark:bg-white dark:text-neutral-900'
+                    : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white'
+                }`}
+                aria-label="Vue Mobile"
+                title="Vue Mobile"
+              >
+                <Smartphone size={18} />
+                {/* Tooltip */}
+                <span className="absolute top-full left-1/2 -translate-x-1/2 mt-2 px-2.5 py-1.5 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-xs font-medium rounded-lg opacity-0 group-hover:opacity-100 transition-all duration-200 whitespace-nowrap pointer-events-none z-[10001] shadow-xl border border-neutral-700 dark:border-neutral-300">
+                  Vue Mobile
+                </span>
+              </button>
               </div>
             </div>
 

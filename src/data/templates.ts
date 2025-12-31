@@ -4498,6 +4498,333 @@ export const templates: PortfolioTemplate[] = [
       is_published: false,
     },
   },
+
+  // Template Soft Pop Neo-Brutalism - Electric Blue (Variation principale du prompt)
+  {
+    id: 'soft-pop-neo-brutalism-electric-blue',
+    name: 'Soft Pop Electric Blue',
+    description: 'Style Soft Pop Neo-Brutalism avec Electric Blue comme couleur principale. Ombres dures, bordures épaisses, typographie bold Grotesk. Parfait pour les portfolios créatifs audacieux.',
+    category: 'Creative',
+    thumbnail: 'https://images.unsplash.com/photo-1558655146-9f40138edfeb?q=80&w=600',
+    data: {
+      title: 'Portfolio Electric Blue',
+      hero_data: {
+        title: 'Créatif. Audacieux. Mémorable.',
+        subtitle: 'Designer qui ose sortir des sentiers battus avec un style "toy-like" mais professionnel. Chaque projet est une aventure visuelle unique.',
+        ctaPrimary: 'Voir mes créations',
+        ctaSecondary: 'On discute ?',
+        bgImage: '',
+      },
+      profile_data: {
+        name: 'Votre Nom',
+        role: 'Creative Director',
+        email: 'hello@exemple.com',
+        phone: '+33 6 12 34 56 78',
+        bio: 'Passionné par le design audacieux et les couleurs vives. Je crée des expériences visuelles qui marquent les esprits avec un style "Soft Pop Neo-Brutalism".',
+        avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=400',
+        socials: { linkedin: '#', twitter: '#', instagram: '#' },
+      },
+      services: [
+        { title: 'Brand Identity Bold', desc: 'Identités visuelles audacieuses avec couleurs saturées', icon: 'ph-paint-brush' },
+        { title: 'UI/UX Playful', desc: 'Interfaces créatives avec micro-animations et effets', icon: 'ph-devices' },
+        { title: 'Motion Design', desc: 'Animations et vidéos créatives avec style pop', icon: 'ph-film' },
+      ],
+      skills: ['Figma', 'After Effects', 'Illustrator', 'Framer Motion', 'Blender', 'Webflow'],
+      projects: [
+        { title: 'Rebranding Startup Pop', category: 'Branding', img: 'https://images.unsplash.com/photo-1561070791-36c11767b26a?q=80&w=600' },
+        { title: 'App Mobile Gaming', category: 'UI Design', img: 'https://images.unsplash.com/photo-1551650975-87deedd944c3?q=80&w=600' },
+        { title: 'Site E-commerce Bold', category: 'Web Design', img: 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?q=80&w=600' },
+        { title: 'Packaging Design Coloré', category: 'Print Design', img: 'https://images.unsplash.com/photo-1586717791821-3f44a563fa4c?q=80&w=600' },
+        { title: 'Landing Page Pop', category: 'Web Design', img: 'https://images.unsplash.com/photo-1467232004584-a241de8bcf5d?q=80&w=600' },
+        { title: 'Animation Brand', category: 'Motion', img: 'https://images.unsplash.com/photo-1563986768494-4dee2763ff3f?q=80&w=600' },
+      ],
+      experience: [
+        { role: 'Creative Director', company: 'Design Studio', date: '2021 - Présent', desc: 'Direction créative sur des projets innovants avec style Neo-Brutalism' },
+        { role: 'Senior Designer', company: 'Digital Agency', date: '2018 - 2021', desc: 'Création d\'identités visuelles audacieuses et interfaces créatives' },
+      ],
+      testimonials: [
+        { name: 'Marie L.', role: 'CEO Startup', text: 'Un design qui sort vraiment du lot ! Notre rebranding a été un succès total avec ce style audacieux.', avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=400' },
+        { name: 'Thomas M.', role: 'Product Manager', text: 'Créativité et professionnalisme au rendez-vous. Le style Soft Pop a transformé notre image.', avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?q=80&w=400' },
+      ],
+      blog_posts: [
+        { title: 'Le Soft Pop Neo-Brutalism : Guide complet', date: '18 Déc 2024', excerpt: 'Découvrez ce style audacieux qui révolutionne le design moderne avec couleurs saturées et ombres dures...' },
+        { title: 'Couleurs vives : Comment les utiliser', date: '10 Déc 2024', excerpt: 'Les secrets pour créer des palettes de couleurs impactantes dans le style Neo-Brutalism...' },
+      ],
+      style_config: {
+        primary: '#00D4FF', // Electric Blue (couleur principale du prompt)
+        secondary: '#FFD93D', // Pastel Yellow
+        accent: '#FF6B6B', // Coral
+        background: '#FAFAFA', // Off-white background
+        fontBody: 'Space Grotesk',
+        fontHead: 'Space Grotesk',
+        radius: '2rem', // Large rounded rectangles
+        shadow: 'hard', // Hard drop shadows (no blur) - 3px+
+        style: 'soft-pop-neo-brutalism-electric-blue',
+      },
+      is_published: false,
+    },
+  },
+
+  // Template Soft Pop Neo-Brutalism - Pastel Yellow
+  {
+    id: 'soft-pop-neo-brutalism-pastel-yellow',
+    name: 'Soft Pop Pastel Yellow',
+    description: 'Variation Soft Pop avec Pastel Yellow comme couleur principale. Style "toy-like" professionnel avec ombres dures et bordures épaisses.',
+    category: 'Creative',
+    thumbnail: 'https://images.unsplash.com/photo-1558655146-9f40138edfeb?q=80&w=600',
+    data: {
+      title: 'Portfolio Pastel Yellow',
+      hero_data: {
+        title: 'Créatif. Joyeux. Impactant.',
+        subtitle: 'Designer qui apporte de la joie et de l\'énergie avec un style "Soft Pop Neo-Brutalism" basé sur le Pastel Yellow.',
+        ctaPrimary: 'Découvrir',
+        ctaSecondary: 'Contact',
+        bgImage: '',
+      },
+      profile_data: {
+        name: 'Votre Nom',
+        role: 'Brand Designer',
+        email: 'hello@exemple.com',
+        phone: '+33 6 12 34 56 78',
+        bio: 'Spécialisé dans le design joyeux et énergique. Je crée des identités visuelles qui rayonnent avec le style Soft Pop.',
+        avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=400',
+        socials: { linkedin: '#', twitter: '#', instagram: '#' },
+      },
+      services: [
+        { title: 'Branding Joyeux', desc: 'Identités visuelles énergiques et mémorables', icon: 'ph-palette' },
+        { title: 'UI Colorful', desc: 'Interfaces créatives avec couleurs saturées', icon: 'ph-devices' },
+        { title: 'Illustration Pop', desc: 'Illustrations audacieuses style Neo-Brutalism', icon: 'ph-paint-brush' },
+      ],
+      skills: ['Figma', 'Illustrator', 'Procreate', 'Framer Motion', 'After Effects'],
+      projects: [
+        { title: 'Brand Identity Yellow', category: 'Branding', img: 'https://images.unsplash.com/photo-1561070791-36c11767b26a?q=80&w=600' },
+        { title: 'App Mobile Joyeuse', category: 'UI Design', img: 'https://images.unsplash.com/photo-1551650975-87deedd944c3?q=80&w=600' },
+        { title: 'Packaging Coloré', category: 'Print Design', img: 'https://images.unsplash.com/photo-1586717791821-3f44a563fa4c?q=80&w=600' },
+        { title: 'Site E-commerce Pop', category: 'Web Design', img: 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?q=80&w=600' },
+        { title: 'Landing Page Bold', category: 'Web Design', img: 'https://images.unsplash.com/photo-1467232004584-a241de8bcf5d?q=80&w=600' },
+        { title: 'Animation Joyeuse', category: 'Motion', img: 'https://images.unsplash.com/photo-1563986768494-4dee2763ff3f?q=80&w=600' },
+      ],
+      experience: [
+        { role: 'Brand Designer', company: 'Creative Studio', date: '2020 - Présent', desc: 'Création d\'identités visuelles joyeuses et impactantes' },
+        { role: 'UI Designer', company: 'Digital Agency', date: '2017 - 2020', desc: 'Design d\'interfaces créatives et colorées' },
+      ],
+      testimonials: [
+        { name: 'Sophie D.', role: 'Founder', text: 'Le style Pastel Yellow a transformé notre marque ! Énergique et professionnel.', avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=400' },
+        { name: 'Lucas P.', role: 'Marketing Director', text: 'Un design qui respire la joie et la créativité. Parfait pour notre image.', avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?q=80&w=400' },
+      ],
+      blog_posts: [
+        { title: 'Pastel Yellow : La couleur de la joie', date: '15 Déc 2024', excerpt: 'Comment utiliser le Pastel Yellow dans le design moderne...' },
+      ],
+      style_config: {
+        primary: '#FFD93D', // Pastel Yellow (couleur principale)
+        secondary: '#00D4FF', // Electric Blue
+        accent: '#FF6B6B', // Coral
+        background: '#FAFAFA', // Off-white
+        fontBody: 'Space Grotesk',
+        fontHead: 'Space Grotesk',
+        radius: '2rem', // Large rounded rectangles
+        shadow: 'hard', // Hard drop shadows (3px+)
+        style: 'soft-pop-neo-brutalism-pastel-yellow',
+      },
+      is_published: false,
+    },
+  },
+
+  // Template Soft Pop Neo-Brutalism - Coral
+  {
+    id: 'soft-pop-neo-brutalism-coral',
+    name: 'Soft Pop Coral',
+    description: 'Variation Soft Pop avec Coral comme couleur principale. Style audacieux et chaleureux avec ombres dures et typographie bold.',
+    category: 'Creative',
+    thumbnail: 'https://images.unsplash.com/photo-1558655146-9f40138edfeb?q=80&w=600',
+    data: {
+      title: 'Portfolio Coral',
+      hero_data: {
+        title: 'Bold. Chaleureux. Mémorable.',
+        subtitle: 'Designer qui crée des expériences visuelles chaleureuses et impactantes avec le style Soft Pop Neo-Brutalism en Coral.',
+        ctaPrimary: 'Voir mes projets',
+        ctaSecondary: 'Me contacter',
+        bgImage: '',
+      },
+      profile_data: {
+        name: 'Votre Nom',
+        role: 'Creative Designer',
+        email: 'hello@exemple.com',
+        phone: '+33 6 12 34 56 78',
+        bio: 'Passionné par le design chaleureux et audacieux. Je crée des identités visuelles qui marquent avec le style Coral.',
+        avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=400',
+        socials: { linkedin: '#', twitter: '#', instagram: '#' },
+      },
+      services: [
+        { title: 'Brand Identity Warm', desc: 'Identités visuelles chaleureuses et audacieuses', icon: 'ph-paint-brush' },
+        { title: 'UI Design Bold', desc: 'Interfaces créatives avec style Coral', icon: 'ph-devices' },
+        { title: 'Motion Design', desc: 'Animations dynamiques et colorées', icon: 'ph-film' },
+      ],
+      skills: ['Figma', 'After Effects', 'Illustrator', 'Framer Motion', 'Principle'],
+      projects: [
+        { title: 'Rebranding Coral', category: 'Branding', img: 'https://images.unsplash.com/photo-1561070791-36c11767b26a?q=80&w=600' },
+        { title: 'App Mobile Warm', category: 'UI Design', img: 'https://images.unsplash.com/photo-1551650975-87deedd944c3?q=80&w=600' },
+        { title: 'Site E-commerce Bold', category: 'Web Design', img: 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?q=80&w=600' },
+        { title: 'Packaging Design', category: 'Print Design', img: 'https://images.unsplash.com/photo-1586717791821-3f44a563fa4c?q=80&w=600' },
+        { title: 'Landing Page Pop', category: 'Web Design', img: 'https://images.unsplash.com/photo-1467232004584-a241de8bcf5d?q=80&w=600' },
+        { title: 'Animation Colorée', category: 'Motion', img: 'https://images.unsplash.com/photo-1563986768494-4dee2763ff3f?q=80&w=600' },
+      ],
+      experience: [
+        { role: 'Creative Designer', company: 'Design Studio', date: '2019 - Présent', desc: 'Création d\'identités visuelles chaleureuses et impactantes' },
+        { role: 'UI Designer', company: 'Agency', date: '2016 - 2019', desc: 'Design d\'interfaces créatives et colorées' },
+      ],
+      testimonials: [
+        { name: 'Emma R.', role: 'CEO', text: 'Le style Coral est parfait ! Chaleureux et professionnel à la fois.', avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=400' },
+        { name: 'Alex M.', role: 'Founder', text: 'Un design qui respire la créativité et l\'audace. Excellent travail !', avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?q=80&w=400' },
+      ],
+      blog_posts: [
+        { title: 'Coral : La couleur de l\'audace', date: '12 Déc 2024', excerpt: 'Comment utiliser le Coral dans le design moderne...' },
+      ],
+      style_config: {
+        primary: '#FF6B6B', // Coral (couleur principale)
+        secondary: '#00D4FF', // Electric Blue
+        accent: '#FFD93D', // Pastel Yellow
+        background: '#FAFAFA', // Off-white
+        fontBody: 'Space Grotesk',
+        fontHead: 'Space Grotesk',
+        radius: '2rem', // Large rounded rectangles
+        shadow: 'hard', // Hard drop shadows (3px+)
+        style: 'soft-pop-neo-brutalism-coral',
+      },
+      is_published: false,
+    },
+  },
+
+  // Template Soft Pop Neo-Brutalism - Mint
+  {
+    id: 'soft-pop-neo-brutalism-mint',
+    name: 'Soft Pop Mint',
+    description: 'Variation Soft Pop avec Mint comme couleur principale. Style frais et moderne avec ombres dures et bordures épaisses.',
+    category: 'Creative',
+    thumbnail: 'https://images.unsplash.com/photo-1558655146-9f40138edfeb?q=80&w=600',
+    data: {
+      title: 'Portfolio Mint',
+      hero_data: {
+        title: 'Frais. Moderne. Impactant.',
+        subtitle: 'Designer qui crée des expériences visuelles fraîches et modernes avec le style Soft Pop Neo-Brutalism en Mint.',
+        ctaPrimary: 'Découvrir',
+        ctaSecondary: 'Contact',
+        bgImage: '',
+      },
+      profile_data: {
+        name: 'Votre Nom',
+        role: 'UI/UX Designer',
+        email: 'hello@exemple.com',
+        phone: '+33 6 12 34 56 78',
+        bio: 'Spécialisé dans le design moderne et frais. Je crée des interfaces qui respirent avec le style Mint.',
+        avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=400',
+        socials: { linkedin: '#', twitter: '#', instagram: '#' },
+      },
+      services: [
+        { title: 'UI Design Fresh', desc: 'Interfaces modernes et fraîches', icon: 'ph-devices' },
+        { title: 'Branding Modern', desc: 'Identités visuelles contemporaines', icon: 'ph-palette' },
+        { title: 'Motion Design', desc: 'Animations fluides et modernes', icon: 'ph-film' },
+      ],
+      skills: ['Figma', 'Framer', 'After Effects', 'Principle', 'Webflow'],
+      projects: [
+        { title: 'App Mobile Fresh', category: 'UI Design', img: 'https://images.unsplash.com/photo-1551650975-87deedd944c3?q=80&w=600' },
+        { title: 'Brand Identity Mint', category: 'Branding', img: 'https://images.unsplash.com/photo-1561070791-36c11767b26a?q=80&w=600' },
+        { title: 'Site Portfolio Modern', category: 'Web Design', img: 'https://images.unsplash.com/photo-1467232004584-a241de8bcf5d?q=80&w=600' },
+        { title: 'Packaging Design', category: 'Print Design', img: 'https://images.unsplash.com/photo-1586717791821-3f44a563fa4c?q=80&w=600' },
+        { title: 'Landing Page Fresh', category: 'Web Design', img: 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?q=80&w=600' },
+        { title: 'Animation Modern', category: 'Motion', img: 'https://images.unsplash.com/photo-1563986768494-4dee2763ff3f?q=80&w=600' },
+      ],
+      experience: [
+        { role: 'UI/UX Designer', company: 'Tech Studio', date: '2021 - Présent', desc: 'Création d\'interfaces modernes et fraîches' },
+        { role: 'Product Designer', company: 'Startup', date: '2018 - 2021', desc: 'Design de produits digitaux innovants' },
+      ],
+      testimonials: [
+        { name: 'Julie L.', role: 'Product Manager', text: 'Le style Mint est parfait ! Frais et professionnel.', avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=400' },
+        { name: 'Marc D.', role: 'CTO', text: 'Un design moderne qui respire la fraîcheur. Excellent !', avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?q=80&w=400' },
+      ],
+      blog_posts: [
+        { title: 'Mint : La couleur de la modernité', date: '8 Déc 2024', excerpt: 'Comment utiliser le Mint dans le design contemporain...' },
+      ],
+      style_config: {
+        primary: '#4ECDC4', // Mint (couleur principale)
+        secondary: '#00D4FF', // Electric Blue
+        accent: '#FFD93D', // Pastel Yellow
+        background: '#FAFAFA', // Off-white
+        fontBody: 'Space Grotesk',
+        fontHead: 'Space Grotesk',
+        radius: '2rem', // Large rounded rectangles
+        shadow: 'hard', // Hard drop shadows (3px+)
+        style: 'soft-pop-neo-brutalism-mint',
+      },
+      is_published: false,
+    },
+  },
+
+  // Template Soft Pop Neo-Brutalism - Multi-Color (Toutes les couleurs du prompt)
+  {
+    id: 'soft-pop-neo-brutalism-multicolor',
+    name: 'Soft Pop Multi-Color',
+    description: 'Variation Soft Pop avec toutes les couleurs du prompt (Electric Blue, Pastel Yellow, Coral, Mint). Style maximaliste et audacieux.',
+    category: 'Creative',
+    thumbnail: 'https://images.unsplash.com/photo-1558655146-9f40138edfeb?q=80&w=600',
+    data: {
+      title: 'Portfolio Multi-Color',
+      hero_data: {
+        title: 'Bold. Coloré. Maximaliste.',
+        subtitle: 'Designer qui ose toutes les couleurs avec le style Soft Pop Neo-Brutalism. Un mélange audacieux d\'Electric Blue, Pastel Yellow, Coral et Mint.',
+        ctaPrimary: 'Explorer',
+        ctaSecondary: 'Contact',
+        bgImage: '',
+      },
+      profile_data: {
+        name: 'Votre Nom',
+        role: 'Creative Director',
+        email: 'hello@exemple.com',
+        phone: '+33 6 12 34 56 78',
+        bio: 'Passionné par le design maximaliste et coloré. Je crée des expériences visuelles qui explosent de couleurs avec le style Soft Pop.',
+        avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=400',
+        socials: { linkedin: '#', twitter: '#', instagram: '#' },
+      },
+      services: [
+        { title: 'Brand Identity Maximalist', desc: 'Identités visuelles colorées et audacieuses', icon: 'ph-paint-brush' },
+        { title: 'UI/UX Colorful', desc: 'Interfaces créatives avec palette multi-couleurs', icon: 'ph-devices' },
+        { title: 'Motion Design Pop', desc: 'Animations dynamiques et colorées', icon: 'ph-film' },
+      ],
+      skills: ['Figma', 'After Effects', 'Illustrator', 'Framer Motion', 'Blender', 'Webflow'],
+      projects: [
+        { title: 'Rebranding Coloré', category: 'Branding', img: 'https://images.unsplash.com/photo-1561070791-36c11767b26a?q=80&w=600' },
+        { title: 'App Mobile Pop', category: 'UI Design', img: 'https://images.unsplash.com/photo-1551650975-87deedd944c3?q=80&w=600' },
+        { title: 'Site E-commerce Bold', category: 'Web Design', img: 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?q=80&w=600' },
+        { title: 'Packaging Multi-Color', category: 'Print Design', img: 'https://images.unsplash.com/photo-1586717791821-3f44a563fa4c?q=80&w=600' },
+        { title: 'Landing Page Pop', category: 'Web Design', img: 'https://images.unsplash.com/photo-1467232004584-a241de8bcf5d?q=80&w=600' },
+        { title: 'Animation Colorée', category: 'Motion', img: 'https://images.unsplash.com/photo-1563986768494-4dee2763ff3f?q=80&w=600' },
+      ],
+      experience: [
+        { role: 'Creative Director', company: 'Design Studio', date: '2020 - Présent', desc: 'Direction créative sur des projets maximalistes et colorés' },
+        { role: 'Senior Designer', company: 'Digital Agency', date: '2017 - 2020', desc: 'Création d\'identités visuelles audacieuses et colorées' },
+      ],
+      testimonials: [
+        { name: 'Sarah K.', role: 'CEO', text: 'Le style Multi-Color est incroyable ! Audacieux et mémorable.', avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=400' },
+        { name: 'David P.', role: 'Founder', text: 'Un design qui sort vraiment du lot ! Les couleurs sont parfaites.', avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?q=80&w=400' },
+      ],
+      blog_posts: [
+        { title: 'Multi-Color : L\'art du maximalisme', date: '20 Déc 2024', excerpt: 'Comment combiner toutes les couleurs du Soft Pop...' },
+      ],
+      style_config: {
+        primary: '#00D4FF', // Electric Blue (couleur principale)
+        secondary: '#FFD93D', // Pastel Yellow
+        accent: '#FF6B6B', // Coral
+        background: '#FAFAFA', // Off-white
+        fontBody: 'Space Grotesk',
+        fontHead: 'Space Grotesk',
+        radius: '2rem', // Large rounded rectangles
+        shadow: 'hard', // Hard drop shadows (3px+)
+        style: 'soft-pop-neo-brutalism-multicolor',
+        gradient: true, // Activer gradients pour multi-couleurs
+      },
+      is_published: false,
+    },
+  },
 ];
 
 export function getTemplateById(id: string): PortfolioTemplate | undefined {

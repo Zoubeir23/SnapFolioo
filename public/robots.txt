@@ -1,10 +1,53 @@
-# Robots.txt pour SnapFolio
+# robots.txt pour SnapFolioo
+# Optimisé pour un référencement maximum
+
 User-agent: *
 Allow: /
-Disallow: /dashboard
-Disallow: /editor
+
+# Interdire l'accès aux dossiers techniques
+Disallow: /admin/
 Disallow: /api/
+Disallow: /_next/
+Disallow: /node_modules/
+Disallow: /*.json$
+Disallow: /*.config.js$
 
-# Sitemap (à mettre à jour avec votre URL de production)
-Sitemap: https://votre-domaine.com/sitemap.xml
+# Autoriser explicitement les pages importantes
+Allow: /
+Allow: /templates
+Allow: /create
+Allow: /about
+Allow: /pricing
+Allow: /blog
 
+# Sitemap
+Sitemap: https://snapfolioo.com/sitemap.xml
+
+# Crawl-delay pour être respectueux
+Crawl-delay: 1
+
+# Googlebot spécifique (pas de restriction)
+User-agent: Googlebot
+Allow: /
+Crawl-delay: 0
+
+# Googlebot Image
+User-agent: Googlebot-Image
+Allow: /
+
+# Bingbot
+User-agent: Bingbot
+Allow: /
+Crawl-delay: 1
+
+# Yahoo
+User-agent: Slurp
+Allow: /
+
+# DuckDuckGo
+User-agent: DuckDuckBot
+Allow: /
+
+# Yandex
+User-agent: Yandex
+Allow: /

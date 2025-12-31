@@ -27,16 +27,29 @@ export async function sharePortfolio(portfolio: Portfolio, baseUrl: string): Pro
     url: url,
   };
 
-  if (navigator.share) {
+  if (navigator.share && navigator.canShare && navigator.canShare(shareData)) {
     try {
       await navigator.share(shareData);
-    } catch {
-      // L'utilisateur a annulé le partage
-      logger.debug('Partage annulé par l\'utilisateur');
+      logger.debug('Partage réussi via Web Share API');
+    } catch (error: any) {
+      // Si l'utilisateur annule, on ne fait rien
+      if (error.name === 'AbortError') {
+        logger.debug('Partage annulé par l\'utilisateur');
+        return;
+      }
+      // Sinon, on essaie le fallback
+      logger.debug('Erreur Web Share API, utilisation du fallback', error);
+      await navigator.clipboard.writeText(url);
     }
   } else {
     // Fallback : copier dans le presse-papiers
-    await navigator.clipboard.writeText(url);
+    try {
+      await navigator.clipboard.writeText(url);
+      logger.debug('Lien copié dans le presse-papiers');
+    } catch (error) {
+      logger.error('Erreur lors de la copie dans le presse-papiers', error);
+      throw new Error('Impossible de copier le lien');
+    }
   }
 }
 

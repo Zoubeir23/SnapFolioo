@@ -11,6 +11,54 @@ import {
   ShoppingCart,
   ChatCircle,
   Camera,
+  Cpu,
+  Network,
+  CloudArrowUp,
+  Infinity,
+  Wallet,
+  PaintBrush,
+  MagnifyingGlass,
+  Devices,
+  UserCircle,
+  ShoppingBag,
+  ChartLine,
+  Article,
+  Megaphone,
+  CirclesThree,
+  Target,
+  Hammer,
+  House,
+  PenNib,
+  User,
+  Users,
+  GraduationCap,
+  Image,
+  VideoCamera,
+  FilmStrip,
+  Scissors,
+  InstagramLogo,
+  Handshake,
+  Lightbulb,
+  FigmaLogo,
+  Cube,
+  GitBranch,
+  UsersThree,
+  CurrencyDollar,
+  ChartLineUp,
+  Heartbeat,
+  LockKey,
+  Browser,
+  Gauge,
+  Plug,
+  AppleLogo,
+  AndroidLogo,
+  Storefront,
+  HandPointing,
+  Heart,
+  Calendar,
+  Selection,
+  Brain,
+  Dna,
   Icon,
   IconProps,
 } from '@phosphor-icons/react';
@@ -20,9 +68,10 @@ interface DynamicIconProps {
   size?: number | string;
   weight?: IconProps['weight'];
   className?: string;
+  title?: string; // Tooltip text
 }
 
-// Map des icônes disponibles
+// Map des icônes disponibles - Support étendu pour toutes les icônes utilisées
 const iconMap: Record<string, Icon> = {
   'ph-star': Star,
   'ph-lightning': Lightning,
@@ -36,10 +85,65 @@ const iconMap: Record<string, Icon> = {
   'ph-shopping-cart': ShoppingCart,
   'ph-chat-circle': ChatCircle,
   'ph-camera': Camera,
+  'ph-cpu': Cpu,
+  'ph-network': Network,
+  'ph-cloud-arrow-up': CloudArrowUp,
+  'ph-infinity': Infinity,
+  'ph-wallet': Wallet,
+  'ph-paint-brush': PaintBrush,
+  'ph-magnifying-glass': MagnifyingGlass,
+  'ph-devices': Devices,
+  'ph-user-circle': UserCircle,
+  'ph-shopping-bag': ShoppingBag,
+  'ph-chart-line': ChartLine,
+  'ph-article': Article,
+  'ph-megaphone': Megaphone,
+  'ph-circles-three': CirclesThree,
+  'ph-target': Target,
+  'ph-hammer': Hammer,
+  'ph-house': House,
+  'ph-pen-nib': PenNib,
+  'ph-user': User,
+  'ph-users': Users,
+  'ph-graduation-cap': GraduationCap,
+  'ph-image': Image,
+  'ph-video-camera': VideoCamera,
+  'ph-film-strip': FilmStrip,
+  'ph-scissors': Scissors,
+  'ph-instagram-logo': InstagramLogo,
+  'ph-handshake': Handshake,
+  'ph-lightbulb': Lightbulb,
+  'ph-figma-logo': FigmaLogo,
+  'ph-cube': Cube,
+  'ph-git-branch': GitBranch,
+  'ph-users-three': UsersThree,
+  'ph-currency-dollar': CurrencyDollar,
+  'ph-chart-line-up': ChartLineUp,
+  'ph-heartbeat': Heartbeat,
+  'ph-lock-key': LockKey,
+  'ph-browser': Browser,
+  'ph-gauge': Gauge,
+  'ph-plug': Plug,
+  'ph-apple-logo': AppleLogo,
+  'ph-android-logo': AndroidLogo,
+  'ph-storefront': Storefront,
+  'ph-hand-pointing': HandPointing,
+  'ph-heart': Heart,
+  'ph-calendar': Calendar,
+  'ph-selection': Selection,
+  'ph-brain': Brain,
+  'ph-dna': Dna,
 };
 
-export function DynamicIcon({ iconName, size = 24, weight = 'regular', className = '' }: DynamicIconProps) {
+export function DynamicIcon({ iconName, size = 24, weight = 'regular', className = '', title }: DynamicIconProps) {
   const IconComponent = iconMap[iconName] || Star; // Par défaut: Star
 
-  return <IconComponent size={size} weight={weight} className={className} />;
+  return (
+    <IconComponent 
+      size={size} 
+      weight={weight} 
+      className={className}
+      title={title || iconName.replace('ph-', '').replace(/-/g, ' ')}
+    />
+  );
 }

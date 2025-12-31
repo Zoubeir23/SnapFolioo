@@ -101,8 +101,104 @@ function PortfolioPreviewComponent({
   // Cela permet au template d'avoir son propre mode sombre indépendant du mode sombre global du site
   const darkClass = (lightClass: string, darkClass: string) => isDark ? darkClass : lightClass;
 
+  // Helper pour obtenir les styles basés sur le style_config.style
+  const getStyleClasses = () => {
+    const styleType = style_config.style || 'default';
+    const shadowType = style_config.shadow || 'soft';
+    const hasGlassmorphism = style_config.glassmorphism || false;
+    const hasGrid = style_config.grid || false;
+    const isMonospace = style_config.monospace || false;
+    const hasGradient = style_config.gradient || false;
+    const hasGlitch = style_config.glitch || false;
+    const isOrganic = style_config.organic || false;
+
+    const classes: {
+      container?: string;
+      card?: string;
+      button?: string;
+      text?: string;
+      shadow?: string;
+      border?: string;
+    } = {};
+
+    // Styles Neo-Brutalism
+    if (styleType.includes('neo-brutalism') || styleType.includes('soft-pop')) {
+      classes.shadow = shadowType === 'hard' 
+        ? 'shadow-[4px_4px_0_0_rgba(0,0,0,1)]' 
+        : 'shadow-lg';
+      classes.border = 'border-[3px] border-black dark:border-white';
+      classes.card = 'bg-white dark:bg-neutral-900';
+      if (styleType.includes('electric-blue') || styleType.includes('electric')) {
+        classes.container = 'bg-[#FAFAFA] dark:bg-[#0A0A0A]';
+      } else if (styleType.includes('pastel-yellow') || styleType.includes('pastel')) {
+        classes.container = 'bg-[#FFF8E1] dark:bg-[#1A1A1A]';
+      } else if (styleType.includes('coral')) {
+        classes.container = 'bg-[#FAFAFA] dark:bg-[#1A0A0A]';
+      } else if (styleType.includes('mint')) {
+        classes.container = 'bg-[#FAFAFA] dark:bg-[#0A1A1A]';
+      } else if (styleType.includes('multicolor') || styleType.includes('multi-color')) {
+        classes.container = 'bg-[#FAFAFA] dark:bg-[#0A0A0A]';
+        classes.card = 'bg-white dark:bg-neutral-900';
+      } else if (styleType.includes('dark')) {
+        classes.container = 'bg-[#0A0A0A] dark:bg-[#000000]';
+      } else {
+        // Style Soft Pop par défaut
+        classes.container = 'bg-[#FAFAFA] dark:bg-[#0A0A0A]';
+      }
+    }
+
+    // Styles Playful Kinetic
+    if (styleType.includes('playful-kinetic')) {
+      classes.shadow = shadowType === 'soft' ? 'shadow-md' : 'shadow-lg';
+      classes.border = 'border-2 border-neutral-300 dark:border-neutral-600';
+      if (styleType.includes('bento')) {
+        classes.card = 'bg-white dark:bg-neutral-900';
+      } else if (styleType.includes('glass')) {
+        classes.card = hasGlassmorphism 
+          ? 'bg-white/80 dark:bg-neutral-900/80 backdrop-blur-xl border border-white/20' 
+          : 'bg-white dark:bg-neutral-900';
+      } else if (styleType.includes('dark')) {
+        classes.container = 'bg-[#0A0A0A] dark:bg-[#000000]';
+      }
+    }
+
+    // Style Glassmorphism Luxury
+    if (styleType.includes('glassmorphism-luxury')) {
+      classes.card = 'bg-white/20 dark:bg-neutral-900/20 backdrop-blur-2xl border border-white/30 dark:border-white/10';
+      classes.shadow = 'shadow-2xl';
+      classes.container = 'bg-gradient-to-br from-neutral-900 via-purple-900 to-neutral-900';
+    }
+
+    // Style Cyber Dark
+    if (styleType.includes('cyber-dark')) {
+      classes.container = 'bg-black dark:bg-black';
+      classes.card = 'bg-neutral-900/50 dark:bg-neutral-800/50 border border-neutral-700';
+      classes.shadow = 'shadow-[0_0_20px_rgba(0,255,65,0.3)]';
+      classes.border = hasGrid ? 'border border-neutral-700' : 'border border-neutral-800';
+    }
+
+    // Style Retro Vaporwave
+    if (styleType.includes('retro-vaporwave')) {
+      classes.container = 'bg-[#0A0A0A] dark:bg-[#000000]';
+      classes.card = 'bg-neutral-900/80 dark:bg-neutral-800/80';
+      classes.shadow = hasGlitch ? 'shadow-[0_0_30px_rgba(255,0,110,0.5)]' : 'shadow-lg';
+    }
+
+    // Style Organic Nature
+    if (styleType.includes('organic-nature')) {
+      classes.container = 'bg-[#F9FAFB] dark:bg-neutral-900';
+      classes.card = 'bg-white/90 dark:bg-neutral-800/90';
+      classes.shadow = 'shadow-sm';
+      classes.border = isOrganic ? 'border-0' : 'border border-neutral-200 dark:border-neutral-700';
+    }
+
+    return classes;
+  };
+
+  const styleClasses = getStyleClasses();
+
   return (
-    <div className={`w-full min-h-screen relative overflow-x-hidden ${darkClass('bg-white', 'bg-neutral-900')}`} style={isMobilePreview ? { maxWidth: '100%', width: '100%', paddingTop: 0, marginTop: 0, top: 0 } : {}}>
+    <div className={`w-full min-h-screen relative overflow-x-hidden ${styleClasses.container || darkClass('bg-white', 'bg-neutral-900')}`} style={isMobilePreview ? { maxWidth: '100%', width: '100%', paddingTop: 0, marginTop: 0, top: 0 } : {}}>
       {/* Navigation Élégante - Toujours visible en haut */}
       <nav
         className={`${isMobilePreview ? 'relative top-0' : 'sticky top-0'} left-0 right-0 ${isMobilePreview ? 'z-[100]' : 'z-50'} transition-all duration-300 ${scrolled
@@ -302,10 +398,10 @@ function PortfolioPreviewComponent({
             }`}>
             <a
               href="#projects"
-              className={`group inline-flex items-center justify-center gap-1.5 text-white font-semibold shadow-medium shadow-brand-900/50 hover:shadow-large transform hover:scale-[1.02] transition-all duration-300 ${isMobilePreview
+              className={`group inline-flex items-center justify-center gap-1.5 text-white font-semibold ${styleClasses.shadow || 'shadow-medium shadow-brand-900/50'} hover:shadow-large transform hover:scale-[1.02] transition-all duration-300 ${isMobilePreview
                 ? 'px-3 py-2 text-[10px] flex-1'
                 : 'px-8 py-3 xs:py-4 text-sm xs:text-base w-full sm:w-auto gap-2'
-                }`}
+                } ${styleClasses.border || ''}`}
               style={{ borderRadius: style_config.radius, backgroundColor: style_config.primary }}
             >
               <span>{hero_data.ctaPrimary}</span>
@@ -413,17 +509,22 @@ function PortfolioPreviewComponent({
             {services.map((service, i) => (
               <div
                 key={i}
-                className={`group relative ${darkClass('bg-white', 'bg-neutral-800')} shadow-medium border ${darkClass('border-neutral-200', 'border-neutral-700')} transition-all duration-500 overflow-hidden ${isMobilePreview ? 'p-3' : 'p-4 xs:p-5 sm:p-6 md:p-7 hover:shadow-large hover:-translate-y-1 sm:hover:-translate-y-2'
+                className={`group relative ${styleClasses.card || darkClass('bg-white', 'bg-neutral-800')} ${styleClasses.shadow || 'shadow-medium'} ${styleClasses.border || darkClass('border border-neutral-200', 'border-neutral-700')} transition-all duration-500 overflow-hidden ${isMobilePreview ? 'p-3' : 'p-4 xs:p-5 sm:p-6 md:p-7 hover:shadow-large hover:-translate-y-1 sm:hover:-translate-y-2'
                   }`}
                 style={{ borderRadius: style_config.radius }}
               >
                 <div className="relative z-10">
                   <div
-                    className={`flex items-center justify-center flex-shrink-0 ${isMobilePreview ? 'w-8 h-8 mb-2' : 'w-10 h-10 xs:w-12 xs:h-12 sm:w-14 sm:h-14 md:w-16 md:h-16 mb-3 xs:mb-4 sm:mb-5'
+                    className={`group/icon relative flex items-center justify-center flex-shrink-0 ${isMobilePreview ? 'w-8 h-8 mb-2' : 'w-10 h-10 xs:w-12 xs:h-12 sm:w-14 sm:h-14 md:w-16 md:h-16 mb-3 xs:mb-4 sm:mb-5'
                       }`}
                     style={{ borderRadius: `calc(${style_config.radius} * 0.7)`, backgroundColor: `${style_config.primary}15`, color: style_config.primary }}
+                    title={service.title}
                   >
-                    <DynamicIcon iconName={service.icon} size={isMobilePreview ? 14 : 20} className={isMobilePreview ? '' : 'xs:w-6 xs:h-6 sm:w-7 sm:h-7 md:w-8 md:h-8'} />
+                    <DynamicIcon iconName={service.icon} size={isMobilePreview ? 14 : 20} className={isMobilePreview ? '' : 'xs:w-6 xs:h-6 sm:w-7 sm:h-7 md:w-8 md:h-8'} title={service.title} />
+                    {/* Tooltip pour l'icône */}
+                    <span className={`absolute ${isMobilePreview ? 'top-full left-1/2 -translate-x-1/2 mt-1' : 'bottom-full left-1/2 -translate-x-1/2 mb-2'} bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-[10px] xs:text-xs px-2 py-1 rounded-lg opacity-0 group-hover/icon:opacity-100 transition-all duration-200 whitespace-nowrap pointer-events-none z-50 shadow-xl border border-neutral-700 dark:border-neutral-300`}>
+                      {service.title}
+                    </span>
                   </div>
                   <h3 className={`font-bold ${darkClass('text-neutral-900', 'text-white')} ${isMobilePreview ? 'text-xs mb-1' : 'text-base xs:text-lg sm:text-xl md:text-2xl mb-1.5 xs:mb-2 sm:mb-3'
                     }`} style={{ wordBreak: 'break-word', overflowWrap: 'break-word' }}>{service.title}</h3>
@@ -681,79 +782,108 @@ function PortfolioPreviewComponent({
                   </div>
                 </a>
               </div>
-              <div className={`flex ${isMobilePreview ? 'gap-1.5 pt-2' : 'gap-2 xs:gap-2.5 sm:gap-3 md:gap-4 pt-2 xs:pt-3 sm:pt-4'}`}>
-                {profile_data.socials.linkedin !== '#' && (
-                  <a
-                    href={profile_data.socials.linkedin}
-                    className={`rounded-xl ${darkClass('bg-white', 'bg-neutral-800')} border ${darkClass('border-neutral-200', 'border-neutral-700')} flex items-center justify-center flex-shrink-0 ${isMobilePreview ? 'w-6 h-6' : `w-9 h-9 xs:w-10 xs:h-10 sm:w-11 sm:h-11 md:w-12 md:h-12 hover:${darkClass('border-neutral-300', 'border-neutral-600')} hover:shadow-medium transition-all group hover:${darkClass('bg-neutral-100', 'bg-neutral-700')}`
-                      }`}
-                  >
-                    <Linkedin size={isMobilePreview ? 12 : 18} className={`${darkClass('text-neutral-600', 'text-neutral-400')} ${isMobilePreview ? '' : `xs:w-5 xs:h-5 sm:w-6 sm:h-6 group-hover:${darkClass('text-neutral-900', 'text-white')} transition-colors`}`} />
-                  </a>
-                )}
-                {profile_data.socials.twitter !== '#' && (
-                  <a
-                    href={profile_data.socials.twitter}
-                    className={`rounded-xl ${darkClass('bg-white', 'bg-neutral-800')} border ${darkClass('border-neutral-200', 'border-neutral-700')} flex items-center justify-center flex-shrink-0 ${isMobilePreview ? 'w-6 h-6' : `w-9 h-9 xs:w-10 xs:h-10 sm:w-11 sm:h-11 md:w-12 md:h-12 hover:${darkClass('border-neutral-300', 'border-neutral-600')} hover:shadow-medium transition-all group hover:${darkClass('bg-neutral-100', 'bg-neutral-700')}`
-                      }`}
-                  >
-                    <Twitter size={isMobilePreview ? 12 : 18} className={`${darkClass('text-neutral-600', 'text-neutral-400')} ${isMobilePreview ? '' : `xs:w-5 xs:h-5 sm:w-6 sm:h-6 group-hover:${darkClass('text-neutral-900', 'text-white')} transition-colors`}`} />
-                  </a>
-                )}
-                {profile_data.socials.instagram !== '#' && (
-                  <a
-                    href={profile_data.socials.instagram}
-                    className={`rounded-xl ${darkClass('bg-white', 'bg-neutral-800')} border ${darkClass('border-neutral-200', 'border-neutral-700')} flex items-center justify-center flex-shrink-0 ${isMobilePreview ? 'w-6 h-6' : `w-9 h-9 xs:w-10 xs:h-10 sm:w-11 sm:h-11 md:w-12 md:h-12 hover:${darkClass('border-neutral-300', 'border-neutral-600')} hover:shadow-medium transition-all group hover:${darkClass('bg-neutral-100', 'bg-neutral-700')}`
-                      }`}
-                  >
-                    <Instagram size={isMobilePreview ? 12 : 18} className={`${darkClass('text-neutral-600', 'text-neutral-400')} ${isMobilePreview ? '' : `xs:w-5 xs:h-5 sm:w-6 sm:h-6 group-hover:${darkClass('text-neutral-900', 'text-white')} transition-colors`}`} />
-                  </a>
-                )}
-              </div>
             </div>
-            {!isMobilePreview && (
-              <form
-                className={`${darkClass('bg-white', 'bg-neutral-800')} p-4 xs:p-5 sm:p-6 md:p-8 lg:p-10 shadow-large border ${darkClass('border-neutral-200', 'border-neutral-700')}`}
-                style={{ borderRadius: style_config.radius }}
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  alert('Message envoyé (Simulation)!');
-                }}
-              >
-                <h3 className={`text-base xs:text-lg sm:text-xl md:text-2xl font-bold ${darkClass('text-neutral-900', 'text-white')} mb-3 xs:mb-4 sm:mb-5 md:mb-6`}>Envoyez un message</h3>
-                <div className="space-y-2.5 xs:space-y-3 sm:space-y-4">
-                  <div className="grid grid-cols-2 gap-2 xs:gap-2.5 sm:gap-3 md:gap-4">
-                    <input
-                      type="text"
-                      placeholder="Prénom"
-                      className={`w-full ${darkClass('bg-neutral-50', 'bg-neutral-800/50')} border-2 ${darkClass('border-neutral-200', 'border-neutral-600')} rounded-xl px-2.5 xs:px-3 sm:px-4 py-2 xs:py-2.5 sm:py-3 outline-none focus:border-brand-500 transition-colors text-xs xs:text-sm sm:text-base ${darkClass('text-neutral-900', 'text-neutral-100')} ${darkClass('placeholder:text-neutral-400', 'placeholder:text-neutral-500')}`}
-                    />
-                    <input
-                      type="text"
-                      placeholder="Nom"
-                      className={`w-full ${darkClass('bg-neutral-50', 'bg-neutral-800/50')} border-2 ${darkClass('border-neutral-200', 'border-neutral-600')} rounded-xl px-2.5 xs:px-3 sm:px-4 py-2 xs:py-2.5 sm:py-3 outline-none focus:border-brand-500 transition-colors text-xs xs:text-sm sm:text-base ${darkClass('text-neutral-900', 'text-neutral-100')} ${darkClass('placeholder:text-neutral-400', 'placeholder:text-neutral-500')}`}
-                    />
-                  </div>
-                  <input
-                    type="email"
-                    placeholder="Email"
-                      className={`w-full ${darkClass('bg-neutral-50', 'bg-neutral-800/50')} border-2 ${darkClass('border-neutral-200', 'border-neutral-600')} rounded-xl px-2.5 xs:px-3 sm:px-4 py-2 xs:py-2.5 sm:py-3 outline-none focus:border-brand-500 transition-colors text-xs xs:text-sm sm:text-base ${darkClass('text-neutral-900', 'text-neutral-100')} ${darkClass('placeholder:text-neutral-400', 'placeholder:text-neutral-500')}`}
+            <div className={`flex ${isMobilePreview ? 'gap-1.5 pt-2' : 'gap-2 xs:gap-2.5 sm:gap-3 md:gap-4 pt-2 xs:pt-3 sm:pt-4'}`}>
+              {profile_data.socials.linkedin && profile_data.socials.linkedin !== '#' && (
+                <a
+                  href={profile_data.socials.linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`group relative rounded-xl ${darkClass('bg-white', 'bg-neutral-800')} border ${darkClass('border-neutral-200', 'border-neutral-700')} flex items-center justify-center flex-shrink-0 ${isMobilePreview ? 'w-6 h-6' : `w-9 h-9 xs:w-10 xs:h-10 sm:w-11 sm:h-11 md:w-12 md:h-12 hover:${darkClass('border-neutral-300', 'border-neutral-600')} hover:shadow-medium transition-all hover:${darkClass('bg-neutral-100', 'bg-neutral-700')}`
+                    }`}
+                  title="LinkedIn"
+                >
+                  <Linkedin size={isMobilePreview ? 12 : 18} className={`${darkClass('text-neutral-600', 'text-neutral-400')} ${isMobilePreview ? '' : `xs:w-5 xs:h-5 sm:w-6 sm:h-6 group-hover:${darkClass('text-neutral-900', 'text-white')} transition-colors`}`} />
+                  {!isMobilePreview && (
+                    <span className="absolute top-full left-1/2 -translate-x-1/2 mt-2 px-2.5 py-1.5 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-xs font-medium rounded-lg opacity-0 group-hover:opacity-100 transition-all duration-200 whitespace-nowrap pointer-events-none z-[10001] shadow-xl border border-neutral-700 dark:border-neutral-300">
+                      LinkedIn
+                    </span>
+                  )}
+                </a>
+              )}
+              {profile_data.socials.twitter && profile_data.socials.twitter !== '#' && (
+                <a
+                  href={profile_data.socials.twitter}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`group relative rounded-xl ${darkClass('bg-white', 'bg-neutral-800')} border ${darkClass('border-neutral-200', 'border-neutral-700')} flex items-center justify-center flex-shrink-0 ${isMobilePreview ? 'w-6 h-6' : `w-9 h-9 xs:w-10 xs:h-10 sm:w-11 sm:h-11 md:w-12 md:h-12 hover:${darkClass('border-neutral-300', 'border-neutral-600')} hover:shadow-medium transition-all hover:${darkClass('bg-neutral-100', 'bg-neutral-700')}`
+                    }`}
+                  title="Twitter / X"
+                >
+                  <Twitter size={isMobilePreview ? 12 : 18} className={`${darkClass('text-neutral-600', 'text-neutral-400')} ${isMobilePreview ? '' : `xs:w-5 xs:h-5 sm:w-6 sm:h-6 group-hover:${darkClass('text-neutral-900', 'text-white')} transition-colors`}`} />
+                  {!isMobilePreview && (
+                    <span className="absolute top-full left-1/2 -translate-x-1/2 mt-2 px-2.5 py-1.5 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-xs font-medium rounded-lg opacity-0 group-hover:opacity-100 transition-all duration-200 whitespace-nowrap pointer-events-none z-[10001] shadow-xl border border-neutral-700 dark:border-neutral-300">
+                      Twitter / X
+                    </span>
+                  )}
+                </a>
+              )}
+              {profile_data.socials.instagram && profile_data.socials.instagram !== '#' && (
+                <a
+                  href={profile_data.socials.instagram}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`group relative rounded-xl ${darkClass('bg-white', 'bg-neutral-800')} border ${darkClass('border-neutral-200', 'border-neutral-700')} flex items-center justify-center flex-shrink-0 ${isMobilePreview ? 'w-6 h-6' : `w-9 h-9 xs:w-10 xs:h-10 sm:w-11 sm:h-11 md:w-12 md:h-12 hover:${darkClass('border-neutral-300', 'border-neutral-600')} hover:shadow-medium transition-all hover:${darkClass('bg-neutral-100', 'bg-neutral-700')}`
+                    }`}
+                  title="Instagram"
+                >
+                  <Instagram size={isMobilePreview ? 12 : 18} className={`${darkClass('text-neutral-600', 'text-neutral-400')} ${isMobilePreview ? '' : `xs:w-5 xs:h-5 sm:w-6 sm:h-6 group-hover:${darkClass('text-neutral-900', 'text-white')} transition-colors`}`} />
+                  {!isMobilePreview && (
+                    <span className="absolute top-full left-1/2 -translate-x-1/2 mt-2 px-2.5 py-1.5 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-xs font-medium rounded-lg opacity-0 group-hover:opacity-100 transition-all duration-200 whitespace-nowrap pointer-events-none z-[10001] shadow-xl border border-neutral-700 dark:border-neutral-300">
+                      Instagram
+                    </span>
+                  )}
+                </a>
+              )}
+              {profile_data.socials.facebook && profile_data.socials.facebook !== '#' && (
+                <a
+                  href={profile_data.socials.facebook}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`group relative rounded-xl ${darkClass('bg-white', 'bg-neutral-800')} border ${darkClass('border-neutral-200', 'border-neutral-700')} flex items-center justify-center flex-shrink-0 ${isMobilePreview ? 'w-6 h-6' : `w-9 h-9 xs:w-10 xs:h-10 sm:w-11 sm:h-11 md:w-12 md:h-12 hover:${darkClass('border-neutral-300', 'border-neutral-600')} hover:shadow-medium transition-all hover:${darkClass('bg-neutral-100', 'bg-neutral-700')}`
+                    }`}
+                  title="Facebook"
+                >
+                  <img 
+                    src="/icons/facebook-icon.svg" 
+                    alt="Facebook"
+                    className={`${isMobilePreview ? 'w-3 h-3' : 'w-4 h-4 xs:w-5 xs:h-5 sm:w-6 sm:h-6'}`}
+                    onError={(e) => {
+                      // Fallback si l'image ne charge pas
+                      e.currentTarget.style.display = 'none';
+                    }}
                   />
-                  <textarea
-                    rows={4}
-                    placeholder="Votre message..."
-                    className={`w-full ${darkClass('bg-neutral-50', 'bg-neutral-800/50')} border-2 ${darkClass('border-neutral-200', 'border-neutral-600')} rounded-xl px-2.5 xs:px-3 sm:px-4 py-2 xs:py-2.5 sm:py-3 outline-none focus:border-brand-500 transition-colors resize-none text-xs xs:text-sm sm:text-base ${darkClass('text-neutral-900', 'text-neutral-100')} ${darkClass('placeholder:text-neutral-400', 'placeholder:text-neutral-500')}`}
-                  ></textarea>
-                  <button
-                    type="submit"
-                    className="w-full py-2.5 xs:py-3 sm:py-3.5 md:py-4 rounded-xl text-white font-bold text-sm xs:text-base sm:text-lg shadow-medium hover:shadow-large transform hover:-translate-y-0.5 transition-all duration-200"
-                    style={{ backgroundColor: style_config.primary, borderRadius: style_config.radius }}
-                  >
-                    Envoyer le message
-                  </button>
-                </div>
-              </form>
-            )}
+                  {!isMobilePreview && (
+                    <span className="absolute top-full left-1/2 -translate-x-1/2 mt-2 px-2.5 py-1.5 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-xs font-medium rounded-lg opacity-0 group-hover:opacity-100 transition-all duration-200 whitespace-nowrap pointer-events-none z-[10001] shadow-xl border border-neutral-700 dark:border-neutral-300">
+                      Facebook
+                    </span>
+                  )}
+                </a>
+              )}
+              {profile_data.socials.gmail && profile_data.socials.gmail !== '#' && (
+                <a
+                  href={`mailto:${profile_data.socials.gmail}`}
+                  className={`group relative rounded-xl ${darkClass('bg-white', 'bg-neutral-800')} border ${darkClass('border-neutral-200', 'border-neutral-700')} flex items-center justify-center flex-shrink-0 ${isMobilePreview ? 'w-6 h-6' : `w-9 h-9 xs:w-10 xs:h-10 sm:w-11 sm:h-11 md:w-12 md:h-12 hover:${darkClass('border-neutral-300', 'border-neutral-600')} hover:shadow-medium transition-all hover:${darkClass('bg-neutral-100', 'bg-neutral-700')}`
+                    }`}
+                  title="Gmail"
+                >
+                  <img 
+                    src="/icons/gmail.svg" 
+                    alt="Gmail"
+                    className={`${isMobilePreview ? 'w-3 h-3' : 'w-4 h-4 xs:w-5 xs:h-5 sm:w-6 sm:h-6'}`}
+                    onError={(e) => {
+                      // Fallback si l'image ne charge pas
+                      e.currentTarget.style.display = 'none';
+                    }}
+                  />
+                  {!isMobilePreview && (
+                    <span className="absolute top-full left-1/2 -translate-x-1/2 mt-2 px-2.5 py-1.5 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-xs font-medium rounded-lg opacity-0 group-hover:opacity-100 transition-all duration-200 whitespace-nowrap pointer-events-none z-[10001] shadow-xl border border-neutral-700 dark:border-neutral-300">
+                      Gmail
+                    </span>
+                  )}
+                </a>
+              )}
+            </div>
           </div>
           <div className={`border-t ${darkClass('border-neutral-200', 'border-neutral-700')} text-center ${darkClass('text-neutral-500', 'text-neutral-400')} ${isMobilePreview ? 'mt-3 pt-3' : 'mt-6 xs:mt-8 sm:mt-10 md:mt-12 lg:mt-16 pt-4 xs:pt-5 sm:pt-6 md:pt-8 px-2'
             }`}>

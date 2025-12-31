@@ -95,6 +95,8 @@ export interface ProfileData {
     linkedin: string;
     twitter: string;
     instagram: string;
+    facebook: string;
+    gmail: string;
   };
 }
 

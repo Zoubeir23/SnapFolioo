@@ -13,6 +13,7 @@ import { exportPortfolioAsJSON, sharePortfolio } from '../../utils/export';
 import { useHistoryBlocker } from '../../hooks/useHistoryBlocker';
 import { logger } from '../../lib/logger';
 import { Settings as SettingsPage } from '../settings/Settings';
+import { HelpGuide } from '../features/HelpGuide';
 
 // Lazy loading des composants lourds
 const Editor = lazy(() => import('../editor/EditorStudio').then(module => ({ default: module.EditorStudio })));
@@ -32,6 +33,7 @@ export function Dashboard() {
   const [showTemplateSelector, setShowTemplateSelector] = useState(false);
   const [showAnalytics, setShowAnalytics] = useState<string | null>(null);
   const [showSettings, setShowSettings] = useState(false);
+  const [showHelpGuide, setShowHelpGuide] = useState(false);
   const [portfolioToDelete, setPortfolioToDelete] = useState<string | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -263,7 +265,7 @@ export function Dashboard() {
           phone: '+33 6 12 34 56 78',
           bio: 'Votre bio professionnelle ici.',
           avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=400',
-          socials: { linkedin: '#', twitter: '#', instagram: '#' },
+          socials: { linkedin: '#', twitter: '#', instagram: '#', facebook: '#', gmail: '#' },
         },
         services: [
           { title: 'Service 1', desc: 'Description du service', icon: 'ph-paint-brush' },
@@ -917,13 +919,14 @@ export function Dashboard() {
                 </button>
                 {/* HELP BUTTON */}
                 <button
+                  onClick={() => setShowHelpGuide(true)}
                   className="group relative p-2 text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-900 rounded-lg transition-all duration-200 active:scale-95"
                   aria-label="Aide"
                 >
                   <HelpCircle className="w-5 h-5 transition-transform duration-200 group-hover:scale-110" />
                   {/* Tooltip */}
                   <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2.5 py-1.5 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-xs font-medium rounded-lg opacity-0 group-hover:opacity-100 transition-all duration-200 whitespace-nowrap pointer-events-none z-[10001] shadow-xl border border-neutral-700 dark:border-neutral-300">
-                    Aide
+                    Guide d'aide
                   </span>
                 </button>
                 {user?.email && (
@@ -950,16 +953,20 @@ export function Dashboard() {
                     <span className="text-gradient-brand bg-gradient-to-r from-brand-500 via-brand-600 to-accent-500 bg-clip-text text-transparent animate-gradient">Portfolios</span>
                   </h1>
 
-                  <p className="text-base sm:text-lg text-neutral-600 dark:text-neutral-400 max-w-xl mx-auto">
+                  <p className="text-sm xs:text-base sm:text-lg text-neutral-600 dark:text-neutral-400 max-w-xl mx-auto px-2">
                     Créez et gérez vos portfolios professionnels en toute simplicité
                   </p>
                 </div>
 
                 {/* SEARCH BAR */}
                 <div className="w-full max-w-2xl mx-auto px-4">
+                  <label htmlFor="portfolio-search" className="sr-only">
+                    Rechercher un portfolio
+                  </label>
                   <div className="relative group">
                     <Search className="absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-neutral-500 pointer-events-none z-10 transition-all duration-200 group-focus-within:text-brand-500 group-focus-within:scale-110" />
                     <input
+                      id="portfolio-search"
                       type="text"
                       placeholder="Rechercher un portfolio..."
                       value={searchQuery}
@@ -993,17 +1000,31 @@ export function Dashboard() {
                   {/* SORT */}
                   <div className="flex flex-col sm:flex-row gap-3 justify-center">
                     <div className="relative flex-1 sm:flex-none max-w-xs mx-auto sm:mx-0 group">
-                      <ArrowUpDown className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-500 dark:text-neutral-500 pointer-events-none z-10 transition-all duration-200 group-focus-within:text-brand-500" />
+                      <ArrowUpDown className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-500 dark:text-neutral-500 pointer-events-none z-10 transition-all duration-200 group-focus-within:text-brand-500 group-hover:text-brand-500" />
                       <select
                         value={sortBy}
-                        onChange={(e) => setSortBy(e.target.value as SortOption)}
-                        className="w-full pl-10 pr-8 py-2.5 bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 focus:border-brand-500 focus:outline-none rounded-lg transition-all duration-200 cursor-pointer text-sm text-neutral-900 dark:text-white hover:border-neutral-300 dark:hover:border-neutral-700 focus:ring-2 focus:ring-brand-500/20"
+                        onChange={(e) => {
+                          const newSort = e.target.value as SortOption;
+                          setSortBy(newSort);
+                          // Feedback visuel avec toast plus long
+                          const sortLabels: Record<SortOption, string> = {
+                            'newest': 'Plus récents',
+                            'oldest': 'Plus anciens',
+                            'title-asc': 'Titre (A-Z)',
+                            'title-desc': 'Titre (Z-A)'
+                          };
+                          showToast('success', `Tri appliqué : ${sortLabels[newSort]}`, 2000);
+                        }}
+                        className="appearance-none w-full pl-10 pr-8 py-2.5 sm:py-2 bg-neutral-50 dark:bg-neutral-900 border-2 border-neutral-200 dark:border-neutral-800 rounded-xl text-sm font-medium text-neutral-700 dark:text-neutral-300 cursor-pointer transition-all duration-200 hover:border-brand-400 dark:hover:border-brand-500 focus:border-brand-500 dark:focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-500/20 min-h-[44px] active:scale-[0.98]"
+                        aria-label="Trier les portfolios"
                       >
                         <option value="newest">Plus récents</option>
                         <option value="oldest">Plus anciens</option>
-                        <option value="title-asc">Titre A-Z</option>
-                        <option value="title-desc">Titre Z-A</option>
+                        <option value="title-asc">Titre (A-Z)</option>
+                        <option value="title-desc">Titre (Z-A)</option>
                       </select>
+                      {/* Chevron custom pour meilleure UX */}
+                      <ChevronRight className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-400 dark:text-neutral-500 pointer-events-none z-10 transition-transform duration-200 group-hover:rotate-90" />
                     </div>
                   </div>
 
@@ -1084,7 +1105,7 @@ export function Dashboard() {
 
                         <div className="p-5 sm:p-6 space-y-4 overflow-visible relative">
                           <div className="overflow-hidden">
-                            <h3 className="text-lg sm:text-xl font-bold text-neutral-900 dark:text-white mb-1.5 line-clamp-1 group-hover:text-brand-500 dark:group-hover:text-brand-400 transition-colors duration-200">{portfolio.title}</h3>
+                            <h3 className="text-base sm:text-lg lg:text-xl font-bold text-neutral-900 dark:text-white mb-1.5 line-clamp-1 group-hover:text-brand-500 dark:group-hover:text-brand-400 transition-colors duration-200">{portfolio.title}</h3>
                             <p className="text-xs text-neutral-400 dark:text-neutral-500 truncate font-mono bg-neutral-50 dark:bg-neutral-800 px-2 py-1 rounded-md inline-block">{portfolio.slug}</p>
                           </div>
 
@@ -1100,8 +1121,8 @@ export function Dashboard() {
                               <span>Éditer</span>
                             </button>
 
-                            {/* Deuxième ligne: Actions en grille */}
-                            <div className="grid grid-cols-5 gap-2 overflow-visible relative z-20">
+                            {/* Deuxième ligne: Actions en grille - 2x2 sur très petit mobile, 5 colonnes sur desktop */}
+                            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 overflow-visible relative z-20">
                               {/* Analytics */}
                               <button
                                 onClick={() => setShowAnalytics(portfolio.id)}
@@ -1118,6 +1139,11 @@ export function Dashboard() {
                               {/* Voir (si publié) ou Download */}
                               {portfolio.is_published ? (
                                 <button
+                                  onClick={() => {
+                                    const url = `/portfolio/${portfolio.slug}`;
+                                    window.open(url, '_blank');
+                                    showToast('success', 'Portfolio ouvert dans un nouvel onglet');
+                                  }}
                                   className="group/btn relative w-full aspect-square flex items-center justify-center bg-slate-500 hover:bg-slate-600 dark:bg-slate-600 dark:hover:bg-slate-700 text-white rounded-lg shadow-sm hover:shadow-md transform hover:scale-105 active:scale-95 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-slate-500 focus:ring-offset-1"
                                   aria-label="Voir le portfolio publié"
                                 >
@@ -1129,7 +1155,14 @@ export function Dashboard() {
                                 </button>
                               ) : (
                                 <button
-                                  onClick={() => exportPortfolioAsJSON(portfolio)}
+                                  onClick={() => {
+                                    try {
+                                      exportPortfolioAsJSON(portfolio);
+                                      showToast('success', 'Portfolio exporté en JSON avec succès !');
+                                    } catch (error) {
+                                      showToast('error', 'Erreur lors de l\'export JSON');
+                                    }
+                                  }}
                                   className="group/btn relative w-full aspect-square flex items-center justify-center bg-teal-500 hover:bg-teal-600 dark:bg-teal-600 dark:hover:bg-teal-700 text-white rounded-lg shadow-sm hover:shadow-md transform hover:scale-105 active:scale-95 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-1"
                                   aria-label="Exporter le portfolio"
                                 >
@@ -1144,7 +1177,14 @@ export function Dashboard() {
                               {/* Export JSON (toujours visible en 3e position) */}
                               {portfolio.is_published && (
                                 <button
-                                  onClick={() => exportPortfolioAsJSON(portfolio)}
+                                  onClick={() => {
+                                    try {
+                                      exportPortfolioAsJSON(portfolio);
+                                      showToast('success', 'Portfolio exporté en JSON avec succès !');
+                                    } catch (error) {
+                                      showToast('error', 'Erreur lors de l\'export JSON');
+                                    }
+                                  }}
                                   className="group/btn relative w-full aspect-square flex items-center justify-center bg-teal-500 hover:bg-teal-600 dark:bg-teal-600 dark:hover:bg-teal-700 text-white rounded-lg shadow-sm hover:shadow-md transform hover:scale-105 active:scale-95 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-1"
                                   aria-label="Exporter le portfolio"
                                 >
@@ -1161,9 +1201,17 @@ export function Dashboard() {
                                 onClick={async () => {
                                   try {
                                     await sharePortfolio(portfolio, window.location.origin);
-                                    showToast('success', 'Lien copié dans le presse-papiers !');
-                                  } catch {
-                                    showToast('error', 'Erreur lors du partage');
+                                    // Le toast est déjà géré dans sharePortfolio, mais on ajoute un feedback supplémentaire
+                                    if (navigator.share) {
+                                      showToast('success', 'Partage lancé !');
+                                    } else {
+                                      showToast('success', 'Lien copié dans le presse-papiers !');
+                                    }
+                                  } catch (error: any) {
+                                    // Si l'utilisateur annule, on ne montre pas d'erreur
+                                    if (error?.name !== 'AbortError') {
+                                      showToast('error', 'Erreur lors du partage');
+                                    }
                                   }
                                 }}
                                 className="group/btn relative w-full aspect-square flex items-center justify-center bg-amber-500 hover:bg-amber-600 dark:bg-amber-600 dark:hover:bg-amber-700 text-white rounded-lg shadow-sm hover:shadow-md transform hover:scale-105 active:scale-95 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-1"
@@ -1326,6 +1374,14 @@ export function Dashboard() {
             </div>
           </div>
         </div>
+      )}
+
+      {/* Help Guide Modal */}
+      {showHelpGuide && (
+        <HelpGuide
+          portfolio={selectedPortfolio || undefined}
+          onClose={() => setShowHelpGuide(false)}
+        />
       )}
     </>
   );

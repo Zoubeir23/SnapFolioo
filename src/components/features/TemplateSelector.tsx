@@ -3,6 +3,7 @@ import { X, Check } from 'lucide-react';
 import { templates, PortfolioTemplate } from '../../data/templates';
 import { Logo } from '../common/Logo';
 import { iPhoneThumbnail as IPhoneThumbnail } from '../portfolio/iPhoneTemplatePreview';
+import { PortfolioPreview } from '../portfolio/PortfolioPreview';
 
 interface TemplateSelectorProps {
   onSelect: (template: PortfolioTemplate) => void;
@@ -98,19 +99,27 @@ export function TemplateSelector({ onSelect, onClose }: TemplateSelectorProps) {
                 }}
                 aria-label={`Sélectionner le template ${template.name}`}
               >
-                <div className="relative h-64 xs:h-72 sm:h-80 md:h-96 bg-gradient-to-br from-neutral-100 via-white to-neutral-50 dark:from-neutral-800 dark:via-neutral-850 dark:to-neutral-900 overflow-hidden flex items-center justify-center p-3 sm:p-5">
-                  {/* Mockup iPhone avec thumbnail */}
-                  <div className="transform group-hover:scale-110 transition-transform duration-500 flex items-center justify-center">
-                    <div className="relative">
-                      {/* Glow effect derrière le mockup */}
-                      <div className="absolute inset-0 bg-brand-500/20 blur-3xl rounded-full scale-110 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
-                      <IPhoneThumbnail
-                        imageUrl={template.thumbnail}
-                        alt={template.name}
-                        scale={scale}
-                        className="relative z-10 drop-shadow-2xl group-hover:drop-shadow-[0_0_30px_rgba(79,70,229,0.5)] transition-all duration-500"
-                      />
-                    </div>
+                <div className="relative h-64 xs:h-72 sm:h-80 md:h-96 bg-gradient-to-br from-neutral-100 via-white to-neutral-50 dark:from-neutral-800 dark:via-neutral-850 dark:to-neutral-900 overflow-hidden">
+                  {/* Preview réel du portfolio avec son style - réduit pour tenir dans la carte */}
+                  <div className="absolute inset-0 transform origin-top-left overflow-hidden pointer-events-none" style={{ 
+                    transform: 'scale(0.12)',
+                    width: '833%',
+                    height: '833%',
+                    transformOrigin: 'top left'
+                  }}>
+                    <PortfolioPreview
+                      portfolio={{
+                        id: 'preview',
+                        user_id: 'preview',
+                        title: template.data.title,
+                        slug: template.id,
+                        ...template.data,
+                        created_at: new Date().toISOString(),
+                        updated_at: new Date().toISOString(),
+                      }}
+                      isMobilePreview={true}
+                      forceDarkMode={false}
+                    />
                   </div>
 
                   {/* Overlay au survol */}

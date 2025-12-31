@@ -3571,22 +3571,18 @@ export function generateStaticHTML(portfolio: Portfolio): string {
               <i data-lucide="instagram" style="width: 20px; height: 20px;"></i>
             </a>
             ` : ''}
+            ${profile_data.socials?.facebook && profile_data.socials.facebook !== '#' ? `
+            <a href="${profile_data.socials.facebook}" class="social-link" aria-label="Facebook" target="_blank" rel="noopener noreferrer">
+              <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NjYuNjY3IDY2Ni42NjciPjxwYXRoIGZpbGw9IiMwODY2ZmYiIGQ9Ik0wIDcwMGg3MDBWMEgwWiIvPjxwYXRoIGZpbGw9IiNmZmYiIGQ9Ik0wIDBjMCAxMzguMDcxLTExMS45MjkgMjUwLTI1MCAyNTBTLTUwMCAxMzguMDcxLTUwMCAwYzAtMTE3LjI0NSA4MC43MTUtMjE1LjYyMiAxODkuNjA2LTI0Mi42Mzh2MTY2LjI0MmgtNTEuNTUyVjBoNTEuNTUydjMyLjkxOWMwIDg1LjA5MiAzOC41MDggMTI0LjUzMiAxMjIuMDQ4IDEyNC41MzIgMTUuODM4IDAgNDMuMTY3LTMuMTA1IDU0LjM0Ny02LjIxMVY4MS45ODZjLTUuOTAxLjYyMS0xNi4xNDkuOTMyLTI4Ljg4Mi45MzItNDAuOTkzIDAtNTYuODMyLTE1LjUyOC01Ni44MzItNTUuOVYwaDgxLjY1OWwtMTQuMDI4LTc2LjM5NmgtNjcuNjMxdi0xNzEuNzczQy05NS45MjctMjMzLjIxOCAwLTEyNy44MTggMCAwIi8+PC9zdmc+" style="width: 20px; height: 20px;" alt="Facebook" />
+            </a>
+            ` : ''}
+            ${profile_data.socials?.gmail && profile_data.socials.gmail !== '#' ? `
+            <a href="mailto:${profile_data.socials.gmail}" class="social-link" aria-label="Gmail">
+              <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgNDkuNCA1MTIgMzk5LjQyIj48cGF0aCBmaWxsPSIjNDI4NWY0IiBkPSJNMzQuOTEgNDQ4LjgxOGg4MS40NTRWMjUxTDAgMTYzLjcyN1Y0MTMuOTFjMCAxOS4yODcgMTUuNjIyIDM0LjkxIDM0LjkxIDM0LjkxeiIvPjxwYXRoIGZpbGw9IiMzNGE4NTMiIGQ9Ik0zOTUuNjM2IDQ0OC44MThoODEuNDU1YzE5LjI4NyAwIDM0LjkwOS0xNS42MjIgMzQuOTA5LTM0LjkwOVYxNjMuNzI3TDM5NS42MzYgMjUxeiIvPjxwYXRoIGZpbGw9IiNmYmMwNCIgZD0iTTM5NS42MzYgOTkuNzI3VjI1MUw1MTIgMTYzLjcyN3YtNDYuNTQ1YzAtNDMuMTQyLTQ5LjI1LTY3Ljc4Mi04My43ODItNDEuODkxeiIvPjxwYXRoIGZpbGw9IiNlYTQzMzUiIGQ9Ik0xMTYuMzY0IDI1MVY5OS43MjdMMjU2IDIwNC40NTUgMzk1LjYzNiA5OS43MjdWMjUxTDI1NiAzNTUuNzI3eiIvPjxwYXRoIGZpbGw9IiNjNTIyMWYiIGQ9Ik0wIDExNy4xODJ2NDYuNTQ1TDE2LjM2NCAyNTFWOTkuNzI3TDgzLjc4MiA3NS4yOTFDNDkuMjUgNDkuNCAwIDc0LjA0IDAgMTE3LjE4eiIvPjwvc3ZnPg==" style="width: 20px; height: 20px;" alt="Gmail" />
+            </a>
+            ` : ''}
           </div>
         </div>
-        <form class="contact-form" onsubmit="event.preventDefault(); alert('Message envoyé (Simulation)!');">
-          <h3 class="contact-form-title">Envoyez un message</h3>
-          <div class="form-row">
-            <input type="text" placeholder="Prénom" required>
-            <input type="text" placeholder="Nom" required>
-          </div>
-          <div class="form-group">
-            <input type="email" placeholder="Email" required>
-          </div>
-          <div class="form-group">
-            <textarea placeholder="Votre message..." rows="4" required></textarea>
-          </div>
-          <button type="submit" class="submit-btn">Envoyer le message</button>
-        </form>
       </div>
       <div class="footer-bottom">
         &copy; ${new Date().getFullYear()} ${profile_data.name}. Tous droits réservés.
@@ -3711,3 +3707,4 @@ export function downloadHTML(portfolio: Portfolio): void {
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
 }
+
