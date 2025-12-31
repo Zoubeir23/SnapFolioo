@@ -102,6 +102,29 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           setSession(session);
           setUser(session?.user ?? null);
           setLoading(false);
+
+          // Si on a un callback OAuth et qu'on est en local, rediriger vers localhost
+          // Cela corrige le cas où Supabase redirige vers la production
+          if ((hasOAuthCode || hasOAuthHash) && session) {
+            const currentOrigin = window.location.origin;
+            const isLocal = currentOrigin.includes('localhost') || currentOrigin.includes('127.0.0.1');
+            const isProduction = window.location.href.includes('snapfolioo.com');
+            
+            // Si on est sur la production mais qu'on devrait être en local, rediriger
+            if (isProduction && isLocal) {
+              logger.debug('Redirection vers localhost après OAuth', { 
+                currentUrl: window.location.href,
+                targetUrl: `${currentOrigin}${window.location.pathname}`
+              });
+              // Nettoyer l'URL et rediriger vers localhost
+              const cleanUrl = `${currentOrigin}${window.location.pathname}`;
+              window.history.replaceState({}, '', cleanUrl);
+            } else if (isLocal && window.location.href !== `${currentOrigin}${window.location.pathname}`) {
+              // Nettoyer les paramètres OAuth de l'URL en local
+              const cleanUrl = `${currentOrigin}${window.location.pathname}`;
+              window.history.replaceState({}, '', cleanUrl);
+            }
+          }
         }
       } catch (err) {
         logger.error('Erreur inattendue lors de l\'initialisation', err);
@@ -141,6 +164,25 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             const hasOAuthHash = window.location.hash.includes('access_token');
 
             if (event === 'SIGNED_IN' && (hasOAuthCode || hasOAuthHash)) {
+              // Vérifier si on est redirigé vers la production alors qu'on devrait être en local
+              const currentUrl = window.location.href;
+              const isOnProduction = currentUrl.includes('snapfolioo.com');
+              const shouldBeLocal = localStorage.getItem('oauth_redirect_local') === 'true';
+              
+              if (isOnProduction && shouldBeLocal) {
+                // Rediriger vers localhost
+                const localhostUrl = 'http://localhost:5173';
+                logger.debug('Redirection OAuth: Production -> Localhost', { 
+                  from: currentUrl,
+                  to: localhostUrl
+                });
+                localStorage.removeItem('oauth_redirect_local');
+                window.location.href = localhostUrl;
+                return;
+              }
+              
+              localStorage.removeItem('oauth_redirect_local');
+              
               setTimeout(async () => {
                 const { data: { session: newSession } } = await supabase.auth.getSession();
                 if (mounted && newSession) {
@@ -211,31 +253,40 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     try {
       // Déterminer l'URL de redirection
-      // Priorité 1: Variable d'environnement VITE_APP_URL
-      // Priorité 2: window.location.origin (mais éviter localhost en production)
+      // Priorité 1: Si on est en local (localhost), utiliser localhost
+      // Priorité 2: Si on est en production, utiliser VITE_APP_URL ou window.location.origin
       const productionUrl = import.meta.env.VITE_APP_URL;
       const currentOrigin = window.location.origin;
       
-      // Si on est sur localhost mais qu'on a une URL de production configurée, l'utiliser
-      // Sinon, utiliser l'origine actuelle (qui devrait être correcte en production)
       let redirectUrl: string;
+      const isLocal = currentOrigin.includes('localhost') || currentOrigin.includes('127.0.0.1');
       
-      if (productionUrl) {
-        // Utiliser l'URL de production configurée
-        redirectUrl = `${productionUrl}${window.location.pathname}`;
-      } else if (currentOrigin.includes('localhost') || currentOrigin.includes('127.0.0.1')) {
-        // En développement local, utiliser localhost
-        redirectUrl = `${currentOrigin}${window.location.pathname}`;
+      // D'abord vérifier si on est en développement local
+      if (isLocal) {
+        // En développement local, TOUJOURS utiliser localhost
+        // IMPORTANT: Utiliser exactement la même URL que dans Supabase Redirect URLs (sans slash)
+        redirectUrl = `http://localhost:5173`;
+        // Marquer qu'on est en local pour la redirection après OAuth
+        localStorage.setItem('oauth_redirect_local', 'true');
+        localStorage.setItem('oauth_redirect_url', redirectUrl);
+      } else if (productionUrl) {
+        // En production, utiliser l'URL de production configurée
+        redirectUrl = `${productionUrl}/`;
+        localStorage.removeItem('oauth_redirect_local');
+        localStorage.setItem('oauth_redirect_url', redirectUrl);
       } else {
-        // En production, utiliser l'origine actuelle (devrait être snapfolioo.com)
-        redirectUrl = `${currentOrigin}${window.location.pathname}`;
+        // Fallback : utiliser l'origine actuelle
+        redirectUrl = `${currentOrigin}/`;
+        localStorage.removeItem('oauth_redirect_local');
+        localStorage.setItem('oauth_redirect_url', redirectUrl);
       }
 
       logger.debug('OAuth redirect URL', { 
         redirectUrl, 
         productionUrl, 
         currentOrigin,
-        isProduction: !currentOrigin.includes('localhost') && !currentOrigin.includes('127.0.0.1')
+        isLocal,
+        isProduction: !isLocal
       });
 
       const { error } = await supabase.auth.signInWithOAuth({

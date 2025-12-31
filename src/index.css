@@ -25,7 +25,7 @@
   :root {
     --tw-ring-color: currentColor;
   }
-  
+
   .btn-primary,
   .btn-secondary,
   .card {
@@ -61,13 +61,98 @@
     background-color: #ffffff;
     color: #171717;
     transition: background-color 0.2s ease, color 0.2s ease;
+    /* Désactiver le flou sur mobile */
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    filter: none;
   }
-  
+
+  /* Sur mobile, forcer l'absence de flou partout */
+  @media (max-width: 1023px) {
+    * {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
+
+    body,
+    html,
+    #root {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      filter: none !important;
+    }
+
+    /* Forcer l'absence de flou sur le sidebar mobile - TRÈS AGRESSIF - APPLIQUÉ IMMÉDIATEMENT */
+    aside[aria-label="Navigation principale"],
+    aside[aria-label="Navigation principale"] *,
+    aside[aria-label="Navigation principale"]::before,
+    aside[aria-label="Navigation principale"]::after,
+    .no-blur-sidebar,
+    .no-blur-sidebar * {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      filter: none !important;
+      -webkit-filter: none !important;
+      opacity: 1 !important;
+      transform: translateZ(0) !important;
+      -webkit-transform: translateZ(0) !important;
+      mix-blend-mode: normal !important;
+      -webkit-font-smoothing: antialiased !important;
+      -moz-osx-font-smoothing: grayscale !important;
+      text-rendering: optimizeLegibility !important;
+      image-rendering: crisp-edges !important;
+    }
+
+    /* S'assurer que le sidebar a un fond solide sans transparence - FORCÉ IMMÉDIATEMENT */
+    aside[aria-label="Navigation principale"],
+    .no-blur-sidebar {
+      background-color: #FFFFFF !important;
+      background-image: none !important;
+      opacity: 1 !important;
+      -webkit-font-smoothing: antialiased !important;
+      -moz-osx-font-smoothing: grayscale !important;
+      will-change: transform !important;
+      contain: layout style paint !important;
+    }
+
+    html.dark aside[aria-label="Navigation principale"],
+    body.dark aside[aria-label="Navigation principale"],
+    html.dark .no-blur-sidebar,
+    body.dark .no-blur-sidebar,
+    html.dark aside[aria-label="Navigation principale"] *,
+    body.dark aside[aria-label="Navigation principale"] *,
+    html.dark .no-blur-sidebar *,
+    body.dark .no-blur-sidebar * {
+      background-color: #000000 !important;
+      background-image: none !important;
+      opacity: 1 !important;
+      -webkit-font-smoothing: antialiased !important;
+      -moz-osx-font-smoothing: grayscale !important;
+    }
+
+    /* Forcer le rendu immédiat du sidebar quand il est ouvert */
+    aside[aria-label="Navigation principale"][style*="translateX(0)"] {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      filter: none !important;
+      -webkit-filter: none !important;
+    }
+
+    /* Désactiver tous les effets de flou sur l'overlay */
+    div[class*="overlay"],
+    div[class*="Overlay"] {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      filter: none !important;
+      -webkit-filter: none !important;
+    }
+  }
+
   html {
     background-color: #ffffff;
     transition: background-color 0.2s ease;
   }
-  
+
   html.dark,
   html.dark body,
   body.dark {
@@ -87,7 +172,7 @@
     background-color: #ffffff;
     transition: background-color 0.2s ease;
   }
-  
+
   html.dark #root {
     background-color: #000000;
   }
@@ -181,54 +266,54 @@
   /* ---------------------------------------------------------------------------
      BOUTONS - Styles unifiés
      --------------------------------------------------------------------------- */
-  
+
   /* Bouton primaire - Gradient premium */
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 px-6 py-3 
-           bg-gradient-to-r from-brand-500 via-brand-600 to-brand-700 
-           text-white font-semibold rounded-xl 
+    @apply inline-flex items-center justify-center gap-2 px-6 py-3
+           bg-gradient-to-r from-brand-500 via-brand-600 to-brand-700
+           text-white font-semibold rounded-xl
            shadow-lg shadow-brand-500/30 hover:shadow-xl hover:shadow-brand-500/40
            transform hover:-translate-y-0.5 hover:scale-105
-           transition-all duration-300 
-           focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 
+           transition-all duration-300
+           focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2
            disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none
            relative overflow-hidden;
   }
-  
+
   .btn-primary::before {
     content: '';
     @apply absolute inset-0 bg-gradient-to-r from-brand-600 via-accent-500 to-brand-700 opacity-0 transition-opacity duration-300;
   }
-  
+
   .btn-primary:hover::before {
     @apply opacity-100;
   }
 
   /* Bouton secondaire - Outline */
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 px-6 py-3 
-           bg-transparent border-2 border-neutral-200 dark:border-neutral-700 
-           text-neutral-700 dark:text-neutral-300 font-semibold rounded-xl 
-           hover:bg-neutral-50 dark:hover:bg-neutral-800 hover:border-brand-400 dark:hover:border-brand-500 
-           transition-all duration-200 
+    @apply inline-flex items-center justify-center gap-2 px-6 py-3
+           bg-transparent border-2 border-neutral-200 dark:border-neutral-700
+           text-neutral-700 dark:text-neutral-300 font-semibold rounded-xl
+           hover:bg-neutral-50 dark:hover:bg-neutral-800 hover:border-brand-400 dark:hover:border-brand-500
+           transition-all duration-200
            focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2;
   }
 
   /* Bouton ghost - Minimal */
   .btn-ghost {
-    @apply inline-flex items-center justify-center gap-2 px-4 py-2 
-           text-neutral-600 dark:text-neutral-400 font-medium rounded-xl 
-           hover:bg-neutral-100 dark:hover:bg-neutral-800 hover:text-neutral-900 dark:hover:text-white 
-           transition-all duration-200 
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2
+           text-neutral-600 dark:text-neutral-400 font-medium rounded-xl
+           hover:bg-neutral-100 dark:hover:bg-neutral-800 hover:text-neutral-900 dark:hover:text-white
+           transition-all duration-200
            focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2;
   }
 
   /* Bouton icon - Carré */
   .btn-icon {
-    @apply inline-flex items-center justify-center p-2.5 
-           text-neutral-600 dark:text-neutral-400 rounded-xl 
-           hover:bg-neutral-100 dark:hover:bg-neutral-700 hover:text-neutral-900 dark:hover:text-white 
-           transition-all duration-200 
+    @apply inline-flex items-center justify-center p-2.5
+           text-neutral-600 dark:text-neutral-400 rounded-xl
+           hover:bg-neutral-100 dark:hover:bg-neutral-700 hover:text-neutral-900 dark:hover:text-white
+           transition-all duration-200
            focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2;
   }
 
@@ -244,20 +329,19 @@
   /* ---------------------------------------------------------------------------
      CARTES - Conteneurs standardisés
      --------------------------------------------------------------------------- */
-  
+
   /* Carte de base */
   .card {
-    @apply bg-white dark:bg-neutral-800/50 
-           rounded-2xl border border-neutral-200 dark:border-neutral-700 
-           shadow-soft hover:shadow-medium 
-           transition-all duration-300
-           backdrop-blur-sm;
+    @apply bg-white dark:bg-neutral-800/50
+           rounded-2xl border border-neutral-200 dark:border-neutral-700
+           shadow-soft hover:shadow-medium
+           transition-all duration-300;
   }
 
   /* Carte interactive */
   .card-interactive {
-    @apply card cursor-pointer 
-           hover:border-brand-400/50 dark:hover:border-brand-500/50 
+    @apply card cursor-pointer
+           hover:border-brand-400/50 dark:hover:border-brand-500/50
            hover:scale-[1.02]
            focus-within:ring-2 focus-within:ring-brand-500 focus-within:ring-offset-2;
   }
@@ -270,15 +354,15 @@
   /* ---------------------------------------------------------------------------
      INPUTS - Champs de formulaire
      --------------------------------------------------------------------------- */
-  
+
   /* Input de base */
   .input {
-    @apply w-full px-4 py-3 
-           bg-white dark:bg-neutral-800/50 
-           border border-neutral-200 dark:border-neutral-700 
-           rounded-xl text-neutral-900 dark:text-white 
-           placeholder-neutral-400 dark:placeholder-neutral-500 
-           outline-none 
+    @apply w-full px-4 py-3
+           bg-white dark:bg-neutral-800/50
+           border border-neutral-200 dark:border-neutral-700
+           rounded-xl text-neutral-900 dark:text-white
+           placeholder-neutral-400 dark:placeholder-neutral-500
+           outline-none
            focus:ring-2 focus:ring-brand-500/20 dark:focus:ring-brand-400/20 focus:border-brand-500 dark:focus:border-brand-400
            shadow-soft hover:shadow-medium
            transition-all duration-200;
@@ -302,9 +386,9 @@
   /* ---------------------------------------------------------------------------
      BADGES - Étiquettes et statuts
      --------------------------------------------------------------------------- */
-  
+
   .badge {
-    @apply inline-flex items-center px-2.5 py-1 
+    @apply inline-flex items-center px-2.5 py-1
            rounded-lg text-xs font-semibold;
   }
 
@@ -327,39 +411,39 @@
   /* ---------------------------------------------------------------------------
      ALERTES - Messages et notifications
      --------------------------------------------------------------------------- */
-  
+
   .alert {
-    @apply flex items-start gap-3 px-4 py-3 
+    @apply flex items-start gap-3 px-4 py-3
            rounded-xl border-2 text-sm animate-fade-in;
   }
 
   .alert-success {
-    @apply alert bg-green-50 dark:bg-green-900/20 
-           border-green-200 dark:border-green-800 
+    @apply alert bg-green-50 dark:bg-green-900/20
+           border-green-200 dark:border-green-800
            text-green-700 dark:text-green-300;
   }
 
   .alert-error {
-    @apply alert bg-red-50 dark:bg-red-900/20 
-           border-red-200 dark:border-red-800 
+    @apply alert bg-red-50 dark:bg-red-900/20
+           border-red-200 dark:border-red-800
            text-red-700 dark:text-red-300;
   }
 
   .alert-info {
-    @apply alert bg-blue-50 dark:bg-blue-900/20 
-           border-blue-200 dark:border-blue-800 
+    @apply alert bg-blue-50 dark:bg-blue-900/20
+           border-blue-200 dark:border-blue-800
            text-blue-700 dark:text-blue-300;
   }
 
   /* ---------------------------------------------------------------------------
      NAVIGATION - Composants de navigation
      --------------------------------------------------------------------------- */
-  
+
   .nav-link {
-    @apply px-4 py-2 text-sm font-medium 
-           text-neutral-600 dark:text-neutral-400 
-           hover:text-neutral-900 dark:hover:text-white 
-           hover:bg-neutral-100 dark:hover:bg-neutral-800 
+    @apply px-4 py-2 text-sm font-medium
+           text-neutral-600 dark:text-neutral-400
+           hover:text-neutral-900 dark:hover:text-white
+           hover:bg-neutral-100 dark:hover:bg-neutral-800
            rounded-xl transition-all duration-200;
   }
 
@@ -370,23 +454,23 @@
   /* ---------------------------------------------------------------------------
      OVERLAYS - Modals et popups
      --------------------------------------------------------------------------- */
-  
+
   .overlay {
-    @apply fixed inset-0 bg-black/50 backdrop-blur-sm z-50 
+    @apply fixed inset-0 bg-black/50 backdrop-blur-sm z-50
            flex items-center justify-center p-4;
   }
 
   .modal {
-    @apply bg-white dark:bg-neutral-900 
-           rounded-2xl shadow-large 
-           border border-neutral-200 dark:border-neutral-700 
+    @apply bg-white dark:bg-neutral-900
+           rounded-2xl shadow-large
+           border border-neutral-200 dark:border-neutral-700
            max-w-lg w-full max-h-[90vh] overflow-auto;
   }
 
   /* ---------------------------------------------------------------------------
      SECTIONS - Conteneurs de page
      --------------------------------------------------------------------------- */
-  
+
   .section {
     @apply py-8 sm:py-12 md:py-16 lg:py-20 px-4 sm:px-6 lg:px-8;
   }
@@ -469,8 +553,12 @@
   .text-gradient-brand {
     @apply bg-gradient-to-r from-brand-600 via-brand-500 to-accent-500 bg-clip-text text-transparent;
   }
-  
-  /* Animations personnalisées */
+
+  /* =============================================================================
+     DELIGHTFUL MICRO-INTERACTIONS - Custom Animations for Dashboard
+     ============================================================================= */
+
+  /* Fade In Animation - Used for page entrance */
   @keyframes fade-in {
     from {
       opacity: 0;
@@ -481,7 +569,8 @@
       transform: translateY(0);
     }
   }
-  
+
+  /* Slide In Animation - Used for tooltips and menus */
   @keyframes slide-in {
     from {
       opacity: 0;
@@ -492,12 +581,95 @@
       transform: translateX(0);
     }
   }
-  
+
+  /* Logo Entrance - Bounce effect when sidebar expands */
+  @keyframes logo-entrance {
+    0% {
+      opacity: 0;
+      transform: scale(0.9);
+    }
+    50% {
+      transform: scale(1.05);
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  /* Card Entrance - Staggered animation for portfolio cards */
+  @keyframes card-entrance {
+    from {
+      opacity: 0;
+      transform: translateY(20px) scale(0.95);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  /* Modal Entrance - Pop-in animation for modals */
+  @keyframes modal-entrance {
+    from {
+      opacity: 0;
+      transform: scale(0.9) translateY(-20px);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+  }
+
+  /* Subtle Pulse - For create button when no portfolios */
+  @keyframes pulse-subtle {
+    0%, 100% {
+      opacity: 1;
+      box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.7);
+    }
+    50% {
+      opacity: 0.95;
+      box-shadow: 0 0 0 8px rgba(37, 99, 235, 0);
+    }
+  }
+
+  /* Gradient Animation - For animated gradient text */
+  @keyframes gradient {
+    0%, 100% {
+      background-position: 0% 50%;
+    }
+    50% {
+      background-position: 100% 50%;
+    }
+  }
+
+  /* Apply animations */
   .animate-fade-in {
     animation: fade-in 0.5s ease-out;
   }
-  
+
   .animate-slide-in {
     animation: slide-in 0.5s ease-out;
+  }
+
+  .animate-logo-entrance {
+    animation: logo-entrance 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .animate-card-entrance {
+    animation: card-entrance 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .animate-modal-entrance {
+    animation: modal-entrance 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .animate-pulse-subtle {
+    animation: pulse-subtle 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+
+  .animate-gradient {
+    background-size: 200% 200%;
+    animation: gradient 3s ease infinite;
   }
 }

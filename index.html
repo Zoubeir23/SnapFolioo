@@ -35,6 +35,35 @@
   </head>
   <body>
     <div id="root"></div>
+    <script>
+      // Détection IMMÉDIATE de redirection OAuth vers la production alors qu'on devrait être en local
+      // Ce script s'exécute AVANT React pour rediriger le plus tôt possible
+      (function() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const hash = window.location.hash;
+        const hasOAuthCode = urlParams.has('code') || hash.includes('code=');
+        const hasOAuthToken = hash.includes('access_token');
+        const isOnProduction = window.location.hostname === 'snapfolioo.com' || 
+                              window.location.hostname === 'www.snapfolioo.com';
+        
+        // Vérifier le localStorage (sauvegardé avant la redirection OAuth)
+        const shouldBeLocal = localStorage.getItem('oauth_redirect_local') === 'true';
+        const savedRedirectUrl = localStorage.getItem('oauth_redirect_url');
+        
+        // Si on est sur la production avec un code/token OAuth et qu'on devrait être en local
+        if (isOnProduction && (hasOAuthCode || hasOAuthToken) && shouldBeLocal && savedRedirectUrl) {
+          const redirectUrl = savedRedirectUrl + window.location.search + window.location.hash;
+          console.log('🔴 [PRE-REACT] Redirection OAuth: Production -> Localhost', {
+            from: window.location.href,
+            to: redirectUrl
+          });
+          localStorage.removeItem('oauth_redirect_local');
+          localStorage.removeItem('oauth_redirect_url');
+          // Rediriger IMMÉDIATEMENT avant que React ne charge
+          window.location.replace(redirectUrl);
+        }
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

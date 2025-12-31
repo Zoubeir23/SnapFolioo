@@ -14,10 +14,11 @@ import {
   Monitor,
   Smartphone,
   Eye,
-  Rocket,
   CheckCheck,
   Upload,
   Sparkles,
+  Menu,
+  X,
 } from 'lucide-react';
 import { PortfolioPreview } from '../portfolio/PortfolioPreview';
 import { downloadHTML } from '../../utils/htmlExporter';
@@ -41,6 +42,21 @@ interface EditorStudioProps {
 type Section = 'hero' | 'profile' | 'services' | 'projects' | 'experience' | 'testimonials' | 'blog' | 'style' | 'seo' | 'history';
 type Viewport = 'desktop' | 'mobile';
 
+// iPhone 8 Specifications (Source: https://yesviz.com/devices/iphone8/)
+// Physical: 138.4 x 67.3 x 7.4 mm
+// Screen: 4.7" - 750 x 1334 pixels - 326 PPI
+// CSS Viewport: 375 x 667 (logical pixels with 2x pixel ratio)
+// Aspect Ratio: 9:16 (portrait)
+const IPHONE_8_VIEWPORT = {
+  width: 375,
+  height: 667,
+  aspectRatio: 9 / 16,
+  pixelRatio: 2,
+  physicalWidth: 67.3, // mm
+  physicalHeight: 138.4, // mm
+  borderRadius: 44, // Pour simuler les coins arrondis de l'iPhone 8
+} as const;
+
 export function EditorStudio({ portfolio, onBack, onUpdate }: EditorStudioProps) {
   const [activeSection, setActiveSection] = useState<Section>('hero');
   const [viewport, setViewport] = useState<Viewport>('desktop');
@@ -51,7 +67,7 @@ export function EditorStudio({ portfolio, onBack, onUpdate }: EditorStudioProps)
   const [currentImageField, setCurrentImageField] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [showPreview, setShowPreview] = useState(false); // Toggle Edit/Preview sur mobile
+  const [showPreview, setShowPreview] = useState(false);
   const [showAIModal, setShowAIModal] = useState(false);
   const [aiSection, setAiSection] = useState<'hero' | 'profile' | 'services' | 'projects' | 'experience' | 'testimonials' | 'blog'>('hero');
   const { isDark } = useDarkMode();
@@ -66,7 +82,6 @@ export function EditorStudio({ portfolio, onBack, onUpdate }: EditorStudioProps)
         throw new Error('ID du portfolio manquant');
       }
 
-      // Valider et nettoyer les données avant sauvegarde
       const { validatePortfolio, sanitizePortfolio } = await import('../../utils/portfolioValidation');
       const sanitizedData = sanitizePortfolio(data);
       const validation = validatePortfolio(sanitizedData);
@@ -113,140 +128,33 @@ export function EditorStudio({ portfolio, onBack, onUpdate }: EditorStudioProps)
     }
   }, [data, onUpdate]);
 
-  // Debounce de la sauvegarde automatique (5 secondes pour réduire les requêtes)
   const debouncedSave = useDebouncedCallback(savePortfolio, 5000);
 
   useEffect(() => {
     debouncedSave();
   }, [data, debouncedSave]);
 
-  // Gestion parfaite du scroll pour le preview mobile iPhone
+  // Scroll auto au top lors du changement de viewport mobile
   useEffect(() => {
     if (viewport === 'mobile' && scrollContainerRef.current) {
       const scrollContainer = scrollContainerRef.current;
 
-      // Fonction agressive pour forcer le scroll en haut
-      const forceScrollToTop = () => {
-        // Méthode 1: Direct
+      const scrollToTop = () => {
         scrollContainer.scrollTop = 0;
         scrollContainer.scrollLeft = 0;
-        
-        // Méthode 2: Via scrollTo
-        scrollContainer.scrollTo({ top: 0, left: 0, behavior: 'auto' });
-        
-        // Méthode 3: Via scrollIntoView sur le premier élément
-        const firstChild = scrollContainer.firstElementChild as HTMLElement;
-        if (firstChild) {
-          firstChild.scrollIntoView({ block: 'start', behavior: 'auto' });
-        }
       };
 
-      // Fonction pour garantir que le contenu commence en haut et que le scroll fonctionne
-      const resetScroll = () => {
-        // Forcer immédiatement
-        forceScrollToTop();
+      scrollToTop();
 
-        // Utiliser plusieurs techniques pour garantir le reset
-        requestAnimationFrame(() => {
-          forceScrollToTop();
-          
-          requestAnimationFrame(() => {
-            forceScrollToTop();
-            
-            // Vérifier que la navigation est bien en haut et visible
-            const nav = scrollContainer.querySelector('nav');
-            if (nav) {
-              const navRect = nav.getBoundingClientRect();
-              const containerRect = scrollContainer.getBoundingClientRect();
-              
-              // Si la nav n'est pas alignée avec le top du conteneur, forcer le scroll
-              const navOffset = navRect.top - containerRect.top;
-              if (navOffset > 2 || navOffset < -2) {
-                forceScrollToTop();
-                // Forcer à nouveau après un court délai
-                setTimeout(() => {
-                  forceScrollToTop();
-                }, 10);
-                setTimeout(() => {
-                  forceScrollToTop();
-                }, 50);
-              }
-            }
-          });
-        });
-      };
-
-      // Fonction pour s'assurer que le scroll peut remonter en haut
-      const ensureScrollable = () => {
-        // S'assurer qu'il n'y a pas de limite de scroll minimale
-        scrollContainer.style.overscrollBehavior = 'none';
-        scrollContainer.style.overscrollBehaviorY = 'none';
-        
-        // S'assurer que scrollTop peut être mis à 0
-        if (scrollContainer.scrollTop > 0) {
-          forceScrollToTop();
-        }
-      };
-
-      // Attendre que le contenu soit rendu avant de reset
-      const initializeScroll = () => {
-        // Attendre que le DOM soit prêt
-        if (scrollContainer.children.length > 0) {
-          resetScroll();
-          ensureScrollable();
-        } else {
-          // Si pas encore de contenu, réessayer
-          setTimeout(initializeScroll, 50);
-        }
-      };
-
-      // Forcer immédiatement au changement de viewport
-      forceScrollToTop();
-
-      // Exécuter après plusieurs frames pour garantir que le contenu est rendu
-      const timeouts = [
-        setTimeout(initializeScroll, 0),
-        setTimeout(initializeScroll, 50),
-        setTimeout(initializeScroll, 100),
-        setTimeout(initializeScroll, 200),
-        setTimeout(initializeScroll, 500),
-        setTimeout(initializeScroll, 1000), // Ajout d'un délai plus long pour les rendus lents
-      ];
-
-      // Observer les changements de taille et de contenu
-      const resizeObserver = new ResizeObserver(() => {
-        // Ne reset que si on est proche du haut pour ne pas interrompre le scroll utilisateur
-        if (scrollContainer.scrollTop < 10) {
-          resetScroll();
-        }
-        ensureScrollable();
+      // Force multiple fois pour garantir
+      requestAnimationFrame(() => {
+        scrollToTop();
+        setTimeout(scrollToTop, 50);
+        setTimeout(scrollToTop, 150);
       });
-      resizeObserver.observe(scrollContainer);
-
-      // Observer les mutations du DOM pour détecter les changements de contenu
-      const mutationObserver = new MutationObserver(() => {
-        // Reset seulement si on est déjà en haut
-        if (scrollContainer.scrollTop < 10) {
-          setTimeout(() => {
-            forceScrollToTop();
-          }, 0);
-        }
-      });
-      mutationObserver.observe(scrollContainer, {
-        childList: true,
-        subtree: true
-      });
-
-      // Nettoyer
-      return () => {
-        timeouts.forEach(clearTimeout);
-        resizeObserver.disconnect();
-        mutationObserver.disconnect();
-      };
     }
   }, [viewport, data]);
 
-  // Raccourci clavier Ctrl+S pour sauvegarde manuelle
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key === 's') {
@@ -295,7 +203,6 @@ export function EditorStudio({ portfolio, onBack, onUpdate }: EditorStudioProps)
     { id: 'blog', icon: Newspaper, label: 'Blog / News' },
   ] as const, []);
 
-
   const formatTime = (date: Date | null) => {
     if (!date) return '';
     return date.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
@@ -323,24 +230,50 @@ export function EditorStudio({ portfolio, onBack, onUpdate }: EditorStudioProps)
         />
       )}
 
-      {/* Layout Studio */}
-      <div className="h-screen max-h-screen flex overflow-hidden overscroll-none bg-neutral-50 dark:bg-neutral-900 text-neutral-900 dark:text-white selection:bg-brand-500 selection:text-white" style={{ overscrollBehavior: 'none' }}>
-        {/* Menu mobile overlay */}
+      {/* Layout Studio - FULLY RESPONSIVE & MOBILE-FIRST */}
+      <div className="h-screen max-h-screen flex flex-col lg:flex-row overflow-hidden bg-neutral-50 dark:bg-neutral-900 text-neutral-900 dark:text-white">
+        {/* Mobile Menu Button - Fixed at top on mobile - ENHANCED */}
+        <button
+          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+          className="lg:hidden fixed top-3 left-3 z-50 w-12 h-12 rounded-xl bg-white dark:bg-neutral-800 shadow-xl border-2 border-neutral-200 dark:border-neutral-700 flex items-center justify-center text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50 dark:hover:bg-neutral-700 active:scale-95 transition-all touch-manipulation"
+          aria-label="Toggle Menu"
+          style={{ WebkitTapHighlightColor: 'transparent' }}
+        >
+          {mobileMenuOpen ? <X size={22} strokeWidth={2.5} /> : <Menu size={22} strokeWidth={2.5} />}
+        </button>
+
+        {/* Menu mobile overlay - ENHANCED with smooth fade */}
         {mobileMenuOpen && (
           <div
-            className="lg:hidden fixed inset-0 bg-black/50 z-30"
+            className="lg:hidden fixed inset-0 bg-black/60 z-30 transition-opacity duration-300"
             onClick={() => setMobileMenuOpen(false)}
+            style={{
+              backdropFilter: 'none',
+              WebkitBackdropFilter: 'none',
+              filter: 'none'
+            } as React.CSSProperties}
           />
         )}
 
-        {/* Menu mobile drawer - Caché sur desktop */}
-        <nav className={`lg:hidden fixed left-0 top-0 h-full w-64 xs:w-72 sm:w-80 flex flex-col items-start py-4 xs:py-6 border-r border-neutral-200 dark:border-white/10 bg-white dark:bg-neutral-900 z-40 transform transition-transform duration-300 ${mobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
-          }`}>
-          <div className="w-full px-3 xs:px-4 mb-4 xs:mb-6">
-            <Logo size="sm" showText={false} className="xs:hidden" />
-            <Logo size="md" showText={true} className="hidden xs:flex" />
+        {/* Menu mobile drawer - ENHANCED for touch with better spacing */}
+        <nav className={`lg:hidden fixed left-0 top-0 h-full w-72 sm:w-80 max-w-[90vw] flex flex-col border-r border-neutral-200 dark:border-white/10 bg-white dark:bg-neutral-900 z-40 transform transition-transform duration-300 ease-out shadow-2xl ${
+          mobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
+        }`}
+        style={{ WebkitOverflowScrolling: 'touch' }}
+        >
+          {/* Header mobile - ENHANCED */}
+          <div className="w-full px-4 sm:px-6 pt-20 pb-6 flex items-center gap-3 border-b border-neutral-200 dark:border-white/10 flex-shrink-0">
+            <img
+              src="/favicon.svg"
+              alt="SnapFolioo"
+              className="w-10 h-10 sm:w-12 sm:h-12 object-contain flex-shrink-0"
+              style={{ imageRendering: 'crisp-edges' }}
+            />
+            <span className="text-lg sm:text-xl font-bold text-neutral-900 dark:text-white">SnapFolioo</span>
           </div>
-          <div className="flex-1 w-full px-2 space-y-2 overflow-y-auto">
+          
+          {/* Navigation principale - ENHANCED with better touch targets */}
+          <div className="flex-1 w-full px-3 sm:px-4 py-4 space-y-1.5 overflow-y-auto custom-scrollbar" style={{ WebkitOverflowScrolling: 'touch' }}>
             {sections.map((section) => {
               const Icon = section.icon;
               const isActive = activeSection === section.id;
@@ -351,205 +284,241 @@ export function EditorStudio({ portfolio, onBack, onUpdate }: EditorStudioProps)
                     setActiveSection(section.id as Section);
                     setMobileMenuOpen(false);
                   }}
-                  className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${isActive
-                    ? 'bg-brand-100 dark:bg-white/10 text-brand-700 dark:text-white'
-                    : 'text-neutral-500 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-white/5'
-                    }`}
+                  className={`w-full flex items-center gap-3 sm:gap-4 px-4 sm:px-5 py-4 sm:py-4.5 rounded-xl transition-all min-h-[52px] active:scale-[0.98] touch-manipulation ${
+                    isActive
+                      ? 'bg-brand-500 dark:bg-brand-600 text-white shadow-md'
+                      : 'text-neutral-600 dark:text-neutral-400 bg-neutral-50 dark:bg-neutral-800/50 active:bg-neutral-100 dark:active:bg-neutral-700'
+                  }`}
+                  style={{ WebkitTapHighlightColor: 'transparent' }}
                 >
-                  <Icon size={20} />
-                  <span className="font-medium">{section.label}</span>
+                  <Icon size={22} strokeWidth={isActive ? 2.5 : 2} />
+                  <span className="font-semibold text-base sm:text-base">{section.label}</span>
                 </button>
               );
             })}
           </div>
-          <div className="w-full px-2 space-y-2 border-t border-neutral-200 dark:border-white/10 pt-4">
+          {/* Footer actions - ENHANCED */}
+          <div className="w-full px-3 sm:px-4 py-4 space-y-1.5 border-t border-neutral-200 dark:border-white/10 flex-shrink-0">
             <button
               onClick={() => {
                 setActiveSection('style');
                 setMobileMenuOpen(false);
               }}
-              className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition ${activeSection === 'style'
-                ? 'bg-brand-100 dark:bg-white/10 text-brand-700 dark:text-white'
-                : 'text-neutral-500 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-white/5'
-                }`}
+              className={`w-full flex items-center gap-3 sm:gap-4 px-4 sm:px-5 py-4 sm:py-4.5 rounded-xl transition-all min-h-[52px] active:scale-[0.98] touch-manipulation ${
+                activeSection === 'style'
+                  ? 'bg-brand-500 dark:bg-brand-600 text-white shadow-md'
+                  : 'text-neutral-600 dark:text-neutral-400 bg-neutral-50 dark:bg-neutral-800/50 active:bg-neutral-100 dark:active:bg-neutral-700'
+              }`}
+              style={{ WebkitTapHighlightColor: 'transparent' }}
             >
-              <Palette size={20} />
-              <span className="font-medium">Style</span>
+              <Palette size={22} strokeWidth={activeSection === 'style' ? 2.5 : 2} />
+              <span className="font-semibold text-base sm:text-base">Style</span>
             </button>
             <button
               onClick={() => {
                 setActiveSection('seo');
                 setMobileMenuOpen(false);
               }}
-              className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition ${activeSection === 'seo'
-                ? 'bg-brand-100 dark:bg-white/10 text-brand-700 dark:text-white'
-                : 'text-neutral-500 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-white/5'
-                }`}
+              className={`w-full flex items-center gap-3 sm:gap-4 px-4 sm:px-5 py-4 sm:py-4.5 rounded-xl transition-all min-h-[52px] active:scale-[0.98] touch-manipulation ${
+                activeSection === 'seo'
+                  ? 'bg-brand-500 dark:bg-brand-600 text-white shadow-md'
+                  : 'text-neutral-600 dark:text-neutral-400 bg-neutral-50 dark:bg-neutral-800/50 active:bg-neutral-100 dark:active:bg-neutral-700'
+              }`}
+              style={{ WebkitTapHighlightColor: 'transparent' }}
             >
-              <Search size={20} />
-              <span className="font-medium">SEO</span>
+              <Search size={22} strokeWidth={activeSection === 'seo' ? 2.5 : 2} />
+              <span className="font-semibold text-base sm:text-base">SEO</span>
             </button>
             <button
               onClick={() => {
                 setActiveSection('history');
                 setMobileMenuOpen(false);
               }}
-              className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-neutral-500 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-white/5 transition"
+              className="w-full flex items-center gap-3 sm:gap-4 px-4 sm:px-5 py-4 sm:py-4.5 rounded-xl text-neutral-600 dark:text-neutral-400 bg-neutral-50 dark:bg-neutral-800/50 active:bg-neutral-100 dark:active:bg-neutral-700 transition-all min-h-[52px] active:scale-[0.98] touch-manipulation"
+              style={{ WebkitTapHighlightColor: 'transparent' }}
             >
-              <History size={20} />
-              <span className="font-medium">Historique</span>
+              <History size={22} strokeWidth={2} />
+              <span className="font-semibold text-base sm:text-base">Historique</span>
             </button>
           </div>
         </nav>
 
-        {/* Micro-Sidebar 64px - Cachée sur mobile */}
-        <nav className="hidden lg:flex w-16 flex-col items-center py-6 border-r border-neutral-200 dark:border-white/10 bg-white dark:bg-neutral-900 z-20">
-          {/* Logo */}
-          <div className="mb-8 p-2 bg-gradient-to-br from-brand-500 to-accent-500 rounded-xl shadow-medium shadow-brand-500/30">
-            <Logo size="sm" showText={false} className="text-white" />
+        {/* Micro-Sidebar Desktop - SCROLLABLE & OPTIMIZED FOR 100% ZOOM */}
+        <nav className="hidden lg:flex w-20 flex-col items-center border-r border-neutral-200 dark:border-white/10 bg-white dark:bg-neutral-900 z-20 overflow-hidden">
+          {/* Logo - Fixed at top with tooltip */}
+          <div className="flex-shrink-0 pt-4 pb-3 px-2 group relative">
+            <img
+              src="/favicon.svg"
+              alt="SnapFolioo"
+              className="w-12 h-12 object-contain transition-all duration-300 hover:scale-110 cursor-pointer relative z-10"
+              style={{ imageRendering: 'crisp-edges' }}
+            />
+            {/* Tooltip pour le logo */}
+            <span className="absolute left-full ml-3 top-1/2 -translate-y-1/2 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-xs px-2.5 py-1.5 rounded-xl opacity-0 group-hover:opacity-100 transition-all duration-200 whitespace-nowrap pointer-events-none z-50 shadow-lg border border-neutral-200 dark:border-white/10">
+              SnapFolioo
+            </span>
           </div>
 
-          {/* Navigation principale */}
-          <div className="flex-1 flex flex-col gap-4 w-full px-2">
-            {sections.map((section) => {
-              const Icon = section.icon;
-              const isActive = activeSection === section.id;
+          {/* Scrollable section with all navigation items - CRITICAL FIX */}
+          <div className="flex-1 w-full overflow-y-auto overflow-x-hidden custom-scrollbar px-2 py-2" style={{ WebkitOverflowScrolling: 'touch' }}>
+            <div className="flex flex-col gap-2.5 w-full">
+              {/* Main sections - Reduced gap for better fit */}
+              {sections.map((section) => {
+                const Icon = section.icon;
+                const isActive = activeSection === section.id;
 
-              return (
-                <button
-                  key={section.id}
-                  onClick={() => setActiveSection(section.id as Section)}
-                  className={`
-                    group relative flex justify-center items-center w-full aspect-square rounded-xl transition-all
-                    ${isActive
-                      ? 'bg-brand-100 dark:bg-white/10 text-brand-600 dark:text-white shadow-inner ring-1 ring-brand-200 dark:ring-white/20'
-                      : 'text-neutral-500 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-white/5 hover:text-neutral-900 dark:hover:text-white'
-                    }
-                  `}
-                  aria-label={section.label}
-                >
-                  <Icon size={18} />
+                return (
+                  <button
+                    key={section.id}
+                    onClick={() => setActiveSection(section.id as Section)}
+                    className={`
+                      group relative flex justify-center items-center w-full h-12 rounded-xl transition-all flex-shrink-0
+                      ${isActive
+                        ? 'bg-brand-100 dark:bg-white/10 text-brand-600 dark:text-white shadow-inner ring-1 ring-brand-200 dark:ring-white/20'
+                        : 'text-neutral-500 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-white/5 hover:text-neutral-900 dark:hover:text-white'
+                      }
+                    `}
+                    aria-label={section.label}
+                  >
+                    <Icon size={18} className="relative z-10" />
+                    <span className="absolute left-full ml-3 bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white text-xs px-2.5 py-1.5 rounded-xl opacity-0 group-hover:opacity-100 transition-all duration-200 whitespace-nowrap border border-neutral-200 dark:border-white/10 pointer-events-none z-50 shadow-lg">
+                      {section.label}
+                    </span>
+                  </button>
+                );
+              })}
 
-                  {/* Tooltip */}
-                  <span className="absolute left-14 bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white text-xs px-2 py-1 rounded-xl opacity-0 group-hover:opacity-100 transition whitespace-nowrap border border-neutral-200 dark:border-white/10 pointer-events-none z-50 shadow-medium">
-                    {section.label}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
+              {/* Divider */}
+              <div className="my-1.5 border-t border-neutral-200 dark:border-white/10"></div>
 
-          {/* Boutons Settings/Style/SEO en bas */}
-          <div className="flex flex-col gap-4 w-full px-2 mb-4">
-            <button
-              onClick={() => setActiveSection('style')}
-              className={`flex justify-center items-center w-full aspect-square rounded-xl transition ${activeSection === 'style'
-                ? 'bg-brand-100 dark:bg-white/10 text-brand-700 dark:text-white'
-                : 'text-neutral-500 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-white/5 hover:text-neutral-900 dark:hover:text-white'
-                }`}
-              aria-label="Style"
-            >
-              <Palette size={18} />
-            </button>
-            <button
-              onClick={() => setActiveSection('seo')}
-              className={`flex justify-center items-center w-full aspect-square rounded-xl transition ${activeSection === 'seo'
-                ? 'bg-brand-100 dark:bg-white/10 text-brand-700 dark:text-white'
-                : 'text-neutral-500 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-white/5 hover:text-neutral-900 dark:hover:text-white'
-                }`}
-              aria-label="SEO"
-            >
-              <Search size={18} />
-            </button>
-          </div>
-
-          {/* Settings Icon */}
-          <button
-            onClick={() => setActiveSection('history')}
-            className="flex justify-center items-center w-10 h-10 rounded-full hover:bg-neutral-100 dark:hover:bg-white/5 text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white transition"
-            aria-label="Historique"
-          >
-            <History size={18} />
-          </button>
-        </nav>
-
-        {/* Panel d'édition Glassmorphism - Responsive */}
-        <aside className={`
-          ${showPreview ? 'hidden md:flex' : 'flex'}
-          w-full md:w-80 lg:w-96
-          flex-col
-          border-r border-neutral-200 dark:border-white/10
-          bg-white/95 dark:bg-neutral-900/95
-          backdrop-blur-sm
-          z-10
-        `}>
-          {/* Header simplifié - Pas de répétition avec la sidebar */}
-          <div className="min-h-[56px] flex items-center justify-between px-3 xs:px-4 md:px-6 py-2 xs:py-3 border-b border-neutral-200 dark:border-neutral-700/50 bg-neutral-50/50 dark:bg-neutral-800/30">
-            <div className="flex-1 min-w-0">
-              {lastSaved && (
-                <p className="text-[10px] xs:text-xs text-neutral-500 dark:text-neutral-400 flex items-center gap-1 xs:gap-1.5">
-                  <CheckCheck size={10} className="xs:w-3 xs:h-3 text-accent-500 dark:text-accent-400 flex-shrink-0" />
-                  <span className="hidden xs:inline">Sauvegardé • </span>
-                  {formatTime(lastSaved)}
-                </p>
-              )}
-            </div>
-            <div className="flex items-center gap-1.5 xs:gap-2">
-              {/* Toggle Preview/Edit sur mobile */}
+              {/* Style & SEO - Reduced gap with tooltips */}
               <button
-                onClick={() => setShowPreview(true)}
-                className="md:hidden px-2.5 xs:px-3 py-1.5 xs:py-2 bg-gradient-to-r from-brand-500 to-accent-500 text-white rounded-xl text-[10px] xs:text-xs font-medium flex items-center gap-1 xs:gap-1.5 hover:from-brand-600 hover:to-accent-600 transition shadow-soft hover:shadow-medium"
+                onClick={() => setActiveSection('style')}
+                className={`group relative flex justify-center items-center w-full h-12 rounded-xl transition flex-shrink-0 ${
+                  activeSection === 'style'
+                    ? 'bg-brand-100 dark:bg-white/10 text-brand-700 dark:text-white'
+                    : 'text-neutral-500 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-white/5 hover:text-neutral-900 dark:hover:text-white'
+                }`}
+                aria-label="Style"
               >
-                <Eye size={12} className="xs:w-3.5 xs:h-3.5" />
-                <span className="hidden xs:inline">Aperçu</span>
+                <Palette size={18} className="relative z-10" />
+                {/* Tooltip */}
+                <span className="absolute left-full ml-3 bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white text-xs px-2.5 py-1.5 rounded-xl opacity-0 group-hover:opacity-100 transition-all duration-200 whitespace-nowrap border border-neutral-200 dark:border-white/10 pointer-events-none z-50 shadow-lg">
+                  Style & Couleurs
+                </span>
+              </button>
+              <button
+                onClick={() => setActiveSection('seo')}
+                className={`group relative flex justify-center items-center w-full h-12 rounded-xl transition flex-shrink-0 ${
+                  activeSection === 'seo'
+                    ? 'bg-brand-100 dark:bg-white/10 text-brand-700 dark:text-white'
+                    : 'text-neutral-500 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-white/5 hover:text-neutral-900 dark:hover:text-white'
+                }`}
+                aria-label="SEO"
+              >
+                <Search size={18} className="relative z-10" />
+                {/* Tooltip */}
+                <span className="absolute left-full ml-3 bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white text-xs px-2.5 py-1.5 rounded-xl opacity-0 group-hover:opacity-100 transition-all duration-200 whitespace-nowrap border border-neutral-200 dark:border-white/10 pointer-events-none z-50 shadow-lg">
+                  Référencement (SEO)
+                </span>
               </button>
             </div>
           </div>
 
-          {/* Contenu du panel - Custom scrollbar */}
-          <div className="flex-1 overflow-y-auto p-3 xs:p-4 md:p-6 space-y-3 xs:space-y-4 md:space-y-6 custom-scrollbar">
+          {/* History button - Fixed at bottom with tooltip */}
+          <div className="flex-shrink-0 pb-4 px-2">
+            <button
+              onClick={() => setActiveSection('history')}
+              className="group relative flex justify-center items-center w-12 h-12 rounded-xl hover:bg-neutral-100 dark:hover:bg-white/5 text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white transition"
+              aria-label="Historique"
+            >
+              <History size={18} className="relative z-10" />
+              {/* Tooltip */}
+              <span className="absolute left-full ml-3 bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white text-xs px-2.5 py-1.5 rounded-xl opacity-0 group-hover:opacity-100 transition-all duration-200 whitespace-nowrap border border-neutral-200 dark:border-white/10 pointer-events-none z-50 shadow-lg">
+                Historique des versions
+              </span>
+            </button>
+          </div>
+        </nav>
+
+        {/* Panel d'édition - FULLY RESPONSIVE & MOBILE-OPTIMIZED */}
+        <aside className={`
+          ${showPreview ? 'hidden lg:flex' : 'flex'}
+          w-full lg:w-96 xl:w-[28rem]
+          flex-col
+          border-r border-neutral-200 dark:border-white/10
+          bg-white dark:bg-neutral-900
+          overflow-hidden
+        `}
+        style={{
+          backdropFilter: 'none',
+          WebkitBackdropFilter: 'none',
+          filter: 'none'
+        } as React.CSSProperties}
+        >
+          {/* Header - ENHANCED for mobile */}
+          <div className="min-h-[64px] sm:min-h-[60px] lg:min-h-[56px] flex items-center justify-between px-4 sm:px-5 lg:px-6 py-3 sm:py-3.5 border-b border-neutral-200 dark:border-neutral-700/50 bg-white dark:bg-neutral-900 flex-shrink-0">
+            <div className="flex-1 min-w-0">
+              {lastSaved && (
+                <p className="text-xs lg:text-[11px] text-neutral-500 dark:text-neutral-400 flex items-center gap-1.5">
+                  <CheckCheck size={14} className="text-accent-500 dark:text-accent-400 flex-shrink-0" />
+                  <span>Sauvegardé {formatTime(lastSaved)}</span>
+                </p>
+              )}
+            </div>
+            <button
+              onClick={() => setShowPreview(true)}
+              className="lg:hidden px-4 sm:px-5 py-3 sm:py-3 bg-gradient-to-r from-brand-500 to-accent-500 text-white rounded-xl text-sm sm:text-base font-semibold flex items-center gap-2 hover:from-brand-600 hover:to-accent-600 active:scale-95 transition-all shadow-md hover:shadow-lg min-h-[48px] touch-manipulation"
+              style={{ WebkitTapHighlightColor: 'transparent' }}
+            >
+              <Eye size={18} strokeWidth={2.5} />
+              <span>Aperçu</span>
+            </button>
+          </div>
+
+          {/* Contenu scrollable - ENHANCED Touch-optimized */}
+          <div className="flex-1 overflow-y-auto p-4 sm:p-5 lg:p-6 space-y-5 sm:space-y-6 custom-scrollbar" style={{ WebkitOverflowScrolling: 'touch' }}>
             {/* Section Hero */}
             {activeSection === 'hero' && (
               <>
-                {/* Titre Principal */}
-                <div className="space-y-2">
-                  <label className="block text-[10px] xs:text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-1.5 xs:mb-2">
+                <div className="space-y-2.5 sm:space-y-3">
+                  <label className="block text-xs sm:text-xs font-bold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-2.5 sm:mb-2">
                     Titre Principal
                   </label>
                   <textarea
                     value={data.hero_data.title}
                     onChange={(e) => updateData('hero_data', { ...data.hero_data, title: e.target.value })}
                     rows={3}
-                    className="w-full bg-neutral-50 dark:bg-neutral-800/50 text-neutral-900 dark:text-white text-xs xs:text-sm rounded-xl p-3 xs:p-4 border-2 border-neutral-200 dark:border-neutral-700/50 focus:border-brand-500 dark:focus:border-brand-400 focus:ring-2 focus:ring-brand-500/20 dark:focus:ring-brand-400/20 outline-none transition-all duration-200 resize-none placeholder-neutral-400 dark:placeholder-neutral-500 shadow-soft hover:border-neutral-300 dark:hover:border-neutral-600"
+                    className="w-full bg-neutral-50 dark:bg-neutral-800/50 text-neutral-900 dark:text-white text-base sm:text-base lg:text-sm rounded-xl p-4 sm:p-4 lg:p-3.5 border-2 border-neutral-200 dark:border-neutral-700/50 focus:border-brand-500 dark:focus:border-brand-400 focus:ring-2 focus:ring-brand-500/20 dark:focus:ring-brand-400/20 outline-none transition-all duration-200 resize-none placeholder-neutral-400 dark:placeholder-neutral-500 shadow-sm hover:border-neutral-300 dark:hover:border-neutral-600 min-h-[56px] sm:min-h-[52px] leading-relaxed"
                     placeholder="Votre titre accrocheur..."
                     spellCheck={false}
+                    style={{ fontSize: '16px' }} // Prevent zoom on iOS
                   />
                 </div>
 
-                {/* Sous-titre */}
-                <div className="space-y-2.5">
-                  <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-2">
+                <div className="space-y-2.5 sm:space-y-3">
+                  <label className="block text-xs sm:text-xs font-bold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-2.5 sm:mb-2">
                     Sous-titre
                   </label>
                   <textarea
                     value={data.hero_data.subtitle}
                     onChange={(e) => updateData('hero_data', { ...data.hero_data, subtitle: e.target.value })}
                     rows={4}
-                    className="w-full bg-neutral-50 dark:bg-neutral-800/50 text-neutral-900 dark:text-neutral-200 text-sm rounded-xl p-4 border-2 border-neutral-200 dark:border-neutral-700/50 focus:border-brand-500 dark:focus:border-brand-400 focus:ring-2 focus:ring-brand-500/20 dark:focus:ring-brand-400/20 outline-none transition-all duration-200 resize-none leading-relaxed placeholder-neutral-400 dark:placeholder-neutral-500 shadow-soft hover:border-neutral-300 dark:hover:border-neutral-600"
+                    className="w-full bg-neutral-50 dark:bg-neutral-800/50 text-neutral-900 dark:text-neutral-200 text-base sm:text-base lg:text-sm rounded-xl p-4 sm:p-4 lg:p-3.5 border-2 border-neutral-200 dark:border-neutral-700/50 focus:border-brand-500 dark:focus:border-brand-400 focus:ring-2 focus:ring-brand-500/20 dark:focus:ring-brand-400/20 outline-none transition-all duration-200 resize-none leading-relaxed placeholder-neutral-400 dark:placeholder-neutral-500 shadow-sm hover:border-neutral-300 dark:hover:border-neutral-600 min-h-[56px] sm:min-h-[52px]"
                     placeholder="Décrivez votre expertise..."
                     spellCheck={false}
+                    style={{ fontSize: '16px' }} // Prevent zoom on iOS
                   />
                 </div>
 
-                {/* Image de Fond */}
-                <div className="space-y-2.5">
+                <div className="space-y-3">
                   <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-2">
                     Image de Fond
                   </label>
 
                   <div
                     onClick={() => openImageUploader('hero_data.bgImage')}
-                    className="group relative w-full h-36 rounded-xl border-2 border-dashed border-neutral-300 dark:border-neutral-600 hover:border-brand-500 dark:hover:border-brand-400 hover:bg-brand-50/50 dark:hover:bg-brand-900/10 transition-all duration-200 flex flex-col items-center justify-center cursor-pointer overflow-hidden bg-neutral-50 dark:bg-neutral-800/30"
+                    className="group relative w-full h-40 lg:h-36 rounded-xl border-2 border-dashed border-neutral-300 dark:border-neutral-600 hover:border-brand-500 dark:hover:border-brand-400 hover:bg-brand-50/50 dark:hover:bg-brand-900/10 transition-all duration-200 flex flex-col items-center justify-center cursor-pointer overflow-hidden bg-neutral-50 dark:bg-neutral-800/30 active:scale-[0.98]"
                   >
                     {data.hero_data.bgImage && (
                       <img
@@ -559,8 +528,8 @@ export function EditorStudio({ portfolio, onBack, onUpdate }: EditorStudioProps)
                       />
                     )}
                     <div className="relative z-10 flex flex-col items-center gap-2">
-                      <Upload size={20} className="text-neutral-400 dark:text-neutral-500 group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors" />
-                      <span className="text-xs font-medium text-neutral-500 dark:text-neutral-400 group-hover:text-brand-700 dark:group-hover:text-brand-400 transition-colors">
+                      <Upload size={24} className="text-neutral-400 dark:text-neutral-500 group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors" />
+                      <span className="text-sm font-medium text-neutral-500 dark:text-neutral-400 group-hover:text-brand-700 dark:group-hover:text-brand-400 transition-colors">
                         {data.hero_data.bgImage ? "Changer l'image" : "Ajouter une image"}
                       </span>
                     </div>
@@ -571,20 +540,19 @@ export function EditorStudio({ portfolio, onBack, onUpdate }: EditorStudioProps)
                     value={data.hero_data.bgImage || ''}
                     onChange={(e) => updateData('hero_data', { ...data.hero_data, bgImage: e.target.value })}
                     placeholder="URL de l'image..."
-                    className="w-full bg-neutral-50 dark:bg-neutral-800/50 text-neutral-700 dark:text-neutral-300 text-xs rounded-xl px-3 py-2 border-2 border-neutral-200 dark:border-neutral-700/50 focus:border-brand-500 dark:focus:border-brand-400 focus:ring-2 focus:ring-brand-500/20 dark:focus:ring-brand-400/20 outline-none transition-all duration-200 placeholder-neutral-400 dark:placeholder-neutral-500"
+                    className="w-full bg-neutral-50 dark:bg-neutral-800/50 text-neutral-700 dark:text-neutral-300 text-sm rounded-xl px-4 py-3 border-2 border-neutral-200 dark:border-neutral-700/50 focus:border-brand-500 dark:focus:border-brand-400 focus:ring-2 focus:ring-brand-500/20 dark:focus:ring-brand-400/20 outline-none transition-all duration-200 placeholder-neutral-400 dark:placeholder-neutral-500 min-h-[48px]"
                   />
                 </div>
 
-                {/* Bouton AI */}
                 <div className="pt-6 border-t border-neutral-200 dark:border-neutral-700/50">
                   <button
                     onClick={() => {
                       setAiSection('hero');
                       setShowAIModal(true);
                     }}
-                    className="w-full py-3 rounded-xl border-2 border-neutral-300 dark:border-neutral-600 text-neutral-700 dark:text-neutral-300 hover:border-brand-500 dark:hover:border-brand-400 hover:bg-brand-50 dark:hover:bg-brand-900/20 hover:text-brand-700 dark:hover:text-brand-400 transition-all duration-200 text-sm font-medium flex items-center justify-center gap-2 shadow-soft hover:shadow-medium"
+                    className="w-full py-3.5 lg:py-3 rounded-xl border-2 border-neutral-300 dark:border-neutral-600 text-neutral-700 dark:text-neutral-300 hover:border-brand-500 dark:hover:border-brand-400 hover:bg-brand-50 dark:hover:bg-brand-900/20 hover:text-brand-700 dark:hover:text-brand-400 transition-all duration-200 text-base lg:text-sm font-medium flex items-center justify-center gap-2 shadow-soft hover:shadow-medium min-h-[48px] active:scale-[0.98]"
                   >
-                    <Sparkles size={16} className="text-brand-600" />
+                    <Sparkles size={18} className="text-brand-600" />
                     Générer avec l'IA
                   </button>
                 </div>
@@ -594,8 +562,7 @@ export function EditorStudio({ portfolio, onBack, onUpdate }: EditorStudioProps)
             {/* Section Profile */}
             {activeSection === 'profile' && (
               <>
-                {/* Nom */}
-                <div className="space-y-2.5">
+                <div className="space-y-3">
                   <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-2">
                     Nom Complet
                   </label>
@@ -603,13 +570,12 @@ export function EditorStudio({ portfolio, onBack, onUpdate }: EditorStudioProps)
                     type="text"
                     value={data.profile_data.name}
                     onChange={(e) => updateData('profile_data', { ...data.profile_data, name: e.target.value })}
-                    className="w-full bg-neutral-50 dark:bg-neutral-800/50 text-neutral-900 dark:text-white text-sm rounded-xl p-4 border-2 border-neutral-200 dark:border-neutral-700/50 focus:border-brand-500 dark:focus:border-brand-400 focus:ring-2 focus:ring-brand-500/20 dark:focus:ring-brand-400/20 outline-none transition-all duration-200 placeholder-neutral-400 dark:placeholder-neutral-500 shadow-soft hover:border-neutral-300 dark:hover:border-neutral-600"
+                    className="w-full bg-neutral-50 dark:bg-neutral-800/50 text-neutral-900 dark:text-white text-base lg:text-sm rounded-xl p-4 lg:p-3.5 border-2 border-neutral-200 dark:border-neutral-700/50 focus:border-brand-500 dark:focus:border-brand-400 focus:ring-2 focus:ring-brand-500/20 dark:focus:ring-brand-400/20 outline-none transition-all duration-200 placeholder-neutral-400 dark:placeholder-neutral-500 shadow-soft hover:border-neutral-300 dark:hover:border-neutral-600 min-h-[52px]"
                     placeholder="Votre nom complet"
                   />
                 </div>
 
-                {/* Rôle */}
-                <div className="space-y-2.5">
+                <div className="space-y-3">
                   <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-2">
                     Titre / Rôle
                   </label>
@@ -617,13 +583,12 @@ export function EditorStudio({ portfolio, onBack, onUpdate }: EditorStudioProps)
                     type="text"
                     value={data.profile_data.role}
                     onChange={(e) => updateData('profile_data', { ...data.profile_data, role: e.target.value })}
-                    className="w-full bg-neutral-50 dark:bg-neutral-800/50 text-neutral-900 dark:text-white text-sm rounded-xl p-4 border-2 border-neutral-200 dark:border-neutral-700/50 focus:border-brand-500 dark:focus:border-brand-400 focus:ring-2 focus:ring-brand-500/20 dark:focus:ring-brand-400/20 outline-none transition-all duration-200 placeholder-neutral-400 dark:placeholder-neutral-500 shadow-soft hover:border-neutral-300 dark:hover:border-neutral-600"
+                    className="w-full bg-neutral-50 dark:bg-neutral-800/50 text-neutral-900 dark:text-white text-base lg:text-sm rounded-xl p-4 lg:p-3.5 border-2 border-neutral-200 dark:border-neutral-700/50 focus:border-brand-500 dark:focus:border-brand-400 focus:ring-2 focus:ring-brand-500/20 dark:focus:ring-brand-400/20 outline-none transition-all duration-200 placeholder-neutral-400 dark:placeholder-neutral-500 shadow-soft hover:border-neutral-300 dark:hover:border-neutral-600 min-h-[52px]"
                     placeholder="Votre titre professionnel"
                   />
                 </div>
 
-                {/* Bio */}
-                <div className="space-y-2.5">
+                <div className="space-y-3">
                   <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-2">
                     Bio / Description
                   </label>
@@ -631,21 +596,20 @@ export function EditorStudio({ portfolio, onBack, onUpdate }: EditorStudioProps)
                     value={data.profile_data.bio}
                     onChange={(e) => updateData('profile_data', { ...data.profile_data, bio: e.target.value })}
                     rows={6}
-                    className="w-full bg-neutral-50 dark:bg-neutral-800/50 text-neutral-900 dark:text-neutral-200 text-sm rounded-xl p-4 border-2 border-neutral-200 dark:border-neutral-700/50 focus:border-brand-500 dark:focus:border-brand-400 focus:ring-2 focus:ring-brand-500/20 dark:focus:ring-brand-400/20 outline-none transition-all duration-200 resize-none leading-relaxed placeholder-neutral-400 dark:placeholder-neutral-500 shadow-soft hover:border-neutral-300 dark:hover:border-neutral-600"
+                    className="w-full bg-neutral-50 dark:bg-neutral-800/50 text-neutral-900 dark:text-neutral-200 text-base lg:text-sm rounded-xl p-4 lg:p-3.5 border-2 border-neutral-200 dark:border-neutral-700/50 focus:border-brand-500 dark:focus:border-brand-400 focus:ring-2 focus:ring-brand-500/20 dark:focus:ring-brand-400/20 outline-none transition-all duration-200 resize-none leading-relaxed placeholder-neutral-400 dark:placeholder-neutral-500 shadow-soft hover:border-neutral-300 dark:hover:border-neutral-600 min-h-[52px]"
                     placeholder="Décrivez votre parcours et vos compétences..."
                     spellCheck={false}
                   />
                 </div>
 
-                {/* Avatar */}
-                <div className="space-y-2.5">
+                <div className="space-y-3">
                   <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-2">
                     Photo de Profil
                   </label>
 
                   <div
                     onClick={() => openImageUploader('profile_data.avatar')}
-                    className="group relative w-full h-36 rounded-xl border-2 border-dashed border-neutral-300 dark:border-neutral-600 hover:border-brand-500 dark:hover:border-brand-400 hover:bg-brand-50/50 dark:hover:bg-brand-900/10 transition-all duration-200 flex flex-col items-center justify-center cursor-pointer overflow-hidden bg-neutral-50 dark:bg-neutral-800/30"
+                    className="group relative w-full h-40 lg:h-36 rounded-xl border-2 border-dashed border-neutral-300 dark:border-neutral-600 hover:border-brand-500 dark:hover:border-brand-400 hover:bg-brand-50/50 dark:hover:bg-brand-900/10 transition-all duration-200 flex flex-col items-center justify-center cursor-pointer overflow-hidden bg-neutral-50 dark:bg-neutral-800/30 active:scale-[0.98]"
                   >
                     {data.profile_data.avatar && (
                       <img
@@ -655,8 +619,8 @@ export function EditorStudio({ portfolio, onBack, onUpdate }: EditorStudioProps)
                       />
                     )}
                     <div className="relative z-10 flex flex-col items-center gap-2">
-                      <Upload size={20} className="text-neutral-400 dark:text-neutral-500 group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors" />
-                      <span className="text-xs font-medium text-neutral-500 dark:text-neutral-400 group-hover:text-brand-700 dark:group-hover:text-brand-400 transition-colors">
+                      <Upload size={24} className="text-neutral-400 dark:text-neutral-500 group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors" />
+                      <span className="text-sm font-medium text-neutral-500 dark:text-neutral-400 group-hover:text-brand-700 dark:group-hover:text-brand-400 transition-colors">
                         {data.profile_data.avatar ? "Changer l'avatar" : "Ajouter un avatar"}
                       </span>
                     </div>
@@ -667,12 +631,11 @@ export function EditorStudio({ portfolio, onBack, onUpdate }: EditorStudioProps)
                     value={data.profile_data.avatar || ''}
                     onChange={(e) => updateData('profile_data', { ...data.profile_data, avatar: e.target.value })}
                     placeholder="URL de l'avatar..."
-                    className="w-full bg-neutral-50 dark:bg-neutral-800/50 text-neutral-700 dark:text-neutral-300 text-xs rounded-xl px-3 py-2 border-2 border-neutral-200 dark:border-neutral-700/50 focus:border-brand-500 dark:focus:border-brand-400 focus:ring-2 focus:ring-brand-500/20 dark:focus:ring-brand-400/20 outline-none transition-all duration-200 placeholder-neutral-400 dark:placeholder-neutral-500"
+                    className="w-full bg-neutral-50 dark:bg-neutral-800/50 text-neutral-700 dark:text-neutral-300 text-sm rounded-xl px-4 py-3 border-2 border-neutral-200 dark:border-neutral-700/50 focus:border-brand-500 dark:focus:border-brand-400 focus:ring-2 focus:ring-brand-500/20 dark:focus:ring-brand-400/20 outline-none transition-all duration-200 placeholder-neutral-400 dark:placeholder-neutral-500 min-h-[48px]"
                   />
                 </div>
 
-                {/* Email */}
-                <div className="space-y-2.5">
+                <div className="space-y-3">
                   <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-2">
                     Email
                   </label>
@@ -680,13 +643,12 @@ export function EditorStudio({ portfolio, onBack, onUpdate }: EditorStudioProps)
                     type="email"
                     value={data.profile_data.email}
                     onChange={(e) => updateData('profile_data', { ...data.profile_data, email: e.target.value })}
-                    className="w-full bg-neutral-50 dark:bg-neutral-800/50 text-neutral-900 dark:text-white text-sm rounded-xl p-4 border-2 border-neutral-200 dark:border-neutral-700/50 focus:border-brand-500 dark:focus:border-brand-400 focus:ring-2 focus:ring-brand-500/20 dark:focus:ring-brand-400/20 outline-none transition-all duration-200 placeholder-neutral-400 dark:placeholder-neutral-500 shadow-soft hover:border-neutral-300 dark:hover:border-neutral-600"
+                    className="w-full bg-neutral-50 dark:bg-neutral-800/50 text-neutral-900 dark:text-white text-base lg:text-sm rounded-xl p-4 lg:p-3.5 border-2 border-neutral-200 dark:border-neutral-700/50 focus:border-brand-500 dark:focus:border-brand-400 focus:ring-2 focus:ring-brand-500/20 dark:focus:ring-brand-400/20 outline-none transition-all duration-200 placeholder-neutral-400 dark:placeholder-neutral-500 shadow-soft hover:border-neutral-300 dark:hover:border-neutral-600 min-h-[52px]"
                     placeholder="votre@email.com"
                   />
                 </div>
 
-                {/* Téléphone */}
-                <div className="space-y-2.5">
+                <div className="space-y-3">
                   <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-2">
                     Téléphone
                   </label>
@@ -694,21 +656,20 @@ export function EditorStudio({ portfolio, onBack, onUpdate }: EditorStudioProps)
                     type="tel"
                     value={data.profile_data.phone}
                     onChange={(e) => updateData('profile_data', { ...data.profile_data, phone: e.target.value })}
-                    className="w-full bg-neutral-50 dark:bg-neutral-800/50 text-neutral-900 dark:text-white text-sm rounded-xl p-4 border-2 border-neutral-200 dark:border-neutral-700/50 focus:border-brand-500 dark:focus:border-brand-400 focus:ring-2 focus:ring-brand-500/20 dark:focus:ring-brand-400/20 outline-none transition-all duration-200 placeholder-neutral-400 dark:placeholder-neutral-500 shadow-soft hover:border-neutral-300 dark:hover:border-neutral-600"
+                    className="w-full bg-neutral-50 dark:bg-neutral-800/50 text-neutral-900 dark:text-white text-base lg:text-sm rounded-xl p-4 lg:p-3.5 border-2 border-neutral-200 dark:border-neutral-700/50 focus:border-brand-500 dark:focus:border-brand-400 focus:ring-2 focus:ring-brand-500/20 dark:focus:ring-brand-400/20 outline-none transition-all duration-200 placeholder-neutral-400 dark:placeholder-neutral-500 shadow-soft hover:border-neutral-300 dark:hover:border-neutral-600 min-h-[52px]"
                     placeholder="+33 6 12 34 56 78"
                   />
                 </div>
 
-                {/* Bouton AI */}
                 <div className="pt-6 border-t border-neutral-200 dark:border-neutral-700/50">
                   <button
                     onClick={() => {
                       setAiSection('profile');
                       setShowAIModal(true);
                     }}
-                    className="w-full py-3 rounded-xl border-2 border-neutral-300 dark:border-neutral-600 text-neutral-700 dark:text-neutral-300 hover:border-brand-500 dark:hover:border-brand-400 hover:bg-brand-50 dark:hover:bg-brand-900/20 hover:text-brand-700 dark:hover:text-brand-400 transition-all duration-200 text-sm font-medium flex items-center justify-center gap-2 shadow-soft hover:shadow-medium"
+                    className="w-full py-3.5 lg:py-3 rounded-xl border-2 border-neutral-300 dark:border-neutral-600 text-neutral-700 dark:text-neutral-300 hover:border-brand-500 dark:hover:border-brand-400 hover:bg-brand-50 dark:hover:bg-brand-900/20 hover:text-brand-700 dark:hover:text-brand-400 transition-all duration-200 text-base lg:text-sm font-medium flex items-center justify-center gap-2 shadow-soft hover:shadow-medium min-h-[48px] active:scale-[0.98]"
                   >
-                    <Sparkles size={16} className="text-brand-600" />
+                    <Sparkles size={18} className="text-brand-600" />
                     Générer avec l'IA
                   </button>
                 </div>
@@ -734,15 +695,15 @@ export function EditorStudio({ portfolio, onBack, onUpdate }: EditorStudioProps)
                 ) : (
                   <div className="space-y-4">
                     {data.services.map((service, index) => (
-                    <div key={index} className="space-y-3 p-4 bg-neutral-800/50 rounded-xl border border-white/5">
+                    <div key={index} className="space-y-3 p-4 lg:p-4 bg-neutral-50 dark:bg-neutral-800/50 rounded-xl border-2 border-neutral-200 dark:border-white/5">
                       <div className="flex justify-between items-center">
-                        <span className="text-xs font-bold text-neutral-400 uppercase">Service {index + 1}</span>
+                        <span className="text-xs font-bold text-neutral-600 dark:text-neutral-400 uppercase">Service {index + 1}</span>
                         <button
                           onClick={() => {
                             const newServices = data.services.filter((_, i) => i !== index);
                             updateData('services', newServices);
                           }}
-                          className="text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 text-xs"
+                          className="text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 text-sm font-medium px-3 py-1.5 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20 transition min-h-[36px]"
                         >
                           Supprimer
                         </button>
@@ -757,7 +718,7 @@ export function EditorStudio({ portfolio, onBack, onUpdate }: EditorStudioProps)
                           updateData('services', newServices);
                         }}
                         placeholder="Titre du service"
-                        className="w-full bg-neutral-100 dark:bg-neutral-700 text-neutral-900 dark:text-white text-sm rounded-xl p-3 border border-neutral-300 dark:border-transparent focus:border-brand-500 focus:ring-1 focus:ring-brand-500 outline-none transition"
+                        className="w-full bg-white dark:bg-neutral-700 text-neutral-900 dark:text-white text-base lg:text-sm rounded-xl p-4 lg:p-3 border-2 border-neutral-200 dark:border-transparent focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 outline-none transition min-h-[48px]"
                       />
 
                       <input
@@ -769,7 +730,7 @@ export function EditorStudio({ portfolio, onBack, onUpdate }: EditorStudioProps)
                           updateData('services', newServices);
                         }}
                         placeholder="Icône (ex: Code, Zap, etc.)"
-                        className="w-full bg-neutral-100 dark:bg-neutral-700 text-neutral-900 dark:text-white text-sm rounded-xl p-3 border border-neutral-300 dark:border-transparent focus:border-brand-500 focus:ring-1 focus:ring-brand-500 outline-none transition"
+                        className="w-full bg-white dark:bg-neutral-700 text-neutral-900 dark:text-white text-base lg:text-sm rounded-xl p-4 lg:p-3 border-2 border-neutral-200 dark:border-transparent focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 outline-none transition min-h-[48px]"
                       />
 
                       <textarea
@@ -781,7 +742,7 @@ export function EditorStudio({ portfolio, onBack, onUpdate }: EditorStudioProps)
                         }}
                         rows={3}
                         placeholder="Description du service"
-                        className="w-full bg-neutral-700 text-neutral-200 text-sm rounded-xl p-3 border border-transparent focus:border-brand-500 focus:ring-1 focus:ring-brand-500 outline-none transition resize-none"
+                        className="w-full bg-white dark:bg-neutral-700 text-neutral-900 dark:text-neutral-200 text-base lg:text-sm rounded-xl p-4 lg:p-3 border-2 border-neutral-200 dark:border-transparent focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 outline-none transition resize-none min-h-[48px]"
                       />
                     </div>
                   ))}
@@ -791,7 +752,7 @@ export function EditorStudio({ portfolio, onBack, onUpdate }: EditorStudioProps)
                         const newServices = [...data.services, { title: '', desc: '', icon: 'Zap' }];
                         updateData('services', newServices);
                       }}
-                      className="w-full py-2.5 rounded-xl border border-dashed border-neutral-400 dark:border-neutral-600 text-neutral-600 dark:text-neutral-400 hover:border-brand-500 hover:text-brand-700 dark:hover:text-white transition text-sm"
+                      className="w-full py-3.5 lg:py-2.5 rounded-xl border-2 border-dashed border-neutral-300 dark:border-neutral-600 text-neutral-600 dark:text-neutral-400 hover:border-brand-500 hover:text-brand-700 dark:hover:text-white transition text-base lg:text-sm font-medium min-h-[48px] active:scale-[0.98]"
                     >
                       + Ajouter un service
                     </button>
@@ -819,15 +780,15 @@ export function EditorStudio({ portfolio, onBack, onUpdate }: EditorStudioProps)
                 ) : (
                   <div className="space-y-4">
                     {data.projects.map((project, index) => (
-                    <div key={index} className="space-y-3 p-4 bg-neutral-800/50 rounded-xl border border-white/5">
+                    <div key={index} className="space-y-3 p-4 bg-neutral-50 dark:bg-neutral-800/50 rounded-xl border-2 border-neutral-200 dark:border-white/5">
                       <div className="flex justify-between items-center">
-                        <span className="text-xs font-bold text-neutral-400 uppercase">Projet {index + 1}</span>
+                        <span className="text-xs font-bold text-neutral-600 dark:text-neutral-400 uppercase">Projet {index + 1}</span>
                         <button
                           onClick={() => {
                             const newProjects = data.projects.filter((_, i) => i !== index);
                             updateData('projects', newProjects);
                           }}
-                          className="text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 text-xs"
+                          className="text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 text-sm font-medium px-3 py-1.5 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20 transition min-h-[36px]"
                         >
                           Supprimer
                         </button>
@@ -842,7 +803,7 @@ export function EditorStudio({ portfolio, onBack, onUpdate }: EditorStudioProps)
                           updateData('projects', newProjects);
                         }}
                         placeholder="Titre du projet"
-                        className="w-full bg-neutral-100 dark:bg-neutral-700 text-neutral-900 dark:text-white text-sm rounded-xl p-3 border border-neutral-300 dark:border-transparent focus:border-brand-500 focus:ring-1 focus:ring-brand-500 outline-none transition"
+                        className="w-full bg-white dark:bg-neutral-700 text-neutral-900 dark:text-white text-base lg:text-sm rounded-xl p-4 lg:p-3 border-2 border-neutral-200 dark:border-transparent focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 outline-none transition min-h-[48px]"
                       />
 
                       <input
@@ -854,7 +815,7 @@ export function EditorStudio({ portfolio, onBack, onUpdate }: EditorStudioProps)
                           updateData('projects', newProjects);
                         }}
                         placeholder="Catégorie"
-                        className="w-full bg-neutral-100 dark:bg-neutral-700 text-neutral-900 dark:text-white text-sm rounded-xl p-3 border border-neutral-300 dark:border-transparent focus:border-brand-500 focus:ring-1 focus:ring-brand-500 outline-none transition"
+                        className="w-full bg-white dark:bg-neutral-700 text-neutral-900 dark:text-white text-base lg:text-sm rounded-xl p-4 lg:p-3 border-2 border-neutral-200 dark:border-transparent focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 outline-none transition min-h-[48px]"
                       />
 
                       <input
@@ -866,7 +827,7 @@ export function EditorStudio({ portfolio, onBack, onUpdate }: EditorStudioProps)
                           updateData('projects', newProjects);
                         }}
                         placeholder="URL de l'image"
-                        className="w-full bg-neutral-100 dark:bg-neutral-700 text-neutral-900 dark:text-white text-sm rounded-xl p-3 border border-neutral-300 dark:border-transparent focus:border-brand-500 focus:ring-1 focus:ring-brand-500 outline-none transition"
+                        className="w-full bg-white dark:bg-neutral-700 text-neutral-900 dark:text-white text-base lg:text-sm rounded-xl p-4 lg:p-3 border-2 border-neutral-200 dark:border-transparent focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 outline-none transition min-h-[48px]"
                       />
                     </div>
                   ))}
@@ -876,7 +837,7 @@ export function EditorStudio({ portfolio, onBack, onUpdate }: EditorStudioProps)
                         const newProjects = [...data.projects, { title: '', category: '', img: '' }];
                         updateData('projects', newProjects);
                       }}
-                      className="w-full py-2.5 rounded-xl border border-dashed border-neutral-400 dark:border-neutral-600 text-neutral-600 dark:text-neutral-400 hover:border-brand-500 hover:text-brand-700 dark:hover:text-white transition text-sm"
+                      className="w-full py-3.5 lg:py-2.5 rounded-xl border-2 border-dashed border-neutral-300 dark:border-neutral-600 text-neutral-600 dark:text-neutral-400 hover:border-brand-500 hover:text-brand-700 dark:hover:text-white transition text-base lg:text-sm font-medium min-h-[48px] active:scale-[0.98]"
                     >
                       + Ajouter un projet
                     </button>
@@ -904,15 +865,15 @@ export function EditorStudio({ portfolio, onBack, onUpdate }: EditorStudioProps)
                 ) : (
                   <div className="space-y-4">
                     {data.experience.map((exp, index) => (
-                    <div key={index} className="space-y-3 p-4 bg-neutral-800/50 rounded-xl border border-white/5">
+                    <div key={index} className="space-y-3 p-4 bg-neutral-50 dark:bg-neutral-800/50 rounded-xl border-2 border-neutral-200 dark:border-white/5">
                       <div className="flex justify-between items-center">
-                        <span className="text-xs font-bold text-neutral-400 uppercase">Expérience {index + 1}</span>
+                        <span className="text-xs font-bold text-neutral-600 dark:text-neutral-400 uppercase">Expérience {index + 1}</span>
                         <button
                           onClick={() => {
                             const newExperience = data.experience.filter((_, i) => i !== index);
                             updateData('experience', newExperience);
                           }}
-                          className="text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 text-xs"
+                          className="text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 text-sm font-medium px-3 py-1.5 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20 transition min-h-[36px]"
                         >
                           Supprimer
                         </button>
@@ -927,7 +888,7 @@ export function EditorStudio({ portfolio, onBack, onUpdate }: EditorStudioProps)
                           updateData('experience', newExperience);
                         }}
                         placeholder="Poste"
-                        className="w-full bg-neutral-100 dark:bg-neutral-700 text-neutral-900 dark:text-white text-sm rounded-xl p-3 border border-neutral-300 dark:border-transparent focus:border-brand-500 focus:ring-1 focus:ring-brand-500 outline-none transition"
+                        className="w-full bg-white dark:bg-neutral-700 text-neutral-900 dark:text-white text-base lg:text-sm rounded-xl p-4 lg:p-3 border-2 border-neutral-200 dark:border-transparent focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 outline-none transition min-h-[48px]"
                       />
 
                       <input
@@ -939,7 +900,7 @@ export function EditorStudio({ portfolio, onBack, onUpdate }: EditorStudioProps)
                           updateData('experience', newExperience);
                         }}
                         placeholder="Entreprise"
-                        className="w-full bg-neutral-100 dark:bg-neutral-700 text-neutral-900 dark:text-white text-sm rounded-xl p-3 border border-neutral-300 dark:border-transparent focus:border-brand-500 focus:ring-1 focus:ring-brand-500 outline-none transition"
+                        className="w-full bg-white dark:bg-neutral-700 text-neutral-900 dark:text-white text-base lg:text-sm rounded-xl p-4 lg:p-3 border-2 border-neutral-200 dark:border-transparent focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 outline-none transition min-h-[48px]"
                       />
 
                       <input
@@ -951,7 +912,7 @@ export function EditorStudio({ portfolio, onBack, onUpdate }: EditorStudioProps)
                           updateData('experience', newExperience);
                         }}
                         placeholder="Période (ex: 2020 - 2023)"
-                        className="w-full bg-neutral-100 dark:bg-neutral-700 text-neutral-900 dark:text-white text-sm rounded-xl p-3 border border-neutral-300 dark:border-transparent focus:border-brand-500 focus:ring-1 focus:ring-brand-500 outline-none transition"
+                        className="w-full bg-white dark:bg-neutral-700 text-neutral-900 dark:text-white text-base lg:text-sm rounded-xl p-4 lg:p-3 border-2 border-neutral-200 dark:border-transparent focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 outline-none transition min-h-[48px]"
                       />
 
                       <textarea
@@ -963,7 +924,7 @@ export function EditorStudio({ portfolio, onBack, onUpdate }: EditorStudioProps)
                         }}
                         rows={3}
                         placeholder="Description"
-                        className="w-full bg-neutral-700 text-neutral-200 text-sm rounded-xl p-3 border border-transparent focus:border-brand-500 focus:ring-1 focus:ring-brand-500 outline-none transition resize-none"
+                        className="w-full bg-white dark:bg-neutral-700 text-neutral-900 dark:text-neutral-200 text-base lg:text-sm rounded-xl p-4 lg:p-3 border-2 border-neutral-200 dark:border-transparent focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 outline-none transition resize-none min-h-[48px]"
                       />
                     </div>
                   ))}
@@ -973,7 +934,7 @@ export function EditorStudio({ portfolio, onBack, onUpdate }: EditorStudioProps)
                         const newExperience = [...data.experience, { role: '', company: '', date: '', desc: '' }];
                         updateData('experience', newExperience);
                       }}
-                      className="w-full py-2.5 rounded-xl border border-dashed border-neutral-400 dark:border-neutral-600 text-neutral-600 dark:text-neutral-400 hover:border-brand-500 hover:text-brand-700 dark:hover:text-white transition text-sm"
+                      className="w-full py-3.5 lg:py-2.5 rounded-xl border-2 border-dashed border-neutral-300 dark:border-neutral-600 text-neutral-600 dark:text-neutral-400 hover:border-brand-500 hover:text-brand-700 dark:hover:text-white transition text-base lg:text-sm font-medium min-h-[48px] active:scale-[0.98]"
                     >
                       + Ajouter une expérience
                     </button>
@@ -1001,15 +962,15 @@ export function EditorStudio({ portfolio, onBack, onUpdate }: EditorStudioProps)
                 ) : (
                   <div className="space-y-4">
                     {data.testimonials.map((testimonial, index) => (
-                    <div key={index} className="space-y-3 p-4 bg-neutral-800/50 rounded-xl border border-white/5">
+                    <div key={index} className="space-y-3 p-4 bg-neutral-50 dark:bg-neutral-800/50 rounded-xl border-2 border-neutral-200 dark:border-white/5">
                       <div className="flex justify-between items-center">
-                        <span className="text-xs font-bold text-neutral-400 uppercase">Témoignage {index + 1}</span>
+                        <span className="text-xs font-bold text-neutral-600 dark:text-neutral-400 uppercase">Témoignage {index + 1}</span>
                         <button
                           onClick={() => {
                             const newTestimonials = data.testimonials.filter((_, i) => i !== index);
                             updateData('testimonials', newTestimonials);
                           }}
-                          className="text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 text-xs"
+                          className="text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 text-sm font-medium px-3 py-1.5 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20 transition min-h-[36px]"
                         >
                           Supprimer
                         </button>
@@ -1024,7 +985,7 @@ export function EditorStudio({ portfolio, onBack, onUpdate }: EditorStudioProps)
                           updateData('testimonials', newTestimonials);
                         }}
                         placeholder="Nom"
-                        className="w-full bg-neutral-100 dark:bg-neutral-700 text-neutral-900 dark:text-white text-sm rounded-xl p-3 border border-neutral-300 dark:border-transparent focus:border-brand-500 focus:ring-1 focus:ring-brand-500 outline-none transition"
+                        className="w-full bg-white dark:bg-neutral-700 text-neutral-900 dark:text-white text-base lg:text-sm rounded-xl p-4 lg:p-3 border-2 border-neutral-200 dark:border-transparent focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 outline-none transition min-h-[48px]"
                       />
 
                       <input
@@ -1036,7 +997,7 @@ export function EditorStudio({ portfolio, onBack, onUpdate }: EditorStudioProps)
                           updateData('testimonials', newTestimonials);
                         }}
                         placeholder="Rôle / Entreprise"
-                        className="w-full bg-neutral-100 dark:bg-neutral-700 text-neutral-900 dark:text-white text-sm rounded-xl p-3 border border-neutral-300 dark:border-transparent focus:border-brand-500 focus:ring-1 focus:ring-brand-500 outline-none transition"
+                        className="w-full bg-white dark:bg-neutral-700 text-neutral-900 dark:text-white text-base lg:text-sm rounded-xl p-4 lg:p-3 border-2 border-neutral-200 dark:border-transparent focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 outline-none transition min-h-[48px]"
                       />
 
                       <textarea
@@ -1048,7 +1009,7 @@ export function EditorStudio({ portfolio, onBack, onUpdate }: EditorStudioProps)
                         }}
                         rows={4}
                         placeholder="Témoignage"
-                        className="w-full bg-neutral-700 text-neutral-200 text-sm rounded-xl p-3 border border-transparent focus:border-brand-500 focus:ring-1 focus:ring-brand-500 outline-none transition resize-none"
+                        className="w-full bg-white dark:bg-neutral-700 text-neutral-900 dark:text-neutral-200 text-base lg:text-sm rounded-xl p-4 lg:p-3 border-2 border-neutral-200 dark:border-transparent focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 outline-none transition resize-none min-h-[48px]"
                       />
 
                       <input
@@ -1060,7 +1021,7 @@ export function EditorStudio({ portfolio, onBack, onUpdate }: EditorStudioProps)
                           updateData('testimonials', newTestimonials);
                         }}
                         placeholder="URL de l'avatar"
-                        className="w-full bg-neutral-100 dark:bg-neutral-700 text-neutral-900 dark:text-white text-sm rounded-xl p-3 border border-neutral-300 dark:border-transparent focus:border-brand-500 focus:ring-1 focus:ring-brand-500 outline-none transition"
+                        className="w-full bg-white dark:bg-neutral-700 text-neutral-900 dark:text-white text-base lg:text-sm rounded-xl p-4 lg:p-3 border-2 border-neutral-200 dark:border-transparent focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 outline-none transition min-h-[48px]"
                       />
                     </div>
                   ))}
@@ -1070,7 +1031,7 @@ export function EditorStudio({ portfolio, onBack, onUpdate }: EditorStudioProps)
                         const newTestimonials = [...data.testimonials, { name: '', role: '', text: '', avatar: '' }];
                         updateData('testimonials', newTestimonials);
                       }}
-                      className="w-full py-2.5 rounded-xl border border-dashed border-neutral-400 dark:border-neutral-600 text-neutral-600 dark:text-neutral-400 hover:border-brand-500 hover:text-brand-700 dark:hover:text-white transition text-sm"
+                      className="w-full py-3.5 lg:py-2.5 rounded-xl border-2 border-dashed border-neutral-300 dark:border-neutral-600 text-neutral-600 dark:text-neutral-400 hover:border-brand-500 hover:text-brand-700 dark:hover:text-white transition text-base lg:text-sm font-medium min-h-[48px] active:scale-[0.98]"
                     >
                       + Ajouter un témoignage
                     </button>
@@ -1098,15 +1059,15 @@ export function EditorStudio({ portfolio, onBack, onUpdate }: EditorStudioProps)
                 ) : (
                   <div className="space-y-4">
                     {data.blog_posts.map((post, index) => (
-                    <div key={index} className="space-y-3 p-4 bg-neutral-800/50 rounded-xl border border-white/5">
+                    <div key={index} className="space-y-3 p-4 bg-neutral-50 dark:bg-neutral-800/50 rounded-xl border-2 border-neutral-200 dark:border-white/5">
                       <div className="flex justify-between items-center">
-                        <span className="text-xs font-bold text-neutral-400 uppercase">Article {index + 1}</span>
+                        <span className="text-xs font-bold text-neutral-600 dark:text-neutral-400 uppercase">Article {index + 1}</span>
                         <button
                           onClick={() => {
                             const newPosts = data.blog_posts.filter((_, i) => i !== index);
                             updateData('blog_posts', newPosts);
                           }}
-                          className="text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 text-xs"
+                          className="text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 text-sm font-medium px-3 py-1.5 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20 transition min-h-[36px]"
                         >
                           Supprimer
                         </button>
@@ -1121,7 +1082,7 @@ export function EditorStudio({ portfolio, onBack, onUpdate }: EditorStudioProps)
                           updateData('blog_posts', newPosts);
                         }}
                         placeholder="Titre de l'article"
-                        className="w-full bg-neutral-100 dark:bg-neutral-700 text-neutral-900 dark:text-white text-sm rounded-xl p-3 border border-neutral-300 dark:border-transparent focus:border-brand-500 focus:ring-1 focus:ring-brand-500 outline-none transition"
+                        className="w-full bg-white dark:bg-neutral-700 text-neutral-900 dark:text-white text-base lg:text-sm rounded-xl p-4 lg:p-3 border-2 border-neutral-200 dark:border-transparent focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 outline-none transition min-h-[48px]"
                       />
 
                       <input
@@ -1133,7 +1094,7 @@ export function EditorStudio({ portfolio, onBack, onUpdate }: EditorStudioProps)
                           updateData('blog_posts', newPosts);
                         }}
                         placeholder="Date (ex: 12 Jan 2024)"
-                        className="w-full bg-neutral-100 dark:bg-neutral-700 text-neutral-900 dark:text-white text-sm rounded-xl p-3 border border-neutral-300 dark:border-transparent focus:border-brand-500 focus:ring-1 focus:ring-brand-500 outline-none transition"
+                        className="w-full bg-white dark:bg-neutral-700 text-neutral-900 dark:text-white text-base lg:text-sm rounded-xl p-4 lg:p-3 border-2 border-neutral-200 dark:border-transparent focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 outline-none transition min-h-[48px]"
                       />
 
                       <textarea
@@ -1145,7 +1106,7 @@ export function EditorStudio({ portfolio, onBack, onUpdate }: EditorStudioProps)
                         }}
                         rows={3}
                         placeholder="Extrait de l'article"
-                        className="w-full bg-neutral-700 text-neutral-200 text-sm rounded-xl p-3 border border-transparent focus:border-brand-500 focus:ring-1 focus:ring-brand-500 outline-none transition resize-none"
+                        className="w-full bg-white dark:bg-neutral-700 text-neutral-900 dark:text-neutral-200 text-base lg:text-sm rounded-xl p-4 lg:p-3 border-2 border-neutral-200 dark:border-transparent focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 outline-none transition resize-none min-h-[48px]"
                       />
                     </div>
                   ))}
@@ -1155,7 +1116,7 @@ export function EditorStudio({ portfolio, onBack, onUpdate }: EditorStudioProps)
                         const newPosts = [...data.blog_posts, { title: '', date: '', excerpt: '' }];
                         updateData('blog_posts', newPosts);
                       }}
-                      className="w-full py-2.5 rounded-xl border border-dashed border-neutral-400 dark:border-neutral-600 text-neutral-600 dark:text-neutral-400 hover:border-brand-500 hover:text-brand-700 dark:hover:text-white transition text-sm"
+                      className="w-full py-3.5 lg:py-2.5 rounded-xl border-2 border-dashed border-neutral-300 dark:border-neutral-600 text-neutral-600 dark:text-neutral-400 hover:border-brand-500 hover:text-brand-700 dark:hover:text-white transition text-base lg:text-sm font-medium min-h-[48px] active:scale-[0.98]"
                     >
                       + Ajouter un article
                     </button>
@@ -1167,23 +1128,23 @@ export function EditorStudio({ portfolio, onBack, onUpdate }: EditorStudioProps)
             {/* Section Style */}
             {activeSection === 'style' && (
               <>
-                <div className="space-y-4">
+                <div className="space-y-5">
                   <div className="space-y-3">
                     <label className="text-xs font-bold text-neutral-600 dark:text-neutral-400 uppercase tracking-wider">
                       Couleur Primaire
                     </label>
-                    <div className="flex gap-2">
+                    <div className="flex gap-3">
                       <input
                         type="color"
                         value={data.style_config.primary}
                         onChange={(e) => updateData('style_config', { ...data.style_config, primary: e.target.value })}
-                        className="w-12 h-12 rounded border border-white/10 cursor-pointer"
+                        className="w-14 h-14 lg:w-12 lg:h-12 rounded-xl border-2 border-neutral-200 dark:border-white/10 cursor-pointer active:scale-95 transition"
                       />
                       <input
                         type="text"
                         value={data.style_config.primary}
                         onChange={(e) => updateData('style_config', { ...data.style_config, primary: e.target.value })}
-                        className="flex-1 bg-neutral-700 text-white text-sm rounded-xl p-3 border border-transparent focus:border-brand-500 focus:ring-1 focus:ring-brand-500 outline-none transition"
+                        className="flex-1 bg-neutral-50 dark:bg-neutral-700 text-neutral-900 dark:text-white text-base lg:text-sm rounded-xl p-4 lg:p-3 border-2 border-neutral-200 dark:border-transparent focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 outline-none transition min-h-[48px]"
                       />
                     </div>
                   </div>
@@ -1195,7 +1156,7 @@ export function EditorStudio({ portfolio, onBack, onUpdate }: EditorStudioProps)
                     <select
                       value={data.style_config.fontHead}
                       onChange={(e) => updateData('style_config', { ...data.style_config, fontHead: e.target.value })}
-                      className="w-full bg-neutral-100 dark:bg-neutral-700 text-neutral-900 dark:text-white text-sm rounded-xl p-3 border border-neutral-300 dark:border-transparent focus:border-brand-500 focus:ring-1 focus:ring-brand-500 outline-none transition"
+                      className="w-full bg-neutral-50 dark:bg-neutral-700 text-neutral-900 dark:text-white text-base lg:text-sm rounded-xl p-4 lg:p-3 border-2 border-neutral-200 dark:border-transparent focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 outline-none transition min-h-[52px]"
                     >
                       <option value="Inter">Inter</option>
                       <option value="Playfair Display">Playfair Display</option>
@@ -1211,7 +1172,7 @@ export function EditorStudio({ portfolio, onBack, onUpdate }: EditorStudioProps)
                     <select
                       value={data.style_config.fontBody}
                       onChange={(e) => updateData('style_config', { ...data.style_config, fontBody: e.target.value })}
-                      className="w-full bg-neutral-100 dark:bg-neutral-700 text-neutral-900 dark:text-white text-sm rounded-xl p-3 border border-neutral-300 dark:border-transparent focus:border-brand-500 focus:ring-1 focus:ring-brand-500 outline-none transition"
+                      className="w-full bg-neutral-50 dark:bg-neutral-700 text-neutral-900 dark:text-white text-base lg:text-sm rounded-xl p-4 lg:p-3 border-2 border-neutral-200 dark:border-transparent focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 outline-none transition min-h-[52px]"
                     >
                       <option value="Inter">Inter</option>
                       <option value="Manrope">Manrope</option>
@@ -1227,7 +1188,7 @@ export function EditorStudio({ portfolio, onBack, onUpdate }: EditorStudioProps)
                     <select
                       value={data.style_config.radius}
                       onChange={(e) => updateData('style_config', { ...data.style_config, radius: e.target.value })}
-                      className="w-full bg-neutral-100 dark:bg-neutral-700 text-neutral-900 dark:text-white text-sm rounded-xl p-3 border border-neutral-300 dark:border-transparent focus:border-brand-500 focus:ring-1 focus:ring-brand-500 outline-none transition"
+                      className="w-full bg-neutral-50 dark:bg-neutral-700 text-neutral-900 dark:text-white text-base lg:text-sm rounded-xl p-4 lg:p-3 border-2 border-neutral-200 dark:border-transparent focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 outline-none transition min-h-[52px]"
                     >
                       <option value="none">Aucun (0px)</option>
                       <option value="sm">Petit (4px)</option>
@@ -1257,147 +1218,132 @@ export function EditorStudio({ portfolio, onBack, onUpdate }: EditorStudioProps)
             )}
           </div>
 
-          {/* Footer Actions */}
-          <div className="border-t border-neutral-200 dark:border-white/5 p-4 space-y-2">
+          {/* Footer Actions - Touch-friendly */}
+          <div className="border-t border-neutral-200 dark:border-white/5 p-4 lg:p-4 space-y-3 lg:space-y-2 flex-shrink-0">
             <button
               onClick={onBack}
-              className="w-full py-2.5 rounded-xl bg-neutral-200 dark:bg-neutral-800 hover:bg-neutral-300 dark:hover:bg-white/10 text-neutral-700 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white transition text-sm font-medium flex items-center justify-center gap-2"
+              className="group relative w-full py-3.5 lg:py-2.5 rounded-xl bg-neutral-200 dark:bg-neutral-800 hover:bg-neutral-300 dark:hover:bg-white/10 text-neutral-700 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white transition text-base lg:text-sm font-medium flex items-center justify-center gap-2 min-h-[48px] active:scale-[0.98]"
+              title="Retour au Dashboard"
             >
-              <HomeIcon size={16} />
+              <HomeIcon size={18} />
               Retour au Dashboard
             </button>
             <button
               onClick={() => downloadHTML(data)}
-              className="w-full py-2.5 rounded-xl bg-gradient-to-r from-accent-500 to-accent-600 hover:from-accent-600 hover:to-accent-700 text-white transition-all duration-200 shadow-medium hover:shadow-large text-sm flex items-center justify-center gap-2"
+              className="group relative w-full py-3.5 lg:py-2.5 rounded-xl bg-gradient-to-r from-accent-500 to-accent-600 hover:from-accent-600 hover:to-accent-700 text-white transition-all duration-200 shadow-medium hover:shadow-large text-base lg:text-sm font-medium flex items-center justify-center gap-2 min-h-[48px] active:scale-[0.98]"
+              title="Exporter le portfolio en HTML"
             >
-              <Eye size={16} />
+              <Eye size={18} />
               Export HTML
             </button>
           </div>
         </aside>
 
-        {/* Zone centrale avec grille */}
+        {/* Zone de Preview - FULLY RESPONSIVE */}
         <main className={`
-          ${showPreview ? 'flex' : 'hidden md:flex'}
-          flex-1 flex-col relative bg-neutral-100 dark:bg-neutral-900 bg-grid-pattern
+          ${showPreview ? 'flex' : 'hidden lg:flex'}
+          flex-1 flex-col relative bg-neutral-100 dark:bg-neutral-900 overflow-hidden
         `}>
-          {/* Top Bar - Responsive - Simplifié */}
-          <header className="h-12 xs:h-14 md:h-16 flex items-center justify-between px-2 xs:px-3 sm:px-4 md:px-6 border-b border-neutral-200 dark:border-white/5 bg-white/80 dark:bg-neutral-900/80 backdrop-blur z-10">
-            <div className="flex items-center gap-1.5 xs:gap-2 md:gap-4">
-              {/* Retour vers l'édition sur mobile - Icône différente pour éviter confusion */}
+          {/* Top Bar - Touch-friendly */}
+          <header className="h-16 lg:h-16 flex items-center justify-between px-4 lg:px-6 border-b border-neutral-200 dark:border-white/5 bg-white/80 dark:bg-neutral-900/80 backdrop-blur z-10 flex-shrink-0">
+            <div className="flex items-center gap-3 lg:gap-4">
+              {/* Retour sur mobile */}
               <button
                 onClick={() => setShowPreview(false)}
-                className="md:hidden p-1.5 xs:p-2 rounded-xl text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition"
+                className="group relative lg:hidden p-2.5 rounded-xl text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition min-w-[44px] min-h-[44px] flex items-center justify-center"
                 aria-label="Retour à l'édition"
-                title="Retour à l'édition"
               >
-                <Eye size={18} className="xs:w-5 xs:h-5 rotate-180" />
+                <Eye size={20} className="rotate-180" />
+                {/* Tooltip */}
+                <span className="absolute bottom-full left-0 mb-2 px-2.5 py-1.5 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-xs font-medium rounded-lg opacity-0 group-hover:opacity-100 transition-all duration-200 whitespace-nowrap pointer-events-none z-50 shadow-lg">
+                  Retour à l'édition
+                </span>
               </button>
 
-              {/* Switch Desktop/Mobile */}
-              <div className="flex items-center gap-0.5 xs:gap-1 md:gap-2 bg-neutral-200 dark:bg-neutral-800 rounded-full px-0.5 xs:px-1 py-0.5 xs:py-1 border border-neutral-300 dark:border-white/5">
+              {/* Switch Desktop/Mobile - Touch-optimized */}
+              <div className="flex items-center gap-1.5 bg-neutral-200 dark:bg-neutral-800 rounded-full p-1 border border-neutral-300 dark:border-white/5">
                 <button
                   onClick={() => setViewport('desktop')}
-                  className={`w-7 h-7 xs:w-8 xs:h-8 rounded-full flex items-center justify-center shadow-soft transition-all ${viewport === 'desktop'
-                    ? 'bg-brand-600 text-white dark:bg-white dark:text-neutral-900'
-                    : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white'
-                    }`}
+                  className={`group relative w-10 h-10 lg:w-9 lg:h-9 rounded-full flex items-center justify-center shadow-soft transition-all ${
+                    viewport === 'desktop'
+                      ? 'bg-brand-600 text-white dark:bg-white dark:text-neutral-900'
+                      : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white'
+                  }`}
                   aria-label="Vue Desktop"
                 >
-                  <Monitor size={14} className="xs:w-4 xs:h-4" />
+                  <Monitor size={18} />
+                  {/* Tooltip */}
+                  <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2.5 py-1.5 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-xs font-medium rounded-lg opacity-0 group-hover:opacity-100 transition-all duration-200 whitespace-nowrap pointer-events-none z-50 shadow-lg">
+                    Vue Desktop
+                  </span>
                 </button>
                 <button
                   onClick={() => setViewport('mobile')}
-                  className={`w-7 h-7 xs:w-8 xs:h-8 rounded-full flex items-center justify-center transition-all ${viewport === 'mobile'
-                    ? 'bg-brand-600 text-white dark:bg-white dark:text-neutral-900'
-                    : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white'
-                    }`}
+                  className={`group relative w-10 h-10 lg:w-9 lg:h-9 rounded-full flex items-center justify-center transition-all ${
+                    viewport === 'mobile'
+                      ? 'bg-brand-600 text-white dark:bg-white dark:text-neutral-900'
+                      : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white'
+                  }`}
                   aria-label="Vue Mobile"
                 >
-                  <Smartphone size={14} className="xs:w-4 xs:h-4" />
+                  <Smartphone size={18} />
+                  {/* Tooltip */}
+                  <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2.5 py-1.5 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-xs font-medium rounded-lg opacity-0 group-hover:opacity-100 transition-all duration-200 whitespace-nowrap pointer-events-none z-50 shadow-lg">
+                    Vue Mobile
+                  </span>
                 </button>
               </div>
-
             </div>
 
-            <div className="flex items-center gap-1.5 xs:gap-2 md:gap-3">
-              {/* Indicateur sauvegarde */}
-              <span className="text-[10px] xs:text-xs text-neutral-600 dark:text-neutral-400 mr-0.5 xs:mr-1 md:mr-2 flex items-center gap-0.5 xs:gap-1">
-                {saving ? (
-                  <>
-                    <div className="w-1.5 h-1.5 xs:w-2 xs:h-2 rounded-full bg-accent-500 animate-pulse" />
-                    <span className="hidden xs:inline">Sauvegarde...</span>
-                  </>
-                ) : (
-                  <>
-                    <CheckCheck size={12} className="xs:w-3.5 xs:h-3.5 text-accent-500" />
-                    <span className="hidden xs:inline">Synchro</span>
-                  </>
-                )}
-              </span>
-
-              {/* Bouton Aperçu */}
-              <button className="hidden sm:flex px-2.5 xs:px-3 md:px-4 py-1.5 xs:py-2 rounded-xl text-[10px] xs:text-xs md:text-sm font-medium text-neutral-700 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-200 dark:hover:bg-white/5 transition">
-                Aperçu
-              </button>
-
-              {/* Bouton Publier */}
-              <button
-                onClick={() => {
-                  updateData('is_published', true);
-                  savePortfolio();
-                }}
-                className="px-2.5 xs:px-3 md:px-5 py-1.5 xs:py-2 rounded-xl text-[10px] xs:text-xs md:text-sm font-medium bg-gradient-to-r from-accent-500 to-accent-600 hover:from-accent-600 hover:to-accent-700 text-white shadow-medium shadow-accent-500/25 transition flex items-center gap-1 xs:gap-1.5 md:gap-2"
-              >
-                <Rocket size={12} className="xs:w-3.5 xs:h-3.5 md:w-4 md:h-4" />
-                <span className="hidden xs:inline sm:hidden md:inline">Publier</span>
-              </button>
+            <div className="flex items-center gap-2.5 sm:gap-3 lg:gap-3">
+              {/* Indicateur sauvegarde retiré - redondant avec celui du panneau d'édition */}
             </div>
           </header>
 
-          {/* Canvas Preview avec fenêtre Chrome */}
-          <div className="flex-1 flex items-center justify-center p-2 xs:p-4 sm:p-6 lg:p-8 overflow-y-auto overflow-x-hidden bg-gradient-to-br from-neutral-50 to-neutral-100 dark:from-neutral-900 dark:to-neutral-950">
+          {/* Canvas Preview - Optimized scaling */}
+          <div className="flex-1 flex items-center justify-center p-3 sm:p-4 lg:p-8 overflow-auto bg-gradient-to-br from-neutral-50 to-neutral-100 dark:from-neutral-900 dark:to-neutral-950">
             {viewport === 'mobile' ? (
-              /* Device Mockup iPhone - Design Premium et Réaliste */
-              <div className="relative flex-shrink-0 mx-auto my-2 xs:my-4" style={{ width: '560px', height: '1215px', maxWidth: 'calc(100vw - 1rem)', maxHeight: 'calc(100vh - 6rem)' }}>
-                {/* Châssis externe iPhone - Design moderne */}
-                <div className="absolute inset-0 bg-gradient-to-br from-neutral-800 via-neutral-900 to-neutral-950 dark:from-neutral-900 dark:via-neutral-950 dark:to-black rounded-[2.75rem] shadow-[0_25px_80px_rgba(0,0,0,0.7),0_0_0_1px_rgba(255,255,255,0.1)] p-2.5">
-                  {/* Reflet métallique premium */}
+              /* iPhone 8 Mockup - RESPONSIVE with proper proportions */
+              <div
+                className="relative flex-shrink-0 mx-auto"
+                style={{
+                  width: 'min(375px, calc(100vw - 1.5rem))',
+                  aspectRatio: `${IPHONE_8_VIEWPORT.width} / ${IPHONE_8_VIEWPORT.height}`,
+                  maxHeight: 'calc(100vh - 10rem)'
+                }}
+              >
+                {/* Châssis iPhone 8 */}
+                <div className="absolute inset-0 bg-gradient-to-br from-neutral-800 via-neutral-900 to-neutral-950 dark:from-neutral-900 dark:via-neutral-950 dark:to-black rounded-[2.75rem] shadow-[0_25px_80px_rgba(0,0,0,0.7),0_0_0_1px_rgba(255,255,255,0.1)] p-3">
+                  {/* Reflet métallique */}
                   <div className="absolute inset-0 rounded-[2.75rem] bg-gradient-to-br from-white/15 via-transparent to-transparent pointer-events-none"></div>
 
-                  {/* Encoche iPhone (Dynamic Island style) */}
-                  <div className="absolute top-2 left-1/2 -translate-x-1/2 w-32 h-6 bg-black dark:bg-black rounded-full z-30 flex items-center justify-center gap-1.5 pointer-events-none">
-                    <div className="w-12 h-1 bg-neutral-800 rounded-full"></div>
-                    <div className="w-2 h-2 bg-neutral-800 rounded-full"></div>
+                  {/* Notch supérieure */}
+                  <div className="absolute top-2 left-1/2 -translate-x-1/2 w-28 h-5 bg-black dark:bg-black rounded-full z-30 flex items-center justify-center gap-1.5 pointer-events-none">
+                    <div className="w-10 h-1 bg-neutral-800 rounded-full"></div>
+                    <div className="w-1.5 h-1.5 bg-neutral-800 rounded-full"></div>
                   </div>
 
-                  {/* Boutons latéraux iPhone */}
-                  <div className="absolute -left-[1px] top-24 w-[1px] h-10 bg-neutral-700 dark:bg-neutral-800 rounded-l shadow-inner"></div>
-                  <div className="absolute -left-[1px] top-36 w-[1px] h-14 bg-neutral-700 dark:bg-neutral-800 rounded-l shadow-inner"></div>
-                  <div className="absolute -right-[1px] top-32 w-[1px] h-16 bg-neutral-700 dark:bg-neutral-800 rounded-r shadow-inner"></div>
+                  {/* Boutons latéraux */}
+                  <div className="absolute -left-[1px] top-20 w-[1px] h-8 bg-neutral-700 dark:bg-neutral-800 rounded-l shadow-inner"></div>
+                  <div className="absolute -left-[1px] top-32 w-[1px] h-12 bg-neutral-700 dark:bg-neutral-800 rounded-l shadow-inner"></div>
+                  <div className="absolute -right-[1px] top-28 w-[1px] h-14 bg-neutral-700 dark:bg-neutral-800 rounded-r shadow-inner"></div>
 
-                  {/* Écran interne iPhone */}
-                  <div className="relative w-full h-full bg-white dark:bg-neutral-900 rounded-[2.5rem] overflow-hidden shadow-[inset_0_2px_8px_rgba(0,0,0,0.3),inset_0_0_0_1px_rgba(0,0,0,0.1)]">
-                    {/* Preview du Portfolio - Scrollable avec gestion parfaite */}
+                  {/* Écran */}
+                  <div className="relative w-full h-full bg-white dark:bg-neutral-900 rounded-[2.5rem] overflow-hidden shadow-[inset_0_2px_8px_rgba(0,0,0,0.3)]">
+                    {/* Preview scrollable */}
                     <div
                       ref={scrollContainerRef}
-                      className="iphone-scroll-container w-full h-full overflow-y-auto overflow-x-hidden bg-white dark:bg-neutral-900"
+                      className="w-full h-full overflow-y-auto overflow-x-hidden bg-white dark:bg-neutral-900 custom-scrollbar-mobile"
                       style={{
                         WebkitOverflowScrolling: 'touch',
-                        scrollBehavior: 'auto',
-                        scrollbarWidth: 'none',
-                        msOverflowStyle: 'none',
-                        overscrollBehavior: 'none',
-                        overscrollBehaviorY: 'none'
                       }}
                     >
-                      {/* Contenu du portfolio - Commence en haut */}
-                      <div className="w-full" style={{ minHeight: '100%', maxWidth: '100%', overflowX: 'hidden', position: 'relative' }}>
+                      <div className="w-full min-h-full">
                         <PortfolioPreview
                           portfolio={data}
                           forceDarkMode={isDark}
                           isMobilePreview={true}
-                          containerWidth={560}
+                          containerWidth={IPHONE_8_VIEWPORT.width}
                         />
                       </div>
                     </div>
@@ -1405,10 +1351,10 @@ export function EditorStudio({ portfolio, onBack, onUpdate }: EditorStudioProps)
                 </div>
               </div>
             ) : (
-              /* Vue Desktop - Fenêtre Chrome classique */
-              <div className="w-full h-full bg-white dark:bg-neutral-800 rounded-xl shadow-large flex flex-col overflow-hidden ring-1 ring-neutral-200 dark:ring-neutral-700 relative transition-all max-w-7xl">
-                {/* Barre Chrome minimaliste */}
-                <div className="h-10 bg-neutral-100 dark:bg-neutral-800 border-b border-neutral-200 dark:border-neutral-700 flex items-center px-4 gap-2">
+              /* Vue Desktop - Responsive */
+              <div className="w-full h-full max-w-7xl bg-white dark:bg-neutral-800 rounded-xl shadow-large flex flex-col overflow-hidden ring-1 ring-neutral-200 dark:ring-neutral-700">
+                {/* Barre Chrome */}
+                <div className="h-10 bg-neutral-100 dark:bg-neutral-800 border-b border-neutral-200 dark:border-neutral-700 flex items-center px-4 gap-2 flex-shrink-0">
                   <div className="flex gap-2">
                     <div className="w-3 h-3 rounded-full bg-red-500"></div>
                     <div className="w-3 h-3 rounded-full bg-yellow-500"></div>
@@ -1416,8 +1362,8 @@ export function EditorStudio({ portfolio, onBack, onUpdate }: EditorStudioProps)
                   </div>
                 </div>
 
-                {/* Preview du Portfolio */}
-                <div className="flex-1 overflow-y-auto bg-white dark:bg-neutral-900">
+                {/* Preview */}
+                <div className="flex-1 overflow-y-auto bg-white dark:bg-neutral-900 custom-scrollbar">
                   <PortfolioPreview
                     portfolio={data}
                     forceDarkMode={isDark}
@@ -1429,24 +1375,95 @@ export function EditorStudio({ portfolio, onBack, onUpdate }: EditorStudioProps)
         </main>
       </div>
 
-      {/* Style du motif de grille et scrollbar iPhone */}
+      {/* Styles - Enhanced for mobile */}
       <style>{`
         .bg-grid-pattern {
           background-image: radial-gradient(#334155 1px, transparent 1px);
           background-size: 20px 20px;
         }
-        .iphone-scroll-container::-webkit-scrollbar {
-          display: none;
+
+        /* Scrollbar personnalisée desktop */
+        .custom-scrollbar::-webkit-scrollbar {
+          width: 6px;
         }
-        .iphone-scroll-container {
-          -ms-overflow-style: none;
-          scrollbar-width: none;
-          scroll-snap-type: none;
-          -webkit-overflow-scrolling: touch;
+        .custom-scrollbar::-webkit-scrollbar-track {
+          background: transparent;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+          background: rgba(156, 163, 175, 0.3);
+          border-radius: 3px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+          background: rgba(156, 163, 175, 0.5);
+        }
+
+        /* Cacher scrollbar iPhone - slim version for better UX */
+        .custom-scrollbar-mobile::-webkit-scrollbar {
+          width: 2px;
+        }
+        .custom-scrollbar-mobile::-webkit-scrollbar-track {
+          background: transparent;
+        }
+        .custom-scrollbar-mobile::-webkit-scrollbar-thumb {
+          background: rgba(156, 163, 175, 0.2);
+          border-radius: 1px;
+        }
+
+        /* Support for Firefox */
+        .custom-scrollbar-mobile {
+          scrollbar-width: thin;
+          scrollbar-color: rgba(156, 163, 175, 0.2) transparent;
+        }
+
+        /* Touch optimization */
+        @media (hover: none) and (pointer: coarse) {
+          button, input, select, textarea {
+            -webkit-tap-highlight-color: rgba(0, 0, 0, 0.1);
+          }
+        }
+
+        /* Prevent zoom on input focus on mobile - ENHANCED */
+        @media screen and (max-width: 768px) {
+          input[type="text"],
+          input[type="email"],
+          input[type="tel"],
+          input[type="color"],
+          input[type="url"],
+          select,
+          textarea {
+            font-size: 16px !important;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+          }
+        }
+
+        /* Enhanced touch targets for mobile */
+        @media (hover: none) and (pointer: coarse) {
+          button, a, input[type="button"], input[type="submit"] {
+            min-height: 44px;
+            min-width: 44px;
+          }
+        }
+
+        /* Smooth scrolling on mobile */
+        @media (hover: none) and (pointer: coarse) {
+          * {
+            -webkit-overflow-scrolling: touch;
+          }
+        }
+
+        /* Better text rendering on mobile */
+        @media screen and (max-width: 768px) {
+          body {
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            text-rendering: optimizeLegibility;
+          }
         }
       `}</style>
 
-      {/* Modal de génération IA */}
+      {/* Modal IA */}
       <AIGeneratorModal
         isOpen={showAIModal}
         onClose={() => setShowAIModal(false)}
