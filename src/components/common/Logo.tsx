@@ -4,9 +4,10 @@ interface LogoProps {
   size?: 'sm' | 'md' | 'lg';
   showText?: boolean;
   className?: string;
+  noBackground?: boolean;
 }
 
-function LogoComponent({ size = 'md', showText = true, className = '' }: LogoProps) {
+function LogoComponent({ size = 'md', showText = true, className = '', noBackground = false }: LogoProps) {
 
   const sizeClasses = {
     sm: 'w-8 h-8',
@@ -22,7 +23,7 @@ function LogoComponent({ size = 'md', showText = true, className = '' }: LogoPro
 
   return (
     <div className={`flex items-center gap-2 sm:gap-3 ${className}`}>
-      <div className={`${sizeClasses[size]} rounded-xl flex items-center justify-center bg-gradient-to-br from-blue-500 to-blue-700 shadow-lg relative overflow-hidden flex-shrink-0`}>
+      <div className={`${sizeClasses[size]} rounded-xl flex items-center justify-center ${noBackground ? 'bg-transparent shadow-none' : 'bg-gradient-to-br from-blue-500 to-blue-700 shadow-lg'} relative overflow-hidden flex-shrink-0`}>
         <svg
           viewBox="0 0 100 100"
           className="w-full h-full relative z-10 p-2"

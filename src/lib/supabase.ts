@@ -6,9 +6,9 @@ const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 
 // Validation stricte des variables d'environnement
 const isConfigValid = Boolean(
-  supabaseUrl && 
-  supabaseAnonKey && 
-  supabaseUrl.startsWith('http') && 
+  supabaseUrl &&
+  supabaseAnonKey &&
+  supabaseUrl.startsWith('http') &&
   supabaseAnonKey.length > 20
 );
 
@@ -20,7 +20,7 @@ if (!isConfigValid) {
     urlValid: supabaseUrl?.startsWith('http'),
     keyLength: supabaseAnonKey?.length || 0
   });
-  
+
   if (import.meta.env.DEV) {
     logger.info('Créez un fichier .env à la racine avec :\n  VITE_SUPABASE_URL=https://votre-projet.supabase.co\n  VITE_SUPABASE_ANON_KEY=votre_cle_anonyme');
   } else {
@@ -141,6 +141,11 @@ export interface StyleConfig {
   secondary?: string;
   accent?: string;
   background?: string;
+  // Couleurs pour le mode sombre (si non défini, utilise les couleurs du mode clair)
+  primaryDark?: string;
+  secondaryDark?: string;
+  accentDark?: string;
+  backgroundDark?: string;
   shadow?: 'hard' | 'soft' | 'glow' | 'none';
   style?: string; // Identifiant du style (ex: 'soft-pop-neo-brutalism', 'playful-kinetic', '3d-interactive')
   splineScene?: string; // URL de la scène Spline pour les templates 3D

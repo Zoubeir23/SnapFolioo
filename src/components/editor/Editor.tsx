@@ -27,6 +27,7 @@ import { ImageUploader } from '../features/ImageUploader';
 import { SEOPanel } from './SEOPanel';
 import { VersionHistory } from '../features/VersionHistory';
 import { useDebouncedCallback } from '../../hooks/useDebouncedCallback';
+import { useUnsavedChanges } from '../../hooks/useUnsavedChanges';
 import { ErrorNotification } from '../common/ErrorNotification';
 import { Logo } from '../common/Logo';
 
@@ -48,6 +49,7 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
   const [error, setError] = useState<string | null>(null);
   const { isDark, toggle: toggleDarkMode } = useDarkMode();
   const [portfolioDarkMode, setPortfolioDarkMode] = useState(false);
+  const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
 
   // Fonction de sauvegarde optimisée avec useCallback
   const savePortfolio = useCallback(async () => {
@@ -79,11 +81,12 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
       if (updated) {
         onUpdate(updated);
         setLastSaved(new Date());
+        setHasUnsavedChanges(false); // Marquer comme sauvegardé
       }
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Une erreur est survenue lors de la sauvegarde';
       setError(errorMessage);
-      
+
       logger.error('Error saving', err);
     } finally {
       setSaving(false);
@@ -95,8 +98,15 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
 
   // Déclencher la sauvegarde automatique quand data change
   useEffect(() => {
+    setHasUnsavedChanges(true); // Marquer comme modifié dès qu'il y a un changement
     debouncedSave();
   }, [data, debouncedSave]);
+
+  // Hook pour avertir des changements non sauvegardés
+  const { confirmNavigation } = useUnsavedChanges(
+    hasUnsavedChanges,
+    '⚠️ Vous avez des modifications non sauvegardées.\nVoulez-vous vraiment quitter sans sauvegarder ?'
+  );
 
   // Raccourci clavier Ctrl+S pour sauvegarde manuelle
   useEffect(() => {
@@ -152,7 +162,7 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
     <>
       {error && (
         <ErrorNotification
-          message={error}
+          error={error}
           onClose={() => setError(null)}
         />
       )}
@@ -188,7 +198,11 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
               )}
             </button>
             <button
-              onClick={onBack}
+              onClick={() => {
+                if (confirmNavigation()) {
+                  onBack();
+                }
+              }}
               className="lg:hidden p-2 hover:bg-neutral-100 dark:hover:bg-neutral-700 rounded-xl transition-colors"
               aria-label="Retour au tableau de bord"
               title="Retour à l'accueil"
@@ -264,7 +278,11 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
 
         <div className="p-4 border-t border-slate-200 dark:border-slate-700 space-y-2">
           <button
-            onClick={onBack}
+            onClick={() => {
+              if (confirmNavigation()) {
+                onBack();
+              }
+            }}
             className="w-full py-3 px-4 bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-lg font-semibold hover:bg-slate-200 dark:hover:bg-slate-600 transition flex items-center justify-center gap-2"
             aria-label="Retour au tableau de bord"
           >

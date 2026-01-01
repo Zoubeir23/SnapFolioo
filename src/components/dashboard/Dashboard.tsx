@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo, useCallback, useRef, lazy, Suspense } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
 import { supabase, Portfolio } from '../../lib/supabase';
-import { Plus, Edit, Trash2, ExternalLink, BarChart3, Search, ArrowUpDown, Moon, Sun, Download, Share2, Settings, HelpCircle, Home, LogOut, ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { Plus, Edit, Trash2, ExternalLink, BarChart3, Search, ArrowUpDown, Moon, Sun, Download, Share2, Settings, HelpCircle, Home, LogOut, ChevronLeft, ChevronRight, X, Copy } from 'lucide-react';
 import { SidebarIcon } from '../ui/SidebarIcon';
 import { SidebarToggleIcon } from '../ui/SidebarToggleIcon';
 import { PortfolioTemplate } from '../../data/templates';
@@ -36,6 +36,7 @@ export function Dashboard() {
   const [showHelpGuide, setShowHelpGuide] = useState(false);
   const [portfolioToDelete, setPortfolioToDelete] = useState<string | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [sortBy, setSortBy] = useState<SortOption>('newest');
   const [currentPage, setCurrentPage] = useState(1);
@@ -63,18 +64,17 @@ export function Dashboard() {
     const handleResize = () => {
       if (typeof window !== 'undefined') {
         const desktop = window.innerWidth >= 1024;
-        setIsDesktop(desktop);
-        
-        if (desktop) {
-          // Desktop : sidebar toujours ouverte
-          setSidebarOpen(true);
-        } else {
-          // Mobile : fermer le sidebar seulement si on passe de desktop à mobile
-          // Ne pas forcer la fermeture si l'utilisateur l'a ouvert manuellement
-          if (isDesktop) {
+
+        setIsDesktop(prevDesktop => {
+          // Sidebar automatiquement ouverte sur desktop
+          if (desktop) {
+            setSidebarOpen(true);
+          } else if (prevDesktop && !desktop) {
+            // Transition desktop → mobile : fermer le sidebar
             setSidebarOpen(false);
           }
-        }
+          return desktop;
+        });
       }
     };
 
@@ -91,7 +91,7 @@ export function Dashboard() {
 
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
-  }, [isDesktop]);
+  }, []); // Suppression de la dépendance isDesktop pour éviter les stale closures
 
   // État du sidebar collapsed/expanded (inspiré d'AfyaSearch)
   // true = collapsed (80px), false = expanded (260px)
@@ -225,21 +225,7 @@ export function Dashboard() {
     }
   }, [showEditor, selectedPortfolio, loadPortfolios, isDeleting]);
 
-  // Forcer le rendu immédiat du sidebar mobile pour éliminer le flou
-  useEffect(() => {
-    if (sidebarOpen && typeof window !== 'undefined') {
-      // Forcer un re-render immédiat pour appliquer les styles anti-flou
-      requestAnimationFrame(() => {
-        const sidebar = document.querySelector('aside[aria-label="Navigation principale"]') as HTMLElement;
-        if (sidebar) {
-          // Forcer l'application des styles
-          sidebar.style.display = 'flex';
-          sidebar.offsetHeight; // Force reflow
-          sidebar.style.display = '';
-        }
-      });
-    }
-  }, [sidebarOpen]);
+  // Supprimé : l'effet de reflow forcé causait des animations saccadées
 
   // Réinitialiser à la page 1 lors du changement de recherche/tri
   useEffect(() => {
@@ -480,6 +466,63 @@ export function Dashboard() {
     setPortfolioToDelete(null);
   };
 
+  const duplicatePortfolio = async (portfolioId: string) => {
+    try {
+      // Récupérer le portfolio source
+      const sourcePortfolio = portfolios.find(p => p.id === portfolioId);
+      if (!sourcePortfolio) {
+        showToast('error', 'Portfolio introuvable');
+        return;
+      }
+
+      // Créer un nouveau slug unique avec timestamp
+      const timestamp = Date.now();
+      const baseSlug = sourcePortfolio.slug.replace(/-\d+$/, ''); // Retirer timestamp existant
+      const newSlug = `${baseSlug}-${timestamp}`;
+
+      // Créer un nouveau titre
+      const newTitle = `${sourcePortfolio.title} (Copie)`;
+
+      // Préparer les données du nouveau portfolio
+      const newPortfolioData = {
+        user_id: user?.id,
+        slug: newSlug,
+        title: newTitle,
+        hero_data: sourcePortfolio.hero_data,
+        profile_data: sourcePortfolio.profile_data,
+        services: sourcePortfolio.services,
+        skills: sourcePortfolio.skills,
+        projects: sourcePortfolio.projects,
+        experience: sourcePortfolio.experience,
+        testimonials: sourcePortfolio.testimonials,
+        blog_posts: sourcePortfolio.blog_posts,
+        style_config: sourcePortfolio.style_config,
+        is_published: false, // Les copies ne sont jamais publiées par défaut
+      };
+
+      // Insérer le nouveau portfolio
+      const { data, error } = await supabase
+        .from('portfolios')
+        .insert([newPortfolioData])
+        .select()
+        .single();
+
+      if (error) throw error;
+
+      if (data) {
+        // Ajouter le nouveau portfolio à la liste
+        setPortfolios(prev => [data, ...prev]);
+        setTotalCount(prev => prev + 1);
+
+        showToast('success', `Portfolio dupliqué avec succès! 🎉`);
+      }
+    } catch (error: unknown) {
+      console.error('Erreur lors de la duplication:', error);
+      logger.error('Erreur duplication portfolio', error);
+      showToast('error', 'Erreur lors de la duplication du portfolio');
+    }
+  };
+
   const editPortfolio = (portfolio: Portfolio) => {
     setSelectedPortfolio(portfolio);
     setShowEditor(true);
@@ -585,14 +628,6 @@ export function Dashboard() {
               e.stopPropagation();
               setSidebarOpen(false);
             }}
-            onTouchStart={(e) => {
-              e.stopPropagation();
-            }}
-            onTouchEnd={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              setSidebarOpen(false);
-            }}
             aria-hidden="true"
           />
         )}
@@ -607,7 +642,7 @@ export function Dashboard() {
             flex flex-col
             transition-transform duration-300 ease-out
             shadow-2xl lg:shadow-none
-            overflow-y-auto overflow-x-visible
+            overflow-y-auto overflow-x-hidden
             ${isDesktop ? 'translate-x-0' : (sidebarOpen ? 'translate-x-0' : '-translate-x-full')}
             ${!isDesktop && !sidebarOpen ? 'pointer-events-none' : 'pointer-events-auto'}
             no-blur-sidebar
@@ -623,18 +658,9 @@ export function Dashboard() {
             imageRendering: 'crisp-edges',
             WebkitFontSmoothing: 'antialiased',
             MozOsxFontSmoothing: 'grayscale',
-            // Sur mobile, forcer le transform pour garantir la fermeture
-            transform: isDesktop 
-              ? 'translateX(0) translateZ(0)' 
-              : (sidebarOpen ? 'translateX(0) translateZ(0)' : 'translateX(-100%) translateZ(0)'),
-            WebkitTransform: isDesktop
-              ? 'translateX(0) translateZ(0)'
-              : (sidebarOpen ? 'translateX(0) translateZ(0)' : 'translateX(-100%) translateZ(0)'),
             isolation: 'isolate',
-            WebkitBackfaceVisibility: 'hidden',
-            backfaceVisibility: 'hidden',
-            // Sur mobile, cacher complètement quand fermé
-            visibility: !isDesktop && !sidebarOpen ? 'hidden' : 'visible',
+            WebkitOverflowScrolling: 'touch',
+            overscrollBehavior: 'contain',
           } as React.CSSProperties}
           aria-label="Navigation principale"
         >
@@ -694,16 +720,6 @@ export function Dashboard() {
                 onClick={(e) => {
                   e.preventDefault();
                   e.stopPropagation();
-                  console.log('Bouton X cliqué - fermeture sidebar');
-                  setSidebarOpen(false);
-                }}
-                onTouchStart={(e) => {
-                  e.stopPropagation();
-                }}
-                onTouchEnd={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  console.log('Bouton X touché - fermeture sidebar');
                   setSidebarOpen(false);
                 }}
                 className="lg:hidden flex-shrink-0 w-11 h-11 flex items-center justify-center rounded-xl bg-white dark:bg-neutral-800 hover:bg-red-50 dark:hover:bg-red-900/20 active:bg-red-100 dark:active:bg-red-900/30 text-neutral-900 dark:text-white border-2 border-neutral-300 dark:border-neutral-600 hover:border-red-500 dark:hover:border-red-400 transition-all duration-150 active:scale-90 focus:outline-none focus:ring-2 focus:ring-red-500 shadow-xl"
@@ -728,7 +744,7 @@ export function Dashboard() {
             <div className={`pb-3 ${isSidebarCollapsed ? 'px-3' : 'px-4 sm:px-6'} hidden lg:flex ${isSidebarCollapsed ? 'justify-center' : 'justify-start'}`}>
               <button
                 onClick={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
-                className={`${isSidebarCollapsed ? 'w-10 h-10' : 'w-full h-10 justify-start px-3'} flex items-center ${isSidebarCollapsed ? 'justify-center' : 'gap-2'} rounded-lg bg-neutral-100/80 dark:bg-neutral-900/80 hover:bg-neutral-200 dark:hover:bg-neutral-800 text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white transition-all duration-200 active:scale-95 focus:outline-none focus:ring-2 focus:ring-brand-500`}
+                className={`${isSidebarCollapsed ? 'w-10 h-10' : 'w-full h-10 justify-start px-3'} flex items-center ${isSidebarCollapsed ? 'justify-center' : 'gap-2'} rounded-lg bg-neutral-100/80 dark:bg-neutral-900/80 hover:bg-neutral-200 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white transition-all duration-200 active:scale-95 focus:outline-none focus:ring-2 focus:ring-brand-500`}
                 aria-label={isSidebarCollapsed ? "Étendre le menu" : "Réduire le menu"}
                 title={isSidebarCollapsed ? "Étendre le menu" : "Réduire le menu"}
                 type="button"
@@ -750,21 +766,21 @@ export function Dashboard() {
 
           {/* Section supérieure - Navigation (Home uniquement) */}
           <div className={`${isSidebarCollapsed ? 'px-3' : 'px-3 sm:px-4'} py-3 sm:py-4 flex flex-col gap-2 sm:gap-2.5 flex-shrink-0`}>
-            {/* Bouton Home - ACTIF avec fond bleu solide */}
+            {/* Bouton Home - SECONDARY STYLE (bg-neutral-100) */}
             <button
               onClick={() => {
                 setSidebarOpen(false);
                 setShowSettings(false);
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
-              className={`group relative ${isSidebarCollapsed ? 'w-12 h-12 justify-center mx-auto' : 'w-full justify-start px-3 sm:px-4 h-11 sm:h-12'} flex items-center rounded-xl bg-brand-500 dark:bg-brand-500 hover:bg-brand-600 dark:hover:bg-brand-600 active:bg-brand-700 dark:active:bg-brand-700 transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 focus:ring-offset-white dark:focus:ring-offset-black shadow-sm hover:shadow-md`}
+              className={`group relative ${isSidebarCollapsed ? 'w-12 h-12 justify-center mx-auto' : 'w-full justify-start px-3 sm:px-4 h-11 sm:h-12'} flex items-center rounded-xl bg-neutral-100 dark:bg-neutral-900 hover:bg-neutral-200 dark:hover:bg-neutral-800 active:bg-neutral-300 dark:active:bg-neutral-700 transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 focus:ring-offset-white dark:focus:ring-offset-black border border-neutral-200 dark:border-neutral-800`}
               aria-label="Accueil"
               title={isSidebarCollapsed ? "Accueil" : undefined}
               aria-current="page"
             >
-              <Home className="w-5 h-5 text-white flex-shrink-0 transition-transform duration-200 group-hover:scale-110" strokeWidth={2.5} />
+              <Home className="w-5 h-5 text-neutral-900 dark:text-white flex-shrink-0 transition-transform duration-200 group-hover:scale-110" strokeWidth={2.5} />
               {!isSidebarCollapsed && (
-                <span className="ml-2 sm:ml-3 text-xs sm:text-sm font-semibold text-white whitespace-nowrap">Accueil</span>
+                <span className="ml-2 sm:ml-3 text-xs sm:text-sm font-semibold text-neutral-900 dark:text-white whitespace-nowrap">Accueil</span>
               )}
               {/* Tooltip en mode collapsed - Desktop uniquement */}
               {isSidebarCollapsed && (
@@ -801,7 +817,7 @@ export function Dashboard() {
 
           {/* Section inférieure - Actions (Settings & Logout) */}
           <div className={`${isSidebarCollapsed ? 'px-3' : 'px-3 sm:px-4'} py-3 sm:py-4 flex flex-col gap-2 sm:gap-2.5 flex-shrink-0 mt-auto pb-4 sm:pb-6`}>
-            {/* Bouton Settings */}
+            {/* Bouton Settings - TERTIARY/GHOST STYLE (keep as is) */}
             <button
               onClick={() => {
                 setSidebarOpen(false);
@@ -823,20 +839,16 @@ export function Dashboard() {
               )}
             </button>
 
-            {/* Bouton Logout */}
+            {/* Bouton Logout - DESTRUCTIVE STYLE (bg-red-500) */}
             <button
-              onClick={() => {
-                if (confirm('Êtes-vous sûr de vouloir vous déconnecter ?')) {
-                  signOut();
-                }
-              }}
-              className={`group relative ${isSidebarCollapsed ? 'w-12 h-12 justify-center mx-auto' : 'w-full justify-start px-3 sm:px-4 h-11 sm:h-12'} flex items-center rounded-xl bg-brand-500 dark:bg-brand-500 hover:bg-brand-600 dark:hover:bg-brand-600 active:bg-brand-700 dark:active:bg-brand-700 transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 focus:ring-offset-white dark:focus:ring-offset-black shadow-sm hover:shadow-md`}
+              onClick={() => setShowLogoutConfirm(true)}
+              className={`group relative ${isSidebarCollapsed ? 'w-12 h-12 justify-center mx-auto' : 'w-full justify-start px-3 sm:px-4 h-11 sm:h-12'} flex items-center rounded-xl bg-red-500 dark:bg-red-600 hover:bg-red-600 dark:hover:bg-red-700 active:bg-red-700 dark:active:bg-red-800 transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 focus:ring-offset-white dark:focus:ring-offset-black shadow-sm hover:shadow-md`}
               aria-label="Déconnexion"
               title={isSidebarCollapsed ? "Déconnexion" : undefined}
             >
-              <LogOut className={`${isSidebarCollapsed ? 'w-5 h-5' : 'w-5 h-5'} text-white dark:text-white flex-shrink-0 transition-transform duration-200 group-hover:translate-x-0.5`} strokeWidth={2} />
+              <LogOut className={`${isSidebarCollapsed ? 'w-5 h-5' : 'w-5 h-5'} text-white flex-shrink-0 transition-transform duration-200 group-hover:translate-x-0.5`} strokeWidth={2} />
               {!isSidebarCollapsed && (
-                <span className="ml-2 sm:ml-3 text-xs sm:text-sm font-semibold text-white dark:text-white whitespace-nowrap">Déconnexion</span>
+                <span className="ml-2 sm:ml-3 text-xs sm:text-sm font-semibold text-white whitespace-nowrap">Déconnexion</span>
               )}
               {/* Tooltip en mode collapsed */}
               {isSidebarCollapsed && (
@@ -860,7 +872,7 @@ export function Dashboard() {
           } as React.CSSProperties}
         >
           {/* NAVBAR */}
-          <nav className="bg-white dark:bg-black border-b border-neutral-200 dark:border-neutral-900 px-4 sm:px-6 py-3 z-30">
+          <nav className="bg-white dark:bg-black border-b border-neutral-200 dark:border-neutral-900 px-3 xs:px-4 sm:px-6 py-3 z-30">
             <div className="flex justify-between items-center">
               <div className="flex items-center gap-3">
                 {/* Toggle Sidebar - MOBILE UNIQUEMENT */}
@@ -868,16 +880,9 @@ export function Dashboard() {
                   onClick={(e) => {
                     e.preventDefault();
                     e.stopPropagation();
-                    console.log('Hamburger clicked - opening sidebar');
                     setSidebarOpen(prev => !prev);
                   }}
-                  onTouchEnd={(e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    console.log('Hamburger touched - opening sidebar');
-                    setSidebarOpen(prev => !prev);
-                  }}
-                  className="group relative lg:hidden p-2 text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-900 rounded-lg transition-all duration-200 active:scale-95 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 z-50"
+                  className="group relative lg:hidden p-2 text-neutral-700 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-900 rounded-lg transition-all duration-200 active:scale-95 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 z-50"
                   aria-label={sidebarOpen ? "Fermer le menu" : "Ouvrir le menu"}
                   type="button"
                   style={{
@@ -904,7 +909,7 @@ export function Dashboard() {
                 {/* DARK MODE TOGGLE */}
                 <button
                   onClick={toggleDarkMode}
-                  className="group relative p-2 text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-900 rounded-lg transition-all duration-200 active:scale-95"
+                  className="group relative p-2 text-neutral-700 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-900 rounded-lg transition-all duration-200 active:scale-95"
                   aria-label="Basculer le mode sombre"
                   type="button"
                 >
@@ -920,10 +925,11 @@ export function Dashboard() {
                 {/* HELP BUTTON */}
                 <button
                   onClick={() => setShowHelpGuide(true)}
-                  className="group relative p-2 text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-900 rounded-lg transition-all duration-200 active:scale-95"
+                  className="group relative flex items-center gap-2 px-3 py-2 text-neutral-700 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-900 rounded-lg transition-all duration-200 active:scale-95"
                   aria-label="Aide"
                 >
-                  <HelpCircle className="w-5 h-5 transition-transform duration-200 group-hover:scale-110" />
+                  <HelpCircle className="w-5 h-5 transition-transform duration-200 group-hover:scale-110 flex-shrink-0" />
+                  <span className="text-sm font-medium hidden sm:inline">Aide</span>
                   {/* Tooltip */}
                   <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2.5 py-1.5 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-xs font-medium rounded-lg opacity-0 group-hover:opacity-100 transition-all duration-200 whitespace-nowrap pointer-events-none z-[10001] shadow-xl border border-neutral-700 dark:border-neutral-300">
                     Guide d'aide
@@ -932,7 +938,7 @@ export function Dashboard() {
                 {user?.email && (
                   <div className="group relative hidden sm:flex items-center gap-2 px-3 py-1.5 bg-neutral-100 dark:bg-neutral-900 rounded-lg cursor-default">
                     <div className="w-2 h-2 bg-accent-500 rounded-full animate-pulse"></div>
-                    <p className="text-sm font-medium text-neutral-600 dark:text-neutral-400 truncate max-w-[150px]">{user.email}</p>
+                    <p className="text-sm font-medium text-neutral-700 dark:text-neutral-300 truncate max-w-[150px]">{user.email}</p>
                     {/* Tooltip avec email complet */}
                     <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2.5 py-1.5 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-xs font-medium rounded-lg opacity-0 group-hover:opacity-100 transition-all duration-200 whitespace-nowrap pointer-events-none z-[10001] shadow-xl border border-neutral-700 dark:border-neutral-300">
                       {user.email}
@@ -948,12 +954,12 @@ export function Dashboard() {
               <div className="w-full max-w-3xl mx-auto text-center space-y-8">
                 {/* HEADER */}
                 <div className="space-y-4 animate-fade-in">
-                  <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold leading-tight">
+                  <h1 className="text-3xl xs:text-4xl sm:text-5xl md:text-6xl font-bold leading-tight">
                     <span className="text-neutral-900 dark:text-white">Mes</span>{' '}
                     <span className="text-gradient-brand bg-gradient-to-r from-brand-500 via-brand-600 to-accent-500 bg-clip-text text-transparent animate-gradient">Portfolios</span>
                   </h1>
 
-                  <p className="text-sm xs:text-base sm:text-lg text-neutral-600 dark:text-neutral-400 max-w-xl mx-auto px-2">
+                  <p className="text-sm xs:text-base sm:text-lg leading-relaxed sm:leading-normal text-neutral-700 dark:text-neutral-300 max-w-xl mx-auto px-2">
                     Créez et gérez vos portfolios professionnels en toute simplicité
                   </p>
                 </div>
@@ -1029,7 +1035,7 @@ export function Dashboard() {
                   </div>
 
                   {debouncedSearch && (
-                    <p className="text-center text-sm text-neutral-600 dark:text-neutral-500 animate-fade-in">
+                    <p className="text-center text-sm text-neutral-700 dark:text-neutral-300 animate-fade-in">
                       {filteredAndSortedPortfolios.length} portfolio{filteredAndSortedPortfolios.length > 1 ? 's' : ''} trouvé{filteredAndSortedPortfolios.length > 1 ? 's' : ''}
                     </p>
                   )}
@@ -1041,20 +1047,60 @@ export function Dashboard() {
                   <Loading text="Chargement de vos portfolios..." />
                 </div>
               ) : portfolios.length === 0 ? (
-                <div className="w-full max-w-2xl mx-auto text-center mt-12 space-y-6 px-4 animate-fade-in">
+                <div className="w-full max-w-3xl mx-auto text-center mt-12 space-y-8 px-4 animate-fade-in">
+                  {/* Emoji/Icon avec animation */}
+                  <div className="inline-flex w-24 h-24 bg-gradient-to-br from-brand-500 via-brand-600 to-accent-500 rounded-3xl items-center justify-center shadow-brand-glow animate-float">
+                    <span className="text-5xl">🎨</span>
+                  </div>
+
+                  {/* Heading avec personnalité */}
+                  <div className="space-y-3">
+                    <h3 className="text-2xl sm:text-3xl font-bold text-neutral-900 dark:text-white">
+                      Prêt à créer quelque chose d'incroyable ?
+                    </h3>
+                    <p className="text-base sm:text-lg text-neutral-700 dark:text-neutral-300 max-w-xl mx-auto leading-relaxed">
+                      Votre premier portfolio est à un clic. Choisissez un template qui vous ressemble et commencez à impressionner le monde.
+                    </p>
+                  </div>
+
+                  {/* CTA amélioré */}
                   <button
                     onClick={createPortfolio}
-                    className="w-14 h-14 bg-brand-500 hover:bg-brand-600 active:bg-brand-700 rounded-xl flex items-center justify-center mx-auto transition-all duration-200 shadow-lg hover:shadow-xl hover:scale-105 active:scale-95 animate-pulse-subtle"
-                    aria-label="Créer un portfolio"
+                    className="group relative inline-flex items-center gap-3 px-8 py-4 bg-gradient-to-r from-brand-500 to-brand-600 hover:from-brand-600 hover:to-brand-700 text-white font-bold text-lg rounded-2xl shadow-brand-glow hover:shadow-xl transform hover:scale-105 active:scale-95 transition-all duration-300 overflow-hidden"
+                    aria-label="Créer mon premier portfolio"
                   >
-                    <Plus className="w-7 h-7 text-white" strokeWidth={3} />
+                    {/* Shimmer effect */}
+                    <div className="absolute inset-0 bg-gradient-to-r from-white/0 via-white/25 to-white/0 translate-x-[-200%] group-hover:translate-x-[200%] transition-transform duration-1000"></div>
+                    <Plus className="w-6 h-6 relative z-10" strokeWidth={3} />
+                    <span className="relative z-10">Créer mon premier portfolio</span>
                   </button>
-                  <h3 className="text-xl font-bold text-neutral-900 dark:text-white">
-                    Aucun portfolio
-                  </h3>
-                  <p className="text-sm text-neutral-600 dark:text-neutral-400">
-                    Créez votre premier portfolio professionnel en quelques minutes
-                  </p>
+
+                  {/* Feature cards */}
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-12">
+                    <div className="group p-5 rounded-2xl bg-gradient-to-br from-neutral-50 to-neutral-100 dark:from-neutral-900/50 dark:to-neutral-800/50 border border-neutral-200 dark:border-neutral-700 hover:border-brand-500 dark:hover:border-brand-400 transition-all hover:shadow-md">
+                      <div className="w-14 h-14 bg-gradient-to-br from-brand-100 to-brand-200 dark:from-brand-900/40 dark:to-brand-800/40 rounded-2xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                        <span className="text-3xl">⚡</span>
+                      </div>
+                      <h4 className="font-bold text-neutral-900 dark:text-white mb-2">Rapide</h4>
+                      <p className="text-sm text-neutral-600 dark:text-neutral-400">Créez votre portfolio en 15 minutes chrono</p>
+                    </div>
+
+                    <div className="group p-5 rounded-2xl bg-gradient-to-br from-neutral-50 to-neutral-100 dark:from-neutral-900/50 dark:to-neutral-800/50 border border-neutral-200 dark:border-neutral-700 hover:border-accent-500 dark:hover:border-accent-400 transition-all hover:shadow-md">
+                      <div className="w-14 h-14 bg-gradient-to-br from-accent-100 to-accent-200 dark:from-accent-900/40 dark:to-accent-800/40 rounded-2xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                        <span className="text-3xl">🎯</span>
+                      </div>
+                      <h4 className="font-bold text-neutral-900 dark:text-white mb-2">Professionnel</h4>
+                      <p className="text-sm text-neutral-600 dark:text-neutral-400">Templates conçus par des experts</p>
+                    </div>
+
+                    <div className="group p-5 rounded-2xl bg-gradient-to-br from-neutral-50 to-neutral-100 dark:from-neutral-900/50 dark:to-neutral-800/50 border border-neutral-200 dark:border-neutral-700 hover:border-success-500 dark:hover:border-success-400 transition-all hover:shadow-md">
+                      <div className="w-14 h-14 bg-gradient-to-br from-success-100 to-success-200 dark:from-success-900/40 dark:to-success-800/40 rounded-2xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                        <span className="text-3xl">📱</span>
+                      </div>
+                      <h4 className="font-bold text-neutral-900 dark:text-white mb-2">Responsive</h4>
+                      <p className="text-sm text-neutral-600 dark:text-neutral-400">Parfait sur mobile et desktop</p>
+                    </div>
+                  </div>
                 </div>
               ) : filteredAndSortedPortfolios.length === 0 ? (
                 <div className="text-center py-12 px-4 animate-fade-in">
@@ -1062,16 +1108,16 @@ export function Dashboard() {
                     <Search className="w-8 h-8 text-neutral-500" />
                   </div>
                   <h3 className="text-lg font-bold text-neutral-900 dark:text-white mb-2">Aucun résultat</h3>
-                  <p className="text-neutral-600 dark:text-neutral-500 text-sm">Aucun portfolio ne correspond à votre recherche. Essayez avec d'autres mots-clés.</p>
+                  <p className="text-neutral-700 dark:text-neutral-300 text-sm">Aucun portfolio ne correspond à votre recherche. Essayez avec d'autres mots-clés.</p>
                 </div>
               ) : (
                 <div className="w-full max-w-7xl mx-auto mt-12 px-4">
                   {/* PORTFOLIO CARDS */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 overflow-visible">
+                  <div className="grid grid-cols-1 xs:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5 lg:gap-6 overflow-visible">
                     {filteredAndSortedPortfolios.map((portfolio, index) => (
                       <div
                         key={portfolio.id}
-                        className="group card card-interactive overflow-visible hover:scale-[1.01] transition-all duration-300 bg-white dark:bg-neutral-900 border-2 border-neutral-200 dark:border-neutral-800 hover:border-brand-500 dark:hover:border-brand-400 rounded-2xl hover:shadow-xl shadow-md animate-card-entrance"
+                        className="group card card-interactive overflow-visible will-change-transform hover:-translate-y-1.5 transition-all duration-300 bg-white dark:bg-neutral-900 border-2 border-neutral-200 dark:border-neutral-800 hover:border-brand-500 dark:hover:border-brand-400 rounded-2xl hover:shadow-xl shadow-md animate-card-entrance"
                         style={{
                           animationDelay: `${index * 50}ms`,
                           animationFillMode: 'backwards'
@@ -1084,6 +1130,10 @@ export function Dashboard() {
                               src={portfolio.hero_data.bgImage}
                               alt={portfolio.title}
                               className="w-full h-full object-cover opacity-75 group-hover:opacity-95 transition-all duration-500 group-hover:scale-110"
+                              loading="lazy"
+                              width="800"
+                              height="600"
+                              decoding="async"
                             />
                           )}
                           <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/50 to-black/20"></div>
@@ -1103,10 +1153,10 @@ export function Dashboard() {
                           )}
                         </div>
 
-                        <div className="p-5 sm:p-6 space-y-4 overflow-visible relative">
+                        <div className="p-4 sm:p-5 md:p-6 space-y-4 sm:space-y-5 md:space-y-6 overflow-visible relative">
                           <div className="overflow-hidden">
                             <h3 className="text-base sm:text-lg lg:text-xl font-bold text-neutral-900 dark:text-white mb-1.5 line-clamp-1 group-hover:text-brand-500 dark:group-hover:text-brand-400 transition-colors duration-200">{portfolio.title}</h3>
-                            <p className="text-xs text-neutral-400 dark:text-neutral-500 truncate font-mono bg-neutral-50 dark:bg-neutral-800 px-2 py-1 rounded-md inline-block">{portfolio.slug}</p>
+                            <p className="text-xs text-neutral-500 dark:text-neutral-400 truncate font-mono bg-neutral-50 dark:bg-neutral-800 px-2 py-1 rounded-md inline-block">{portfolio.slug}</p>
                           </div>
 
                           {/* BUTTONS LAYOUT */}
@@ -1224,6 +1274,19 @@ export function Dashboard() {
                                 </span>
                               </button>
 
+                              {/* Dupliquer */}
+                              <button
+                                onClick={() => duplicatePortfolio(portfolio.id)}
+                                className="group/btn relative w-full aspect-square flex items-center justify-center bg-emerald-500 hover:bg-emerald-600 dark:bg-emerald-600 dark:hover:bg-emerald-700 text-white rounded-lg shadow-sm hover:shadow-md transform hover:scale-105 active:scale-95 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-1"
+                                aria-label="Dupliquer le portfolio"
+                              >
+                                <Copy className="w-4 h-4 transition-transform duration-200 group-hover/btn:scale-110" strokeWidth={2.5} />
+                                {/* Tooltip */}
+                                <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2.5 py-1.5 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-xs font-medium rounded-lg opacity-0 group-hover/btn:opacity-100 transition-all duration-200 whitespace-nowrap pointer-events-none z-[10001] shadow-xl border border-neutral-700 dark:border-neutral-300">
+                                  Dupliquer
+                                </span>
+                              </button>
+
                               {/* Supprimer (seulement si propriétaire) */}
                               {user && portfolio.user_id === user.id && (
                                 <button
@@ -1253,7 +1316,7 @@ export function Dashboard() {
                   <button
                     onClick={() => setCurrentPage((prev) => Math.max(1, prev - 1))}
                     disabled={currentPage === 1}
-                    className="group px-3 py-2 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-neutral-600 dark:text-neutral-400 hover:border-brand-500 hover:text-neutral-900 dark:hover:text-white disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 flex items-center gap-2 text-sm hover:scale-105 active:scale-95 disabled:hover:scale-100"
+                    className="group px-3 py-2 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-neutral-700 dark:text-neutral-300 hover:border-brand-500 hover:text-neutral-900 dark:hover:text-white disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 flex items-center gap-2 text-sm hover:scale-105 active:scale-95 disabled:hover:scale-100"
                   >
                     <ChevronLeft size={16} className="transition-transform duration-200 group-hover:-translate-x-0.5" />
                     Précédent
@@ -1278,7 +1341,7 @@ export function Dashboard() {
                           onClick={() => setCurrentPage(pageNum)}
                           className={`px-3 py-2 rounded-lg font-medium transition-all duration-200 text-sm hover:scale-105 active:scale-95 ${currentPage === pageNum
                             ? 'bg-brand-500 text-white shadow-md'
-                            : 'border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-neutral-600 dark:text-neutral-400 hover:border-brand-500 hover:text-neutral-900 dark:hover:text-white'
+                            : 'border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-neutral-700 dark:text-neutral-300 hover:border-brand-500 hover:text-neutral-900 dark:hover:text-white'
                             }`}
                         >
                           {pageNum}
@@ -1290,7 +1353,7 @@ export function Dashboard() {
                   <button
                     onClick={() => setCurrentPage((prev) => Math.min(totalPages, prev + 1))}
                     disabled={currentPage === totalPages}
-                    className="group px-4 sm:px-3 py-3 sm:py-2 rounded-xl sm:rounded-lg border-2 sm:border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-neutral-600 dark:text-neutral-400 hover:border-brand-500 hover:text-neutral-900 dark:hover:text-white disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 flex items-center gap-2 text-base sm:text-sm hover:scale-105 active:scale-95 disabled:hover:scale-100 min-h-[48px] sm:min-h-[40px] touch-manipulation"
+                    className="group px-4 sm:px-3 py-3 sm:py-2 rounded-xl sm:rounded-lg border-2 sm:border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-neutral-700 dark:text-neutral-300 hover:border-brand-500 hover:text-neutral-900 dark:hover:text-white disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 flex items-center gap-2 text-base sm:text-sm hover:scale-105 active:scale-95 disabled:hover:scale-100 min-h-[48px] sm:min-h-[40px] touch-manipulation"
                     style={{ WebkitTapHighlightColor: 'transparent' }}
                   >
                     <span className="font-semibold">Suivant</span>
@@ -1302,7 +1365,7 @@ export function Dashboard() {
 
               {/* Info de pagination */}
               {!loading && portfolios.length > 0 && filteredAndSortedPortfolios.length > 0 && totalPages > 1 && (
-                <div className="text-center text-xs text-neutral-600 dark:text-neutral-500 mt-4 pb-4 px-4">
+                <div className="text-center text-xs text-neutral-700 dark:text-neutral-300 mt-4 pb-4 px-4">
                   Page {currentPage} sur {totalPages} • {totalCount} portfolio{totalCount > 1 ? 's' : ''} au total
                 </div>
               )}
@@ -1353,7 +1416,7 @@ export function Dashboard() {
             </h3>
 
             {/* Message */}
-            <p className="text-center text-neutral-600 dark:text-neutral-400 mb-6">
+            <p className="text-center text-neutral-700 dark:text-neutral-300 mb-6">
               Êtes-vous sûr de vouloir supprimer ce portfolio ? Cette action est irréversible.
             </p>
 
@@ -1382,6 +1445,53 @@ export function Dashboard() {
           portfolio={selectedPortfolio || undefined}
           onClose={() => setShowHelpGuide(false)}
         />
+      )}
+
+      {/* LOGOUT CONFIRMATION MODAL */}
+      {showLogoutConfirm && (
+        <div
+          className="fixed inset-0 z-[10000] flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fade-in"
+          onClick={() => setShowLogoutConfirm(false)}
+        >
+          <div
+            className="bg-white dark:bg-neutral-900 rounded-3xl shadow-2xl max-w-md w-full p-8 border-2 border-neutral-200 dark:border-neutral-800 animate-modal-entrance"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Icône de déconnexion avec animation */}
+            <div className="flex items-center justify-center w-20 h-20 mx-auto mb-6 rounded-full bg-gradient-to-br from-red-50 to-orange-50 dark:from-red-950/40 dark:to-orange-950/40 border-2 border-red-200 dark:border-red-800 animate-pulse-subtle">
+              <LogOut className="w-10 h-10 text-red-600 dark:text-red-400" strokeWidth={2.5} />
+            </div>
+
+            {/* Titre */}
+            <h3 className="text-2xl font-black text-center text-neutral-900 dark:text-white mb-3">
+              Se déconnecter ?
+            </h3>
+
+            {/* Message */}
+            <p className="text-center text-neutral-600 dark:text-neutral-300 mb-8 leading-relaxed text-base">
+              Êtes-vous sûr de vouloir vous déconnecter de votre compte ?
+            </p>
+
+            {/* BUTTONS */}
+            <div className="flex gap-3">
+              <button
+                onClick={() => setShowLogoutConfirm(false)}
+                className="flex-1 px-5 py-3.5 rounded-xl border-2 border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 font-bold hover:bg-neutral-50 dark:hover:bg-neutral-700 transition-all duration-200 hover:scale-105 active:scale-95 focus:outline-none focus:ring-2 focus:ring-neutral-500 focus:ring-offset-2 shadow-sm hover:shadow-md"
+              >
+                Annuler
+              </button>
+              <button
+                onClick={() => {
+                  setShowLogoutConfirm(false);
+                  signOut();
+                }}
+                className="flex-1 px-5 py-3.5 rounded-xl bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white font-bold shadow-lg shadow-red-600/40 hover:shadow-xl hover:shadow-red-600/50 transform hover:scale-105 active:scale-95 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2"
+              >
+                Me déconnecter
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </>
   );
