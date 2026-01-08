@@ -15,7 +15,7 @@ type AuthMessage = {
 };
 
 export function Auth() {
-  const [isSignUp, setIsSignUp] = useState(false);
+  const [isSignUp, setIsSignUp] = useState(true); // Par défaut sur "Nouveaux" (inscription)
   const [message, setMessage] = useState<AuthMessage | null>(null);
   const [loading, setLoading] = useState(false);
   const [isInWebView, setIsInWebView] = useState(false);
