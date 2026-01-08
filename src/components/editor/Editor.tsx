@@ -30,6 +30,7 @@ import { useDebouncedCallback } from '../../hooks/useDebouncedCallback';
 import { useUnsavedChanges } from '../../hooks/useUnsavedChanges';
 import { ErrorNotification } from '../common/ErrorNotification';
 import { Logo } from '../common/Logo';
+import { SEO } from '../common/SEO';
 
 interface EditorProps {
   portfolio: Portfolio;
@@ -160,6 +161,11 @@ export function Editor({ portfolio, onBack, onUpdate }: EditorProps) {
 
   return (
     <>
+      <SEO
+        title={`Éditeur Portfolio - ${data.title || 'Créer un portfolio'}`}
+        description="Créez et personnalisez votre portfolio professionnel, publiez-le et partagez le lien public." 
+        url="https://snapfolioo.com/portfolio/create"
+      />
       {error && (
         <ErrorNotification
           error={error}

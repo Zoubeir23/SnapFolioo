@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { SEO } from '../common/SEO';
 import { Plus, List, Grid, ArrowLeft, MoreVertical, Trash2, Edit, Copy } from 'lucide-react';
 import { Resume } from '../../lib/supabase';
 
@@ -33,6 +34,11 @@ export function ResumeDashboard({
 
   return (
     <div className="flex flex-col items-center w-full min-h-screen bg-[#F3F2EF] dark:bg-neutral-900 px-4 sm:px-8 py-8 transition-colors">
+      <SEO
+        title="Mes CVs — SnapFolioo"
+        description="Gérez, créez et partagez vos CVs professionnels avec SnapFolioo. Templates modernes et export PDF."
+        url="https://snapfolioo.com/resumes"
+      />
       
       {/* HEADER SECTION from Figma */}
       <div className="w-full max-w-[1150px] mb-8">

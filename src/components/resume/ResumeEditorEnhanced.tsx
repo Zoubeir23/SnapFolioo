@@ -1,4 +1,5 @@
 import React, { useState, useCallback } from 'react';
+import { SEO } from '../common/SEO';
 import {
   ArrowLeft,
   Save,
@@ -173,6 +174,11 @@ export function ResumeEditorEnhanced({ resume, onBack, onUpdate }: ResumeEditorE
 
   return (
     <div className="flex flex-col md:flex-row h-screen bg-neutral-100 dark:bg-black overflow-hidden relative">
+      <SEO
+        title="Créer / Éditer un CV — SnapFolioo"
+        description="Éditez votre CV avec des modèles professionnels et exportez-le en PDF ou JSON."
+        url="https://snapfolioo.com/resume/create"
+      />
       {/* Mobile Toggle Button */}
       <button
         onClick={() => setShowPreview(!showPreview)}

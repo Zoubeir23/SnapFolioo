@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { SEO } from '../common/SEO';
 import { BarChart3, Eye, MousePointerClick, Download, TrendingUp, Calendar } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { logger } from '../../lib/logger';
@@ -92,6 +93,11 @@ export function Analytics({ portfolioId }: AnalyticsProps) {
 
   return (
     <div className="bg-white dark:bg-neutral-800 rounded-xl border border-neutral-200 dark:border-neutral-700 overflow-hidden">
+      <SEO
+        title="Analytics — SnapFolioo"
+        description="Consultez les statistiques et performances de votre portfolio : vues, clics et téléchargements." 
+        url="https://snapfolioo.com/analytics"
+      />
       <div className="p-6 border-b border-neutral-200 dark:border-neutral-700">
         <div className="flex justify-between items-center">
           <div className="flex items-center gap-3">

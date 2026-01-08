@@ -458,7 +458,7 @@ export function BannerEditor({ banner, onBack, onUpdate }: BannerEditorProps) {
       <SEO 
         title={`Édition Bannière - ${currentBanner.title}`}
         description="Personnalisez votre bannière LinkedIn professionnelle avec notre éditeur intuitif."
-        url={`https://snapfolioo.com/editor/banner/${currentBanner.id}`}
+        url={currentBanner?.id === 'local' ? 'https://snapfolioo.com/banner/create' : `https://snapfolioo.com/editor/banner/${currentBanner.id}`}
       />
       <TopBar 
         onBack={onBack} 

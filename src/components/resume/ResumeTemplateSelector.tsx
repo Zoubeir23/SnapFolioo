@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { SEO } from '../common/SEO';
 import { X, Check } from 'lucide-react';
 import { resumeTemplates, ResumeTemplate } from '../../data/resumeTemplates';
 import { Logo } from '../common/Logo';
@@ -27,6 +28,11 @@ export function ResumeTemplateSelector({ onSelect, onClose }: ResumeTemplateSele
 
   return (
     <div className="fixed inset-0 bg-black/60 dark:bg-black/80 backdrop-blur-md z-[10000] flex items-center justify-center p-4 sm:p-6 animate-fade-in">
+      <SEO
+        title="Modèles de CV — SnapFolioo"
+        description="Choisissez un modèle de CV professionnel pour démarrer rapidement et personnaliser votre présentation."
+        url="https://snapfolioo.com/resume/templates"
+      />
       <div className="bg-white dark:bg-neutral-800 rounded-2xl max-w-7xl w-full max-h-[95vh] overflow-hidden shadow-large animate-slide-in relative z-[10001] flex flex-col">
         {/* Header */}
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 p-4 sm:p-6 border-b border-neutral-200 dark:border-neutral-700 bg-gradient-to-r from-neutral-50 to-white dark:from-neutral-800 dark:to-neutral-800 flex-shrink-0">

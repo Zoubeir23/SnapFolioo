@@ -23,6 +23,7 @@ import { PortfolioPreview } from '../portfolio/PortfolioPreview';
 import { downloadHTML } from '../../utils/htmlExporter';
 import { ImageUploader } from '../features/ImageUploader';
 import { SEOPanel } from './SEOPanel';
+import { SEO } from '../common/SEO';
 import { VersionHistory } from '../features/VersionHistory';
 import { ColorPicker } from '../ui/ColorPicker';
 import { useDebouncedCallback } from '../../hooks/useDebouncedCallback';
@@ -217,6 +218,11 @@ export function EditorStudio({ portfolio, onBack, onUpdate }: EditorStudioProps)
 
   return (
     <>
+      <SEO
+        title={`Studio - Édition ${data.title || 'Portfolio'}`}
+        description="Éditez et personnalisez votre portfolio en temps réel avec notre studio visuel."
+        url="https://snapfolioo.com/studio"
+      />
       {error && (
         <ErrorNotification
           message={error}

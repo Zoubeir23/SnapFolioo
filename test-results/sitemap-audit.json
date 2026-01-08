@@ -1,0 +1,122 @@
+{
+  "sitemapExists": true,
+  "sitemapCount": 11,
+  "seoFilesCount": 12,
+  "sitemapUrls": [
+    "/",
+    "/dashboard",
+    "/resumes",
+    "/resume/create",
+    "/resume/templates",
+    "/banner/create",
+    "/portfolio/create",
+    "/studio",
+    "/analytics",
+    "/templates",
+    "/auth"
+  ],
+  "seoUrls": [
+    "/",
+    "/analytics",
+    "/auth",
+    "/banner/create",
+    "/banner/templates?cat=$",
+    "/banners",
+    "/dashboard",
+    "/editor/banner/$",
+    "/og-image.png",
+    "/portfolio/create",
+    "/resume/create",
+    "/resume/templates",
+    "/resumes",
+    "/studio",
+    "/templates",
+    "/templates/$"
+  ],
+  "sitemapOnly": [],
+  "seoOnly": [
+    "/banner/templates?cat=$",
+    "/banners",
+    "/editor/banner/$",
+    "/og-image.png",
+    "/templates/$"
+  ],
+  "filesWithSeo": [
+    {
+      "file": "src\\components\\analytics\\Analytics.tsx",
+      "urls": [
+        "/analytics"
+      ]
+    },
+    {
+      "file": "src\\components\\auth\\Auth.tsx",
+      "urls": [
+        "/auth"
+      ]
+    },
+    {
+      "file": "src\\components\\banner_new\\BannerEditor.tsx",
+      "urls": [
+        "/banner/create",
+        "/editor/banner/$"
+      ]
+    },
+    {
+      "file": "src\\components\\banner_new\\BannerTemplateSelector.tsx",
+      "urls": [
+        "/banners",
+        "/banner/templates?cat=$"
+      ]
+    },
+    {
+      "file": "src\\components\\common\\SEO.tsx",
+      "urls": [
+        "/",
+        "/og-image.png"
+      ]
+    },
+    {
+      "file": "src\\components\\dashboard\\Dashboard.tsx",
+      "urls": [
+        "/dashboard"
+      ]
+    },
+    {
+      "file": "src\\components\\editor\\Editor.tsx",
+      "urls": [
+        "/portfolio/create"
+      ]
+    },
+    {
+      "file": "src\\components\\editor\\EditorStudio.tsx",
+      "urls": [
+        "/studio"
+      ]
+    },
+    {
+      "file": "src\\components\\features\\TemplateSelector.tsx",
+      "urls": [
+        "/templates",
+        "/templates/$"
+      ]
+    },
+    {
+      "file": "src\\components\\resume\\ResumeDashboard.tsx",
+      "urls": [
+        "/resumes"
+      ]
+    },
+    {
+      "file": "src\\components\\resume\\ResumeEditorEnhanced.tsx",
+      "urls": [
+        "/resume/create"
+      ]
+    },
+    {
+      "file": "src\\components\\resume\\ResumeTemplateSelector.tsx",
+      "urls": [
+        "/resume/templates"
+      ]
+    }
+  ]
+}

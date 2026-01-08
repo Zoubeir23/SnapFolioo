@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { SEO } from '../common/SEO';
 import { TEMPLATES } from './data/templates';
 import { Layout, Sparkles, Search, X } from 'lucide-react';
 import { getIconById } from './data/iconsMap';
@@ -33,6 +34,11 @@ export function BannerTemplateSelector({ onSelect, onClose }: BannerTemplateSele
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
+      <SEO
+        title={selectedCategory === 'all' ? 'Bannières — SnapFolioo' : `Bannières — ${selectedCategory} — SnapFolioo`}
+        description="Choisissez et personnalisez une bannière LinkedIn professionnelle pour partager votre profil." 
+        url={selectedCategory === 'all' ? 'https://snapfolioo.com/banners' : `https://snapfolioo.com/banner/templates?cat=${selectedCategory}`}
+      />
       <div className="w-full max-w-6xl bg-white dark:bg-neutral-900 rounded-2xl shadow-2xl flex flex-col max-h-[90vh] overflow-hidden animate-in zoom-in-95 duration-200">
         
         {/* Header */}
