@@ -3,6 +3,18 @@
  * Inclut cycle de vie, versioning et analytics
  */
 
+import {
+  ResumePersonalInfo,
+  ResumeExperience,
+  ResumeEducation,
+  ResumeSkill,
+  ResumeLanguage,
+  ResumeCertification,
+  ResumeProject,
+  ResumeReference,
+  ResumeStyleConfig
+} from '../lib/supabase';
+
 export type ResumeStatus = 'draft' | 'published' | 'archived';
 
 export interface ResumeAnalytics {
@@ -36,17 +48,17 @@ export interface ResumePagination {
 export interface ResumeCreateData {
   title: string;
   template_id: string;
-  personal_info: Record<string, unknown>;
+  personal_info: ResumePersonalInfo | Record<string, unknown>;
   professional_summary?: string;
-  experience?: unknown[];
-  education?: unknown[];
-  skills?: unknown[];
-  languages?: unknown[];
-  certifications?: unknown[];
-  projects?: unknown[];
-  interests?: unknown[];
-  resume_references?: unknown[];
-  style_config?: Record<string, unknown>;
+  experience?: ResumeExperience[] | unknown[];
+  education?: ResumeEducation[] | unknown[];
+  skills?: ResumeSkill[] | unknown[];
+  languages?: ResumeLanguage[] | unknown[];
+  certifications?: ResumeCertification[] | unknown[];
+  projects?: ResumeProject[] | unknown[];
+  interests?: string[] | unknown[];
+  resume_references?: ResumeReference[] | unknown[];
+  style_config?: ResumeStyleConfig | Record<string, unknown>;
 }
 
 export interface ResumeUpdateData extends Partial<ResumeCreateData> {
@@ -58,34 +70,34 @@ export interface ResumeWithAnalytics {
   user_id: string;
   title: string;
   template_id: string;
-  
+
   // Cycle de vie
   status: ResumeStatus;
   version: number;
-  
+
   // Timestamps
   created_at: string;
   updated_at: string;
   published_at?: string;
   archived_at?: string;
-  
+
   // Analytics
   views_count?: number;
   downloads_count?: number;
   analytics?: ResumeAnalytics;
-  
+
   // Contenu
-  personal_info: Record<string, unknown>;
+  personal_info: ResumePersonalInfo | Record<string, unknown>;
   professional_summary?: string;
-  experience?: unknown[];
-  education?: unknown[];
-  skills?: unknown[];
-  languages?: unknown[];
-  certifications?: unknown[];
-  projects?: unknown[];
-  interests?: unknown[];
-  resume_references?: unknown[];
-  style_config?: Record<string, unknown>;
+  experience?: ResumeExperience[] | unknown[];
+  education?: ResumeEducation[] | unknown[];
+  skills?: ResumeSkill[] | unknown[];
+  languages?: ResumeLanguage[] | unknown[];
+  certifications?: ResumeCertification[] | unknown[];
+  projects?: ResumeProject[] | unknown[];
+  interests?: string[] | unknown[];
+  resume_references?: ResumeReference[] | unknown[];
+  style_config?: ResumeStyleConfig | Record<string, unknown>;
 }
 
 export interface ResumeServiceResult<T = unknown> {

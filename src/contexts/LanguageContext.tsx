@@ -605,7 +605,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     // Fallback sur i18next si pas trouvé dans le système legacy
     const i18nTranslation = i18nT(key, options);
     if (i18nTranslation !== key) {
-      return i18nTranslation;
+      return String(i18nTranslation);
     }
 
     // Retourner la clé si rien trouvé (pour debug)

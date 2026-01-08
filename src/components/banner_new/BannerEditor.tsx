@@ -1,4 +1,4 @@
-import React, { useState, useRef, useCallback } from 'react';
+import React, { useState, useCallback } from 'react';
 import { Banner, supabase } from '../../lib/supabase';
 import { Sidebar, SidebarTab } from './layout/Sidebar';
 import { TopBar } from './layout/TopBar';
@@ -8,7 +8,7 @@ import { BackgroundPanel } from './panels/BackgroundPanel';
 import { ProfilePanel } from './panels/ProfilePanel';
 import { ImagesPanel, LibraryImage } from './panels/ImagesPanel';
 import { IconsPanel } from './panels/IconsPanel';
-import { ContactsPanel, ContactInfo, AddedContacts } from './panels/ContactsPanel';
+import { ContactsPanel, ContactInfo } from './panels/ContactsPanel';
 import { TEMPLATES } from './data/templates';
 import { SEO } from '../features/SEO';
 import { useToast } from '../../contexts/ToastContext';
@@ -25,7 +25,6 @@ export function BannerEditor({ banner, onBack, onUpdate }: BannerEditorProps) {
   const [viewMode, setViewMode] = useState<'edit' | 'preview'>('edit');
   const [device, setDevice] = useState<'desktop' | 'mobile'>('desktop');
   const [isSaving, setIsSaving] = useState(false);
-  const canvasRef = useRef<HTMLDivElement>(null);
   const { showToast } = useToast();
   const { t } = useLanguage();
 
@@ -59,25 +58,16 @@ export function BannerEditor({ banner, onBack, onUpdate }: BannerEditorProps) {
     try {
       // Use html2canvas dynamically imported
       const html2canvas = (await import('html2canvas')).default;
-      
-      // Get actual element dimensions
-      const rect = bannerElement.getBoundingClientRect();
-      
+
       // LinkedIn banner dimensions
       const LINKEDIN_WIDTH = 1584;
       const LINKEDIN_HEIGHT = 396;
-      
-      // Calculate scale to match LinkedIn dimensions
-      const scaleX = LINKEDIN_WIDTH / rect.width;
-      const scaleY = LINKEDIN_HEIGHT / rect.height;
-      const scale = Math.max(scaleX, scaleY);
-      
+
       const canvas = await html2canvas(bannerElement, {
         width: LINKEDIN_WIDTH,
         height: LINKEDIN_HEIGHT,
         useCORS: true,
         allowTaint: true,
-        background: null,
         logging: false,
       });
 
@@ -221,29 +211,6 @@ export function BannerEditor({ banner, onBack, onUpdate }: BannerEditorProps) {
           };
         });
     }
-  };
-
-  const handleImageSelect = (imageUrl: string) => {
-    // Logic: Add new image element to custom_elements
-    const newElement = {
-      id: crypto.randomUUID(),
-      type: 'image',
-      content: imageUrl,
-      position: { x: 50, y: 50 }, // Default position
-      style: { width: 100, height: 100 } // Default size placeholder
-    };
-
-    setCurrentBanner(prev => {
-        const prevData = (prev.data as any) || {};
-        const prevElements = prevData.custom_elements || [];
-        return {
-            ...prev,
-            data: {
-                ...prevData,
-                custom_elements: [...prevElements, newElement]
-            }
-        };
-    });
   };
 
   const handleImageUpload = (file: File) => {
