@@ -1,3 +1,4 @@
+import React from 'react';
 import { X, Download, Share2, Globe, FileText, ExternalLink, CheckCircle, ArrowRight, Copy, Link as LinkIcon } from 'lucide-react';
 import { Portfolio } from '../../lib/supabase';
 import { useToast } from '../../contexts/ToastContext';

@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback } from 'react';
+import React, { useState, useRef, useCallback } from 'react';
 import { Banner, supabase } from '../../lib/supabase';
 import { Sidebar, SidebarTab } from './layout/Sidebar';
 import { TopBar } from './layout/TopBar';

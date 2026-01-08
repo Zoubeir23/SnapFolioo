@@ -1,3 +1,4 @@
+import React from 'react';
 /**
  * Template CV Classique
  * Sidebar gauche avec photo et infos, contenu principal à droite

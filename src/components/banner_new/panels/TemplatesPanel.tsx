@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { TEMPLATES, CATEGORIES, DOMAINS } from '../data/templates';
 import { getIconById } from '../data/iconsMap';
 

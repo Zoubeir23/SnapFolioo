@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { Portfolio, supabase } from '../../lib/supabase';
 import { logger } from '../../lib/logger';
 import {

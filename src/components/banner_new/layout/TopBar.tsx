@@ -8,7 +8,7 @@ import {
   Loader2,
   Save
 } from 'lucide-react';
-import { useState, useCallback } from 'react';
+import React, { useState, useCallback } from 'react';
 import { useLanguage } from '../../../contexts/LanguageContext';
 
 interface TopBarProps {

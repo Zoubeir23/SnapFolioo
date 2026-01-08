@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { ArrowLeft, Moon, Sun, Globe, FileText, Shield, ChevronRight, Check, Download, Smartphone, Monitor } from 'lucide-react';
 import { useDarkMode } from '../../hooks/useDarkMode';
 import { useLanguage } from '../../contexts/LanguageContext';

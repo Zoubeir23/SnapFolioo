@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { X, Sparkles, Loader2, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { generateContentWithAI, AIGenerationOptions } from '../../lib/aiService';
 import { logger } from '../../lib/logger';

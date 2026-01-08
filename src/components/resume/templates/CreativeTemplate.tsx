@@ -1,3 +1,4 @@
+import React from 'react';
 /**
  * Template CV Créatif
  * Layout asymétrique avec sections colorées

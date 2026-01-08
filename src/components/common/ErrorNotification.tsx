@@ -1,5 +1,5 @@
 import { X, AlertCircle, ExternalLink } from 'lucide-react';
-import { useEffect } from 'react';
+import React, { useEffect } from 'react';
 import { formatError, ErrorMessage } from '../../utils/errorMessages';
 
 interface ErrorNotificationProps {

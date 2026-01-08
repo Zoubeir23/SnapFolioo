@@ -1,4 +1,4 @@
-import { useEffect, lazy, Suspense } from 'react';
+import React, { useEffect, lazy, Suspense } from 'react';
 import { useAuth } from './contexts/AuthContext';
 import { Auth } from './components/auth/Auth';
 import { SetupRequired } from './components/features/SetupRequired';

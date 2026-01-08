@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useCallback, useRef, lazy, Suspense } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, useRef, lazy, Suspense } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
 import { supabase, Portfolio, Resume, Banner } from '../../lib/supabase';
 import { Plus, Edit, Trash2, ExternalLink, BarChart3, Search, ArrowUpDown, Moon, Sun, Download, Share2, Settings, HelpCircle, Home, LogOut, ChevronLeft, ChevronRight, X, Copy, FileText, Clock, Briefcase, GraduationCap, Image as ImageIcon } from 'lucide-react';

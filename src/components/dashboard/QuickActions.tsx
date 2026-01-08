@@ -1,3 +1,4 @@
+import React from 'react';
 
 import { Plus, FileText, Briefcase, Image, Zap } from 'lucide-react';
 import { useLanguage } from '../../contexts/LanguageContext';

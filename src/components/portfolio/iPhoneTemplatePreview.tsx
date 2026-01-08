@@ -1,3 +1,4 @@
+import React from 'react';
 import { Portfolio } from '../../lib/supabase';
 import { PortfolioPreview } from './PortfolioPreview';
 import { useDarkMode } from '../../hooks/useDarkMode';

@@ -1,3 +1,4 @@
+import React from 'react';
 import { GripVertical, Lock, Trash2, Type, Image as ImageIcon, Sticker } from 'lucide-react';
 
 interface Layer {

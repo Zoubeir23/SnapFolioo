@@ -1,3 +1,4 @@
+import React from 'react';
 import { AlertCircle, Database, FileText } from 'lucide-react';
 
 export function SetupRequired() {

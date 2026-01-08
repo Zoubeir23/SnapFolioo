@@ -1,3 +1,4 @@
+import React from 'react';
 import { Monitor, Smartphone, Moon, Sun, Eye, Rocket, CheckCheck } from 'lucide-react';
 
 type Viewport = 'desktop' | 'mobile';

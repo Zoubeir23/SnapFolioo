@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { Portfolio, supabase } from '../../lib/supabase';
 import {
   Home as HomeIcon,
