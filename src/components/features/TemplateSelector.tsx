@@ -49,10 +49,11 @@ export function TemplateSelector({ onSelect, onClose }: TemplateSelectorProps) {
 
   return (
     <div className="fixed inset-0 bg-black/60 dark:bg-black/80 backdrop-blur-md z-[10000] flex items-center justify-center p-4 sm:p-6 animate-fade-in">
+      {/* Template selector is a client-side modal — keep canonical pointing to the main templates hub to avoid creating category URLs */}
       <SEO
         title={selectedCategory === 'all' ? 'Templates — SnapFolioo' : `Templates — ${selectedCategory} — SnapFolioo`}
         description="Parcourez nos templates professionnels pour portfolios, CVs et bannières. Choisissez un style et personnalisez-le."
-        url={selectedCategory === 'all' ? 'https://snapfolioo.com/templates' : `https://snapfolioo.com/templates/${selectedCategory}`}
+        url={'https://snapfolioo.com/templates'}
       />
       <div className="bg-white dark:bg-neutral-800 rounded-2xl max-w-7xl w-full max-h-[95vh] overflow-hidden shadow-large animate-slide-in relative z-[10001]">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 p-4 sm:p-6 border-b border-neutral-200 dark:border-neutral-700 bg-gradient-to-r from-neutral-50 to-white dark:from-neutral-800 dark:to-neutral-800">

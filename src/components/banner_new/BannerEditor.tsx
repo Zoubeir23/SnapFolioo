@@ -455,10 +455,11 @@ export function BannerEditor({ banner, onBack, onUpdate }: BannerEditorProps) {
 
   return (
     <div className="w-full h-full flex flex-col bg-neutral-100 dark:bg-neutral-950 overflow-hidden font-sans text-neutral-900 dark:text-white absolute inset-0 z-50">
+      {/* Editor: keep canonical pointing to banner creation hub to avoid exposing editor paths */}
       <SEO 
         title={`Édition Bannière - ${currentBanner.title}`}
         description="Personnalisez votre bannière LinkedIn professionnelle avec notre éditeur intuitif."
-        url={currentBanner?.id === 'local' ? 'https://snapfolioo.com/banner/create' : `https://snapfolioo.com/editor/banner/${currentBanner.id}`}
+        url={'https://snapfolioo.com/banner/create'}
       />
       <TopBar 
         onBack={onBack} 

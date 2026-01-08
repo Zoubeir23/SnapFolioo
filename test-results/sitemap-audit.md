@@ -1,5 +1,5 @@
 # Sitemap Audit
-Date: 2026-01-08T16:15:03.128Z
+Date: 2026-01-08T16:38:52.080Z
 
 - sitemap exists: true
 - sitemap URLs: 11
@@ -9,11 +9,7 @@ Date: 2026-01-08T16:15:03.128Z
 - Aucun.
 
 ## URLs utilisées dans <SEO> mais absentes du sitemap
-- /banner/templates?cat=$
-- /banners
-- /editor/banner/$
 - /og-image.png
-- /templates/$
 
 ## Fichiers contenant <SEO> et URLs détectées
 - src\components\analytics\Analytics.tsx
@@ -22,10 +18,8 @@ Date: 2026-01-08T16:15:03.128Z
   - /auth
 - src\components\banner_new\BannerEditor.tsx
   - /banner/create
-  - /editor/banner/$
 - src\components\banner_new\BannerTemplateSelector.tsx
-  - /banners
-  - /banner/templates?cat=$
+  - /banner/create
 - src\components\common\SEO.tsx
   - /
   - /og-image.png
@@ -37,7 +31,6 @@ Date: 2026-01-08T16:15:03.128Z
   - /studio
 - src\components\features\TemplateSelector.tsx
   - /templates
-  - /templates/$
 - src\components\resume\ResumeDashboard.tsx
   - /resumes
 - src\components\resume\ResumeEditorEnhanced.tsx
