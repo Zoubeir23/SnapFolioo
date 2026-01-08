@@ -310,8 +310,9 @@ interface WindowWithDebug extends Window {
   createTestUser?: typeof createTestUser;
 }
 
-// Exporter les fonctions pour utilisation dans la console
-if (typeof window !== 'undefined') {
+// SÉCURITÉ: Exporter les fonctions UNIQUEMENT en développement
+// En production, ces fonctions ne seront PAS accessibles dans la console
+if (typeof window !== 'undefined' && import.meta.env.DEV) {
   const win = window as WindowWithDebug;
   win.checkAuthUsers = checkAuthUsers;
   win.checkMigrations = checkMigrations;
@@ -319,7 +320,7 @@ if (typeof window !== 'undefined') {
   win.createTestUser = createTestUser;
 
   console.log(`
-🔧 Fonctions de debug disponibles dans la console:
+🔧 Fonctions de debug disponibles dans la console (DEV uniquement):
 
 - checkAuthUsers()
   Vérifie l'utilisateur actuellement connecté
