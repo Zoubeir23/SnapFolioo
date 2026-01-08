@@ -1,4 +1,4 @@
-import { X, Download, Share2, Globe, FileText, ExternalLink, CheckCircle, ArrowRight, Facebook, Twitter, Linkedin, Instagram, Copy, Link as LinkIcon } from 'lucide-react';
+import { X, Download, Share2, Globe, FileText, ExternalLink, CheckCircle, ArrowRight, Copy, Link as LinkIcon } from 'lucide-react';
 import { Portfolio } from '../../lib/supabase';
 import { useToast } from '../../contexts/ToastContext';
 
@@ -97,10 +97,10 @@ export function HelpGuide({ portfolio, onClose }: HelpGuideProps) {
       ],
       color: 'from-pink-500 to-pink-600',
       socialNetworks: [
-        { name: 'LinkedIn', icon: Linkedin, color: 'bg-blue-600', url: 'https://www.linkedin.com' },
-        { name: 'Facebook', icon: Facebook, color: 'bg-blue-700', url: 'https://www.facebook.com' },
-        { name: 'Twitter', icon: Twitter, color: 'bg-sky-500', url: 'https://twitter.com' },
-        { name: 'Instagram', icon: Instagram, color: 'bg-gradient-to-r from-purple-600 to-pink-600', url: 'https://www.instagram.com' }
+        { name: 'LinkedIn', iconSrc: '/icons/linkedin-icon.svg', color: 'bg-[#0A66C2]', url: 'https://www.linkedin.com' },
+        { name: 'Facebook', iconSrc: '/icons/facebook-icon.svg', color: 'bg-[#0866FF]', url: 'https://www.facebook.com' },
+        { name: 'Twitter', iconSrc: '/icons/twitter-icon.svg', color: 'bg-black dark:bg-neutral-900', url: 'https://twitter.com' },
+        { name: 'Instagram', iconSrc: '/icons/instagram-icon.svg', color: 'bg-gradient-to-r from-purple-600 to-pink-600', url: 'https://www.instagram.com' }
       ]
     }
   ];
@@ -241,7 +241,6 @@ export function HelpGuide({ portfolio, onClose }: HelpGuideProps) {
                       </p>
                       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                         {step.socialNetworks.map((social, i) => {
-                          const SocialIcon = social.icon;
                           return (
                             <button
                               key={i}
@@ -267,7 +266,14 @@ export function HelpGuide({ portfolio, onClose }: HelpGuideProps) {
                               }}
                               className={`flex flex-col items-center gap-2 p-4 rounded-lg ${social.color} text-white hover:opacity-90 transition-all active:scale-95`}
                             >
-                              <SocialIcon size={24} />
+                              <img 
+                                src={social.iconSrc} 
+                                alt={social.name}
+                                className="w-7 h-7 object-contain filter brightness-0 invert"
+                                style={{ imageRendering: 'crisp-edges' }}
+                                width="28"
+                                height="28"
+                              />
                               <span className="text-xs font-semibold">{social.name}</span>
                             </button>
                           );

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ArrowLeft, Moon, Sun, Globe, FileText, Shield, ChevronRight, Check, Download, Smartphone, Monitor } from 'lucide-react';
 import { useDarkMode } from '../../hooks/useDarkMode';
 import { useLanguage } from '../../contexts/LanguageContext';
+import { APP_VERSION } from '../../config/version';
 
 interface SettingsProps {
   onBack: () => void;
@@ -61,7 +62,7 @@ export function Settings({ onBack }: SettingsProps) {
                 <h2 className="text-xl sm:text-2xl font-bold text-neutral-900 dark:text-white">
                   {t('settings.appearance')}
                 </h2>
-                <p className="text-sm text-neutral-500 dark:text-neutral-400 mt-1.5">
+                <p className="text-sm text-neutral-600 dark:text-neutral-300 mt-1.5">
                   {t('settings.currentTheme')} : <span className="font-semibold text-purple-600 dark:text-purple-400">{isDark ? t('settings.darkMode') : t('settings.lightMode')}</span>
                 </p>
               </div>
@@ -75,7 +76,7 @@ export function Settings({ onBack }: SettingsProps) {
                 <h3 className="text-base sm:text-lg font-semibold text-neutral-900 dark:text-white mb-2">
                   {isDark ? t('settings.darkMode') : t('settings.lightMode')}
                 </h3>
-                <p className="text-sm text-neutral-500 dark:text-neutral-400">
+                <p className="text-sm text-neutral-600 dark:text-neutral-300">
                   {t('settings.toggleDescription')}
                 </p>
               </div>
@@ -104,10 +105,11 @@ export function Settings({ onBack }: SettingsProps) {
 
             {/* Theme Preview - Enhanced Design */}
             <div className="grid grid-cols-2 gap-4 sm:gap-6">
+              {/* Light Mode Card */}
               <button
                 className={`group/theme p-5 sm:p-6 rounded-2xl border-2 cursor-pointer transition-all duration-300 min-h-[160px] sm:min-h-[180px] relative overflow-hidden ${!isDark
-                  ? 'border-purple-500 bg-white shadow-xl shadow-purple-500/20 scale-105'
-                  : 'border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-800/50 hover:border-neutral-300 dark:hover:border-neutral-600 hover:scale-105 active:scale-100'
+                  ? 'border-purple-500 dark:border-purple-400 bg-white dark:bg-neutral-900 shadow-xl shadow-purple-500/30 dark:shadow-purple-400/20 scale-105 ring-2 ring-purple-500/20'
+                  : 'border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 hover:border-neutral-400 dark:hover:border-neutral-600 hover:scale-105 active:scale-100 hover:shadow-lg'
                   }`}
                 onClick={() => !isDark || toggleDarkMode()}
                 aria-label={t('settings.switchLightMode')}
@@ -115,32 +117,39 @@ export function Settings({ onBack }: SettingsProps) {
                 <div className="absolute inset-0 bg-gradient-to-br from-amber-500/0 to-transparent group-hover/theme:from-amber-500/10 transition-all duration-300" />
                 <div className="relative z-10 flex flex-col h-full">
                   <div className="flex items-center justify-between mb-4">
-                    <div className="p-2.5 bg-amber-500/10 rounded-xl group-hover/theme:bg-amber-500/20 transition-colors">
-                      <Sun className="w-6 h-6 sm:w-7 sm:h-7 text-amber-500" strokeWidth={2.5} />
+                    <div className={`p-2.5 rounded-xl transition-colors ${!isDark 
+                      ? 'bg-amber-500/20 dark:bg-amber-500/30 group-hover/theme:bg-amber-500/30'
+                      : 'bg-amber-500/10 dark:bg-amber-500/20 group-hover/theme:bg-amber-500/20'
+                    }`}>
+                      <Sun className={`w-6 h-6 sm:w-7 sm:h-7 ${!isDark ? 'text-amber-600 dark:text-amber-400' : 'text-amber-500 dark:text-amber-400'}`} strokeWidth={2.5} />
                     </div>
                     {!isDark && (
                       <div className="absolute top-4 right-4 animate-in fade-in zoom-in duration-300">
-                        <div className="p-1.5 bg-purple-500 rounded-full">
+                        <div className="p-1.5 bg-purple-600 dark:bg-purple-500 rounded-full shadow-lg">
                           <Check className="w-4 h-4 sm:w-5 sm:h-5 text-white" strokeWidth={3} />
                         </div>
                       </div>
                     )}
                   </div>
-                  <p className="text-base sm:text-lg font-bold text-neutral-900 mb-4">
+                  <p className={`text-base sm:text-lg font-bold mb-4 ${!isDark 
+                    ? 'text-neutral-900 dark:text-white' 
+                    : 'text-neutral-700 dark:text-neutral-300'
+                  }`}>
                     {t('settings.lightMode')}
                   </p>
                   <div className="mt-auto space-y-2.5">
-                    <div className="h-2.5 bg-neutral-200 rounded-full w-3/4"></div>
-                    <div className="h-2.5 bg-neutral-100 rounded-full w-1/2"></div>
-                    <div className="h-2.5 bg-neutral-50 rounded-full w-2/3"></div>
+                    <div className={`h-2.5 rounded-full w-3/4 ${!isDark ? 'bg-neutral-200 dark:bg-neutral-700' : 'bg-neutral-100 dark:bg-neutral-700'}`}></div>
+                    <div className={`h-2.5 rounded-full w-1/2 ${!isDark ? 'bg-neutral-100 dark:bg-neutral-800' : 'bg-neutral-50 dark:bg-neutral-800'}`}></div>
+                    <div className={`h-2.5 rounded-full w-2/3 ${!isDark ? 'bg-neutral-50 dark:bg-neutral-900' : 'bg-neutral-100 dark:bg-neutral-900'}`}></div>
                   </div>
                 </div>
               </button>
 
+              {/* Dark Mode Card */}
               <button
                 className={`group/theme p-5 sm:p-6 rounded-2xl border-2 cursor-pointer transition-all duration-300 min-h-[160px] sm:min-h-[180px] relative overflow-hidden ${isDark
-                  ? 'border-purple-500 bg-neutral-900 shadow-xl shadow-purple-500/20 scale-105'
-                  : 'border-neutral-200 dark:border-neutral-700 bg-neutral-800 hover:border-neutral-300 dark:hover:border-neutral-600 hover:scale-105 active:scale-100'
+                  ? 'border-purple-500 dark:border-purple-400 bg-neutral-900 dark:bg-black shadow-xl shadow-purple-500/30 dark:shadow-purple-400/20 scale-105 ring-2 ring-purple-500/20'
+                  : 'border-neutral-300 dark:border-neutral-700 bg-neutral-800 dark:bg-neutral-900 hover:border-neutral-400 dark:hover:border-neutral-600 hover:scale-105 active:scale-100 hover:shadow-lg'
                   }`}
                 onClick={() => isDark || toggleDarkMode()}
                 aria-label={t('settings.switchDarkMode')}
@@ -148,24 +157,30 @@ export function Settings({ onBack }: SettingsProps) {
                 <div className="absolute inset-0 bg-gradient-to-br from-indigo-500/0 to-transparent group-hover/theme:from-indigo-500/10 transition-all duration-300" />
                 <div className="relative z-10 flex flex-col h-full">
                   <div className="flex items-center justify-between mb-4">
-                    <div className="p-2.5 bg-indigo-500/20 rounded-xl group-hover/theme:bg-indigo-500/30 transition-colors">
-                      <Moon className="w-6 h-6 sm:w-7 sm:h-7 text-indigo-400" strokeWidth={2.5} />
+                    <div className={`p-2.5 rounded-xl transition-colors ${isDark 
+                      ? 'bg-indigo-500/30 dark:bg-indigo-500/40 group-hover/theme:bg-indigo-500/40'
+                      : 'bg-indigo-500/20 dark:bg-indigo-500/30 group-hover/theme:bg-indigo-500/30'
+                    }`}>
+                      <Moon className={`w-6 h-6 sm:w-7 sm:h-7 ${isDark ? 'text-indigo-300 dark:text-indigo-400' : 'text-indigo-400 dark:text-indigo-400'}`} strokeWidth={2.5} />
                     </div>
                     {isDark && (
                       <div className="absolute top-4 right-4 animate-in fade-in zoom-in duration-300">
-                        <div className="p-1.5 bg-purple-500 rounded-full">
+                        <div className="p-1.5 bg-purple-600 dark:bg-purple-500 rounded-full shadow-lg">
                           <Check className="w-4 h-4 sm:w-5 sm:h-5 text-white" strokeWidth={3} />
                         </div>
                       </div>
                     )}
                   </div>
-                  <p className="text-base sm:text-lg font-bold text-white mb-4">
+                  <p className={`text-base sm:text-lg font-bold mb-4 ${isDark 
+                    ? 'text-white dark:text-white' 
+                    : 'text-neutral-200 dark:text-neutral-300'
+                  }`}>
                     {t('settings.darkMode')}
                   </p>
                   <div className="mt-auto space-y-2.5">
-                    <div className="h-2.5 bg-neutral-700 rounded-full w-3/4"></div>
-                    <div className="h-2.5 bg-neutral-600 rounded-full w-1/2"></div>
-                    <div className="h-2.5 bg-neutral-700/50 rounded-full w-2/3"></div>
+                    <div className={`h-2.5 rounded-full w-3/4 ${isDark ? 'bg-neutral-700 dark:bg-neutral-800' : 'bg-neutral-700 dark:bg-neutral-800'}`}></div>
+                    <div className={`h-2.5 rounded-full w-1/2 ${isDark ? 'bg-neutral-600 dark:bg-neutral-700' : 'bg-neutral-600 dark:bg-neutral-700'}`}></div>
+                    <div className={`h-2.5 rounded-full w-2/3 ${isDark ? 'bg-neutral-700/70 dark:bg-neutral-800' : 'bg-neutral-700/50 dark:bg-neutral-800'}`}></div>
                   </div>
                 </div>
               </button>
@@ -484,7 +499,7 @@ export function Settings({ onBack }: SettingsProps) {
           <div className="inline-flex items-center gap-2 px-4 py-2 bg-neutral-100 dark:bg-neutral-900/50 rounded-full">
             <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
             <p className="text-sm sm:text-base text-neutral-600 dark:text-neutral-400 font-medium">
-              SnapFolioo v1.0.0
+              SnapFolioo v{APP_VERSION}
             </p>
           </div>
           <p className="text-sm text-neutral-400 dark:text-neutral-500 px-4">

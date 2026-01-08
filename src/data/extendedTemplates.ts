@@ -1021,7 +1021,7 @@ export const extendedTemplates: PortfolioTemplate[] = [
         { title: '3D Web Experiences', desc: 'Expériences WebGL immersives', icon: 'ph-cube' },
         { title: 'Product Configurators', desc: 'Configurateurs 3D interactifs', icon: 'ph-palette' },
         { title: 'Spline Design', desc: 'Scènes 3D avec Spline', icon: 'ph-sparkle' },
-      },
+      ],
       skills: ['Spline', 'Three.js', 'Blender', 'WebGL', 'React', 'TypeScript'],
       projects: [
         {

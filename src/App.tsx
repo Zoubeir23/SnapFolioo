@@ -4,6 +4,7 @@ import { Auth } from './components/auth/Auth';
 import { SetupRequired } from './components/features/SetupRequired';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { Loading } from './components/common/Loading';
+import { MobileWarning } from './components/common/MobileWarning';
 import { ToastProvider, ToastContainer } from './contexts/ToastContext';
 import { DarkModeProvider } from './hooks/useDarkMode';
 import { LanguageProvider } from './contexts/LanguageContext';
@@ -31,6 +32,7 @@ function App() {
       <DarkModeProvider>
         <LanguageProvider>
           <ToastProvider>
+            <MobileWarning />
             <AuthenticatedApp />
             <ToastContainer />
           </ToastProvider>
@@ -44,40 +46,8 @@ function App() {
 function AuthenticatedApp() {
   const { user, loading, session } = useAuth();
 
-  // Vérifier si on est redirigé vers la production alors qu'on devrait être en local
-  // Cette vérification doit se faire IMMÉDIATEMENT au chargement de la page
-  useEffect(() => {
-    const urlParams = new URLSearchParams(window.location.search);
-    const hashParams = new URLSearchParams(window.location.hash.substring(1));
-    const hasOAuthCode = urlParams.has('code') || hashParams.has('code');
-    const hasOAuthToken = hashParams.has('access_token');
-    const isOnProduction = window.location.hostname === 'snapfolioo.com' ||
-                          window.location.hostname === 'www.snapfolioo.com';
-    const shouldBeLocal = localStorage.getItem('oauth_redirect_local') === 'true';
-    const savedRedirectUrl = localStorage.getItem('oauth_redirect_url');
-
-    // Si on est sur la production avec un code/token OAuth et qu'on devrait être en local, rediriger IMMÉDIATEMENT
-    if (isOnProduction && (hasOAuthCode || hasOAuthToken) && shouldBeLocal && savedRedirectUrl) {
-      const redirectUrl = `${savedRedirectUrl}${window.location.search}${window.location.hash}`;
-      console.log('🔴 Redirection OAuth: Production -> Localhost', {
-        from: window.location.href,
-        to: redirectUrl,
-        hasCode: hasOAuthCode,
-        hasToken: hasOAuthToken
-      });
-      localStorage.removeItem('oauth_redirect_local');
-      localStorage.removeItem('oauth_redirect_url');
-      // Rediriger immédiatement
-      window.location.replace(redirectUrl);
-      return;
-    }
-
-    // Nettoyer le localStorage si on est bien sur la bonne URL
-    if (!isOnProduction && !shouldBeLocal) {
-      localStorage.removeItem('oauth_redirect_local');
-      localStorage.removeItem('oauth_redirect_url');
-    }
-  }, []);
+  // NOTE: La logique de redirection Production -> Localhost a été supprimée d'ici pour éviter les boucles infinies.
+  // Elle est désormais gérée de manière centralisée et sécurisée.
 
   // Nettoyer les paramètres OAuth de l'URL APRÈS que Supabase ait traité le token
   useEffect(() => {

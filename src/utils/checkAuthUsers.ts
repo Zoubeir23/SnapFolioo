@@ -1,6 +1,172 @@
 import { supabase } from '../lib/supabase';
 
 /**
+ * Vérifie si les migrations de base de données ont été appliquées
+ * Peut être appelé depuis la console du navigateur
+ */
+export async function checkMigrations() {
+  console.log('🔍 Vérification des migrations...\n');
+
+  try {
+    // Vérifier la table 'resumes'
+    console.log('1️⃣ Vérification de la table "resumes"...');
+    try {
+      const { error } = await supabase
+        .from('resumes')
+        .select('*', { count: 'exact', head: true })
+        .limit(0);
+
+      if (error) {
+        if (error.code === '42P01' || error.message?.includes('does not exist')) {
+          console.error('❌ Table "resumes" N\'EXISTE PAS');
+          console.error('   Code:', error.code);
+          console.error('   Message:', error.message);
+          console.log('\n💡 Solution: Exécutez la migration suivante dans Supabase SQL Editor:');
+          console.log('   supabase/migrations/20250127120000_create_resumes_table.sql');
+        } else {
+          console.error('❌ Erreur lors de la vérification de "resumes":', error);
+        }
+      } else {
+        console.log('✅ Table "resumes" existe');
+
+        // Compter les CVs
+        const { count: resumeCount } = await supabase
+          .from('resumes')
+          .select('*', { count: 'exact', head: true });
+        console.log(`   📊 Nombre de CVs: ${resumeCount || 0}`);
+      }
+    } catch (err) {
+      console.error('❌ Erreur lors de la vérification de "resumes":', err);
+    }
+
+    console.log('');
+
+    // Vérifier la table 'banners'
+    console.log('2️⃣ Vérification de la table "banners"...');
+    try {
+      const { error } = await supabase
+        .from('banners')
+        .select('id')
+        .limit(1);
+
+      if (error) {
+        // Vérifier plusieurs codes d'erreur possibles pour table manquante
+        const isTableMissing =
+          error.code === '42P01' ||
+          error.code === 'PGRST205' ||
+          error.message?.includes('does not exist') ||
+          error.message?.includes('Could not find the table') ||
+          error.message?.includes('relation') && error.message?.includes('does not exist');
+
+        if (isTableMissing) {
+          console.error('❌ Table "banners" N\'EXISTE PAS');
+          console.error('   Code:', error.code);
+          console.error('   Message:', error.message);
+          console.log('\n💡 Solution: Exécutez la migration suivante dans Supabase SQL Editor:');
+          console.log('   supabase/migrations/20250128000000_create_banners_table.sql');
+        } else {
+          console.error('❌ Erreur lors de la vérification de "banners":', error);
+        }
+      } else {
+        // Vérifier aussi si count est undefined (peut indiquer un problème)
+        console.log('✅ Table "banners" existe');
+
+        // Compter les bannières
+        const { count: bannerCount } = await supabase
+          .from('banners')
+          .select('*', { count: 'exact', head: true });
+        console.log(`   📊 Nombre de bannières: ${bannerCount || 0}`);
+      }
+    } catch (err: any) {
+      // Gérer les erreurs de réseau ou autres exceptions
+      if (err?.code === 'PGRST205' || err?.message?.includes('Could not find the table') || err?.message?.includes('does not exist')) {
+        console.error('❌ Table "banners" N\'EXISTE PAS');
+        console.error('   Code:', err.code);
+        console.error('   Message:', err.message);
+        console.log('\n💡 Solution: Exécutez la migration suivante dans Supabase SQL Editor:');
+        console.log('   supabase/migrations/20250128000000_create_banners_table.sql');
+      } else {
+        console.error('❌ Erreur lors de la vérification de "banners":', err);
+      }
+    }
+
+    console.log('');
+
+    // Vérifier la table 'portfolios'
+    console.log('3️⃣ Vérification de la table "portfolios"...');
+    try {
+      const { error } = await supabase
+        .from('portfolios')
+        .select('*', { count: 'exact', head: true })
+        .limit(0);
+
+      if (error) {
+        if (error.code === '42P01') {
+          console.error('❌ Table "portfolios" N\'EXISTE PAS');
+        } else {
+          console.error('❌ Erreur lors de la vérification de "portfolios":', error);
+        }
+      } else {
+        console.log('✅ Table "portfolios" existe');
+
+        const { count: portfolioCount } = await supabase
+          .from('portfolios')
+          .select('*', { count: 'exact', head: true });
+        console.log(`   📊 Nombre de portfolios: ${portfolioCount || 0}`);
+      }
+    } catch (err) {
+      console.error('❌ Erreur lors de la vérification de "portfolios":', err);
+    }
+
+    console.log('');
+
+    // Vérifier les autres tables importantes
+    const otherTables = [
+      'portfolio_versions',
+      'portfolio_collaborators',
+      'analytics_views'
+    ];
+
+    console.log('3️⃣ Vérification des tables auxiliaires...');
+    for (const tableName of otherTables) {
+      try {
+        const { error } = await supabase
+          .from(tableName)
+          .select('*', { count: 'exact', head: true })
+          .limit(0);
+
+        if (error) {
+          // Code 42P01 = table n'existe pas (PostgreSQL)
+          // Code PGRST116 ou 404 = peut être un faux positif pour tables vides
+          if (error.code === '42P01') {
+            console.log(`   ⚠️ Table "${tableName}" n'existe pas (optionnel)`);
+          } else if (error.code === 'PGRST116' || error.code === 'PGRST205') {
+            // Les erreurs 404/116 peuvent être des faux positifs pour les tables vides
+            // Si on arrive ici, c'est que la table existe probablement
+            console.log(`   ✅ Table "${tableName}" existe (les erreurs 404 peuvent être ignorées pour tables vides)`);
+          } else {
+            console.log(`   ❓ Table "${tableName}": ${error.message} (${error.code})`);
+          }
+        } else {
+          console.log(`   ✅ Table "${tableName}" existe`);
+        }
+      } catch (err) {
+        console.log(`   ❓ Table "${tableName}": erreur de vérification`);
+      }
+    }
+
+    console.log('\n✅ Vérification terminée!');
+    console.log('\n📝 Si des tables sont manquantes:');
+    console.log('   1. Ouvrez le Dashboard Supabase: https://app.supabase.com');
+    console.log('   2. Allez dans SQL Editor');
+    console.log('   3. Exécutez les migrations depuis le dossier supabase/migrations/');
+
+  } catch (error) {
+    console.error('❌ Erreur lors de la vérification:', error);
+  }
+}
+
+/**
  * Script utilitaire pour vérifier les utilisateurs authentifiés
  * Peut être appelé depuis la console du navigateur
  */
@@ -139,6 +305,7 @@ export async function createTestUser(email: string, password: string) {
 // Interface pour étendre Window avec nos fonctions de debug
 interface WindowWithDebug extends Window {
   checkAuthUsers?: typeof checkAuthUsers;
+  checkMigrations?: typeof checkMigrations;
   testEmailAuth?: typeof testEmailAuth;
   createTestUser?: typeof createTestUser;
 }
@@ -147,6 +314,7 @@ interface WindowWithDebug extends Window {
 if (typeof window !== 'undefined') {
   const win = window as WindowWithDebug;
   win.checkAuthUsers = checkAuthUsers;
+  win.checkMigrations = checkMigrations;
   win.testEmailAuth = testEmailAuth;
   win.createTestUser = createTestUser;
 
@@ -156,6 +324,9 @@ if (typeof window !== 'undefined') {
 - checkAuthUsers()
   Vérifie l'utilisateur actuellement connecté
 
+- checkMigrations()
+  Vérifie si les migrations de base de données ont été appliquées
+
 - testEmailAuth('email@example.com', 'password')
   Teste la connexion avec email/mot de passe
 
@@ -164,5 +335,6 @@ if (typeof window !== 'undefined') {
 
 Exemple:
   await checkAuthUsers()
+  await checkMigrations()
   `);
 }

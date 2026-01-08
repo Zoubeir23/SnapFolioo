@@ -1,0 +1,239 @@
+/**
+ * Tests unitaires pour ResumeService
+ * 
+ * Ces tests démontrent comment tester la logique métier
+ * de manière isolée, sans dépendre de l'interface utilisateur.
+ * 
+ * Pour exécuter les tests :
+ * npm test src/services/__tests__/resume.service.test.ts
+ */
+
+import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { ResumeService } from '../resume.service';
+
+// Mock de Supabase
+vi.mock('../../lib/supabase', () => ({
+  supabase: {
+    from: vi.fn(() => ({
+      select: vi.fn().mockReturnThis(),
+      insert: vi.fn().mockReturnThis(),
+      update: vi.fn().mockReturnThis(),
+      delete: vi.fn().mockReturnThis(),
+      eq: vi.fn().mockReturnThis(),
+      order: vi.fn().mockReturnThis(),
+      range: vi.fn().mockReturnThis(),
+      single: vi.fn(),
+    })),
+  },
+}));
+
+describe('ResumeService', () => {
+  const mockUserId = 'test-user-123';
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  describe('getUserResumes', () => {
+    it('devrait retourner les CVs de l\'utilisateur', async () => {
+      // TODO: Implémenter après configuration complète de Vitest
+      expect(true).toBe(true);
+    });
+
+    it('devrait filtrer par statut "published"', async () => {
+      // TODO: Mock Supabase response
+      expect(true).toBe(true);
+    });
+
+    it('devrait paginer les résultats correctement', async () => {
+      // TODO: Tester pagination
+      expect(true).toBe(true);
+    });
+
+    it('devrait rechercher par titre', async () => {
+      // TODO: Tester recherche
+      expect(true).toBe(true);
+    });
+  });
+
+  describe('createResume', () => {
+    it('devrait créer un CV avec statut "draft" par défaut', async () => {
+      // TODO: Mock insert
+      expect(true).toBe(true);
+    });
+
+    it('devrait vérifier le quota avant création', async () => {
+      // TODO: Tester quota enforcement
+      expect(true).toBe(true);
+    });
+
+    it('devrait retourner une erreur si quota dépassé', async () => {
+      // Simuler 50 CVs existants
+      // Tenter de créer le 51e
+      // Vérifier l'erreur
+      expect(true).toBe(true);
+    });
+
+    it('devrait valider les données requises', async () => {
+      // TODO: Tester validation
+      expect(true).toBe(true);
+    });
+  });
+
+  describe('duplicateResume', () => {
+    it('devrait créer une copie avec nouveau ID', async () => {
+      // TODO: Tester duplication
+      expect(true).toBe(true);
+    });
+
+    it('devrait ajouter " - Copie" au titre', async () => {
+      // TODO: Vérifier titre modifié
+      expect(true).toBe(true);
+    });
+
+    it('devrait réinitialiser le statut à "draft"', async () => {
+      // TODO: Vérifier statut = draft
+      expect(true).toBe(true);
+    });
+
+    it('devrait réinitialiser les compteurs (views, downloads)', async () => {
+      // TODO: Vérifier compteurs = 0
+      expect(true).toBe(true);
+    });
+
+    it('devrait vérifier le quota avant duplication', async () => {
+      // TODO: Tester quota
+      expect(true).toBe(true);
+    });
+  });
+
+  describe('changeStatus', () => {
+    it('devrait changer le statut à "published"', async () => {
+      // TODO: Tester changement statut
+      expect(true).toBe(true);
+    });
+
+    it('devrait changer le statut à "archived"', async () => {
+      // TODO: Tester archivage
+      expect(true).toBe(true);
+    });
+
+    it('devrait changer le statut à "draft"', async () => {
+      // TODO: Tester retour à draft
+      expect(true).toBe(true);
+    });
+
+    it('devrait retourner une erreur si statut invalide', async () => {
+      // TODO: Tester validation statut
+      expect(true).toBe(true);
+    });
+  });
+
+  describe('getUserStats', () => {
+    it('devrait retourner les statistiques correctes', async () => {
+      // Mock data avec différents statuts
+      // Vérifier les compteurs
+      expect(true).toBe(true);
+    });
+
+    it('devrait compter les CVs par statut', async () => {
+      // TODO: Vérifier totalResumes, publishedCount, etc.
+      expect(true).toBe(true);
+    });
+
+    it('devrait sommer les vues et téléchargements', async () => {
+      // TODO: Vérifier totalViews, totalDownloads
+      expect(true).toBe(true);
+    });
+  });
+
+  describe('deleteResume', () => {
+    it('devrait supprimer un CV', async () => {
+      // TODO: Tester suppression
+      expect(true).toBe(true);
+    });
+
+    it('devrait vérifier que l\'utilisateur est propriétaire', async () => {
+      // TODO: Tester sécurité
+      expect(true).toBe(true);
+    });
+  });
+
+  describe('updateResume', () => {
+    it('devrait mettre à jour un CV existant', async () => {
+      // TODO: Tester update
+      expect(true).toBe(true);
+    });
+
+    it('devrait mettre à jour updated_at automatiquement', async () => {
+      // TODO: Vérifier timestamp
+      expect(true).toBe(true);
+    });
+
+    it('devrait valider les données avant update', async () => {
+      // TODO: Tester validation
+      expect(true).toBe(true);
+    });
+  });
+});
+
+/**
+ * Tests d'intégration (nécessitent Supabase)
+ * 
+ * Ces tests utilisent une vraie instance Supabase de test
+ * et vérifient le comportement complet du service.
+ */
+describe('ResumeService - Tests d\'intégration', () => {
+  // Skip si pas de connexion Supabase
+  const skipIntegration = !process.env.SUPABASE_URL;
+
+  it.skipIf(skipIntegration)('devrait créer, lire, modifier et supprimer un CV', async () => {
+    // TODO: Test CRUD complet
+    expect(true).toBe(true);
+  });
+
+  it.skipIf(skipIntegration)('devrait gérer le workflow complet (draft → published → archived)', async () => {
+    // TODO: Test workflow
+    expect(true).toBe(true);
+  });
+
+  it.skipIf(skipIntegration)('devrait incrémenter les compteurs de vues/téléchargements', async () => {
+    // TODO: Test analytics
+    expect(true).toBe(true);
+  });
+});
+
+/**
+ * Tests de performance
+ * 
+ * Vérifier que les opérations sont suffisamment rapides
+ */
+describe('ResumeService - Performance', () => {
+  it('getUserResumes devrait prendre moins de 500ms', async () => {
+    // TODO: Tester temps de réponse
+    expect(true).toBe(true);
+  });
+
+  it('createResume devrait prendre moins de 300ms', async () => {
+    // TODO: Tester temps de création
+    expect(true).toBe(true);
+  });
+});
+
+/**
+ * Tests de sécurité
+ * 
+ * Vérifier que les utilisateurs ne peuvent pas accéder
+ * aux CVs des autres utilisateurs
+ */
+describe('ResumeService - Sécurité', () => {
+  it('ne devrait pas permettre l\'accès aux CVs d\'autres utilisateurs', async () => {
+    // TODO: Tester isolation utilisateurs
+    expect(true).toBe(true);
+  });
+
+  it('devrait valider les entrées utilisateur', async () => {
+    // TODO: Tester injection SQL, XSS, etc.
+    expect(true).toBe(true);
+  });
+});

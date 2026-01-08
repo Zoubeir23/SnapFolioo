@@ -22,7 +22,7 @@ export const templates: PortfolioTemplate[] = [
     name: 'Playful Kinetic',
     description: 'Style minimaliste joueur, clean brutalism avec couleurs vives. Design Notion-like mais coloré avec animations fluides et formes très arrondies',
     category: 'Creative',
-    thumbnail: 'https://images.unsplash.com/photo-1558655146-9f40138edfeb?q=80&w=600',
+    thumbnail: 'https://images.unsplash.com/photo-1611224923853-80b023f02d71?q=80&w=800&h=600&fit=crop',
     data: {
       title: 'Portfolio Playful',
       hero_data: {
@@ -161,7 +161,7 @@ export const templates: PortfolioTemplate[] = [
     name: 'Glassmorphism Luxury',
     description: 'Style glassmorphism premium avec effets de transparence, blur et couleurs élégantes',
     category: 'Luxury',
-    thumbnail: 'https://images.unsplash.com/photo-1558655146-9f40138edfeb?q=80&w=600',
+    thumbnail: 'https://images.unsplash.com/photo-1561070791-36c11767b26a?q=80&w=800&h=600&fit=crop',
     data: {
       title: 'Portfolio Luxury',
       hero_data: {
@@ -226,7 +226,7 @@ export const templates: PortfolioTemplate[] = [
     name: 'Cyber Dark',
     description: 'Style cyberpunk sombre avec effets néon, grilles, typographie monospace et esthétique futuriste',
     category: 'Tech',
-    thumbnail: 'https://images.unsplash.com/photo-1558655146-9f40138edfeb?q=80&w=600',
+    thumbnail: 'https://images.unsplash.com/photo-1614680376593-902f74cf0d41?q=80&w=800&h=600&fit=crop',
     data: {
       title: 'Portfolio Cyber',
       hero_data: {
@@ -291,7 +291,7 @@ export const templates: PortfolioTemplate[] = [
     name: 'Retro Vaporwave',
     description: 'Style rétro vaporwave avec couleurs pastel néon, esthétique 80s/90s et effets de glitch',
     category: 'Creative',
-    thumbnail: 'https://images.unsplash.com/photo-1558655146-9f40138edfeb?q=80&w=600',
+    thumbnail: 'https://images.unsplash.com/photo-1579546929518-9e396f3cc809?q=80&w=800&h=600&fit=crop',
     data: {
       title: 'Portfolio Vaporwave',
       hero_data: {
@@ -356,7 +356,7 @@ export const templates: PortfolioTemplate[] = [
     name: 'Organic Nature',
     description: 'Style organique avec formes fluides, couleurs naturelles, typographie douce et esthétique biophilique',
     category: 'Creative',
-    thumbnail: 'https://images.unsplash.com/photo-1558655146-9f40138edfeb?q=80&w=600',
+    thumbnail: 'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?q=80&w=800&h=600&fit=crop',
     data: {
       title: 'Portfolio Nature',
       hero_data: {
@@ -411,6 +411,204 @@ export const templates: PortfolioTemplate[] = [
         style: 'organic-nature',
         organic: true, // Formes organiques
         biophilic: true, // Esthétique biophilique
+      },
+      is_published: false,
+    },
+  },
+  // Template Professionnel Moderne (Nouveau - Style LinkRefine)
+  {
+    id: 'professional-modern',
+    name: 'Professionnel Moderne',
+    description: 'Design épuré et moderne, parfait pour professionnels. Layout équilibré, typographie élégante, couleurs sobres et professionnelles. Idéal pour consultants, freelances et entreprises.',
+    category: 'Professional',
+    thumbnail: 'https://images.unsplash.com/photo-1551650975-87deedd944c3?q=80&w=800&h=600&fit=crop',
+    data: {
+      title: 'Portfolio Professionnel',
+      hero_data: {
+        title: 'Excellence. Expertise. Résultats.',
+        subtitle: 'Consultant expert qui transforme les défis en opportunités. Une approche stratégique alliée à une exécution impeccable pour des résultats mesurables.',
+        ctaPrimary: 'Découvrir mes services',
+        ctaSecondary: 'Prendre contact',
+        bgImage: 'https://images.unsplash.com/photo-1497215842964-222b430dc094?q=80&w=2000',
+      },
+      profile_data: {
+        name: 'Votre Nom',
+        role: 'Consultant Senior | Expert en Stratégie',
+        email: 'contact@exemple.com',
+        phone: '+33 6 12 34 56 78',
+        bio: 'Avec plus de 10 ans d\'expérience, j\'accompagne les entreprises dans leur transformation digitale et leur croissance. Expertise reconnue en stratégie, innovation et excellence opérationnelle.',
+        avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=400',
+        socials: { linkedin: '#', twitter: '#', facebook: '#', gmail: '#' },
+      },
+      services: [
+        { title: 'Stratégie Business', desc: 'Définition de stratégies gagnantes pour votre croissance', icon: 'ph-target' },
+        { title: 'Transformation Digitale', desc: 'Accompagnement dans votre transformation digitale', icon: 'ph-devices' },
+        { title: 'Innovation & R&D', desc: 'Développement de solutions innovantes et performantes', icon: 'ph-lightbulb' },
+        { title: 'Excellence Opérationnelle', desc: 'Optimisation de vos processus et performance', icon: 'ph-trend-up' },
+      ],
+      skills: ['Stratégie', 'Management', 'Digital', 'Innovation', 'Leadership', 'Conseil'],
+      projects: [
+        { title: 'Transformation Digitale Groupe', category: 'Transformation', img: 'https://images.unsplash.com/photo-1551434678-e076c223a692?q=80&w=600' },
+        { title: 'Stratégie de Croissance Startup', category: 'Stratégie', img: 'https://images.unsplash.com/photo-1552664730-d307ca884978?q=80&w=600' },
+        { title: 'Optimisation Processus Entreprise', category: 'Excellence Opérationnelle', img: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?q=80&w=600' },
+        { title: 'Innovation Produit Tech', category: 'Innovation', img: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=80&w=600' },
+      ],
+      experience: [
+        { role: 'Consultant Senior', company: 'Cabinet de Conseil', date: '2020 - Présent', desc: 'Direction de projets stratégiques pour clients Fortune 500. Transformation digitale et optimisation opérationnelle.' },
+        { role: 'Directeur Innovation', company: 'Tech Corporation', date: '2017 - 2020', desc: 'Pilotage de l\'innovation produit et développement de nouvelles offres digitales.' },
+        { role: 'Manager Stratégie', company: 'Groupe International', date: '2014 - 2017', desc: 'Élaboration de stratégies de croissance et développement de nouveaux marchés.' },
+      ],
+      testimonials: [
+        { name: 'Marie Dupont', role: 'CEO', text: 'Un accompagnement exceptionnel qui a transformé notre entreprise. Résultats mesurables et expertise remarquable.', avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=400' },
+        { name: 'Pierre Martin', role: 'Directeur Général', text: 'Stratégie visionnaire et exécution parfaite. Un partenaire de confiance pour notre croissance.', avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?q=80&w=400' },
+      ],
+      blog_posts: [
+        { title: 'Les 5 piliers de la transformation digitale réussie', date: '20 Jan 2025', excerpt: 'Découvrez les fondamentaux pour réussir votre transformation digitale en 2025...' },
+        { title: 'Stratégie de croissance : les erreurs à éviter', date: '12 Jan 2025', excerpt: 'Les pièges courants dans l\'élaboration de stratégies de croissance et comment les éviter...' },
+      ],
+      style_config: {
+        primary: '#2563eb', // Bleu professionnel (clair)
+        primaryDark: '#3b82f6', // Bleu plus clair pour dark mode
+        secondary: '#64748b', // Gris professionnel (clair)
+        secondaryDark: '#94a3b8', // Gris plus clair pour dark mode
+        accent: '#0ea5e9', // Bleu ciel (clair)
+        accentDark: '#38bdf8', // Bleu ciel plus clair pour dark mode
+        background: '#ffffff', // Blanc pur (clair)
+        backgroundDark: '#0f172a', // Bleu foncé (dark)
+        fontBody: 'Inter',
+        fontHead: 'Inter',
+        radius: '0.75rem',
+        shadow: 'soft',
+        style: 'professional-modern',
+      },
+      is_published: false,
+    },
+  },
+  // Template Minimaliste Élégant (Nouveau - Style LinkRefine)
+  {
+    id: 'minimalist-elegant',
+    name: 'Minimaliste Élégant',
+    description: 'Design minimaliste et élégant avec beaucoup d\'espace blanc. Parfait pour créatifs, photographes et designers qui veulent mettre en avant leur travail. Typographie raffinée et mise en page aérée.',
+    category: 'Creative',
+    thumbnail: 'https://images.unsplash.com/photo-1586281380349-632531db7ed4?q=80&w=800&h=600&fit=crop',
+    data: {
+      title: 'Portfolio Minimaliste',
+      hero_data: {
+        title: 'Simplicité. Élégance. Excellence.',
+        subtitle: 'Créateur qui croit en la puissance de la simplicité. Des designs épurés qui parlent d\'eux-mêmes, sans fioritures inutiles.',
+        ctaPrimary: 'Voir mes créations',
+        ctaSecondary: 'Me contacter',
+        bgImage: '',
+      },
+      profile_data: {
+        name: 'Votre Nom',
+        role: 'Designer | Créatif',
+        email: 'hello@exemple.com',
+        phone: '+33 6 12 34 56 78',
+        bio: 'Passionné par le design minimaliste et l\'art de la simplicité. Je crée des visuels épurés et élégants qui captent l\'essence de chaque projet.',
+        avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=400',
+        socials: { linkedin: '#', instagram: '#', behance: '#', dribbble: '#' },
+      },
+      services: [
+        { title: 'Design Graphique', desc: 'Créations visuelles épurées et impactantes', icon: 'ph-palette' },
+        { title: 'Branding Minimaliste', desc: 'Identités visuelles sobres et mémorables', icon: 'ph-paint-brush' },
+        { title: 'Direction Artistique', desc: 'Vision créative et direction de projets', icon: 'ph-eye' },
+      ],
+      skills: ['Design', 'Branding', 'Typographie', 'Photographie', 'Illustration', 'Direction Artistique'],
+      projects: [
+        { title: 'Identité Visuelle Premium', category: 'Branding', img: 'https://images.unsplash.com/photo-1561070791-36c11767b26a?q=80&w=600' },
+        { title: 'Édition Minimaliste', category: 'Édition', img: 'https://images.unsplash.com/photo-1531403009284-440f080d1e12?q=80&w=600' },
+        { title: 'Photographie Artistique', category: 'Photographie', img: 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?q=80&w=600' },
+        { title: 'Design Éditorial', category: 'Édition', img: 'https://images.unsplash.com/photo-1481627834876-b7833e8f5570?q=80&w=600' },
+      ],
+      experience: [
+        { role: 'Designer Indépendant', company: 'Freelance', date: '2019 - Présent', desc: 'Création d\'identités visuelles et direction artistique pour marques premium' },
+        { role: 'Art Director', company: 'Agence Créative', date: '2016 - 2019', desc: 'Direction artistique de campagnes et projets créatifs pour clients internationaux' },
+      ],
+      testimonials: [
+        { name: 'Sophie L.', role: 'Directrice Artistique', text: 'Un design qui respire l\'élégance. La simplicité maîtrisée à la perfection.', avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=400' },
+      ],
+      blog_posts: [
+        { title: 'L\'art du minimalisme en design', date: '18 Jan 2025', excerpt: 'Pourquoi moins c\'est plus dans le design moderne...' },
+      ],
+      style_config: {
+        primary: '#000000', // Noir élégant (clair)
+        primaryDark: '#ffffff', // Blanc pour dark mode
+        secondary: '#6b7280', // Gris doux (clair)
+        secondaryDark: '#9ca3af', // Gris plus clair pour dark mode
+        accent: '#ef4444', // Rouge minimaliste (clair)
+        accentDark: '#f87171', // Rouge plus clair pour dark mode
+        background: '#ffffff', // Blanc pur (clair)
+        backgroundDark: '#000000', // Noir profond (dark)
+        fontBody: 'Inter',
+        fontHead: 'Playfair Display',
+        radius: '0.5rem',
+        shadow: 'soft',
+        style: 'minimalist-elegant',
+      },
+      is_published: false,
+    },
+  },
+  // Template Corporate Business (Nouveau)
+  {
+    id: 'corporate-business',
+    name: 'Corporate Business',
+    description: 'Style corporate professionnel et rassurant. Parfait pour entreprises, cabinets d\'affaires et consultants. Design sobre, couleurs classiques et mise en page structurée pour transmettre confiance et crédibilité.',
+    category: 'Business',
+    thumbnail: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?q=80&w=800&h=600&fit=crop',
+    data: {
+      title: 'Portfolio Corporate',
+      hero_data: {
+        title: 'Confiance. Expertise. Excellence.',
+        subtitle: 'Cabinet de conseil qui accompagne les entreprises dans leur développement. Une expertise reconnue au service de votre réussite.',
+        ctaPrimary: 'Découvrir nos services',
+        ctaSecondary: 'Demander un devis',
+        bgImage: 'https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=2000',
+      },
+      profile_data: {
+        name: 'Cabinet Conseil',
+        role: 'Conseil en Management & Stratégie',
+        email: 'contact@cabinet.com',
+        phone: '+33 1 23 45 67 89',
+        bio: 'Fort de 15 ans d\'expérience, notre cabinet accompagne les dirigeants et entreprises dans leurs défis stratégiques et opérationnels. Expertise, rigueur et résultats.',
+        avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=400',
+        socials: { linkedin: '#', twitter: '#', facebook: '#' },
+      },
+      services: [
+        { title: 'Conseil en Stratégie', desc: 'Accompagnement stratégique pour votre développement', icon: 'ph-target' },
+        { title: 'Management & Organisation', desc: 'Optimisation de la structure et des processus', icon: 'ph-users-three' },
+        { title: 'Finance & Performance', desc: 'Amélioration de la performance financière', icon: 'ph-chart-line' },
+        { title: 'Transformation', desc: 'Accompagnement dans les projets de transformation', icon: 'ph-arrows-clockwise' },
+      ],
+      skills: ['Stratégie', 'Management', 'Finance', 'Organisation', 'Transformation', 'Conseil'],
+      projects: [
+        { title: 'Refonte Stratégique Groupe', category: 'Stratégie', img: 'https://images.unsplash.com/photo-1551434678-e076c223a692?q=80&w=600' },
+        { title: 'Optimisation Organisation', category: 'Organisation', img: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?q=80&w=600' },
+        { title: 'Pilotage Performance', category: 'Performance', img: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=80&w=600' },
+      ],
+      experience: [
+        { role: 'Cabinet de Conseil', company: 'Cabinet Conseil', date: '2010 - Présent', desc: 'Accompagnement de plus de 200 entreprises dans leur développement stratégique' },
+      ],
+      testimonials: [
+        { name: 'Jean Durand', role: 'PDG', text: 'Un accompagnement de qualité qui a transformé notre organisation. Résultats concrets et équipe réactive.', avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?q=80&w=400' },
+      ],
+      blog_posts: [
+        { title: 'Les enjeux du management en 2025', date: '15 Jan 2025', excerpt: 'Les tendances et défis du management moderne...' },
+      ],
+      style_config: {
+        primary: '#1e3a8a', // Bleu marine corporate (clair)
+        primaryDark: '#3b82f6', // Bleu plus clair pour dark mode
+        secondary: '#475569', // Gris corporate (clair)
+        secondaryDark: '#64748b', // Gris plus clair pour dark mode
+        accent: '#0ea5e9', // Bleu accent (clair)
+        accentDark: '#38bdf8', // Bleu accent plus clair pour dark mode
+        background: '#f8fafc', // Gris très clair (clair)
+        backgroundDark: '#1e293b', // Bleu-gris foncé (dark)
+        fontBody: 'Inter',
+        fontHead: 'Inter',
+        radius: '0.5rem',
+        shadow: 'medium',
+        style: 'corporate-business',
       },
       is_published: false,
     },

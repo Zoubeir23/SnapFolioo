@@ -24,6 +24,7 @@ import { downloadHTML } from '../../utils/htmlExporter';
 import { ImageUploader } from '../features/ImageUploader';
 import { SEOPanel } from './SEOPanel';
 import { VersionHistory } from '../features/VersionHistory';
+import { ColorPicker } from '../ui/ColorPicker';
 import { useDebouncedCallback } from '../../hooks/useDebouncedCallback';
 import { ErrorNotification } from '../common/ErrorNotification';
 import { Logo } from '../common/Logo';
@@ -31,6 +32,7 @@ import { useDarkMode } from '../../hooks/useDarkMode';
 import { logger } from '../../lib/logger';
 import { EmptyState } from '../ui/EmptyState';
 import { useToast } from '../../contexts/ToastContext';
+import { getLogoPath } from '../../utils/logo';
 
 interface EditorStudioProps {
   portfolio: Portfolio;
@@ -279,10 +281,13 @@ export function EditorStudio({ portfolio, onBack, onUpdate }: EditorStudioProps)
           {/* Header mobile - ENHANCED */}
           <div className="w-full px-4 sm:px-6 pt-20 pb-6 flex items-center gap-3 border-b border-neutral-200 dark:border-white/10 flex-shrink-0">
             <img
-              src="/favicon.svg"
+              src={getLogoPath(isDark)}
               alt="SnapFolioo"
               className="w-10 h-10 sm:w-12 sm:h-12 object-contain flex-shrink-0"
               style={{ imageRendering: 'crisp-edges' }}
+              width="48"
+              height="48"
+              loading="eager"
             />
             <span className="text-lg sm:text-xl font-bold text-neutral-900 dark:text-white">SnapFolioo</span>
           </div>
@@ -363,10 +368,13 @@ export function EditorStudio({ portfolio, onBack, onUpdate }: EditorStudioProps)
           {/* Logo - Fixed at top with tooltip */}
           <div className="flex-shrink-0 pt-4 pb-3 px-2 group relative">
             <img
-              src="/favicon.svg"
+              src={getLogoPath(isDark)}
               alt="SnapFolioo"
               className="w-12 h-12 object-contain transition-all duration-300 hover:scale-110 cursor-pointer relative z-10"
               style={{ imageRendering: 'crisp-edges' }}
+              width="48"
+              height="48"
+              loading="eager"
             />
             {/* Tooltip pour le logo */}
             <span className="absolute left-full ml-3 top-1/2 -translate-y-1/2 bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white text-xs px-2.5 py-1.5 rounded-xl opacity-0 group-hover:opacity-100 transition-all duration-200 whitespace-nowrap pointer-events-none z-[10001] shadow-xl border border-neutral-200 dark:border-white/10">
@@ -1259,25 +1267,29 @@ export function EditorStudio({ portfolio, onBack, onUpdate }: EditorStudioProps)
             {activeSection === 'style' && (
               <>
                 <div className="space-y-5">
-                  <div className="space-y-3">
-                    <label className="text-xs font-bold text-neutral-600 dark:text-neutral-400 uppercase tracking-wider">
-                      Couleur Primaire
-                    </label>
-                    <div className="flex gap-3">
-                      <input
-                        type="color"
-                        value={data.style_config.primary}
-                        onChange={(e) => updateData('style_config', { ...data.style_config, primary: e.target.value })}
-                        className="w-14 h-14 lg:w-12 lg:h-12 rounded-xl border-2 border-neutral-200 dark:border-white/10 cursor-pointer active:scale-95 transition"
+                  <ColorPicker
+                    value={data.style_config.primary || '#2563eb'}
+                    onChange={(color) => updateData('style_config', { ...data.style_config, primary: color })}
+                    label="Couleur Primaire"
+                  />
+
+                  <ColorPicker
+                    value={data.style_config.secondary || data.style_config.primary || '#6366f1'}
+                    onChange={(color) => updateData('style_config', { ...data.style_config, secondary: color })}
+                    label="Couleur Secondaire"
+                  />
+
+                  <ColorPicker
+                    value={data.style_config.accent || data.style_config.primary || '#06b6d4'}
+                    onChange={(color) => updateData('style_config', { ...data.style_config, accent: color })}
+                    label="Couleur Accent"
+                  />
+
+                  <ColorPicker
+                    value={data.style_config.background || '#ffffff'}
+                    onChange={(color) => updateData('style_config', { ...data.style_config, background: color })}
+                    label="Couleur de Fond"
                       />
-                      <input
-                        type="text"
-                        value={data.style_config.primary}
-                        onChange={(e) => updateData('style_config', { ...data.style_config, primary: e.target.value })}
-                        className="flex-1 bg-neutral-50 dark:bg-neutral-700 text-neutral-900 dark:text-white text-base lg:text-sm rounded-xl p-4 lg:p-3 border-2 border-neutral-200 dark:border-transparent focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 outline-none transition min-h-[48px]"
-                      />
-                    </div>
-                  </div>
 
                   <div className="space-y-3">
                     <label className="text-xs font-bold text-neutral-600 dark:text-neutral-400 uppercase tracking-wider">

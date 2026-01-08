@@ -20,7 +20,7 @@ export const modernTemplates: PortfolioTemplate[] = [
     name: 'SaaS Modern Landing',
     description: 'Layout moderne type SaaS avec hero section large, features en grille, et CTA stratégiques. Parfait pour produits tech et startups.',
     category: 'SaaS',
-    thumbnail: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?q=80&w=600',
+    thumbnail: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?q=80&w=800&h=600&fit=crop',
     data: {
       title: 'SaaS Portfolio',
       hero_data: {
@@ -125,7 +125,7 @@ export const modernTemplates: PortfolioTemplate[] = [
     name: 'Kinetic Typography',
     description: 'Focus sur la typographie animée et expressive. Layout minimaliste avec texte en mouvement et hiérarchie typographique forte.',
     category: 'Interactive',
-    thumbnail: 'https://images.unsplash.com/photo-1558655146-9f40138edfeb?q=80&w=600',
+    thumbnail: 'https://images.unsplash.com/photo-1558655146-9f40138edfeb?q=80&w=800&h=600&fit=crop',
     data: {
       title: 'Typography Portfolio',
       hero_data: {
@@ -218,7 +218,7 @@ export const modernTemplates: PortfolioTemplate[] = [
     name: 'Bento Grids',
     description: 'Layout en grille Bento avec cartes de tailles variées. Parfait pour présenter projets, services et contenus de manière visuelle et organisée.',
     category: 'Dashboard',
-    thumbnail: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=80&w=600',
+    thumbnail: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=80&w=800&h=600&fit=crop',
     data: {
       title: 'Bento Portfolio',
       hero_data: {
@@ -320,7 +320,7 @@ export const modernTemplates: PortfolioTemplate[] = [
     name: 'Big Typography',
     description: 'Typographie massive et expressive. Layout minimaliste où le texte est roi. Parfait pour portfolios créatifs et artistiques.',
     category: 'Portfolio',
-    thumbnail: 'https://images.unsplash.com/photo-1558655146-9f40138edfeb?q=80&w=600',
+    thumbnail: 'https://images.unsplash.com/photo-1558655146-9f40138edfeb?q=80&w=800&h=600&fit=crop',
     data: {
       title: 'Big Type Portfolio',
       hero_data: {
@@ -413,7 +413,7 @@ export const modernTemplates: PortfolioTemplate[] = [
     name: 'Immersive 3D',
     description: 'Expérience 3D immersive avec intégrations WebGL/Spline. Dark mode sophistiqué avec effets de profondeur et glassmorphism.',
     category: 'Portfolio',
-    thumbnail: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=600',
+    thumbnail: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=800&h=600&fit=crop',
     data: {
       title: '3D Portfolio',
       hero_data: {
@@ -508,7 +508,7 @@ export const modernTemplates: PortfolioTemplate[] = [
     name: 'Futuristic Kinetic',
     description: 'Style futuriste avec animations cinétiques avancées. Gradients métalliques, effets de mouvement et interface cyberpunk moderne.',
     category: 'E-commerce',
-    thumbnail: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=600',
+    thumbnail: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=800&h=600&fit=crop',
     data: {
       title: 'Future Portfolio',
       hero_data: {
@@ -600,7 +600,7 @@ export const modernTemplates: PortfolioTemplate[] = [
     name: 'Playful Emoticon',
     description: 'Design ludique et coloré avec émoticônes et éléments graphiques amusants. Parfait pour portfolios créatifs et personnels.',
     category: 'SaaS',
-    thumbnail: 'https://images.unsplash.com/photo-1557672172-298e090bd0f1?q=80&w=600',
+    thumbnail: 'https://images.unsplash.com/photo-1557672172-298e090bd0f1?q=80&w=800&h=600&fit=crop',
     data: {
       title: 'Playful Portfolio',
       hero_data: {

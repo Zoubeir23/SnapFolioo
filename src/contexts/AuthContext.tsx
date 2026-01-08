@@ -84,7 +84,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             code: urlParams.get('code')?.substring(0, 20) + '...'
           });
           // Attendre un peu plus pour laisser Supabase traiter le code
-          setTimeout(async () => {
+          const timeoutId = setTimeout(async () => {
+            if (!mounted) return;
             const { data: { session: retrySession }, error: retryError } = await supabase.auth.getSession();
             if (mounted) {
               if (retryError) {
@@ -96,6 +97,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
               }
             }
           }, 2000);
+          
+          return () => clearTimeout(timeoutId);
         }
 
         if (mounted) {
@@ -103,27 +106,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           setUser(session?.user ?? null);
           setLoading(false);
 
-          // Si on a un callback OAuth et qu'on est en local, rediriger vers localhost
-          // Cela corrige le cas où Supabase redirige vers la production
+          // Si on a un callback OAuth et qu'on est en local, nettoyer l'URL proprement
+          /* 
+            NOTE: La logique de redirection Production -> Localhost a été retirée d'ici
+            car elle entrait en conflit avec App.tsx. 
+            On ne garde que le nettoyage d'URL post-authentification.
+          */
           if ((hasOAuthCode || hasOAuthHash) && session) {
             const currentOrigin = window.location.origin;
-            const isLocal = currentOrigin.includes('localhost') || currentOrigin.includes('127.0.0.1');
-            const isProduction = window.location.href.includes('snapfolioo.com');
-            
-            // Si on est sur la production mais qu'on devrait être en local, rediriger
-            if (isProduction && isLocal) {
-              logger.debug('Redirection vers localhost après OAuth', { 
-                currentUrl: window.location.href,
-                targetUrl: `${currentOrigin}${window.location.pathname}`
-              });
-              // Nettoyer l'URL et rediriger vers localhost
-              const cleanUrl = `${currentOrigin}${window.location.pathname}`;
-              window.history.replaceState({}, '', cleanUrl);
-            } else if (isLocal && window.location.href !== `${currentOrigin}${window.location.pathname}`) {
-              // Nettoyer les paramètres OAuth de l'URL en local
-              const cleanUrl = `${currentOrigin}${window.location.pathname}`;
-              window.history.replaceState({}, '', cleanUrl);
-            }
+            const cleanUrl = `${currentOrigin}${window.location.pathname}`;
+            window.history.replaceState({}, '', cleanUrl); // Nettoyage sans rechargement
           }
         }
       } catch (err) {

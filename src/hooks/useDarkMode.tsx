@@ -10,16 +10,16 @@ const DarkModeContext = createContext<DarkModeContextType | undefined>(undefined
 
 export function DarkModeProvider({ children }: { children: ReactNode }) {
   const [isDark, setIsDark] = useState(() => {
-    // Toujours démarrer en mode sombre par défaut
+    // Par défaut, démarrer en mode clair
     if (typeof window !== 'undefined') {
       const stored = localStorage.getItem('darkMode');
       if (stored !== null) {
         return stored === 'true';
       }
-      // Par défaut, toujours en mode sombre
-      return true;
+      // Par défaut, mode clair (première visite)
+      return false;
     }
-    return true;
+    return false;
   });
 
   useEffect(() => {

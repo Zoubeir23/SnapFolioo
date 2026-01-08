@@ -458,7 +458,7 @@ function PortfolioPreviewComponent({
               <a
                 href="#projects"
                 className={`inline-flex items-center justify-center gap-3 text-white font-bold ${isMobilePreview ? 'px-8 py-4 text-base' : 'px-12 py-6 text-xl'} uppercase tracking-wider`}
-                style={{ borderRadius: style_config.radius, backgroundColor: style_config.primary }}
+                style={{ borderRadius: style_config.radius, backgroundColor: colors.primary }}
               >
                 <span>{hero_data.ctaPrimary}</span>
                 <ArrowRight size={24} />
@@ -647,7 +647,7 @@ function PortfolioPreviewComponent({
                 <a
                   href="#projects"
                   className={`inline-flex items-center justify-center gap-4 text-white font-bold uppercase tracking-widest ${isMobilePreview ? 'px-12 py-5 text-lg' : 'px-20 py-8 text-2xl'}`}
-                  style={{ borderRadius: style_config.radius, backgroundColor: style_config.primary }}
+                  style={{ borderRadius: style_config.radius, backgroundColor: colors.primary }}
                 >
                   <span>{hero_data.ctaPrimary}</span>
                   <ArrowRight size={28} />
@@ -799,7 +799,7 @@ function PortfolioPreviewComponent({
                   ? 'px-3 py-2 text-[10px] flex-1'
                   : 'px-8 py-3 xs:py-4 text-sm xs:text-base w-full sm:w-auto gap-2'
                   } ${styleClasses.border || ''}`}
-                style={{ borderRadius: style_config.radius, backgroundColor: style_config.primary }}
+                style={{ borderRadius: style_config.radius, backgroundColor: colors.primary }}
               >
                 <span>{hero_data.ctaPrimary}</span>
                 <ArrowRight size={isMobilePreview ? 12 : 18} className="group-hover:translate-x-1 transition-transform flex-shrink-0" />

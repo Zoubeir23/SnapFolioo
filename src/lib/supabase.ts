@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 import { logger } from './logger';
+import { APP_VERSION } from '../config/version';
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
@@ -48,7 +49,7 @@ export const supabase = createClient(
     // Configuration globale pour la production
     global: {
       headers: {
-        'x-client-info': 'snapfolioo-web@1.0.0',
+        'x-client-info': `snapfolioo-web@${APP_VERSION}`,
       },
     },
   }
@@ -91,6 +92,7 @@ export interface ProfileData {
   phone: string;
   bio: string;
   avatar: string;
+  photo?: string; // Photo de profil optionnelle
   socials: {
     linkedin: string;
     twitter: string;
@@ -157,4 +159,172 @@ export interface StyleConfig {
   glitch?: boolean; // Activer effets de glitch
   organic?: boolean; // Formes organiques
   biophilic?: boolean; // Esthétique biophilique
+}
+
+// Resume interfaces
+export interface Resume {
+  id: string;
+  user_id: string;
+  title: string;
+  template_id: string;
+  personal_info: ResumePersonalInfo;
+  professional_summary?: string;
+  experience: ResumeExperience[];
+  education: ResumeEducation[];
+  skills: ResumeSkill[];
+  languages: ResumeLanguage[];
+  certifications?: ResumeCertification[];
+  projects?: ResumeProject[];
+  interests?: string[];
+  resume_references?: ResumeReference[];
+  style_config: ResumeStyleConfig;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ResumePersonalInfo {
+  first_name: string;
+  last_name: string;
+  email: string;
+  phone: string;
+  address?: string;
+  city?: string;
+  postal_code?: string;
+  country?: string;
+  website?: string;
+  linkedin?: string;
+  github?: string;
+  photo?: string;
+}
+
+export interface ResumeExperience {
+  id: string;
+  company: string;
+  position: string;
+  location?: string;
+  start_date: string;
+  end_date?: string;
+  current: boolean;
+  description: string;
+  achievements?: string[];
+}
+
+export interface ResumeEducation {
+  id: string;
+  institution: string;
+  degree: string;
+  field?: string;
+  start_date: string;
+  end_date?: string;
+  grade?: string;
+  description?: string;
+}
+
+export interface ResumeSkill {
+  id: string;
+  name: string;
+  category?: string;
+  level?: number; // 1-5
+}
+
+export interface ResumeLanguage {
+  id: string;
+  language: string;
+  level: string; // Débutant, Intermédiaire, Avancé, Natif
+}
+
+export interface ResumeCertification {
+  id: string;
+  name: string;
+  issuer: string;
+  date: string;
+  expiry_date?: string;
+  credential_id?: string;
+}
+
+export interface ResumeProject {
+  id: string;
+  name: string;
+  description: string;
+  technologies?: string[];
+  url?: string;
+  date?: string;
+}
+
+export interface ResumeReference {
+  id: string;
+  name: string;
+  position: string;
+  company: string;
+  email?: string;
+  phone?: string;
+}
+
+export interface ResumeStyleConfig {
+  template: string;
+  primary_color?: string;
+  secondary_color?: string;
+  font_head?: string;
+  font_body?: string;
+  spacing?: 'compact' | 'normal' | 'spacious';
+  photo_style?: 'round' | 'square' | 'none';
+}
+
+// Banner interfaces
+export interface Banner {
+  id: string;
+  user_id: string;
+  title: string;
+  template_id: string;
+  data: BannerData;
+  style_config: BannerStyleConfig;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface BannerData {
+  name?: string;
+  role?: string;
+  tagline?: string;
+  profile_photo?: string; // URL de la photo de profil LinkedIn
+  badge_style?: 'flat' | 'glass' | 'none'; // Style des badges pour les liens sociaux
+  contact?: {
+    email?: string;
+    phone?: string;
+    website?: string;
+  };
+  socials?: {
+    linkedin?: string;
+    twitter?: string;
+    instagram?: string;
+    github?: string;
+    email?: string;
+    website?: string;
+  };
+  custom_elements?: BannerCustomElement[];
+}
+
+export interface BannerCustomElement {
+  id: string;
+  type: 'text' | 'image' | 'icon';
+  content: string;
+  position: { x: number; y: number };
+  style: {
+    fontSize?: number;
+    color?: string;
+    fontFamily?: string;
+    fontWeight?: string;
+    textAlign?: 'left' | 'center' | 'right';
+  };
+}
+
+export interface BannerStyleConfig {
+  background_color?: string;
+  background_image?: string;
+  primary_color?: string;
+  secondary_color?: string;
+  font_head?: string;
+  font_body?: string;
+  overlay_opacity?: number;
+  gradient_direction?: 'horizontal' | 'vertical' | 'diagonal';
 }
