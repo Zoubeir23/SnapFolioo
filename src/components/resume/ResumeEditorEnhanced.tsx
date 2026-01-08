@@ -63,7 +63,7 @@ export function ResumeEditorEnhanced({ resume, onBack, onUpdate }: ResumeEditorE
       }
 
       if (result.data) {
-        onUpdate(result.data);
+        onUpdate(result.data as unknown as Resume);
         showToast('success', 'CV sauvegardé avec succès');
       }
     } catch (error) {
