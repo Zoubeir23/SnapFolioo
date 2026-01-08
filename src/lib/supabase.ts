@@ -214,6 +214,7 @@ export interface ResumeEducation {
   institution: string;
   degree: string;
   field?: string;
+  location?: string;
   start_date: string;
   end_date?: string;
   grade?: string;
@@ -224,12 +225,13 @@ export interface ResumeSkill {
   id: string;
   name: string;
   category?: string;
-  level?: number; // 1-5
+  level?: number | string; // 1-5 or string representation
 }
 
 export interface ResumeLanguage {
   id: string;
-  language: string;
+  language?: string;
+  name?: string; // Alias for language
   level: string; // Débutant, Intermédiaire, Avancé, Natif
 }
 

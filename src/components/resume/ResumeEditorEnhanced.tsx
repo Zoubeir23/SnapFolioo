@@ -897,7 +897,7 @@ export function ResumeEditorEnhanced({ resume, onBack, onUpdate }: ResumeEditorE
               }
             });
             setShowTemplateSelector(false);
-            showToast(`Modèle "${template.name}" appliqué`, 'success');
+            showToast('success', `Modèle "${template.name}" appliqué`);
           }}
           onClose={() => setShowTemplateSelector(false)}
         />

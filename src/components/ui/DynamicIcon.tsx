@@ -15,7 +15,7 @@ import {
   Cpu,
   Network,
   CloudArrowUp,
-  Infinity,
+  Infinity as InfinityIcon,
   Wallet,
   PaintBrush,
   MagnifyingGlass,
@@ -89,7 +89,7 @@ const iconMap: Record<string, Icon> = {
   'ph-cpu': Cpu,
   'ph-network': Network,
   'ph-cloud-arrow-up': CloudArrowUp,
-  'ph-infinity': Infinity,
+  'ph-infinity': InfinityIcon,
   'ph-wallet': Wallet,
   'ph-paint-brush': PaintBrush,
   'ph-magnifying-glass': MagnifyingGlass,
@@ -140,11 +140,11 @@ export function DynamicIcon({ iconName, size = 24, weight = 'regular', className
   const IconComponent = iconMap[iconName] || Star; // Par défaut: Star
 
   return (
-    <IconComponent 
-      size={size} 
-      weight={weight} 
+    <IconComponent
+      size={size}
+      weight={weight}
       className={className}
-      title={title || iconName.replace('ph-', '').replace(/-/g, ' ')}
+      aria-label={title || iconName.replace('ph-', '').replace(/-/g, ' ')}
     />
   );
 }

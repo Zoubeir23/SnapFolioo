@@ -73,7 +73,8 @@ export function BannerEditor({ banner, onBack, onUpdate }: BannerEditorProps) {
       const scale = Math.max(scaleX, scaleY);
       
       const canvas = await html2canvas(bannerElement, {
-        scale: scale,
+        width: LINKEDIN_WIDTH,
+        height: LINKEDIN_HEIGHT,
         useCORS: true,
         allowTaint: true,
         backgroundColor: null,
