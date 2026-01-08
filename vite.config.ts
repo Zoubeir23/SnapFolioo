@@ -3,16 +3,14 @@ import react from '@vitejs/plugin-react';
 import path from 'path';
 
 // https://vitejs.dev/config/
-export default defineConfig(({ mode }) => ({
+export default defineConfig(() => ({
   plugins: [
-    react({
-      jsxRuntime: 'classic',
-    }),
+    // Utilisation du runtime automatique par défaut (React 18+)
+    react(),
   ],
   resolve: {
     alias: {
-      react: path.resolve(__dirname, './node_modules/react'),
-      'react-dom': path.resolve(__dirname, './node_modules/react-dom'),
+      '@': path.resolve(__dirname, './src'),
     },
   },
   optimizeDeps: {
@@ -24,48 +22,22 @@ export default defineConfig(({ mode }) => ({
     },
   },
   build: {
+    outDir: 'dist',
+    sourcemap: false,
     rollupOptions: {
       output: {
-        manualChunks: (id) => {
-          // Séparer les vendors pour optimiser le cache
-          if (id.includes('node_modules')) {
-            if (id.includes('react') || id.includes('react-dom')) {
-              return 'react-vendor';
-            }
-            if (id.includes('@supabase')) {
-              return 'supabase-vendor';
-            }
-            if (id.includes('lucide-react') || id.includes('@phosphor-icons')) {
-              return 'icons';
-            }
-            // Autres vendors
-            return 'vendor';
-          }
+        manualChunks: {
+          'react-vendor': ['react', 'react-dom'],
+          'ui-vendor': ['lucide-react', '@phosphor-icons/react'],
+          'db-vendor': ['@supabase/supabase-js'],
         },
-        // Optimisation des noms de chunks pour le cache
         chunkFileNames: 'assets/[name]-[hash].js',
         entryFileNames: 'assets/[name]-[hash].js',
         assetFileNames: 'assets/[name]-[hash].[ext]',
       },
     },
-    // Optimisation de la taille du bundle avec esbuild (plus rapide que terser)
-    chunkSizeWarningLimit: 1000,
-    minify: 'esbuild',
+    minify: 'esbuild' as const,
     target: 'es2015',
-    // Activer la compression
     cssCodeSplit: true,
-    sourcemap: false, // Désactiver en production pour réduire la taille
-    // Tree shaking agressif
-    treeshake: {
-      moduleSideEffects: false,
-    },
-  },
-  esbuild: {
-    jsx: 'transform',
-    jsxDev: mode !== 'production',
-    jsxFactory: 'React.createElement',
-    jsxFragment: 'React.Fragment',
-    drop: mode === 'production' ? ['console', 'debugger'] : [],
-    legalComments: 'none',
   },
 }));
