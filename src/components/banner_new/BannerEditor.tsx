@@ -77,7 +77,7 @@ export function BannerEditor({ banner, onBack, onUpdate }: BannerEditorProps) {
         height: LINKEDIN_HEIGHT,
         useCORS: true,
         allowTaint: true,
-        backgroundColor: null,
+        background: null,
         logging: false,
       });
 

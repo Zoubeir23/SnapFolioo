@@ -54,9 +54,11 @@ export default defineConfig(({ mode }) => ({
     },
   },
   esbuild: {
-    // En production, retirer console.log et debugger
-    // En développement, garder les console.log pour le débogage
+    jsx: 'transform',
+    jsxDev: mode !== 'production',
+    jsxFactory: 'React.createElement',
+    jsxFragment: 'React.Fragment',
     drop: mode === 'production' ? ['console', 'debugger'] : [],
-    legalComments: 'none', // Retirer les commentaires légaux pour réduire la taille
+    legalComments: 'none',
   },
 }));
