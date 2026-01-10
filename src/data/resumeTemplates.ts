@@ -3,6 +3,9 @@ import { ClassicTemplate } from '../components/resume/templates/ClassicTemplate'
 import { ModernTemplate } from '../components/resume/templates/ModernTemplate';
 import { CreativeTemplate } from '../components/resume/templates/CreativeTemplate';
 import { MinimalTemplate } from '../components/resume/templates/MinimalTemplate';
+import { ExecutiveTemplate } from '../components/resume/templates/ExecutiveTemplate';
+import { ElegantTemplate } from '../components/resume/templates/ElegantTemplate';
+import { ProfessionalTemplate } from '../components/resume/templates/ProfessionalTemplate';
 
 export interface ResumeTemplate {
   id: string;
@@ -501,6 +504,214 @@ export const resumeTemplates: ResumeTemplate[] = [
         font_head: 'Inter',
         font_body: 'Inter',
         spacing: 'compact',
+        photo_style: 'square',
+      },
+    },
+  },
+
+  // Template 8: Executive - Nouveau template luxueux
+  {
+    id: 'executive',
+    name: 'Executive',
+    description: 'Design luxueux avec en-tête full-width dégradé, idéal pour cadres supérieurs',
+    category: 'Business',
+    thumbnail: 'https://images.unsplash.com/photo-1507679799987-c73779587ccf?q=80&w=600',
+    component: ExecutiveTemplate,
+    data: {
+      title: 'Mon CV',
+      template_id: 'executive',
+      personal_info: {
+        first_name: 'Prénom',
+        last_name: 'Nom',
+        email: 'email@exemple.com',
+        phone: '+33 6 12 34 56 78',
+        city: 'Paris',
+        country: 'France',
+        linkedin: 'linkedin.com/in/votrenom',
+        website: 'votresite.com',
+      },
+      professional_summary: 'Leader expérimenté avec une vision stratégique et un historique prouvé de transformation organisationnelle et de croissance des revenus.',
+      experience: [
+        {
+          id: '1',
+          company: 'Nom de l\'entreprise',
+          position: 'Directeur Général',
+          location: 'Paris, France',
+          start_date: '2020-01',
+          end_date: '',
+          current: true,
+          description: 'Direction stratégique et opérationnelle de l\'entreprise avec responsabilité P&L complète.',
+        },
+      ],
+      education: [
+        {
+          id: '1',
+          institution: 'Grande École de Commerce',
+          degree: 'MBA Executive',
+          start_date: '2015-09',
+          end_date: '2017-06',
+        },
+      ],
+      skills: [
+        { id: '1', name: 'Leadership Stratégique', level: 'expert' },
+        { id: '2', name: 'Transformation Digitale', level: 'expert' },
+        { id: '3', name: 'Gestion P&L', level: 'advanced' },
+      ],
+      languages: [
+        { id: '1', name: 'Français', level: 'Natif' },
+        { id: '2', name: 'Anglais', level: 'Courant' },
+        { id: '3', name: 'Espagnol', level: 'Avancé' },
+      ],
+      certifications: [
+        {
+          id: '1',
+          name: 'Certified Board Director',
+          issuer: 'IFA',
+          date: '2022',
+        },
+      ],
+      style_config: {
+        template: 'executive',
+        primary_color: '#1e3a8a',
+        secondary_color: '#3b82f6',
+        font_head: 'Inter',
+        font_body: 'Inter',
+        spacing: 'normal',
+        photo_style: 'round',
+      },
+    },
+  },
+
+  // Template 9: Elegant - Nouveau template sophistiqué
+  {
+    id: 'elegant',
+    name: 'Élégant',
+    description: 'Design minimaliste et sophistiqué avec typographie serif, pour profils créatifs',
+    category: 'Creative',
+    thumbnail: 'https://images.unsplash.com/photo-1513475382585-d06e58bcb0e0?q=80&w=600',
+    component: ElegantTemplate,
+    data: {
+      title: 'Mon CV',
+      template_id: 'elegant',
+      personal_info: {
+        first_name: 'Prénom',
+        last_name: 'Nom',
+        email: 'email@exemple.com',
+        phone: '+33 6 12 34 56 78',
+        city: 'Paris',
+        country: 'France',
+        linkedin: 'linkedin.com/in/votrenom',
+        website: 'portfolio.com',
+      },
+      professional_summary: 'Designer créatif passionné par l\'esthétique et l\'expérience utilisateur, alliant sensibilité artistique et expertise technique.',
+      experience: [
+        {
+          id: '1',
+          company: 'Studio Créatif',
+          position: 'Designer Senior',
+          location: 'Paris, France',
+          start_date: '2020-01',
+          end_date: '',
+          current: true,
+          description: 'Conception et direction artistique de projets digitaux haut de gamme pour des clients prestigieux.',
+        },
+      ],
+      education: [
+        {
+          id: '1',
+          institution: 'École de Design',
+          degree: 'Master Design Graphique',
+          start_date: '2015-09',
+          end_date: '2018-06',
+        },
+      ],
+      skills: [
+        { id: '1', name: 'Design UX/UI', level: 'expert' },
+        { id: '2', name: 'Branding', level: 'advanced' },
+        { id: '3', name: 'Illustration', level: 'advanced' },
+      ],
+      languages: [
+        { id: '1', name: 'Français', level: 'Natif' },
+        { id: '2', name: 'Anglais', level: 'Courant' },
+      ],
+      style_config: {
+        template: 'elegant',
+        primary_color: '#000000',
+        secondary_color: '#8b5cf6',
+        font_head: 'Playfair Display',
+        font_body: 'Inter',
+        spacing: 'spacious',
+        photo_style: 'round',
+      },
+    },
+  },
+
+  // Template 10: Professional - Nouveau template corporate moderne
+  {
+    id: 'professional',
+    name: 'Professional',
+    description: 'Design corporate moderne avec sidebar compacte, parfait pour secteur business',
+    category: 'Business',
+    thumbnail: 'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?q=80&w=600',
+    component: ProfessionalTemplate,
+    data: {
+      title: 'Mon CV',
+      template_id: 'professional',
+      personal_info: {
+        first_name: 'Prénom',
+        last_name: 'Nom',
+        email: 'email@exemple.com',
+        phone: '+33 6 12 34 56 78',
+        city: 'Paris',
+        country: 'France',
+        linkedin: 'linkedin.com/in/votrenom',
+      },
+      professional_summary: 'Professionnel chevronné avec expertise avérée en gestion de projets complexes et développement business.',
+      experience: [
+        {
+          id: '1',
+          company: 'Entreprise Internationale',
+          position: 'Chef de Projet Senior',
+          location: 'Paris, France',
+          start_date: '2020-01',
+          end_date: '',
+          current: true,
+          description: 'Pilotage de projets stratégiques avec équipes multiculturelles et budgets multi-millions.',
+        },
+      ],
+      education: [
+        {
+          id: '1',
+          institution: 'École de Commerce',
+          degree: 'Master Management',
+          start_date: '2015-09',
+          end_date: '2018-06',
+        },
+      ],
+      skills: [
+        { id: '1', name: 'Gestion de Projet', level: 'expert' },
+        { id: '2', name: 'Analyse Business', level: 'advanced' },
+        { id: '3', name: 'Négociation', level: 'advanced' },
+      ],
+      languages: [
+        { id: '1', name: 'Français', level: 'Natif' },
+        { id: '2', name: 'Anglais', level: 'Courant' },
+      ],
+      certifications: [
+        {
+          id: '1',
+          name: 'PMP Certification',
+          issuer: 'PMI',
+          date: '2021',
+        },
+      ],
+      style_config: {
+        template: 'professional',
+        primary_color: '#0f172a',
+        secondary_color: '#0ea5e9',
+        font_head: 'Inter',
+        font_body: 'Inter',
+        spacing: 'normal',
         photo_style: 'square',
       },
     },
