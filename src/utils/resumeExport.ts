@@ -80,6 +80,7 @@ function generateClassicTemplateHTML(resume: Resume): string {
       background: white;
       display: flex;
       page-break-after: always;
+      ${resume.style_config?.one_page_mode ? 'overflow: hidden;' : ''}
     }
 
     /* Sidebar gauche - 35% */

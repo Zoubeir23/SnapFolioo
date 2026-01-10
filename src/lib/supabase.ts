@@ -270,6 +270,7 @@ export interface ResumeStyleConfig {
   font_body?: string;
   spacing?: 'compact' | 'normal' | 'spacious';
   photo_style?: 'round' | 'square' | 'none';
+  one_page_mode?: boolean;
 }
 
 // Banner interfaces

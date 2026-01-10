@@ -17,7 +17,8 @@ import {
   Languages,
   Award,
   FileText,
-  Globe
+  Globe,
+  Check
 } from 'lucide-react';
 import { Resume, ResumeExperience, ResumeSkill, ResumeEducation } from '../../lib/supabase';
 import { ResumeService } from '../../services/resume.service';
@@ -812,6 +813,24 @@ export function ResumeEditorEnhanced({ resume, onBack, onUpdate }: ResumeEditorE
                         </button>
                      ))}
                    </div>
+                </div>
+
+                <div>
+                   <label className="block text-sm font-medium mb-2 dark:text-neutral-300">Mise en page</label>
+                   <button
+                     onClick={() => handleUpdate({
+                        style_config: { ...resumeData.style_config, one_page_mode: !resumeData.style_config?.one_page_mode }
+                     })}
+                     className={`w-full p-3 rounded-lg border text-sm font-medium transition-all flex items-center justify-between ${
+                       resumeData.style_config?.one_page_mode
+                        ? 'bg-brand-50 border-brand-500 text-brand-700 dark:bg-brand-900/20 dark:text-brand-400'
+                        : 'border-neutral-200 dark:border-neutral-700 text-neutral-600 dark:text-neutral-400 hover:border-brand-300'
+                     }`}
+                   >
+                     <span>Mode Une Page (Compact)</span>
+                     {resumeData.style_config?.one_page_mode && <Check size={16} />}
+                   </button>
+                   <p className="text-xs text-neutral-500 mt-1">Force le contenu à tenir sur une seule page A4.</p>
                 </div>
               </div>
             </div>

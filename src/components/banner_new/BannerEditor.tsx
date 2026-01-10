@@ -6,6 +6,7 @@ import { Canvas } from './layout/Canvas';
 import { TemplatesPanel } from './panels/TemplatesPanel';
 import { BackgroundPanel } from './panels/BackgroundPanel';
 import { ProfilePanel } from './panels/ProfilePanel';
+import { TextPanel } from './panels/TextPanel';
 import { ImagesPanel, LibraryImage } from './panels/ImagesPanel';
 import { IconsPanel } from './panels/IconsPanel';
 import { ContactsPanel, ContactInfo } from './panels/ContactsPanel';
@@ -453,6 +454,28 @@ export function BannerEditor({ banner, onBack, onUpdate }: BannerEditorProps) {
     });
   };
 
+  const handleAddText = (type: 'heading' | 'subheading' | 'body', text: string, style: any) => {
+    const newElement: any = {
+      id: crypto.randomUUID(),
+      type: 'text',
+      content: text,
+      position: { x: 50, y: 50 }, // Default position relative to banner
+      style: style
+    };
+
+    setCurrentBanner(prev => {
+      const prevData = (prev.data as any) || {};
+      const currentElements = prevData.custom_elements || [];
+      return {
+        ...prev,
+        data: {
+          ...prevData,
+          custom_elements: [...currentElements, newElement]
+        }
+      };
+    });
+  };
+
   return (
     <div className="w-full h-full flex flex-col bg-neutral-100 dark:bg-neutral-950 overflow-hidden font-sans text-neutral-900 dark:text-white absolute inset-0 z-50">
       {/* Editor: keep canonical pointing to banner creation hub to avoid exposing editor paths */}
@@ -479,6 +502,10 @@ export function BannerEditor({ banner, onBack, onUpdate }: BannerEditorProps) {
         
         {viewMode === 'edit' && activeTab === 'templates' && <TemplatesPanel onSelect={handleTemplateSelect} />}
         
+        {viewMode === 'edit' && activeTab === 'text' && (
+            <TextPanel onAddText={handleAddText} />
+        )}
+
         {viewMode === 'edit' && activeTab === 'background' && (
             <BackgroundPanel 
                 currentColor={(currentBanner.style_config as any)?.background_color || '#0A66C2'} 
