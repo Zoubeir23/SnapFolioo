@@ -1,4 +1,4 @@
-import React, { useEffect, lazy, Suspense } from 'react';
+import React, { useEffect, lazy, Suspense, useState, useMemo } from 'react';
 import { useAuth } from './contexts/AuthContext';
 import { Auth } from './components/auth/Auth';
 import { SetupRequired } from './components/features/SetupRequired';
@@ -10,6 +10,7 @@ import { DarkModeProvider } from './hooks/useDarkMode';
 import { LanguageProvider } from './contexts/LanguageContext';
 import { useHistoryBlocker, replaceUrlWithoutHistory } from './hooks/useHistoryBlocker';
 import { isSupabaseConfigured } from './lib/supabase';
+import { PublicPortfolio } from './components/public/PublicPortfolio';
 
 // Lazy loading des composants lourds pour réduire le bundle initial
 const Dashboard = lazy(() => import('./components/dashboard/Dashboard').then(module => ({ default: module.Dashboard })));
@@ -23,6 +24,30 @@ function App() {
     return (
       <ErrorBoundary>
         <SetupRequired />
+      </ErrorBoundary>
+    );
+  }
+
+  // Vérifier si on accède à un portfolio public via URL params
+  const urlParams = useMemo(() => new URLSearchParams(window.location.search), []);
+  const portfolioSlug = urlParams.get('portfolio');
+  const portfolioId = urlParams.get('p');
+
+  // Si on a un paramètre portfolio ou p, afficher le portfolio public
+  if (portfolioSlug || portfolioId) {
+    return (
+      <ErrorBoundary>
+        <DarkModeProvider>
+          <LanguageProvider>
+            <ToastProvider>
+              <PublicPortfolio
+                portfolioSlug={portfolioSlug || undefined}
+                portfolioId={portfolioId || undefined}
+              />
+              <ToastContainer />
+            </ToastProvider>
+          </LanguageProvider>
+        </DarkModeProvider>
       </ErrorBoundary>
     );
   }
