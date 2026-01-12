@@ -20,7 +20,7 @@ import {
   Globe,
   Check
 } from 'lucide-react';
-import { Resume, ResumeExperience, ResumeSkill, ResumeEducation } from '../../lib/supabase';
+import { Resume, ResumeExperience, ResumeSkill, ResumeEducation, ResumeCertification, ResumeProject } from '../../lib/supabase';
 import { ResumeService } from '../../services/resume.service';
 import { useAuth } from '../../contexts/AuthContext';
 import { useToast } from '../../contexts/ToastContext';
@@ -173,6 +173,51 @@ export function ResumeEditorEnhanced({ resume, onBack, onUpdate }: ResumeEditorE
     handleUpdate({ languages: filtered });
   };
 
+  // Certifications Management
+  const addCertification = () => {
+    const newCert: ResumeCertification = {
+      id: crypto.randomUUID(),
+      name: '',
+      issuer: '',
+      date: '',
+    };
+    handleUpdate({ certifications: [...(resumeData.certifications || []), newCert] });
+  };
+
+  const updateCertification = (id: string, updates: Partial<ResumeCertification>) => {
+    const updatedCerts = (resumeData.certifications || []).map(cert =>
+      cert.id === id ? { ...cert, ...updates } : cert
+    );
+    handleUpdate({ certifications: updatedCerts });
+  };
+
+  const deleteCertification = (id: string) => {
+    const filtered = (resumeData.certifications || []).filter(cert => cert.id !== id);
+    handleUpdate({ certifications: filtered });
+  };
+
+  // Projects Management
+  const addProject = () => {
+    const newProject: ResumeProject = {
+      id: crypto.randomUUID(),
+      name: '',
+      description: '',
+    };
+    handleUpdate({ projects: [...(resumeData.projects || []), newProject] });
+  };
+
+  const updateProject = (id: string, updates: Partial<ResumeProject>) => {
+    const updatedProjects = (resumeData.projects || []).map(project =>
+      project.id === id ? { ...project, ...updates } : project
+    );
+    handleUpdate({ projects: updatedProjects });
+  };
+
+  const deleteProject = (id: string) => {
+    const filtered = (resumeData.projects || []).filter(project => project.id !== id);
+    handleUpdate({ projects: filtered });
+  };
+
   return (
     <div className="flex flex-col md:flex-row h-screen bg-neutral-100 dark:bg-black overflow-hidden relative">
       <SEO
@@ -263,6 +308,9 @@ export function ResumeEditorEnhanced({ resume, onBack, onUpdate }: ResumeEditorE
                 </button>
                 <button onClick={() => setActiveSection('certifications')} className={`p-3 rounded-xl border text-left flex items-center gap-2 transition-all ${activeSection === 'certifications' ? 'border-brand-500 bg-brand-50 dark:bg-brand-900/20 text-brand-700 dark:text-brand-400' : 'border-neutral-200 dark:border-neutral-700 hover:border-brand-300'}`}>
                   <Award size={18} /> <span className="text-sm">Certifications</span>
+                </button>
+                <button onClick={() => setActiveSection('projects')} className={`p-3 rounded-xl border text-left flex items-center gap-2 transition-all ${activeSection === 'projects' ? 'border-brand-500 bg-brand-50 dark:bg-brand-900/20 text-brand-700 dark:text-brand-400' : 'border-neutral-200 dark:border-neutral-700 hover:border-brand-300'}`}>
+                  <FileText size={18} /> <span className="text-sm">Projets</span>
                 </button>
               </div>
 
@@ -720,10 +768,142 @@ export function ResumeEditorEnhanced({ resume, onBack, onUpdate }: ResumeEditorE
 
               {/* Certifications Section */}
               {activeSection === 'certifications' && (
-                <div className="text-center py-10 text-neutral-500 animate-fade-in">
-                  <Award size={48} className="mx-auto mb-4 opacity-50" />
-                  <p className="font-medium">Section Certifications</p>
-                  <p className="text-sm mt-2">À venir prochainement...</p>
+                <div className="space-y-4 animate-fade-in">
+                  <div className="flex items-center justify-between mb-4">
+                    <h3 className="text-lg font-bold dark:text-white">Certifications</h3>
+                    <button
+                      onClick={addCertification}
+                      className="flex items-center gap-2 px-3 py-2 bg-brand-600 text-white rounded-lg hover:bg-brand-700 transition-colors text-sm font-medium"
+                    >
+                      <Plus size={16} /> Ajouter
+                    </button>
+                  </div>
+
+                  {(resumeData.certifications || []).length === 0 && (
+                    <div className="text-center py-8 text-neutral-500 dark:text-neutral-400 border-2 border-dashed border-neutral-200 dark:border-neutral-700 rounded-lg">
+                      <Award size={32} className="mx-auto mb-2 opacity-50" />
+                      <p className="text-sm">Aucune certification ajoutée</p>
+                      <p className="text-xs mt-1">Cliquez sur "Ajouter" pour commencer</p>
+                    </div>
+                  )}
+
+                  <div className="grid grid-cols-1 gap-3">
+                    {(resumeData.certifications || []).map((cert) => (
+                      <div key={cert.id} className="p-4 border border-neutral-200 dark:border-neutral-700 rounded-lg space-y-3 bg-white dark:bg-neutral-800/50">
+                        <div className="flex items-center justify-between">
+                          <span className="text-sm font-bold text-neutral-600 dark:text-neutral-400">Certification</span>
+                          <button
+                            onClick={() => deleteCertification(cert.id)}
+                            className="text-red-500 hover:text-red-600 p-1"
+                          >
+                            <Trash2 size={16} />
+                          </button>
+                        </div>
+
+                        <div className="space-y-3">
+                          <input
+                            value={cert.name}
+                            onChange={(e) => updateCertification(cert.id, { name: e.target.value })}
+                            placeholder="Nom de la certification"
+                            className="w-full p-2 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-transparent dark:text-white text-sm"
+                          />
+                          <input
+                            value={cert.issuer}
+                            onChange={(e) => updateCertification(cert.id, { issuer: e.target.value })}
+                            placeholder="Organisme émetteur"
+                            className="w-full p-2 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-transparent dark:text-white text-sm"
+                          />
+                          <div className="grid grid-cols-2 gap-2">
+                             <div>
+                               <label className="text-xs text-neutral-500 mb-1 block">Date d'obtention</label>
+                               <input
+                                 type="text"
+                                 value={cert.date}
+                                 onChange={(e) => updateCertification(cert.id, { date: e.target.value })}
+                                 placeholder="2023"
+                                 className="w-full p-2 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-transparent dark:text-white text-sm"
+                               />
+                             </div>
+                             <div>
+                               <label className="text-xs text-neutral-500 mb-1 block">ID (Optionnel)</label>
+                               <input
+                                 value={cert.credential_id || ''}
+                                 onChange={(e) => updateCertification(cert.id, { credential_id: e.target.value })}
+                                 placeholder="ID-12345"
+                                 className="w-full p-2 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-transparent dark:text-white text-sm"
+                               />
+                             </div>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Projects Section */}
+              {activeSection === 'projects' && (
+                <div className="space-y-4 animate-fade-in">
+                  <div className="flex items-center justify-between mb-4">
+                    <h3 className="text-lg font-bold dark:text-white">Projets</h3>
+                    <button
+                      onClick={addProject}
+                      className="flex items-center gap-2 px-3 py-2 bg-brand-600 text-white rounded-lg hover:bg-brand-700 transition-colors text-sm font-medium"
+                    >
+                      <Plus size={16} /> Ajouter
+                    </button>
+                  </div>
+
+                  {(resumeData.projects || []).length === 0 && (
+                    <div className="text-center py-8 text-neutral-500 dark:text-neutral-400 border-2 border-dashed border-neutral-200 dark:border-neutral-700 rounded-lg">
+                      <FileText size={32} className="mx-auto mb-2 opacity-50" />
+                      <p className="text-sm">Aucun projet ajouté</p>
+                      <p className="text-xs mt-1">Cliquez sur "Ajouter" pour commencer</p>
+                    </div>
+                  )}
+
+                  <div className="grid grid-cols-1 gap-3">
+                    {(resumeData.projects || []).map((project) => (
+                      <div key={project.id} className="p-4 border border-neutral-200 dark:border-neutral-700 rounded-lg space-y-3 bg-white dark:bg-neutral-800/50">
+                        <div className="flex items-center justify-between">
+                          <span className="text-sm font-bold text-neutral-600 dark:text-neutral-400">Projet</span>
+                          <button
+                            onClick={() => deleteProject(project.id)}
+                            className="text-red-500 hover:text-red-600 p-1"
+                          >
+                            <Trash2 size={16} />
+                          </button>
+                        </div>
+
+                        <div className="space-y-3">
+                          <input
+                            value={project.name}
+                            onChange={(e) => updateProject(project.id, { name: e.target.value })}
+                            placeholder="Nom du projet"
+                            className="w-full p-2 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-transparent dark:text-white text-sm"
+                          />
+                          <input
+                            value={project.url || ''}
+                            onChange={(e) => updateProject(project.id, { url: e.target.value })}
+                            placeholder="Lien (URL)"
+                            className="w-full p-2 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-transparent dark:text-white text-sm"
+                          />
+                          <input
+                             value={project.date || ''}
+                             onChange={(e) => updateProject(project.id, { date: e.target.value })}
+                             placeholder="Date (ex: 2023)"
+                             className="w-full p-2 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-transparent dark:text-white text-sm"
+                           />
+                          <textarea
+                            value={project.description}
+                            onChange={(e) => updateProject(project.id, { description: e.target.value })}
+                            placeholder="Description du projet..."
+                            className="w-full p-2 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-transparent dark:text-white text-sm h-20"
+                          />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               )}
             </div>
