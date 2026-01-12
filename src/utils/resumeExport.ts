@@ -282,14 +282,22 @@ function generateClassicTemplateHTML(resume: Resume): string {
     /* footer removed for clean exports (no watermark) */
 
     @media print {
+      @page {
+        margin: 0;
+        size: auto;
+      }
+
       body {
         background: white;
+        margin: 0;
       }
 
       .page {
         margin: 0;
         box-shadow: none;
         page-break-after: always;
+        width: 100%;
+        height: 100%;
       }
 
       .timeline-item,
@@ -439,6 +447,26 @@ function generateClassicTemplateHTML(resume: Resume): string {
                 📅 ${edu.start_date} - ${edu.end_date}
               </div>
               ${edu.description ? `<p class="timeline-description">${edu.description}</p>` : ''}
+            </div>
+          `).join('')}
+        </section>
+      ` : ''}
+
+      <!-- Projets -->
+      ${resume.projects && resume.projects.length > 0 ? `
+        <section class="section">
+          <h2 class="section-title">Projets</h2>
+          ${resume.projects.map((project: any) => `
+            <div class="timeline-item">
+              <div class="timeline-dot"></div>
+              <h3 class="timeline-position">${project.name}</h3>
+              ${project.url ? `<a href="${project.url}" style="font-size: 10pt; color: ${primaryColor}; text-decoration: none; display: block; margin-bottom: 4px;">${project.url.replace(/^https?:\/\//, '')}</a>` : ''}
+              ${project.date ? `
+                <div class="timeline-date">
+                  📅 ${project.date}
+                </div>
+              ` : ''}
+              ${project.description ? `<p class="timeline-description">${project.description}</p>` : ''}
             </div>
           `).join('')}
         </section>
@@ -749,6 +777,22 @@ function generateExecutiveTemplateHTML(resume: Resume): string {
                 <div class="exp-position">${edu.degree}</div>
                 <div class="exp-company">${edu.institution}</div>
                 <div class="exp-date">${edu.start_date} - ${edu.end_date}</div>
+              </div>
+            `).join('')}
+          </div>
+        ` : ''}
+
+        ${resume.projects && resume.projects.length > 0 ? `
+          <div class="section">
+            <h2 class="section-title">Projets</h2>
+            ${resume.projects.map((project: any) => `
+              <div class="exp-item">
+                <div class="exp-header">
+                  <div class="exp-position">${project.name}</div>
+                  ${project.date ? `<div class="exp-date">${project.date}</div>` : ''}
+                </div>
+                ${project.url ? `<div class="exp-company">${project.url.replace(/^https?:\/\//, '')}</div>` : ''}
+                ${project.description ? `<div class="exp-description">${project.description}</div>` : ''}
               </div>
             `).join('')}
           </div>

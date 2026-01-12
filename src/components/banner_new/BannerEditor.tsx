@@ -65,11 +65,13 @@ export function BannerEditor({ banner, onBack, onUpdate }: BannerEditorProps) {
       const LINKEDIN_HEIGHT = 396;
 
       const canvas = await html2canvas(bannerElement, {
-        width: LINKEDIN_WIDTH,
-        height: LINKEDIN_HEIGHT,
+        width: bannerElement.scrollWidth,
+        height: bannerElement.scrollHeight,
+        scale: 2, // Higher quality
         useCORS: true,
         allowTaint: true,
         logging: false,
+        backgroundColor: currentBanner.style_config?.background_color || '#0A66C2',
       });
 
       // Create a new canvas with exact LinkedIn dimensions
@@ -79,7 +81,11 @@ export function BannerEditor({ banner, onBack, onUpdate }: BannerEditorProps) {
       const ctx = finalCanvas.getContext('2d');
       
       if (ctx) {
-        // Draw the captured canvas onto the final canvas, scaling to fit
+        // Use high quality image smoothing
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+
+        // Draw the captured canvas onto the final canvas, scaling to fit perfectly
         ctx.drawImage(canvas, 0, 0, canvas.width, canvas.height, 0, 0, LINKEDIN_WIDTH, LINKEDIN_HEIGHT);
       }
 
