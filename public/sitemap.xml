@@ -1,27 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
-        xmlns:xhtml="http://www.w3.org/1999/xhtml"
-        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
 
-  <!-- Homepage / Auth -->
+  <!-- Homepage -->
   <url>
     <loc>https://snapfolioo.com/</loc>
     <lastmod>2026-01-08</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://snapfolioo.com/?lang=fr" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://snapfolioo.com/?lang=en" />
   </url>
 
-  <!-- Dashboard Principal -->
-  <url>
-    <loc>https://snapfolioo.com/dashboard</loc>
-    <lastmod>2026-01-08</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.95</priority>
-  </url>
-
-  <!-- Section CV -->
+  <!-- Landing Pages (SEO) -->
   <url>
     <loc>https://snapfolioo.com/resumes</loc>
     <lastmod>2026-01-08</lastmod>
@@ -30,70 +19,25 @@
   </url>
 
   <url>
-    <loc>https://snapfolioo.com/resume/create</loc>
+    <loc>https://snapfolioo.com/banners</loc>
     <lastmod>2026-01-08</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
   </url>
 
-  <url>
-    <loc>https://snapfolioo.com/resume/templates</loc>
-    <lastmod>2026-01-08</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-
-  <!-- Section Bannières LinkedIn -->
-  <url>
-    <loc>https://snapfolioo.com/banner/create</loc>
-    <lastmod>2026-01-08</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
-  </url>
-
-  <!-- Banner editor & templates (templates exposed via modal; keep editor/create public) -->
-
-  <!-- Section Portfolio -->
-  <!-- Portfolio creation/editor only (public portfolio listings are not a public route) -->
   <url>
     <loc>https://snapfolioo.com/portfolio/create</loc>
     <lastmod>2026-01-08</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.85</priority>
   </url>
 
-  <!-- Studio d'édition -->
-  <url>
-    <loc>https://snapfolioo.com/studio</loc>
-    <lastmod>2026-01-08</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-
-  <!-- Analytics -->
-  <url>
-    <loc>https://snapfolioo.com/analytics</loc>
-    <lastmod>2026-01-08</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-
-  <!-- Templates Hub (anciens liens) -->
-  <url>
-    <loc>https://snapfolioo.com/templates</loc>
-    <lastmod>2026-01-08</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.75</priority>
-  </url>
-
-  <!-- Keep only top-level templates hub; category filtering is client-side via TemplateSelector -->
-
-  <!-- Auth page (login/signup) -->
+  <!-- Auth -->
   <url>
     <loc>https://snapfolioo.com/auth</loc>
     <lastmod>2026-01-08</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.95</priority>
+    <priority>0.8</priority>
   </url>
 
 </urlset>
