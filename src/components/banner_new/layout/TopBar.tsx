@@ -6,10 +6,13 @@ import {
   Smartphone,
   Monitor,
   Loader2,
-  Save
+  Save,
+  Undo2,
+  Redo2
 } from 'lucide-react';
 import React, { useState, useCallback } from 'react';
 import { useLanguage } from '../../../contexts/LanguageContext';
+import { useBannerStore } from '../store/bannerStore';
 
 interface TopBarProps {
   onBack?: () => void;
@@ -26,6 +29,11 @@ export function TopBar({ onBack, viewMode, onViewModeChange, device, onDeviceCha
   const [isExporting, setIsExporting] = useState(false);
   const { t } = useLanguage();
 
+  // Access Temporal Store for Undo/Redo
+  // const { undo, redo, pastStates, futureStates } = useBannerStore.temporal((state) => state);
+  const canUndo = false; // pastStates.length > 0;
+  const canRedo = false; // futureStates.length > 0;
+
   const handleExport = useCallback(async () => {
     if (isExporting || !onExport) return;
     setIsExporting(true);
@@ -38,7 +46,7 @@ export function TopBar({ onBack, viewMode, onViewModeChange, device, onDeviceCha
 
   return (
     <div className="h-14 bg-white dark:bg-neutral-900 border-b border-neutral-200 dark:border-neutral-800 flex items-center justify-between px-2 md:px-4 w-full shrink-0 z-30 shadow-soft relative">
-      {/* Left: Title */}
+      {/* Left: Title & Undo/Redo */}
       <div className="flex items-center gap-2 md:gap-4">
         <button
           onClick={onBack}
@@ -47,6 +55,27 @@ export function TopBar({ onBack, viewMode, onViewModeChange, device, onDeviceCha
         >
           <ArrowLeft className="w-5 h-5" />
         </button>
+
+        {/* Undo / Redo Controls - Disabled temporarily */}
+        {/* <div className="flex items-center gap-1 border-l border-r border-neutral-200 dark:border-neutral-800 px-2 h-8">
+            <button
+                onClick={() => {}}
+                disabled={!canUndo}
+                className="p-1.5 hover:bg-neutral-100 dark:hover:bg-neutral-800 disabled:opacity-30 disabled:hover:bg-transparent rounded transition-colors text-neutral-600 dark:text-neutral-400"
+                title="Annuler (Ctrl+Z)"
+            >
+                <Undo2 className="w-4 h-4" />
+            </button>
+            <button
+                onClick={() => {}}
+                disabled={!canRedo}
+                className="p-1.5 hover:bg-neutral-100 dark:hover:bg-neutral-800 disabled:opacity-30 disabled:hover:bg-transparent rounded transition-colors text-neutral-600 dark:text-neutral-400"
+                title="Rétablir (Ctrl+Shift+Z)"
+            >
+                <Redo2 className="w-4 h-4" />
+            </button>
+        </div> */}
+
         <div className="hidden sm:block">
            <h1 className="text-neutral-900 dark:text-white font-bold text-sm leading-none">{t('banner.editor.title')}</h1>
            <span className="text-[10px] text-neutral-500 dark:text-neutral-400">{t('banner.editor.autoDraft')}</span>

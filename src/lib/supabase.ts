@@ -305,6 +305,9 @@ export interface BannerData {
     website?: string;
   };
   custom_elements?: BannerCustomElement[];
+  elements?: any[]; // New unified canvas elements (v2 editor)
+  canvasConfig?: any; // Canvas configuration (v2 editor)
+  library_images?: any[]; // User uploaded images
 }
 
 export interface BannerCustomElement {

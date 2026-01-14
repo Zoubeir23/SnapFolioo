@@ -1,13 +1,25 @@
 import React from 'react';
 import { Type, Heading1, Heading2, AlignLeft } from 'lucide-react';
 import { useLanguage } from '../../../contexts/LanguageContext';
+import { useBannerStore } from '../store/bannerStore';
 
-interface TextPanelProps {
-  onAddText: (type: 'heading' | 'subheading' | 'body', text: string, style: any) => void;
-}
-
-export function TextPanel({ onAddText }: TextPanelProps) {
+export function TextPanel() {
   const { t } = useLanguage();
+  const { addElement } = useBannerStore();
+
+  const handleAddText = (type: string, text: string, style: any) => {
+      addElement({
+          type: 'text',
+          content: text,
+          style: style,
+          x: 100,
+          y: 100,
+          width: 300,
+          height: 60,
+          rotation: 0,
+          opacity: 1,
+      });
+  };
 
   const textOptions = [
     {
@@ -61,7 +73,7 @@ export function TextPanel({ onAddText }: TextPanelProps) {
         {textOptions.map((option) => (
           <button
             key={option.id}
-            onClick={() => onAddText(option.id as any, option.defaultText, option.style)}
+            onClick={() => handleAddText(option.id, option.defaultText, option.style)}
             className="flex items-center gap-3 p-4 rounded-xl border border-neutral-200 dark:border-neutral-800 hover:bg-neutral-50 dark:hover:bg-neutral-800 transition-all hover:scale-[1.02] active:scale-[0.98] group text-left"
           >
             <div className="w-10 h-10 rounded-lg bg-neutral-100 dark:bg-neutral-800 flex items-center justify-center group-hover:bg-white dark:group-hover:bg-neutral-700 transition-colors">
