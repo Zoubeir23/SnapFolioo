@@ -402,11 +402,11 @@ export function Canvas({
                     <div className={`${isMobile ? 'mt-3' : 'mt-6 pt-4 border-t border-gray-200'}`}>
                         <div className={`flex items-center gap-3 ${isMobile ? 'text-xs' : 'text-sm'} text-gray-600`}>
                              <div className="flex -space-x-2">
-                                 <div className={`${isMobile ? 'w-5 h-5' : 'w-6 h-6'} rounded-full bg-amber-500 flex items-center justify-center text-white text-[10px] ring-2 ring-white font-semibold`}>T</div>
-                                 <div className={`${isMobile ? 'w-5 h-5' : 'w-6 h-6'} rounded-full bg-blue-600 flex items-center justify-center text-white text-[10px] ring-2 ring-white font-semibold`}>D</div>
+                                 <div className={`${isMobile ? 'w-5 h-5' : 'w-6 h-6'} rounded-full bg-amber-500 flex items-center justify-center text-white text-[10px] ring-2 ring-white font-semibold`}>A</div>
+                                 <div className={`${isMobile ? 'w-5 h-5' : 'w-6 h-6'} rounded-full bg-blue-600 flex items-center justify-center text-white text-[10px] ring-2 ring-white font-semibold`}>M</div>
                              </div>
                              <span className={isMobile ? 'text-xs' : ''}>
-                                Tiffany F., Daniel Orchanian et 157 relations en commun
+                                Aminata D., Moussa Ndiaye et 157 relations en commun
                              </span>
                         </div>
                     </div>
