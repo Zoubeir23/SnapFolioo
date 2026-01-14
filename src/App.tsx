@@ -11,6 +11,7 @@ import { LanguageProvider } from './contexts/LanguageContext';
 import { useHistoryBlocker, replaceUrlWithoutHistory } from './hooks/useHistoryBlocker';
 import { isSupabaseConfigured } from './lib/supabase';
 import { PublicPortfolio } from './components/public/PublicPortfolio';
+import { LandingPage } from './components/landing/LandingPage';
 
 // Lazy loading des composants lourds pour réduire le bundle initial
 const Dashboard = lazy(() => import('./components/dashboard/Dashboard').then(module => ({ default: module.Dashboard })));
@@ -70,6 +71,8 @@ function App() {
 // Composant séparé pour respecter les règles des Hooks
 function AuthenticatedApp() {
   const { user, loading, session } = useAuth();
+  // État pour afficher Auth ou LandingPage (doit être avant tout return pour respecter les règles des Hooks)
+  const [showAuth, setShowAuth] = useState(false);
 
   // NOTE: La logique de redirection Production -> Localhost a été supprimée d'ici pour éviter les boucles infinies.
   // Elle est désormais gérée de manière centralisée et sécurisée.
@@ -109,7 +112,12 @@ function AuthenticatedApp() {
   }
 
   if (!user) {
-    return <Auth />;
+    // Si l'utilisateur clique sur "Commencer", on affiche Auth
+    if (showAuth) {
+      return <Auth />;
+    }
+    // Sinon, afficher la Landing Page
+    return <LandingPage onGetStarted={() => setShowAuth(true)} />;
   }
 
   return (
