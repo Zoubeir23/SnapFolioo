@@ -14,6 +14,8 @@ import { PublicPortfolio } from './components/public/PublicPortfolio';
 
 // Lazy loading des composants lourds pour réduire le bundle initial
 const Dashboard = lazy(() => import('./components/dashboard/Dashboard').then(module => ({ default: module.Dashboard })));
+const BannerEditor = lazy(() => import('./components/banner_new/BannerEditor').then(module => ({ default: module.BannerEditor })));
+const ResumeWizard = lazy(() => import('./components/resume/wizard/ResumeWizard').then(module => ({ default: module.ResumeWizard })));
 
 // Import des utilitaires de debug (disponibles dans la console)
 import './utils/checkAuthUsers';
@@ -44,6 +46,48 @@ function App() {
                 portfolioSlug={portfolioSlug || undefined}
                 portfolioId={portfolioId || undefined}
               />
+              <ToastContainer />
+            </ToastProvider>
+          </LanguageProvider>
+        </DarkModeProvider>
+      </ErrorBoundary>
+    );
+  }
+
+  // Routes de test (dev only)
+  if (window.location.pathname.includes('/test-editor')) {
+    return (
+      <ErrorBoundary>
+        <DarkModeProvider>
+          <LanguageProvider>
+            <ToastProvider>
+              <Suspense fallback={<Loading fullScreen />}>
+                <BannerEditor banner={null} onBack={() => window.location.href = '/'} />
+              </Suspense>
+              <ToastContainer />
+            </ToastProvider>
+          </LanguageProvider>
+        </DarkModeProvider>
+      </ErrorBoundary>
+    );
+  }
+
+  if (window.location.pathname.includes('/test-wizard')) {
+    return (
+      <ErrorBoundary>
+        <DarkModeProvider>
+          <LanguageProvider>
+            <ToastProvider>
+              <Suspense fallback={<Loading fullScreen />}>
+                <ResumeWizard initialData={{
+                  id: 'test',
+                  user_id: 'test',
+                  title: 'Test Resume',
+                  template_id: 'classic',
+                  personal_info: { first_name: 'Test', last_name: 'User', email: 'test@example.com', phone: '0600000000' },
+                  style_config: { template: 'classic' }
+                } as any} onComplete={() => {}} onCancel={() => window.location.href = '/'} />
+              </Suspense>
               <ToastContainer />
             </ToastProvider>
           </LanguageProvider>

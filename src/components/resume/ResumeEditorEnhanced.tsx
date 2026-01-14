@@ -26,8 +26,10 @@ import { useAuth } from '../../contexts/AuthContext';
 import { useToast } from '../../contexts/ToastContext';
 import { logger } from '../../lib/logger';
 import { exportResumeToPDF, downloadResumeAsJSON, shareResumeLink } from '../../utils/resumeExport';
+import { exportToPdf, exportToPng } from '../../utils/resumeExportNew';
 import { resumeTemplates } from '../../data/resumeTemplates';
 import { ResumeTemplateSelector } from './ResumeTemplateSelector';
+import { ScoreGauge } from './ScoreGauge';
 
 interface ResumeEditorEnhancedProps {
   resume: Resume;
@@ -47,6 +49,7 @@ export function ResumeEditorEnhanced({ resume, onBack, onUpdate }: ResumeEditorE
   const [saving, setSaving] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
   const [showTemplateSelector, setShowTemplateSelector] = useState(false);
+  const [showExportMenu, setShowExportMenu] = useState(false);
 
   const handleUpdate = useCallback((updates: Partial<Resume>) => {
     setResumeData(prev => ({ ...prev, ...updates }));
@@ -238,27 +241,32 @@ export function ResumeEditorEnhanced({ resume, onBack, onUpdate }: ResumeEditorE
 
         {/* Header */}
         <div className="h-16 flex items-center justify-between px-4 border-b border-neutral-200 dark:border-neutral-800">
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
             <button
               onClick={onBack}
               className="p-2 hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded-lg transition-colors text-neutral-600 dark:text-neutral-400"
             >
               <ArrowLeft size={20} />
             </button>
-            <input
-              value={resumeData.title}
-              onChange={(e) => handleUpdate({ title: e.target.value })}
-              className="text-lg font-bold bg-transparent border-none focus:outline-none focus:ring-0 w-48 truncate text-neutral-900 dark:text-white"
-              placeholder="Nom du CV"
-            />
+            <div className="flex flex-col">
+                <input
+                  value={resumeData.title}
+                  onChange={(e) => handleUpdate({ title: e.target.value })}
+                  className="text-sm font-bold bg-transparent border-none focus:outline-none focus:ring-0 w-32 sm:w-48 truncate text-neutral-900 dark:text-white"
+                  placeholder="Nom du CV"
+                />
+            </div>
           </div>
-          <button
-            onClick={handleSave}
-            disabled={saving}
-            className={`px-4 py-2 rounded-lg transition-colors font-medium text-sm ${saving ? 'bg-green-100 text-green-700' : 'bg-brand-600 hover:bg-brand-700 text-white'}`}
-          >
-            {saving ? 'Sauvegarde...' : 'Sauvegarder'}
-          </button>
+          <div className="flex items-center gap-2">
+              <ScoreGauge resume={resumeData} />
+              <button
+                onClick={handleSave}
+                disabled={saving}
+                className={`px-3 py-1.5 rounded-lg transition-colors font-medium text-xs ${saving ? 'bg-green-100 text-green-700' : 'bg-brand-600 hover:bg-brand-700 text-white'}`}
+              >
+                {saving ? '...' : 'Sauvegarder'}
+              </button>
+          </div>
         </div>
 
         {/* Navigation Tabs */}
@@ -1036,57 +1044,101 @@ export function ResumeEditorEnhanced({ resume, onBack, onUpdate }: ResumeEditorE
             >
                <Globe size={18} />
             </button>
-            <button
-              onClick={async () => {
-                try {
-                  await exportResumeToPDF(resumeData);
-                  showToast('success', 'Export PDF lancé');
-                } catch (error) {
-                  showToast('error', 'Erreur lors de l\'export PDF');
-                }
-              }}
-              className="flex items-center gap-2 px-4 py-2 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 rounded-lg shadow-lg hover:shadow-xl transition-all font-medium text-sm"
-            >
-               <Download size={16} /> Exporter PDF
-            </button>
+            <div className="relative">
+              <button
+                onClick={() => setShowExportMenu(!showExportMenu)}
+                className="flex items-center gap-2 px-4 py-2 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 rounded-lg shadow-lg hover:shadow-xl transition-all font-medium text-sm"
+              >
+                 <Download size={16} /> Télécharger
+              </button>
+
+              {showExportMenu && (
+                <div className="absolute top-full right-0 mt-2 w-48 bg-white dark:bg-neutral-800 rounded-xl shadow-xl border border-neutral-200 dark:border-neutral-700 overflow-hidden z-50">
+                  <button
+                    onClick={async () => {
+                      setShowExportMenu(false);
+                      try {
+                        await exportToPdf(resumeData, 'resume-preview-content');
+                        showToast('success', 'PDF téléchargé');
+                      } catch (error) {
+                        showToast('error', 'Erreur export PDF');
+                      }
+                    }}
+                    className="w-full text-left px-4 py-3 hover:bg-neutral-50 dark:hover:bg-neutral-700 text-sm flex items-center gap-2"
+                  >
+                    <FileText size={16} className="text-red-500" /> PDF (Haute Qualité)
+                  </button>
+                  <button
+                    onClick={async () => {
+                      setShowExportMenu(false);
+                      try {
+                        await exportToPng(resumeData, 'resume-preview-content');
+                        showToast('success', 'Image PNG téléchargée');
+                      } catch (error) {
+                        showToast('error', 'Erreur export PNG');
+                      }
+                    }}
+                    className="w-full text-left px-4 py-3 hover:bg-neutral-50 dark:hover:bg-neutral-700 text-sm flex items-center gap-2"
+                  >
+                    <Sparkles size={16} className="text-blue-500" /> Image PNG
+                  </button>
+                  <button
+                    onClick={() => {
+                      setShowExportMenu(false);
+                      downloadResumeAsJSON(resumeData);
+                    }}
+                    className="w-full text-left px-4 py-3 hover:bg-neutral-50 dark:hover:bg-neutral-700 text-sm flex items-center gap-2 border-t border-neutral-100 dark:border-neutral-700"
+                  >
+                    <Download size={16} className="text-neutral-500" /> JSON (Sauvegarde)
+                  </button>
+                </div>
+              )}
+            </div>
          </div>
 
          <div className="flex-1 overflow-auto flex items-center justify-center p-8 sm:p-12">
             {/* Dynamic Template Preview */}
-            {(() => {
-              // Find the template component based on resume's template_id
-              const templateId = resumeData.template_id || 'classic';
-              const template = resumeTemplates.find(t => t.id === templateId);
-              const TemplateComponent = template?.component;
+            {/* Wrapper for capture ID */}
+            <div id="resume-preview-content" className="relative shadow-2xl">
+              {(() => {
+                // Find the template component based on resume's template_id
+                const templateId = resumeData.template_id || 'classic';
+                const template = resumeTemplates.find(t => t.id === templateId);
+                const TemplateComponent = template?.component;
 
-              if (TemplateComponent) {
+                // Scale is managed via CSS transform on the container if needed for view,
+                // but for export we capture 'resume-preview-content' which wraps the A4 div.
+                // The templates usually return a div with fixed w/h (210mm x 297mm).
+                // To fit it in the screen, we apply scale here.
+
+                // IMPORTANT: For html2canvas to work best, we shouldn't scale the content itself using props if possible,
+                // or we need to handle it. The previous code passed `scale={0.5}` prop.
+                // If the TemplateComponent uses that prop to style `transform: scale(0.5)`, export will be small.
+                // Better approach: Render full size, use CSS zoom/transform on parent for preview.
+                // However, existing templates likely depend on `scale` prop.
+                // Let's assume we render at scale=1 for export? No, we need WYSIWYG.
+                // If we render with scale=1 here, it might be too big for the screen.
+
+                // Hack: We render with scale={1} but scale it down with CSS for display.
+                // html2canvas will see the full size if we configure it right, OR we render a separate hidden one.
+                // For simplicity in this iteration: We rely on the user seeing a scaled preview,
+                // but for export, the user expects high quality.
+
+                // Let's keep scale={1} here and let the parent div handle the "fitting".
+
+                const RenderedTemplate = TemplateComponent
+                  ? <TemplateComponent resume={resumeData} scale={1} />
+                  : resumeTemplates.find(t => t.id === 'classic')?.component
+                    ? React.createElement(resumeTemplates.find(t => t.id === 'classic')!.component, { resume: resumeData, scale: 1 })
+                    : <div>Template Error</div>;
+
                 return (
-                  <div className="transform-gpu" style={{ transformOrigin: 'top center' }}>
-                    <TemplateComponent resume={resumeData} scale={0.5} />
+                  <div style={{ transform: 'scale(0.65)', transformOrigin: 'top center' }}>
+                    {RenderedTemplate}
                   </div>
                 );
-              }
-
-              // Fallback to Classic template if not found
-              const classicTemplate = resumeTemplates.find(t => t.id === 'classic');
-              const ClassicComponent = classicTemplate?.component;
-
-              if (ClassicComponent) {
-                return (
-                  <div className="transform-gpu" style={{ transformOrigin: 'top center' }}>
-                    <ClassicComponent resume={resumeData} scale={0.5} />
-                  </div>
-                );
-              }
-
-              // Ultimate fallback - error message
-              return (
-                <div className="bg-white p-12 rounded-xl shadow-xl text-center">
-                  <p className="text-neutral-600">Template non trouvé</p>
-                  <p className="text-sm text-neutral-400 mt-2">Template ID: {templateId}</p>
-                </div>
-              );
-            })()}
+              })()}
+            </div>
          </div>
       </div>
 

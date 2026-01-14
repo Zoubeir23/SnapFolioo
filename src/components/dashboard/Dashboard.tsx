@@ -34,6 +34,7 @@ const Analytics = lazy(() => import('../analytics/Analytics').then(module => ({ 
 const ResumeEditor = lazy(() => import('../resume/ResumeEditorEnhanced').then(module => ({ default: module.ResumeEditorEnhanced })));
 const ResumeTemplateSelector = lazy(() => import('../resume/ResumeTemplateSelector').then(module => ({ default: module.ResumeTemplateSelector })));
 const ResumeDashboard = lazy(() => import('../resume/ResumeDashboard').then(module => ({ default: module.ResumeDashboard })));
+const ResumeWizard = lazy(() => import('../resume/wizard/ResumeWizard').then(module => ({ default: module.ResumeWizard })));
 const BannerEditor = lazy(() => import('../banner_new/BannerEditor').then(module => ({ default: module.BannerEditor })));
 const BannerTemplateSelector = lazy(() => import('../banner_new/BannerTemplateSelector').then(module => ({ default: module.BannerTemplateSelector })));
 
@@ -56,6 +57,7 @@ export function Dashboard() {
   const [selectedBanner, setSelectedBanner] = useState<Banner | null>(null);
   const [showEditor, setShowEditor] = useState(false);
   const [showResumeEditor, setShowResumeEditor] = useState(false);
+  const [showResumeWizard, setShowResumeWizard] = useState(false);
   const [showBannerEditor, setShowBannerEditor] = useState(false);
   const [showTemplateSelector, setShowTemplateSelector] = useState(false);
   const [showResumeTemplateSelector, setShowResumeTemplateSelector] = useState(false);
@@ -463,7 +465,8 @@ export function Dashboard() {
       if (data) {
         setResumes([data, ...resumes]);
         setSelectedResume(data);
-        setShowResumeEditor(true);
+        // Start Wizard instead of Editor for new resumes
+        setShowResumeWizard(true);
         setShowResumeTemplateSelector(false);
         showToast('success', 'CV créé avec succès !');
       }
@@ -1004,6 +1007,34 @@ export function Dashboard() {
             }, 500);
           }}
           onUpdate={handlePortfolioUpdate}
+        />
+      </Suspense>
+    );
+  }
+
+  if (showResumeWizard && selectedResume) {
+    return (
+      <Suspense fallback={<Loading fullScreen text="Chargement de l'assistant..." />}>
+        <ResumeWizard
+          initialData={selectedResume}
+          onCancel={() => {
+            setShowResumeWizard(false);
+            setSelectedResume(null);
+            loadResumes();
+          }}
+          onComplete={async (completedResume) => {
+            // Save final state
+            try {
+               await ResumeService.updateResume(completedResume.id, completedResume.user_id, completedResume);
+               setResumes(resumes.map(r => r.id === completedResume.id ? completedResume : r));
+               setSelectedResume(completedResume);
+               setShowResumeWizard(false);
+               setShowResumeEditor(true); // Switch to full editor
+            } catch (err) {
+               console.error(err);
+               showToast('error', 'Erreur de sauvegarde');
+            }
+          }}
         />
       </Suspense>
     );
