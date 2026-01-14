@@ -1275,25 +1275,42 @@ export function EditorStudio({ portfolio, onBack, onUpdate }: EditorStudioProps)
                 <div className="space-y-5">
                   <ColorPicker
                     value={data.style_config.primary || '#2563eb'}
-                    onChange={(color) => updateData('style_config', { ...data.style_config, primary: color })}
+                    onChange={(color) => updateData('style_config', {
+                      ...data.style_config,
+                      primary: color,
+                      // Reset dark mode overrides to ensure the color applies everywhere
+                      primaryDark: undefined
+                    })}
                     label="Couleur Primaire"
                   />
 
                   <ColorPicker
                     value={data.style_config.secondary || data.style_config.primary || '#6366f1'}
-                    onChange={(color) => updateData('style_config', { ...data.style_config, secondary: color })}
+                    onChange={(color) => updateData('style_config', {
+                      ...data.style_config,
+                      secondary: color,
+                      secondaryDark: undefined
+                    })}
                     label="Couleur Secondaire"
                   />
 
                   <ColorPicker
                     value={data.style_config.accent || data.style_config.primary || '#06b6d4'}
-                    onChange={(color) => updateData('style_config', { ...data.style_config, accent: color })}
+                    onChange={(color) => updateData('style_config', {
+                      ...data.style_config,
+                      accent: color,
+                      accentDark: undefined
+                    })}
                     label="Couleur Accent"
                   />
 
                   <ColorPicker
                     value={data.style_config.background || '#ffffff'}
-                    onChange={(color) => updateData('style_config', { ...data.style_config, background: color })}
+                    onChange={(color) => updateData('style_config', {
+                      ...data.style_config,
+                      background: color,
+                      backgroundDark: undefined
+                    })}
                     label="Couleur de Fond"
                       />
 
@@ -1369,7 +1386,10 @@ export function EditorStudio({ portfolio, onBack, onUpdate }: EditorStudioProps)
           {/* Footer Actions - Touch-friendly */}
           <div className="border-t border-neutral-200 dark:border-white/5 p-4 lg:p-4 space-y-3 lg:space-y-2 flex-shrink-0">
             <button
-              onClick={onBack}
+              onClick={async () => {
+                await savePortfolio();
+                onBack();
+              }}
               className="group relative w-full py-3.5 lg:py-2.5 rounded-xl bg-neutral-200 dark:bg-neutral-800 hover:bg-neutral-300 dark:hover:bg-white/10 text-neutral-700 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white transition text-base lg:text-sm font-medium flex items-center justify-center gap-2 min-h-[48px] active:scale-[0.98]"
               aria-label="Retour au Dashboard"
               title="Retour au Dashboard"

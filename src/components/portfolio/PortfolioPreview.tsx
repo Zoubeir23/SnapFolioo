@@ -475,7 +475,7 @@ function PortfolioPreviewComponent({
               <div className={`${isMobilePreview ? 'text-center space-y-4' : 'space-y-6 lg:space-y-8'} ${isMobilePreview ? '' : 'lg:text-left'}`}>
                 <div className={`inline-flex items-center rounded-full ${darkClass('bg-neutral-100', 'bg-neutral-800')} ${isMobilePreview ? 'px-3 py-1 text-xs' : 'px-4 py-2 text-sm'} font-medium`} style={{ color: colors.primary }}>
                   <Sparkles size={isMobilePreview ? 14 : 18} className="mr-2" fill="currentColor" />
-                  {isMobilePreview ? 'SaaS Portfolio' : 'Product Designer & Developer'}
+                  {isMobilePreview ? (portfolio.title || 'Portfolio') : (profile_data.role || 'Portfolio')}
                 </div>
                 <h1 className={`font-extrabold ${darkClass('text-neutral-900', 'text-white')} leading-tight ${isMobilePreview
                   ? 'text-2xl'
@@ -735,12 +735,13 @@ function PortfolioPreviewComponent({
           </div>
         </section>
       ) : (
-        /* Hero Centré Classique - Layout par défaut */
+        /* Hero Centré Classique - Layout par défaut (Adaptatif Light/Dark) */
         <section
           className={`relative ${isMobilePreview ? 'min-h-[60vh] pt-0' : 'min-h-[70vh] xs:min-h-[80vh]'} flex items-center justify-center px-4 xs:px-6 sm:px-8 lg:px-12 overflow-hidden`}
+          style={{ backgroundColor: !hero_data.bgImage ? colors.background : undefined }}
         >
           {/* Background avec effets */}
-          {hero_data.bgImage && (
+          {hero_data.bgImage ? (
             <>
               <div
                 className={`absolute inset-0 ${darkClass('opacity-20', 'opacity-10')} bg-cover bg-center scale-105`}
@@ -748,9 +749,9 @@ function PortfolioPreviewComponent({
               ></div>
               <div className="absolute inset-0 bg-gradient-to-br from-neutral-900/95 via-neutral-800/90 to-neutral-900/95"></div>
             </>
-          )}
-          {!hero_data.bgImage && (
-            <div className="absolute inset-0 bg-gradient-to-br from-neutral-900 via-neutral-800 to-neutral-900"></div>
+          ) : (
+            /* Fond couleur unie (géré par le style parent) + gradient subtil */
+            <div className={`absolute inset-0 bg-gradient-to-br ${darkClass('from-white/0 to-neutral-100/50', 'from-black/0 to-neutral-900/50')}`}></div>
           )}
 
           {/* Effets de particules animées */}
@@ -770,20 +771,34 @@ function PortfolioPreviewComponent({
           {/* Contenu Hero */}
           <div className={`relative z-10 w-full text-center ${isMobilePreview ? 'space-y-3 px-3' : 'space-y-6 xs:space-y-8 sm:space-y-10 px-4 xs:px-6'
             }`}>
-            <div className={`inline-flex items-center rounded-full bg-white/10 border border-white/10 backdrop-blur-md shadow-medium ${isMobilePreview ? 'text-[9px] gap-1 px-2 py-1' : 'text-xs xs:text-sm gap-1.5 px-3 py-1.5'
+            <div className={`inline-flex items-center rounded-full border backdrop-blur-md shadow-medium ${
+                hero_data.bgImage
+                  ? 'bg-white/10 border-white/10'
+                  : `${darkClass('bg-white/50 border-neutral-200', 'bg-neutral-800/50 border-neutral-700')}`
+              } ${isMobilePreview ? 'text-[9px] gap-1 px-2 py-1' : 'text-xs xs:text-sm gap-1.5 px-3 py-1.5'
               }`}>
-              <Sparkles size={isMobilePreview ? 10 : 16} className="text-yellow-400 flex-shrink-0" fill="currentColor" />
-              <span className="font-medium text-gray-200">{isMobilePreview ? 'Mon portfolio' : 'Bienvenue sur mon portfolio'}</span>
+              <Sparkles size={isMobilePreview ? 10 : 16} className={hero_data.bgImage ? "text-yellow-400" : "text-brand-500"} fill="currentColor" />
+              <span className={`font-medium ${hero_data.bgImage ? 'text-gray-200' : darkClass('text-neutral-700', 'text-neutral-200')}`}>
+                {isMobilePreview ? 'Mon portfolio' : 'Bienvenue sur mon portfolio'}
+              </span>
             </div>
 
-            <h1 className={`font-extrabold tracking-tight text-white drop-shadow-lg px-2 mx-auto leading-tight ${isMobilePreview
+            <h1 className={`font-extrabold tracking-tight drop-shadow-lg px-2 mx-auto leading-tight ${
+              hero_data.bgImage
+                ? 'text-white'
+                : darkClass('text-neutral-900', 'text-white')
+              } ${isMobilePreview
               ? 'text-lg max-w-full'
               : 'text-3xl xs:text-4xl sm:text-5xl md:text-6xl lg:text-7xl max-w-full xs:max-w-lg sm:max-w-2xl md:max-w-4xl lg:max-w-6xl'
               }`} style={{ fontFamily: style_config.fontHead, wordBreak: 'break-word', overflowWrap: 'break-word' }}>
               {hero_data.title}
             </h1>
 
-            <p className={`text-gray-300 font-normal mx-auto px-2 leading-relaxed ${isMobilePreview
+            <p className={`font-normal mx-auto px-2 leading-relaxed ${
+              hero_data.bgImage
+                ? 'text-gray-300'
+                : darkClass('text-neutral-600', 'text-neutral-400')
+              } ${isMobilePreview
               ? 'text-xs max-w-full'
               : 'text-base xs:text-lg sm:text-l md:text-xl lg:text-2xl max-w-lg xs:max-w-xl sm:max-w-3xl'
               }`}>
