@@ -54,48 +54,6 @@ function App() {
     );
   }
 
-  // Routes de test (dev only)
-  if (window.location.pathname.includes('/test-editor')) {
-    return (
-      <ErrorBoundary>
-        <DarkModeProvider>
-          <LanguageProvider>
-            <ToastProvider>
-              <Suspense fallback={<Loading fullScreen />}>
-                <BannerEditor banner={null} onBack={() => window.location.href = '/'} />
-              </Suspense>
-              <ToastContainer />
-            </ToastProvider>
-          </LanguageProvider>
-        </DarkModeProvider>
-      </ErrorBoundary>
-    );
-  }
-
-  if (window.location.pathname.includes('/test-wizard')) {
-    return (
-      <ErrorBoundary>
-        <DarkModeProvider>
-          <LanguageProvider>
-            <ToastProvider>
-              <Suspense fallback={<Loading fullScreen />}>
-                <ResumeWizard initialData={{
-                  id: 'test',
-                  user_id: 'test',
-                  title: 'Test Resume',
-                  template_id: 'classic',
-                  personal_info: { first_name: 'Test', last_name: 'User', email: 'test@example.com', phone: '0600000000' },
-                  style_config: { template: 'classic' }
-                } as any} onComplete={() => {}} onCancel={() => window.location.href = '/'} />
-              </Suspense>
-              <ToastContainer />
-            </ToastProvider>
-          </LanguageProvider>
-        </DarkModeProvider>
-      </ErrorBoundary>
-    );
-  }
-
   return (
     <ErrorBoundary>
       <DarkModeProvider>
