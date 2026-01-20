@@ -25,7 +25,7 @@ import { ImageUploader } from '../features/ImageUploader';
 import { SEOPanel } from './SEOPanel';
 import { SEO } from '../common/SEO';
 import { VersionHistory } from '../features/VersionHistory';
-import { ColorPicker } from '../ui/ColorPicker';
+import { ColorPicker, PaletteSelector, COLOR_PALETTES } from '../ui/ColorPicker';
 import { useDebouncedCallback } from '../../hooks/useDebouncedCallback';
 import { ErrorNotification } from '../common/ErrorNotification';
 import { Logo } from '../common/Logo';
@@ -1272,78 +1272,257 @@ export function EditorStudio({ portfolio, onBack, onUpdate }: EditorStudioProps)
             {/* Section Style */}
             {activeSection === 'style' && (
               <>
-                <div className="space-y-5">
-                  <ColorPicker
-                    value={data.style_config.primary || '#2563eb'}
-                    onChange={(color) => updateData('style_config', { ...data.style_config, primary: color })}
-                    label="Couleur Primaire"
-                  />
+                <div className="space-y-6">
+                  {/* Sélecteur de palette harmonieuse */}
+                  <div className="space-y-3">
+                    <label className="text-xs font-bold text-neutral-600 dark:text-neutral-400 uppercase tracking-wider flex items-center gap-2">
+                      <Palette className="w-4 h-4" />
+                      Palettes Harmonieuses
+                    </label>
+                    <PaletteSelector
+                      onSelect={(palette) => {
+                        updateData('style_config', {
+                          ...data.style_config,
+                          primary: palette.primary,
+                          primaryDark: palette.primaryDark,
+                          secondary: palette.secondary,
+                          secondaryDark: palette.secondaryDark,
+                          accent: palette.accent,
+                          accentDark: palette.accentDark,
+                          background: palette.background,
+                          backgroundDark: palette.backgroundDark,
+                        });
+                      }}
+                    />
+                  </div>
 
-                  <ColorPicker
-                    value={data.style_config.secondary || data.style_config.primary || '#6366f1'}
-                    onChange={(color) => updateData('style_config', { ...data.style_config, secondary: color })}
-                    label="Couleur Secondaire"
-                  />
+                  {/* Séparateur */}
+                  <div className="relative">
+                    <div className="absolute inset-0 flex items-center">
+                      <div className="w-full border-t border-neutral-200 dark:border-neutral-700"></div>
+                    </div>
+                    <div className="relative flex justify-center text-xs uppercase">
+                      <span className="bg-white dark:bg-neutral-800 px-3 text-neutral-500 dark:text-neutral-400 font-medium">
+                        ou personnaliser
+                      </span>
+                    </div>
+                  </div>
 
-                  <ColorPicker
-                    value={data.style_config.accent || data.style_config.primary || '#06b6d4'}
-                    onChange={(color) => updateData('style_config', { ...data.style_config, accent: color })}
-                    label="Couleur Accent"
-                  />
+                  {/* Couleurs Mode Clair */}
+                  <div className="space-y-4">
+                    <div className="flex items-center gap-2 text-sm font-semibold text-neutral-700 dark:text-neutral-300">
+                      <div className="w-4 h-4 rounded-full bg-gradient-to-br from-yellow-300 to-orange-400"></div>
+                      Mode Clair
+                    </div>
 
-                  <ColorPicker
-                    value={data.style_config.background || '#ffffff'}
-                    onChange={(color) => updateData('style_config', { ...data.style_config, background: color })}
-                    label="Couleur de Fond"
+                    <div className="grid grid-cols-2 gap-3">
+                      <ColorPicker
+                        value={data.style_config.primary || '#2563eb'}
+                        onChange={(color) => updateData('style_config', { ...data.style_config, primary: color })}
+                        label="Primaire"
+                        compact
                       />
-
-                  <div className="space-y-3">
-                    <label className="text-xs font-bold text-neutral-600 dark:text-neutral-400 uppercase tracking-wider">
-                      Police Titres
-                    </label>
-                    <select
-                      value={data.style_config.fontHead}
-                      onChange={(e) => updateData('style_config', { ...data.style_config, fontHead: e.target.value })}
-                      className="w-full bg-neutral-50 dark:bg-neutral-700 text-neutral-900 dark:text-white text-base lg:text-sm rounded-xl p-4 lg:p-3 border-2 border-neutral-200 dark:border-transparent focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 outline-none transition min-h-[52px]"
-                    >
-                      <option value="Inter">Inter</option>
-                      <option value="Playfair Display">Playfair Display</option>
-                      <option value="Montserrat">Montserrat</option>
-                      <option value="Poppins">Poppins</option>
-                    </select>
+                      <ColorPicker
+                        value={data.style_config.secondary || '#6366f1'}
+                        onChange={(color) => updateData('style_config', { ...data.style_config, secondary: color })}
+                        label="Secondaire"
+                        compact
+                      />
+                      <ColorPicker
+                        value={data.style_config.accent || '#06b6d4'}
+                        onChange={(color) => updateData('style_config', { ...data.style_config, accent: color })}
+                        label="Accent"
+                        compact
+                      />
+                      <ColorPicker
+                        value={data.style_config.background || '#ffffff'}
+                        onChange={(color) => updateData('style_config', { ...data.style_config, background: color })}
+                        label="Fond"
+                        compact
+                      />
+                    </div>
                   </div>
 
-                  <div className="space-y-3">
-                    <label className="text-xs font-bold text-neutral-600 dark:text-neutral-400 uppercase tracking-wider">
-                      Police Texte
-                    </label>
-                    <select
-                      value={data.style_config.fontBody}
-                      onChange={(e) => updateData('style_config', { ...data.style_config, fontBody: e.target.value })}
-                      className="w-full bg-neutral-50 dark:bg-neutral-700 text-neutral-900 dark:text-white text-base lg:text-sm rounded-xl p-4 lg:p-3 border-2 border-neutral-200 dark:border-transparent focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 outline-none transition min-h-[52px]"
-                    >
-                      <option value="Inter">Inter</option>
-                      <option value="Manrope">Manrope</option>
-                      <option value="Open Sans">Open Sans</option>
-                      <option value="Roboto">Roboto</option>
-                    </select>
+                  {/* Couleurs Mode Sombre */}
+                  <div className="space-y-4">
+                    <div className="flex items-center gap-2 text-sm font-semibold text-neutral-700 dark:text-neutral-300">
+                      <div className="w-4 h-4 rounded-full bg-gradient-to-br from-indigo-600 to-purple-800"></div>
+                      Mode Sombre
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-3">
+                      <ColorPicker
+                        value={data.style_config.primaryDark || data.style_config.primary || '#3b82f6'}
+                        onChange={(color) => updateData('style_config', { ...data.style_config, primaryDark: color })}
+                        label="Primaire"
+                        compact
+                      />
+                      <ColorPicker
+                        value={data.style_config.secondaryDark || data.style_config.secondary || '#818cf8'}
+                        onChange={(color) => updateData('style_config', { ...data.style_config, secondaryDark: color })}
+                        label="Secondaire"
+                        compact
+                      />
+                      <ColorPicker
+                        value={data.style_config.accentDark || data.style_config.accent || '#22d3ee'}
+                        onChange={(color) => updateData('style_config', { ...data.style_config, accentDark: color })}
+                        label="Accent"
+                        compact
+                      />
+                      <ColorPicker
+                        value={data.style_config.backgroundDark || '#0f172a'}
+                        onChange={(color) => updateData('style_config', { ...data.style_config, backgroundDark: color })}
+                        label="Fond"
+                        compact
+                      />
+                    </div>
                   </div>
 
-                  <div className="space-y-3">
-                    <label className="text-xs font-bold text-neutral-600 dark:text-neutral-400 uppercase tracking-wider">
-                      Rayon de Bordure
-                    </label>
-                    <select
-                      value={data.style_config.radius}
-                      onChange={(e) => updateData('style_config', { ...data.style_config, radius: e.target.value })}
-                      className="w-full bg-neutral-50 dark:bg-neutral-700 text-neutral-900 dark:text-white text-base lg:text-sm rounded-xl p-4 lg:p-3 border-2 border-neutral-200 dark:border-transparent focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 outline-none transition min-h-[52px]"
-                    >
-                      <option value="none">Aucun (0px)</option>
-                      <option value="sm">Petit (4px)</option>
-                      <option value="md">Moyen (8px)</option>
-                      <option value="lg">Grand (12px)</option>
-                      <option value="xl">Très grand (16px)</option>
-                    </select>
+                  {/* Aperçu des couleurs */}
+                  <div className="p-4 rounded-xl bg-neutral-100 dark:bg-neutral-700/50 space-y-3">
+                    <p className="text-xs font-bold text-neutral-600 dark:text-neutral-400 uppercase tracking-wider">
+                      Aperçu des couleurs
+                    </p>
+                    <div className="flex gap-2">
+                      <div className="flex-1 space-y-1">
+                        <p className="text-[10px] text-neutral-500 dark:text-neutral-400 text-center">Clair</p>
+                        <div className="flex rounded-lg overflow-hidden h-8">
+                          <div className="flex-1" style={{ backgroundColor: data.style_config.primary || '#2563eb' }} />
+                          <div className="flex-1" style={{ backgroundColor: data.style_config.secondary || '#6366f1' }} />
+                          <div className="flex-1" style={{ backgroundColor: data.style_config.accent || '#06b6d4' }} />
+                          <div className="flex-1 border-l border-neutral-300" style={{ backgroundColor: data.style_config.background || '#ffffff' }} />
+                        </div>
+                      </div>
+                      <div className="flex-1 space-y-1">
+                        <p className="text-[10px] text-neutral-500 dark:text-neutral-400 text-center">Sombre</p>
+                        <div className="flex rounded-lg overflow-hidden h-8">
+                          <div className="flex-1" style={{ backgroundColor: data.style_config.primaryDark || data.style_config.primary || '#3b82f6' }} />
+                          <div className="flex-1" style={{ backgroundColor: data.style_config.secondaryDark || data.style_config.secondary || '#818cf8' }} />
+                          <div className="flex-1" style={{ backgroundColor: data.style_config.accentDark || data.style_config.accent || '#22d3ee' }} />
+                          <div className="flex-1 border-l border-neutral-600" style={{ backgroundColor: data.style_config.backgroundDark || '#0f172a' }} />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Séparateur */}
+                  <div className="border-t border-neutral-200 dark:border-neutral-700"></div>
+
+                  {/* Typographie */}
+                  <div className="space-y-4">
+                    <p className="text-xs font-bold text-neutral-600 dark:text-neutral-400 uppercase tracking-wider">
+                      Typographie
+                    </p>
+
+                    <div className="grid grid-cols-2 gap-3">
+                      <div className="space-y-2">
+                        <label className="text-xs font-medium text-neutral-600 dark:text-neutral-400">
+                          Titres
+                        </label>
+                        <select
+                          value={data.style_config.fontHead}
+                          onChange={(e) => updateData('style_config', { ...data.style_config, fontHead: e.target.value })}
+                          className="w-full bg-neutral-50 dark:bg-neutral-700 text-neutral-900 dark:text-white text-sm rounded-lg p-2.5 border-2 border-neutral-200 dark:border-transparent focus:border-brand-500 outline-none transition"
+                        >
+                          <option value="Inter">Inter</option>
+                          <option value="Playfair Display">Playfair Display</option>
+                          <option value="Montserrat">Montserrat</option>
+                          <option value="Poppins">Poppins</option>
+                          <option value="DM Sans">DM Sans</option>
+                          <option value="Space Grotesk">Space Grotesk</option>
+                        </select>
+                      </div>
+
+                      <div className="space-y-2">
+                        <label className="text-xs font-medium text-neutral-600 dark:text-neutral-400">
+                          Texte
+                        </label>
+                        <select
+                          value={data.style_config.fontBody}
+                          onChange={(e) => updateData('style_config', { ...data.style_config, fontBody: e.target.value })}
+                          className="w-full bg-neutral-50 dark:bg-neutral-700 text-neutral-900 dark:text-white text-sm rounded-lg p-2.5 border-2 border-neutral-200 dark:border-transparent focus:border-brand-500 outline-none transition"
+                        >
+                          <option value="Inter">Inter</option>
+                          <option value="Manrope">Manrope</option>
+                          <option value="Open Sans">Open Sans</option>
+                          <option value="Roboto">Roboto</option>
+                          <option value="DM Sans">DM Sans</option>
+                          <option value="Nunito">Nunito</option>
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Style des éléments */}
+                  <div className="space-y-4">
+                    <p className="text-xs font-bold text-neutral-600 dark:text-neutral-400 uppercase tracking-wider">
+                      Style des éléments
+                    </p>
+
+                    <div className="space-y-3">
+                      <label className="text-xs font-medium text-neutral-600 dark:text-neutral-400">
+                        Coins arrondis
+                      </label>
+                      <div className="grid grid-cols-3 gap-2">
+                        {[
+                          { value: '0px', label: 'Carré', icon: '◻️' },
+                          { value: '0.5rem', label: 'Léger', icon: '⬜' },
+                          { value: '0.75rem', label: 'Moyen', icon: '🔲' },
+                          { value: '1rem', label: 'Arrondi', icon: '⭕' },
+                          { value: '1.5rem', label: 'Très arrondi', icon: '🟢' },
+                          { value: '100px', label: 'Pillule', icon: '💊' },
+                        ].map((option) => (
+                          <button
+                            key={option.value}
+                            type="button"
+                            onClick={() => updateData('style_config', { ...data.style_config, radius: option.value })}
+                            className={`p-2.5 rounded-lg border-2 transition-all text-center ${
+                              data.style_config.radius === option.value
+                                ? 'border-brand-500 bg-brand-50 dark:bg-brand-900/20'
+                                : 'border-neutral-200 dark:border-neutral-600 hover:border-brand-300'
+                            }`}
+                          >
+                            <span className="text-lg">{option.icon}</span>
+                            <p className="text-[10px] font-medium text-neutral-600 dark:text-neutral-400 mt-1">
+                              {option.label}
+                            </p>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="space-y-3">
+                      <label className="text-xs font-medium text-neutral-600 dark:text-neutral-400">
+                        Style d'ombre
+                      </label>
+                      <div className="grid grid-cols-2 gap-2">
+                        {[
+                          { value: 'none', label: 'Aucune', desc: 'Design plat' },
+                          { value: 'soft', label: 'Douce', desc: 'Subtile et moderne' },
+                          { value: 'medium', label: 'Moyenne', desc: 'Standard' },
+                          { value: 'hard', label: 'Forte', desc: 'Effet de relief' },
+                          { value: 'glow', label: 'Lumineux', desc: 'Effet néon' },
+                        ].map((option) => (
+                          <button
+                            key={option.value}
+                            type="button"
+                            onClick={() => updateData('style_config', { ...data.style_config, shadow: option.value })}
+                            className={`p-3 rounded-lg border-2 transition-all text-left ${
+                              data.style_config.shadow === option.value
+                                ? 'border-brand-500 bg-brand-50 dark:bg-brand-900/20'
+                                : 'border-neutral-200 dark:border-neutral-600 hover:border-brand-300'
+                            }`}
+                          >
+                            <p className="text-sm font-semibold text-neutral-800 dark:text-white">
+                              {option.label}
+                            </p>
+                            <p className="text-[10px] text-neutral-500 dark:text-neutral-400">
+                              {option.desc}
+                            </p>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
                   </div>
                 </div>
               </>

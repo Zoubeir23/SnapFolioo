@@ -10,6 +10,7 @@ import { TextPanel } from './panels/TextPanel';
 import { ImagesPanel, LibraryImage } from './panels/ImagesPanel';
 import { IconsPanel } from './panels/IconsPanel';
 import { ContactsPanel, ContactInfo } from './panels/ContactsPanel';
+import { LayersPanel } from './panels/LayersPanel';
 import { TEMPLATES } from './data/templates';
 import { SEO } from '../features/SEO';
 import { useToast } from '../../contexts/ToastContext';
@@ -392,6 +393,37 @@ export function BannerEditor({ banner, onBack, onUpdate }: BannerEditorProps) {
     });
   };
 
+  // Handle element drag & drop position update
+  const handleElementMove = (elementId: string, position: { x: number; y: number }) => {
+    setCurrentBanner(prev => {
+      const prevData = (prev.data as any) || {};
+      const currentElements = prevData.custom_elements || [];
+      return {
+        ...prev,
+        data: {
+          ...prevData,
+          custom_elements: currentElements.map((el: any) =>
+            el.id === elementId ? { ...el, position } : el
+          )
+        }
+      };
+    });
+  };
+
+  // Handle layer reordering
+  const handleLayersReorder = (newLayers: any[]) => {
+    setCurrentBanner(prev => {
+      const prevData = (prev.data as any) || {};
+      return {
+        ...prev,
+        data: {
+          ...prevData,
+          custom_elements: newLayers
+        }
+      };
+    });
+  };
+
   // Clear title
   const handleClearTitle = () => {
     setCurrentBanner(prev => ({ ...prev, title: '' }));
@@ -555,12 +587,21 @@ export function BannerEditor({ banner, onBack, onUpdate }: BannerEditorProps) {
             />
         )}
 
-        <Canvas 
-            banner={currentBanner} 
+        {viewMode === 'edit' && activeTab === 'layers' && (
+            <LayersPanel
+                layers={(currentBanner.data as any)?.custom_elements || []}
+                onDelete={handleRemoveElement}
+                onReorder={handleLayersReorder}
+            />
+        )}
+
+        <Canvas
+            banner={currentBanner}
             viewMode={viewMode}
             device={device}
             onRemoveIcon={handleRemoveIcon}
             onRemoveElement={handleRemoveElement}
+            onElementMove={handleElementMove}
             onClearTitle={handleClearTitle}
             onClearSubtitle={handleClearSubtitle}
             onContentChange={handleContentChange}

@@ -1,0 +1,94 @@
+<svg width="1200" height="630" viewBox="0 0 1200 630" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background gradient -->
+  <defs>
+    <linearGradient id="bgGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#0f172a"/>
+      <stop offset="50%" style="stop-color:#1e1b4b"/>
+      <stop offset="100%" style="stop-color:#312e81"/>
+    </linearGradient>
+    <linearGradient id="brandGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#6366f1"/>
+      <stop offset="100%" style="stop-color:#8b5cf6"/>
+    </linearGradient>
+    <linearGradient id="accentGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#06b6d4"/>
+      <stop offset="100%" style="stop-color:#22d3ee"/>
+    </linearGradient>
+    <!-- Glow filter -->
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="20" result="coloredBlur"/>
+      <feMerge>
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1200" height="630" fill="url(#bgGradient)"/>
+
+  <!-- Decorative circles -->
+  <circle cx="100" cy="530" r="200" fill="#6366f1" opacity="0.1"/>
+  <circle cx="1100" cy="100" r="250" fill="#8b5cf6" opacity="0.1"/>
+  <circle cx="600" cy="315" r="400" fill="#4f46e5" opacity="0.05"/>
+
+  <!-- Grid pattern -->
+  <g opacity="0.03">
+    <line x1="0" y1="0" x2="0" y2="630" stroke="white" stroke-width="1"/>
+    <line x1="100" y1="0" x2="100" y2="630" stroke="white" stroke-width="1"/>
+    <line x1="200" y1="0" x2="200" y2="630" stroke="white" stroke-width="1"/>
+    <line x1="300" y1="0" x2="300" y2="630" stroke="white" stroke-width="1"/>
+    <line x1="400" y1="0" x2="400" y2="630" stroke="white" stroke-width="1"/>
+    <line x1="500" y1="0" x2="500" y2="630" stroke="white" stroke-width="1"/>
+    <line x1="600" y1="0" x2="600" y2="630" stroke="white" stroke-width="1"/>
+    <line x1="700" y1="0" x2="700" y2="630" stroke="white" stroke-width="1"/>
+    <line x1="800" y1="0" x2="800" y2="630" stroke="white" stroke-width="1"/>
+    <line x1="900" y1="0" x2="900" y2="630" stroke="white" stroke-width="1"/>
+    <line x1="1000" y1="0" x2="1000" y2="630" stroke="white" stroke-width="1"/>
+    <line x1="1100" y1="0" x2="1100" y2="630" stroke="white" stroke-width="1"/>
+    <line x1="1200" y1="0" x2="1200" y2="630" stroke="white" stroke-width="1"/>
+  </g>
+
+  <!-- Logo icon -->
+  <g transform="translate(540, 120)">
+    <rect x="0" y="0" width="120" height="120" rx="24" fill="url(#brandGradient)" filter="url(#glow)"/>
+    <text x="60" y="82" font-family="Inter, Arial, sans-serif" font-size="60" font-weight="800" fill="white" text-anchor="middle">S</text>
+  </g>
+
+  <!-- Brand name -->
+  <text x="600" y="300" font-family="Inter, Arial, sans-serif" font-size="72" font-weight="800" fill="white" text-anchor="middle">
+    SnapFolioo
+  </text>
+
+  <!-- Tagline -->
+  <text x="600" y="370" font-family="Inter, Arial, sans-serif" font-size="28" font-weight="500" fill="#a5b4fc" text-anchor="middle">
+    Createur de Portfolio Professionnel
+  </text>
+
+  <!-- Features badges -->
+  <g transform="translate(280, 420)">
+    <!-- Badge 1 -->
+    <rect x="0" y="0" width="180" height="50" rx="25" fill="rgba(99, 102, 241, 0.2)" stroke="#6366f1" stroke-width="2"/>
+    <text x="90" y="32" font-family="Inter, Arial, sans-serif" font-size="16" font-weight="600" fill="white" text-anchor="middle">100% Gratuit</text>
+  </g>
+
+  <g transform="translate(510, 420)">
+    <!-- Badge 2 -->
+    <rect x="0" y="0" width="180" height="50" rx="25" fill="rgba(6, 182, 212, 0.2)" stroke="#06b6d4" stroke-width="2"/>
+    <text x="90" y="32" font-family="Inter, Arial, sans-serif" font-size="16" font-weight="600" fill="white" text-anchor="middle">+15 Templates</text>
+  </g>
+
+  <g transform="translate(740, 420)">
+    <!-- Badge 3 -->
+    <rect x="0" y="0" width="180" height="50" rx="25" fill="rgba(139, 92, 246, 0.2)" stroke="#8b5cf6" stroke-width="2"/>
+    <text x="90" y="32" font-family="Inter, Arial, sans-serif" font-size="16" font-weight="600" fill="white" text-anchor="middle">Sans Code</text>
+  </g>
+
+  <!-- Bottom accent line -->
+  <rect x="0" y="620" width="1200" height="10" fill="url(#brandGradient)"/>
+
+  <!-- URL -->
+  <text x="600" y="560" font-family="Inter, Arial, sans-serif" font-size="20" font-weight="500" fill="#64748b" text-anchor="middle">
+    snapfolioo.com
+  </text>
+</svg>

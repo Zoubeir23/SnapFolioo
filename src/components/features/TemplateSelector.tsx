@@ -1,14 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import { SEO } from '../common/SEO';
 import { X, Check } from 'lucide-react';
-import { templates, PortfolioTemplate } from '../../data/templates';
-import { modernTemplates } from '../../data/modernTemplates';
+// import { templates, PortfolioTemplate } from '../../data/templates';
+// import { modernTemplates } from '../../data/modernTemplates';
 import { Logo } from '../common/Logo';
 import { iPhoneThumbnail as IPhoneThumbnail } from '../portfolio/iPhoneTemplatePreview';
 import { PortfolioPreview } from '../portfolio/PortfolioPreview';
+import { templates, PortfolioTemplate } from '../../data/templates';
 
 // Combiner tous les templates : existants + nouveaux modernes
-const allTemplates = [...templates, ...modernTemplates];
+// Pour l'instant on utilise la liste statique `templates` définie dans `src/data/templates`
+const allTemplates: PortfolioTemplate[] = templates;
 
 interface TemplateSelectorProps {
   onSelect: (template: PortfolioTemplate) => void;

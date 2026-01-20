@@ -1,7 +1,7 @@
-import React from 'react';
+import React, { useState, useCallback } from 'react';
 import { Banner, BannerCustomElement } from '../../../lib/supabase';
 import { getIconById } from '../data/iconsMap';
-import { Briefcase, MapPin, Users, UserPlus, Send, MoreHorizontal, Building2, GraduationCap, X, Trash2, Github, Linkedin, Mail, Globe, Twitter, Instagram, Youtube, Facebook } from 'lucide-react';
+import { Briefcase, MapPin, Users, UserPlus, Send, MoreHorizontal, Building2, GraduationCap, X, Trash2, Github, Linkedin, Mail, Globe, Twitter, Instagram, Youtube, Facebook, Move } from 'lucide-react';
 import type { ContactInfo, AddedContacts } from '../panels/ContactsPanel';
 
 // Contact config for rendering
@@ -25,18 +25,59 @@ interface CanvasProps {
   onClearTitle?: () => void;
   onClearSubtitle?: () => void;
   onContentChange?: (field: 'title' | 'subtitle', value: string) => void;
+  onElementMove?: (elementId: string, position: { x: number; y: number }) => void;
 }
 
-export function Canvas({ 
-  banner, 
-  viewMode = 'edit', 
+export function Canvas({
+  banner,
+  viewMode = 'edit',
   device = 'desktop',
   onRemoveIcon,
   onRemoveElement,
   onClearTitle,
   onClearSubtitle,
-  onContentChange
+  onContentChange,
+  onElementMove
 }: CanvasProps) {
+  // Drag & Drop State
+  const [draggedElement, setDraggedElement] = useState<string | null>(null);
+  const [dragOffset, setDragOffset] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
+
+  // Handle drag start
+  const handleDragStart = useCallback((e: React.MouseEvent, elementId: string, currentX: number, currentY: number) => {
+    if (viewMode !== 'edit') return;
+
+    setDraggedElement(elementId);
+    const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
+    setDragOffset({
+      x: e.clientX - rect.left,
+      y: e.clientY - rect.top
+    });
+  }, [viewMode]);
+
+  // Handle drag
+  const handleDrag = useCallback((e: React.MouseEvent) => {
+    if (!draggedElement || viewMode !== 'edit' || !onElementMove) return;
+
+    const canvas = document.querySelector('[data-banner-canvas]') as HTMLElement;
+    if (!canvas) return;
+
+    const canvasRect = canvas.getBoundingClientRect();
+    const newX = e.clientX - canvasRect.left - dragOffset.x;
+    const newY = e.clientY - canvasRect.top - dragOffset.y;
+
+    // Keep element within canvas bounds
+    const boundedX = Math.max(0, Math.min(newX, canvasRect.width - 50));
+    const boundedY = Math.max(0, Math.min(newY, canvasRect.height - 50));
+
+    onElementMove(draggedElement, { x: boundedX, y: boundedY });
+  }, [draggedElement, dragOffset, viewMode, onElementMove]);
+
+  // Handle drag end
+  const handleDragEnd = useCallback(() => {
+    setDraggedElement(null);
+    setDragOffset({ x: 0, y: 0 });
+  }, []);
   // Extract style and data safely
   const bg = (banner.style_config as any)?.background_color || '#1f2937';
   const textColor = (banner.style_config as any)?.text_color || '#FFFFFF';
@@ -60,10 +101,13 @@ export function Canvas({
 
   // Render the Banner itself (reused in both modes)
   const renderBannerContent = () => (
-    <div 
+    <div
         data-banner-canvas
         className="w-full h-full relative overflow-hidden select-none"
         style={{ background: bg }}
+        onMouseMove={handleDrag}
+        onMouseUp={handleDragEnd}
+        onMouseLeave={handleDragEnd}
     >
         {/* Background Image Layer (Legacy) */}
         {imageUrl && (
@@ -193,12 +237,24 @@ export function Canvas({
 
              if (el.type === 'text') {
                  return (
-                     <div key={el.id} style={style} className={`relative group whitespace-nowrap ${viewMode === 'edit' ? 'cursor-move hover:ring-2 ring-blue-500 p-1' : ''}`}>
+                     <div
+                         key={el.id}
+                         style={style}
+                         className={`relative group whitespace-nowrap ${viewMode === 'edit' ? 'cursor-move hover:ring-2 ring-blue-400 p-1 rounded' : ''} ${draggedElement === el.id ? 'ring-2 ring-blue-500 shadow-lg z-50' : ''}`}
+                         onMouseDown={(e) => handleDragStart(e, el.id, el.position?.x ?? 0, el.position?.y ?? 0)}
+                     >
+                         {viewMode === 'edit' && (
+                           <div className="absolute -top-3 -left-3 opacity-0 group-hover:opacity-100 transition-opacity bg-blue-500 text-white px-2 py-0.5 rounded text-xs font-medium flex items-center gap-1 pointer-events-none">
+                             <Move className="w-3 h-3" />
+                             Glisser
+                           </div>
+                         )}
                          {el.content}
                          {viewMode === 'edit' && onRemoveElement && (
                            <button
                              onClick={() => onRemoveElement(el.id)}
-                             className="absolute -top-2 -right-2 opacity-0 group-hover:opacity-100 transition-opacity p-0.5 bg-red-500 hover:bg-red-600 rounded-full shadow-md"
+                             onMouseDown={(e) => e.stopPropagation()}
+                             className="absolute -top-2 -right-2 opacity-0 group-hover:opacity-100 transition-opacity p-0.5 bg-red-500 hover:bg-red-600 rounded-full shadow-md z-10"
                            >
                              <X className="w-3 h-3 text-white" />
                            </button>
@@ -209,16 +265,29 @@ export function Canvas({
              
              if (el.type === 'image') {
                  return (
-                     <div key={el.id} style={style} className="relative group">
-                       <img 
-                          src={el.content} 
-                          className={`object-cover ${viewMode === 'edit' ? 'cursor-move hover:ring-2 ring-blue-500' : ''}`}
+                     <div
+                         key={el.id}
+                         style={style}
+                         className={`relative group ${draggedElement === el.id ? 'ring-2 ring-blue-500 shadow-lg z-50' : ''}`}
+                         onMouseDown={(e) => handleDragStart(e, el.id, el.position?.x ?? 0, el.position?.y ?? 0)}
+                     >
+                       {viewMode === 'edit' && (
+                         <div className="absolute -top-3 -left-3 opacity-0 group-hover:opacity-100 transition-opacity bg-blue-500 text-white px-2 py-0.5 rounded text-xs font-medium flex items-center gap-1 pointer-events-none z-10">
+                           <Move className="w-3 h-3" />
+                           Glisser
+                         </div>
+                       )}
+                       <img
+                          src={el.content}
+                          className={`object-cover ${viewMode === 'edit' ? 'cursor-move hover:ring-2 ring-blue-400 rounded' : ''}`}
                           alt="element"
+                          draggable={false}
                        />
                        {viewMode === 'edit' && onRemoveElement && (
                          <button
                            onClick={() => onRemoveElement(el.id)}
-                           className="absolute -top-2 -right-2 opacity-0 group-hover:opacity-100 transition-opacity p-0.5 bg-red-500 hover:bg-red-600 rounded-full shadow-md"
+                           onMouseDown={(e) => e.stopPropagation()}
+                           className="absolute -top-2 -right-2 opacity-0 group-hover:opacity-100 transition-opacity p-0.5 bg-red-500 hover:bg-red-600 rounded-full shadow-md z-10"
                          >
                            <X className="w-3 h-3 text-white" />
                          </button>
@@ -233,17 +302,30 @@ export function Canvas({
                  const size = typeof el.style?.fontSize === 'number' ? el.style.fontSize : 24;
 
                  return (
-                     <div key={el.id} style={style} className={`relative group ${viewMode === 'edit' ? 'cursor-move hover:ring-2 ring-blue-500' : ''}`}>
-                         <img 
+                     <div
+                         key={el.id}
+                         style={style}
+                         className={`relative group ${viewMode === 'edit' ? 'cursor-move hover:ring-2 ring-blue-400 rounded p-1' : ''} ${draggedElement === el.id ? 'ring-2 ring-blue-500 shadow-lg z-50' : ''}`}
+                         onMouseDown={(e) => handleDragStart(e, el.id, el.position?.x ?? 0, el.position?.y ?? 0)}
+                     >
+                         {viewMode === 'edit' && (
+                           <div className="absolute -top-3 -left-3 opacity-0 group-hover:opacity-100 transition-opacity bg-blue-500 text-white px-2 py-0.5 rounded text-xs font-medium flex items-center gap-1 pointer-events-none z-10">
+                             <Move className="w-3 h-3" />
+                             Glisser
+                           </div>
+                         )}
+                         <img
                             src={iconDef.src}
-                            alt={iconDef.label} 
+                            alt={iconDef.label}
                             style={{ width: size, height: size }}
                             className="object-contain"
+                            draggable={false}
                          />
                          {viewMode === 'edit' && onRemoveElement && (
                            <button
                              onClick={() => onRemoveElement(el.id)}
-                             className="absolute -top-2 -right-2 opacity-0 group-hover:opacity-100 transition-opacity p-0.5 bg-red-500 hover:bg-red-600 rounded-full shadow-md"
+                             onMouseDown={(e) => e.stopPropagation()}
+                             className="absolute -top-2 -right-2 opacity-0 group-hover:opacity-100 transition-opacity p-0.5 bg-red-500 hover:bg-red-600 rounded-full shadow-md z-10"
                            >
                              <X className="w-3 h-3 text-white" />
                            </button>
@@ -253,6 +335,36 @@ export function Canvas({
              }
              return null;
         })}
+
+        {/* LinkedIn Safe Zone Overlay (Edit Mode Only) */}
+        {viewMode === 'edit' && (
+          <>
+            {/* Safe zone guide - shows where profile photo will overlap */}
+            <div className="absolute bottom-0 left-6 pointer-events-none z-50">
+              {/* Profile photo overlay */}
+              <div className="relative" style={{ marginBottom: '-72px' }}>
+                <div className="w-36 h-36 rounded-full border-4 border-dashed border-blue-400 bg-blue-500/10 backdrop-blur-sm flex items-center justify-center">
+                  <div className="text-center px-2">
+                    <p className="text-xs font-semibold text-blue-600 drop-shadow-md">Zone Photo</p>
+                    <p className="text-[10px] text-blue-500 drop-shadow-md">LinkedIn</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Grid overlay for alignment */}
+            <div className="absolute inset-0 pointer-events-none z-40">
+              <svg className="w-full h-full opacity-10">
+                <defs>
+                  <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+                    <path d="M 40 0 L 0 0 0 40" fill="none" stroke="currentColor" strokeWidth="0.5" className="text-gray-400"/>
+                  </pattern>
+                </defs>
+                <rect width="100%" height="100%" fill="url(#grid)" />
+              </svg>
+            </div>
+          </>
+        )}
     </div>
   );
 

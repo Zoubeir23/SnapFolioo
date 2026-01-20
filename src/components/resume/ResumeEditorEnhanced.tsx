@@ -20,7 +20,7 @@ import {
   Globe,
   Check
 } from 'lucide-react';
-import { Resume, ResumeExperience, ResumeSkill, ResumeEducation } from '../../lib/supabase';
+import { Resume, ResumeExperience, ResumeSkill, ResumeEducation, ResumeCertification } from '../../lib/supabase';
 import { ResumeService } from '../../services/resume.service';
 import { useAuth } from '../../contexts/AuthContext';
 import { useToast } from '../../contexts/ToastContext';
@@ -171,6 +171,31 @@ export function ResumeEditorEnhanced({ resume, onBack, onUpdate }: ResumeEditorE
   const deleteLanguage = (id: string) => {
     const filtered = (resumeData.languages || []).filter((lang: any) => lang.id !== id);
     handleUpdate({ languages: filtered });
+  };
+
+  // Certifications Management
+  const addCertification = () => {
+    const newCert: ResumeCertification = {
+      id: crypto.randomUUID(),
+      name: '',
+      issuer: '',
+      date: '',
+      expiry_date: '',
+      credential_id: ''
+    };
+    handleUpdate({ certifications: [...(resumeData.certifications || []), newCert] });
+  };
+
+  const updateCertification = (id: string, updates: Partial<ResumeCertification>) => {
+    const updatedCerts = (resumeData.certifications || []).map((cert: ResumeCertification) =>
+      cert.id === id ? { ...cert, ...updates } : cert
+    );
+    handleUpdate({ certifications: updatedCerts });
+  };
+
+  const deleteCertification = (id: string) => {
+    const filtered = (resumeData.certifications || []).filter((cert: ResumeCertification) => cert.id !== id);
+    handleUpdate({ certifications: filtered });
   };
 
   return (
@@ -720,10 +745,81 @@ export function ResumeEditorEnhanced({ resume, onBack, onUpdate }: ResumeEditorE
 
               {/* Certifications Section */}
               {activeSection === 'certifications' && (
-                <div className="text-center py-10 text-neutral-500 animate-fade-in">
-                  <Award size={48} className="mx-auto mb-4 opacity-50" />
-                  <p className="font-medium">Section Certifications</p>
-                  <p className="text-sm mt-2">À venir prochainement...</p>
+                <div className="space-y-4 animate-fade-in">
+                  <div className="flex items-center justify-between mb-4">
+                    <h3 className="text-lg font-bold dark:text-white">Certifications</h3>
+                    <button
+                      onClick={addCertification}
+                      className="flex items-center gap-2 px-3 py-2 bg-brand-600 text-white rounded-lg hover:bg-brand-700 transition-colors text-sm font-medium"
+                    >
+                      <Plus size={16} /> Ajouter
+                    </button>
+                  </div>
+
+                  {(resumeData.certifications || []).length === 0 && (
+                    <div className="text-center py-8 text-neutral-500 dark:text-neutral-400 border-2 border-dashed border-neutral-200 dark:border-neutral-700 rounded-lg">
+                      <Award size={32} className="mx-auto mb-2 opacity-50" />
+                      <p className="text-sm">Aucune certification ajoutée</p>
+                      <p className="text-xs mt-1">Cliquez sur "Ajouter" pour commencer</p>
+                    </div>
+                  )}
+
+                  {(resumeData.certifications || []).map((cert: ResumeCertification, index) => (
+                    <div key={cert.id} className="p-4 border border-neutral-200 dark:border-neutral-700 rounded-lg space-y-3 bg-white dark:bg-neutral-800/50">
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm font-bold text-neutral-600 dark:text-neutral-400">Certification #{index + 1}</span>
+                        <button
+                          onClick={() => deleteCertification(cert.id)}
+                          className="text-red-500 hover:text-red-600 p-1"
+                        >
+                          <Trash2 size={16} />
+                        </button>
+                      </div>
+
+                      <div className="space-y-3">
+                        <input
+                          value={cert.name}
+                          onChange={(e) => updateCertification(cert.id, { name: e.target.value })}
+                          placeholder="Nom de la certification"
+                          className="w-full p-2 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-transparent dark:text-white text-sm"
+                        />
+                        <input
+                          value={cert.issuer}
+                          onChange={(e) => updateCertification(cert.id, { issuer: e.target.value })}
+                          placeholder="Organisme émetteur"
+                          className="w-full p-2 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-transparent dark:text-white text-sm"
+                        />
+
+                        <div className="grid grid-cols-2 gap-2">
+                          <div>
+                            <label className="text-xs text-neutral-500 mb-1 block">Date d'obtention</label>
+                            <input
+                              type="month"
+                              value={cert.date}
+                              onChange={(e) => updateCertification(cert.id, { date: e.target.value })}
+                              className="w-full p-2 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-transparent dark:text-white text-sm"
+                            />
+                          </div>
+                          <div>
+                            <label className="text-xs text-neutral-500 mb-1 block">Date d'expiration (optionnel)</label>
+                            <input
+                              type="month"
+                              value={cert.expiry_date || ''}
+                              onChange={(e) => updateCertification(cert.id, { expiry_date: e.target.value })}
+                              className="w-full p-2 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-transparent dark:text-white text-sm"
+                            />
+                          </div>
+                        </div>
+
+                        <input
+                          value={cert.credential_id || ''}
+                          onChange={(e) => updateCertification(cert.id, { credential_id: e.target.value })}
+                          placeholder="ID de certification (optionnel)"
+                          className="w-full p-2 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-transparent dark:text-white text-sm"
+                        />
+                      </div>
+                    </div>
+                  ))}
                 </div>
               )}
             </div>
