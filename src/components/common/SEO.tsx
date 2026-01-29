@@ -1,4 +1,3 @@
-import React from 'react';
 import { Helmet } from 'react-helmet-async';
 
 interface SEOProps {
@@ -31,6 +30,13 @@ export function SEO({
   const fullDescription = description || defaultDescription;
 
   const defaultKeywords = 'snapfolioo, portfolio professionnel, cv gratuit, banniere linkedin, portfolio en ligne, créateur portfolio, cv moderne, cv sans code, portfolio builder, templates portfolio, portfolio développeur, portfolio designer, portfolio créatif, créer portfolio gratuit, générateur cv, banniere linkedin professionnelle';
+
+  // Corriger les problèmes de pages en double: Canonical URL propre
+  // Supprime les paramètres d'URL (?lang=) et les trailing slashes
+  const canonicalUrl = url.split('?')[0].replace(/\/$/, '');
+
+  // Déterminer si cette page a des paramètres de langue (pour noindex)
+  const hasLanguageParams = url.includes('?lang=') || url.includes('&lang=');
 
   // Default WebApplication Schema - aligned with index.html
   const defaultSchema = {
@@ -76,8 +82,9 @@ export function SEO({
       <meta name="keywords" content={keywords || defaultKeywords} />
       <meta name="author" content="SnapFolioo" />
       <meta name="publisher" content="SnapFolioo" />
-      <meta name="robots" content={noIndex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'} />
-      <meta name="googlebot" content={noIndex ? 'noindex, nofollow' : 'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1'} />
+      {/* Noindex pour les pages avec paramètres de langue pour éviter le duplicate content */}
+      <meta name="robots" content={noIndex || hasLanguageParams ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'} />
+      <meta name="googlebot" content={noIndex || hasLanguageParams ? 'noindex, follow' : 'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1'} />
       <meta name="language" content="fr" />
       <meta name="content-language" content="fr-FR" />
 
@@ -107,8 +114,8 @@ export function SEO({
       <meta name="twitter:creator" content="@snapfolioo" />
       <meta name="twitter:domain" content="snapfolioo.com" />
 
-      {/* Canonical */}
-      <link rel="canonical" href={url} />
+      {/* Canonical - URL propre sans paramètres ni trailing slash */}
+      <link rel="canonical" href={canonicalUrl} />
 
       {/* JSON-LD Schema */}
       <script type="application/ld+json">

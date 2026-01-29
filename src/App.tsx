@@ -1,4 +1,4 @@
-import React, { useEffect, lazy, Suspense, useState, useMemo } from 'react';
+import { useEffect, lazy, Suspense, useState, useMemo } from 'react';
 import { useAuth } from './contexts/AuthContext';
 import { Auth } from './components/auth/Auth';
 import { SetupRequired } from './components/features/SetupRequired';
@@ -21,6 +21,11 @@ const Dashboard = lazy(() => import('./components/dashboard/Dashboard').then(mod
 import './utils/checkAuthUsers';
 
 function App() {
+  // Vérifier si on accède à un portfolio public via URL params
+  const urlParams = useMemo(() => new URLSearchParams(window.location.search), []);
+  const portfolioSlug = urlParams.get('portfolio');
+  const portfolioId = urlParams.get('p');
+
   // Vérifier si les variables d'environnement sont configurées
   if (!isSupabaseConfigured) {
     return (
@@ -29,11 +34,6 @@ function App() {
       </ErrorBoundary>
     );
   }
-
-  // Vérifier si on accède à un portfolio public via URL params
-  const urlParams = useMemo(() => new URLSearchParams(window.location.search), []);
-  const portfolioSlug = urlParams.get('portfolio');
-  const portfolioId = urlParams.get('p');
 
   // Vérifier si on accède aux pages légales
   const pathname = window.location.pathname;
