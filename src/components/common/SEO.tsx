@@ -25,12 +25,12 @@ export function SEO({
   const siteTitle = 'SnapFolioo';
   const fullTitle = title
     ? `${title} | ${siteTitle}`
-    : 'SnapFolioo | Createur de Portfolio Professionnel Gratuit';
+    : 'SnapFolioo - Portfolios Professionnels, CVs et Bannières LinkedIn Gratuits';
 
-  const defaultDescription = 'SnapFolioo est le createur de portfolio #1 en France. Creez gratuitement un portfolio professionnel avec +15 templates modernes. Parfait pour developpeurs, designers et creatifs. Sans code, 100% personnalisable.';
+  const defaultDescription = 'SnapFolioo est la plateforme tout-en-un pour créer gratuitement des portfolios professionnels, des CVs personnalisés et des bannières LinkedIn percutantes. +15 templates modernes, sans code, 100% personnalisable.';
   const fullDescription = description || defaultDescription;
 
-  const defaultKeywords = 'snapfolioo, portfolio en ligne, createur portfolio gratuit, portfolio professionnel, portfolio builder, templates portfolio, portfolio developpeur, portfolio designer, portfolio photographe, portfolio creatif';
+  const defaultKeywords = 'snapfolioo, portfolio professionnel, cv gratuit, banniere linkedin, portfolio en ligne, créateur portfolio, cv moderne, cv sans code, portfolio builder, templates portfolio, portfolio développeur, portfolio designer, portfolio créatif, créer portfolio gratuit, générateur cv, banniere linkedin professionnelle';
 
   // Default WebApplication Schema - aligned with index.html
   const defaultSchema = {
@@ -40,7 +40,7 @@ export function SEO({
     "name": "SnapFolioo",
     "alternateName": ["Snapfolioo", "Snap Folioo", "SnapFolio"],
     "applicationCategory": "DesignApplication",
-    "applicationSubCategory": "Portfolio Builder",
+    "applicationSubCategory": "Portfolio Builder, CV Builder, LinkedIn Banner Creator",
     "description": fullDescription,
     "url": "https://snapfolioo.com",
     "image": image,

@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { ArrowLeft, Moon, Sun, Globe, FileText, Shield, ChevronRight, Check, Download, Smartphone, Monitor } from 'lucide-react';
+import { useState } from 'react';
+import { ArrowLeft, Moon, Sun, Globe, FileText, Shield, ChevronRight, Check, Download, Smartphone, Monitor, Info } from 'lucide-react';
 import { useDarkMode } from '../../hooks/useDarkMode';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { APP_VERSION } from '../../config/version';
@@ -9,30 +9,30 @@ interface SettingsProps {
 }
 
 export function Settings({ onBack }: SettingsProps) {
-  const { isDark, toggle: toggleDarkMode } = useDarkMode();
-  const { language, setLanguage, t } = useLanguage();
+  const { isDark, toggle } = useDarkMode();
+  const { language, setLanguage } = useLanguage();
   const [showTerms, setShowTerms] = useState(false);
   const [showPrivacy, setShowPrivacy] = useState(false);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-neutral-50 via-white to-neutral-50 dark:from-neutral-950 dark:via-black dark:to-neutral-950 overflow-y-auto">
       {/* Header - Enhanced with Glassmorphism */}
-      <div className="sticky top-0 z-50 bg-white/70 dark:bg-black/70 backdrop-blur-xl border-b border-neutral-200/50 dark:border-neutral-800/50 shadow-sm">
+      <div className="sticky top-0 z-50 bg-white/90 dark:bg-black/90 backdrop-blur-xl border-b border-neutral-200 dark:border-neutral-800 shadow-sm">
         <div className="max-w-4xl mx-auto px-3 sm:px-4 lg:px-6 py-4 sm:py-5">
           <div className="flex items-center gap-3 sm:gap-4">
             <button
               onClick={onBack}
               className="min-w-[44px] min-h-[44px] p-2.5 hover:bg-neutral-100 dark:hover:bg-neutral-900/50 rounded-xl transition-all duration-200 flex items-center justify-center group hover:scale-105 active:scale-95"
-              aria-label={t('settings.back')}
+              aria-label="Retour"
             >
               <ArrowLeft className="w-5 h-5 sm:w-6 sm:h-6 text-neutral-900 dark:text-white transition-transform group-hover:-translate-x-1" />
             </button>
             <div className="flex-1 min-w-0">
               <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold bg-gradient-to-r from-neutral-900 to-neutral-700 dark:from-white dark:to-neutral-300 bg-clip-text text-transparent">
-                {t('settings.title')}
+                Paramètres
               </h1>
               <p className="text-sm sm:text-base text-neutral-500 dark:text-neutral-400 mt-1.5">
-                {t('settings.subtitle')}
+                Personnalisez votre expérience SnapFolioo
               </p>
             </div>
           </div>
@@ -43,12 +43,9 @@ export function Settings({ onBack }: SettingsProps) {
       <div className="max-w-4xl mx-auto px-3 sm:px-4 lg:px-6 py-6 sm:py-8 lg:py-10 space-y-6 sm:space-y-8">
 
         {/* Apparence Section - Premium Design */}
-        <section className="group relative bg-white/80 dark:bg-neutral-900/80 backdrop-blur-sm rounded-2xl sm:rounded-3xl border border-neutral-200/60 dark:border-neutral-800/60 overflow-hidden transition-all duration-500 hover:border-purple-500/40 dark:hover:border-purple-500/40 hover:shadow-2xl hover:shadow-purple-500/10">
-          {/* Gradient overlay on hover */}
-          <div className="absolute inset-0 bg-gradient-to-br from-purple-500/0 via-purple-500/0 to-indigo-500/0 group-hover:from-purple-500/5 group-hover:via-purple-500/3 group-hover:to-indigo-500/5 transition-all duration-500 pointer-events-none" />
-
+        <section className="group relative bg-white/90 dark:bg-neutral-900/90 backdrop-blur-sm rounded-2xl sm:rounded-3xl border border-neutral-200 dark:border-neutral-800 overflow-hidden transition-all duration-500 hover:border-purple-500/50 dark:hover:border-purple-500/50 hover:shadow-xl hover:shadow-purple-500/10">
           {/* Section Header - Enhanced */}
-          <div className="relative p-5 sm:p-6 lg:p-8 border-b border-neutral-200/60 dark:border-neutral-800/60 bg-gradient-to-r from-transparent via-neutral-50/50 dark:via-neutral-900/50 to-transparent">
+          <div className="relative p-5 sm:p-6 lg:p-8 border-b border-neutral-200 dark:border-neutral-800 bg-gradient-to-r from-transparent via-neutral-50/50 dark:via-neutral-900/50 to-transparent">
             <div className="flex items-start sm:items-center gap-4">
               <div className="relative p-3 bg-gradient-to-br from-purple-600 via-purple-600 to-indigo-600 rounded-xl flex-shrink-0 shadow-lg shadow-purple-500/30 group-hover:shadow-xl group-hover:shadow-purple-500/40 transition-all duration-300 group-hover:scale-110">
                 <div className="absolute inset-0 bg-gradient-to-br from-white/20 to-transparent rounded-xl" />
@@ -60,10 +57,10 @@ export function Settings({ onBack }: SettingsProps) {
               </div>
               <div className="flex-1 min-w-0">
                 <h2 className="text-xl sm:text-2xl font-bold text-neutral-900 dark:text-white">
-                  {t('settings.appearance')}
+                  Apparence
                 </h2>
                 <p className="text-sm text-neutral-600 dark:text-neutral-300 mt-1.5">
-                  {t('settings.currentTheme')} : <span className="font-semibold text-purple-600 dark:text-purple-400">{isDark ? t('settings.darkMode') : t('settings.lightMode')}</span>
+                  Thème actuel : <span className="font-semibold text-purple-600 dark:text-purple-400">{isDark ? 'Mode sombre' : 'Mode clair'}</span>
                 </p>
               </div>
             </div>
@@ -74,21 +71,21 @@ export function Settings({ onBack }: SettingsProps) {
             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-5 sm:gap-0 sm:justify-between mb-6">
               <div className="flex-1 min-w-0">
                 <h3 className="text-base sm:text-lg font-semibold text-neutral-900 dark:text-white mb-2">
-                  {isDark ? t('settings.darkMode') : t('settings.lightMode')}
+                  {isDark ? 'Mode sombre' : 'Mode clair'}
                 </h3>
                 <p className="text-sm text-neutral-600 dark:text-neutral-300">
-                  {t('settings.toggleDescription')}
+                  Activez ou désactivez le mode sombre
                 </p>
               </div>
 
               {/* Toggle Switch - Premium Design */}
               <button
-                onClick={toggleDarkMode}
+                onClick={toggle}
                 className={`relative inline-flex min-h-[48px] h-12 w-24 items-center rounded-full transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 focus:ring-offset-white dark:focus:ring-offset-neutral-900 flex-shrink-0 shadow-lg hover:shadow-xl active:scale-95 ${isDark
                   ? 'bg-gradient-to-r from-purple-600 via-purple-600 to-indigo-600 shadow-purple-500/30'
                   : 'bg-neutral-300 dark:bg-neutral-700'
                   }`}
-                aria-label={t('settings.toggleDarkMode')}
+                aria-label="Basculer le mode sombre"
               >
                 <span
                   className={`inline-block h-10 w-10 transform rounded-full bg-white shadow-xl transition-all duration-300 flex items-center justify-center ${isDark ? 'translate-x-14' : 'translate-x-1'
@@ -111,16 +108,16 @@ export function Settings({ onBack }: SettingsProps) {
                   ? 'border-purple-500 dark:border-purple-400 bg-white dark:bg-neutral-900 shadow-xl shadow-purple-500/30 dark:shadow-purple-400/20 scale-105 ring-2 ring-purple-500/20'
                   : 'border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 hover:border-neutral-400 dark:hover:border-neutral-600 hover:scale-105 active:scale-100 hover:shadow-lg'
                   }`}
-                onClick={() => !isDark || toggleDarkMode()}
-                aria-label={t('settings.switchLightMode')}
+                onClick={() => !isDark || toggle()}
+                aria-label="Passer en mode clair"
               >
                 <div className="absolute inset-0 bg-gradient-to-br from-amber-500/0 to-transparent group-hover/theme:from-amber-500/10 transition-all duration-300" />
                 <div className="relative z-10 flex flex-col h-full">
                   <div className="flex items-center justify-between mb-4">
-                    <div className={`p-2.5 rounded-xl transition-colors ${!isDark 
+                    <div className={`p-2.5 rounded-xl transition-colors ${!isDark
                       ? 'bg-amber-500/20 dark:bg-amber-500/30 group-hover/theme:bg-amber-500/30'
                       : 'bg-amber-500/10 dark:bg-amber-500/20 group-hover/theme:bg-amber-500/20'
-                    }`}>
+                      }`}>
                       <Sun className={`w-6 h-6 sm:w-7 sm:h-7 ${!isDark ? 'text-amber-600 dark:text-amber-400' : 'text-amber-500 dark:text-amber-400'}`} strokeWidth={2.5} />
                     </div>
                     {!isDark && (
@@ -131,11 +128,11 @@ export function Settings({ onBack }: SettingsProps) {
                       </div>
                     )}
                   </div>
-                  <p className={`text-base sm:text-lg font-bold mb-4 ${!isDark 
-                    ? 'text-neutral-900 dark:text-white' 
+                  <p className={`text-base sm:text-lg font-bold mb-4 ${!isDark
+                    ? 'text-neutral-900 dark:text-white'
                     : 'text-neutral-700 dark:text-neutral-300'
-                  }`}>
-                    {t('settings.lightMode')}
+                    }`}>
+                    Mode clair
                   </p>
                   <div className="mt-auto space-y-2.5">
                     <div className={`h-2.5 rounded-full w-3/4 ${!isDark ? 'bg-neutral-200 dark:bg-neutral-700' : 'bg-neutral-100 dark:bg-neutral-700'}`}></div>
@@ -151,16 +148,16 @@ export function Settings({ onBack }: SettingsProps) {
                   ? 'border-purple-500 dark:border-purple-400 bg-neutral-900 dark:bg-black shadow-xl shadow-purple-500/30 dark:shadow-purple-400/20 scale-105 ring-2 ring-purple-500/20'
                   : 'border-neutral-300 dark:border-neutral-700 bg-neutral-800 dark:bg-neutral-900 hover:border-neutral-400 dark:hover:border-neutral-600 hover:scale-105 active:scale-100 hover:shadow-lg'
                   }`}
-                onClick={() => isDark || toggleDarkMode()}
-                aria-label={t('settings.switchDarkMode')}
+                onClick={() => isDark || toggle()}
+                aria-label="Passer en mode sombre"
               >
                 <div className="absolute inset-0 bg-gradient-to-br from-indigo-500/0 to-transparent group-hover/theme:from-indigo-500/10 transition-all duration-300" />
                 <div className="relative z-10 flex flex-col h-full">
                   <div className="flex items-center justify-between mb-4">
-                    <div className={`p-2.5 rounded-xl transition-colors ${isDark 
+                    <div className={`p-2.5 rounded-xl transition-colors ${isDark
                       ? 'bg-indigo-500/30 dark:bg-indigo-500/40 group-hover/theme:bg-indigo-500/40'
                       : 'bg-indigo-500/20 dark:bg-indigo-500/30 group-hover/theme:bg-indigo-500/30'
-                    }`}>
+                      }`}>
                       <Moon className={`w-6 h-6 sm:w-7 sm:h-7 ${isDark ? 'text-indigo-300 dark:text-indigo-400' : 'text-indigo-400 dark:text-indigo-400'}`} strokeWidth={2.5} />
                     </div>
                     {isDark && (
@@ -171,11 +168,11 @@ export function Settings({ onBack }: SettingsProps) {
                       </div>
                     )}
                   </div>
-                  <p className={`text-base sm:text-lg font-bold mb-4 ${isDark 
-                    ? 'text-white dark:text-white' 
+                  <p className={`text-base sm:text-lg font-bold mb-4 ${isDark
+                    ? 'text-white dark:text-white'
                     : 'text-neutral-200 dark:text-neutral-300'
-                  }`}>
-                    {t('settings.darkMode')}
+                    }`}>
+                    Mode sombre
                   </p>
                   <div className="mt-auto space-y-2.5">
                     <div className={`h-2.5 rounded-full w-3/4 ${isDark ? 'bg-neutral-700 dark:bg-neutral-800' : 'bg-neutral-700 dark:bg-neutral-800'}`}></div>
@@ -189,12 +186,9 @@ export function Settings({ onBack }: SettingsProps) {
         </section>
 
         {/* Langue Section - Premium Design */}
-        <section className="group relative bg-white/80 dark:bg-neutral-900/80 backdrop-blur-sm rounded-2xl sm:rounded-3xl border border-neutral-200/60 dark:border-neutral-800/60 overflow-hidden transition-all duration-500 hover:border-blue-500/40 dark:hover:border-blue-500/40 hover:shadow-2xl hover:shadow-blue-500/10">
-          {/* Gradient overlay on hover */}
-          <div className="absolute inset-0 bg-gradient-to-br from-blue-500/0 via-blue-500/0 to-cyan-500/0 group-hover:from-blue-500/5 group-hover:via-blue-500/3 group-hover:to-cyan-500/5 transition-all duration-500 pointer-events-none" />
-
+        <section className="group relative bg-white/90 dark:bg-neutral-900/90 backdrop-blur-sm rounded-2xl sm:rounded-3xl border border-neutral-200 dark:border-neutral-800 overflow-hidden transition-all duration-500 hover:border-blue-500/50 dark:hover:border-blue-500/50 hover:shadow-xl hover:shadow-blue-500/10">
           {/* Section Header - Enhanced */}
-          <div className="relative p-5 sm:p-6 lg:p-8 border-b border-neutral-200/60 dark:border-neutral-800/60 bg-gradient-to-r from-transparent via-neutral-50/50 dark:via-neutral-900/50 to-transparent">
+          <div className="relative p-5 sm:p-6 lg:p-8 border-b border-neutral-200 dark:border-neutral-800 bg-gradient-to-r from-transparent via-neutral-50/50 dark:via-neutral-900/50 to-transparent">
             <div className="flex items-start sm:items-center gap-4">
               <div className="relative p-3 bg-gradient-to-br from-blue-500 via-blue-600 to-cyan-600 rounded-xl flex-shrink-0 shadow-lg shadow-blue-500/30 group-hover:shadow-xl group-hover:shadow-blue-500/40 transition-all duration-300 group-hover:scale-110">
                 <div className="absolute inset-0 bg-gradient-to-br from-white/20 to-transparent rounded-xl" />
@@ -202,10 +196,10 @@ export function Settings({ onBack }: SettingsProps) {
               </div>
               <div className="flex-1 min-w-0">
                 <h2 className="text-xl sm:text-2xl font-bold text-neutral-900 dark:text-white">
-                  {t('settings.language')}
+                  Langue
                 </h2>
                 <p className="text-sm text-neutral-500 dark:text-neutral-400 mt-1.5">
-                  {t('settings.currentLanguage')} : <span className="font-semibold text-blue-600 dark:text-blue-400">{language === 'fr' ? t('common.french') : t('common.english')}</span>
+                  Langue actuelle : <span className="font-semibold text-blue-600 dark:text-blue-400">{language === 'fr' ? 'Français' : 'Anglais'}</span>
                 </p>
               </div>
             </div>
@@ -214,7 +208,7 @@ export function Settings({ onBack }: SettingsProps) {
           {/* Language Selection - Enhanced */}
           <div className="relative p-5 sm:p-6 lg:p-8">
             <p className="text-sm text-neutral-500 dark:text-neutral-400 mb-6">
-              {t('settings.languageDescriptionDetail')}
+              Sélectionnez votre langue préférée
             </p>
 
             {/* Language Buttons - Ultra Premium Design */}
@@ -225,7 +219,7 @@ export function Settings({ onBack }: SettingsProps) {
                   ? 'border-blue-600 bg-gradient-to-br from-blue-50 via-blue-100/50 to-blue-50 dark:from-blue-950/40 dark:via-blue-900/30 dark:to-blue-950/40 shadow-2xl shadow-blue-500/40 scale-105 ring-4 ring-blue-500/20'
                   : 'border-neutral-300 dark:border-neutral-600 bg-gradient-to-br from-neutral-50 via-white to-neutral-50 dark:from-neutral-800/70 dark:via-neutral-800/50 dark:to-neutral-800/70 hover:border-blue-400 dark:hover:border-blue-600 hover:scale-105 hover:shadow-2xl hover:shadow-blue-500/20 active:scale-100'
                   }`}
-                aria-label={t('settings.selectFrench')}
+                aria-label="Sélectionner le français"
               >
                 <div className={`absolute inset-0 transition-all duration-500 ${language === 'fr'
                   ? 'bg-gradient-to-br from-blue-500/10 via-blue-600/5 to-blue-500/10'
@@ -246,17 +240,17 @@ export function Settings({ onBack }: SettingsProps) {
                     )}
                   </div>
                   <div className="mt-auto">
-                    <p className={`text-2xl sm:text-3xl font-black mb-2 transition-colors ${language === 'fr'
+                    <p className={`text-2xl sm:text-3xl font-bold mb-2 transition-colors ${language === 'fr'
                       ? 'text-blue-700 dark:text-blue-400'
                       : 'text-neutral-900 dark:text-white group-hover/lang:text-blue-600 dark:group-hover/lang:text-blue-400'
                       }`}>
-                      {t('common.french')}
+                      Français
                     </p>
                     <p className={`text-base sm:text-lg font-semibold transition-colors ${language === 'fr'
                       ? 'text-blue-600 dark:text-blue-300'
                       : 'text-neutral-500 dark:text-neutral-400 group-hover/lang:text-blue-500 dark:group-hover/lang:text-blue-300'
                       }`}>
-                      {t('settings.france')}
+                      France
                     </p>
                   </div>
                 </div>
@@ -268,7 +262,7 @@ export function Settings({ onBack }: SettingsProps) {
                   ? 'border-blue-600 bg-gradient-to-br from-blue-50 via-blue-100/50 to-blue-50 dark:from-blue-950/40 dark:via-blue-900/30 dark:to-blue-950/40 shadow-2xl shadow-blue-500/40 scale-105 ring-4 ring-blue-500/20'
                   : 'border-neutral-300 dark:border-neutral-600 bg-gradient-to-br from-neutral-50 via-white to-neutral-50 dark:from-neutral-800/70 dark:via-neutral-800/50 dark:to-neutral-800/70 hover:border-blue-400 dark:hover:border-blue-600 hover:scale-105 hover:shadow-2xl hover:shadow-blue-500/20 active:scale-100'
                   }`}
-                aria-label={t('settings.selectEnglish')}
+                aria-label="Sélectionner l'anglais"
               >
                 <div className={`absolute inset-0 transition-all duration-500 ${language === 'en'
                   ? 'bg-gradient-to-br from-blue-500/10 via-blue-600/5 to-blue-500/10'
@@ -289,17 +283,17 @@ export function Settings({ onBack }: SettingsProps) {
                     )}
                   </div>
                   <div className="mt-auto">
-                    <p className={`text-2xl sm:text-3xl font-black mb-2 transition-colors ${language === 'en'
+                    <p className={`text-2xl sm:text-3xl font-bold mb-2 transition-colors ${language === 'en'
                       ? 'text-blue-700 dark:text-blue-400'
                       : 'text-neutral-900 dark:text-white group-hover/lang:text-blue-600 dark:group-hover/lang:text-blue-400'
                       }`}>
-                      {t('common.english')}
+                      English
                     </p>
                     <p className={`text-base sm:text-lg font-semibold transition-colors ${language === 'en'
                       ? 'text-blue-600 dark:text-blue-300'
                       : 'text-neutral-500 dark:text-neutral-400 group-hover/lang:text-blue-500 dark:group-hover/lang:text-blue-300'
                       }`}>
-                      {t('settings.uk')}
+                      United Kingdom
                     </p>
                   </div>
                 </div>
@@ -309,12 +303,9 @@ export function Settings({ onBack }: SettingsProps) {
         </section>
 
         {/* Installation Section - Premium Design */}
-        <section className="group relative bg-white/80 dark:bg-neutral-900/80 backdrop-blur-sm rounded-2xl sm:rounded-3xl border border-neutral-200/60 dark:border-neutral-800/60 overflow-hidden transition-all duration-500 hover:border-green-500/40 dark:hover:border-green-500/40 hover:shadow-2xl hover:shadow-green-500/10">
-          {/* Gradient overlay on hover */}
-          <div className="absolute inset-0 bg-gradient-to-br from-green-500/0 via-emerald-500/0 to-teal-500/0 group-hover:from-green-500/5 group-hover:via-emerald-500/3 group-hover:to-teal-500/5 transition-all duration-500 pointer-events-none" />
-
+        <section className="group relative bg-white/90 dark:bg-neutral-900/90 backdrop-blur-sm rounded-2xl sm:rounded-3xl border border-neutral-200 dark:border-neutral-800 overflow-hidden transition-all duration-500 hover:border-green-500/50 dark:hover:border-green-500/50 hover:shadow-xl hover:shadow-green-500/10">
           {/* Section Header - Enhanced */}
-          <div className="relative p-5 sm:p-6 lg:p-8 border-b border-neutral-200/60 dark:border-neutral-800/60 bg-gradient-to-r from-transparent via-neutral-50/50 dark:via-neutral-900/50 to-transparent">
+          <div className="relative p-5 sm:p-6 lg:p-8 border-b border-neutral-200 dark:border-neutral-800 bg-gradient-to-r from-transparent via-neutral-50/50 dark:via-neutral-900/50 to-transparent">
             <div className="flex items-start sm:items-center gap-4">
               <div className="relative p-3 bg-gradient-to-br from-green-500 via-emerald-500 to-teal-500 rounded-xl flex-shrink-0 shadow-lg shadow-green-500/30 group-hover:shadow-xl group-hover:shadow-green-500/40 transition-all duration-300 group-hover:scale-110">
                 <div className="absolute inset-0 bg-gradient-to-br from-white/20 to-transparent rounded-xl" />
@@ -322,10 +313,10 @@ export function Settings({ onBack }: SettingsProps) {
               </div>
               <div className="flex-1 min-w-0">
                 <h2 className="text-xl sm:text-2xl font-bold text-neutral-900 dark:text-white">
-                  {t('settings.install')}
+                  Installation
                 </h2>
                 <p className="text-sm text-neutral-500 dark:text-neutral-400 mt-1.5">
-                  {t('settings.installDescription')}
+                  Installez SnapFolioo sur votre appareil
                 </p>
               </div>
             </div>
@@ -340,25 +331,25 @@ export function Settings({ onBack }: SettingsProps) {
                   <Smartphone className="w-5 h-5 sm:w-6 sm:h-6 text-white" strokeWidth={2.5} />
                 </div>
                 <h3 className="text-lg sm:text-xl font-bold text-neutral-900 dark:text-white">
-                  {t('settings.installIphone')}
+                  iPhone / iPad
                 </h3>
               </div>
               <ol className="space-y-3 ml-2">
                 <li className="flex items-start gap-3 text-sm sm:text-base text-neutral-700 dark:text-neutral-300">
                   <span className="flex-shrink-0 w-6 h-6 rounded-full bg-blue-500 text-white font-bold flex items-center justify-center text-xs mt-0.5">1</span>
-                  <span>{t('settings.installIphoneStep1')}</span>
+                  <span>Ouvrez Safari sur votre appareil</span>
                 </li>
                 <li className="flex items-start gap-3 text-sm sm:text-base text-neutral-700 dark:text-neutral-300">
                   <span className="flex-shrink-0 w-6 h-6 rounded-full bg-blue-500 text-white font-bold flex items-center justify-center text-xs mt-0.5">2</span>
-                  <span>{t('settings.installIphoneStep2')}</span>
+                  <span>Accédez à snapfolioo.com</span>
                 </li>
                 <li className="flex items-start gap-3 text-sm sm:text-base text-neutral-700 dark:text-neutral-300">
                   <span className="flex-shrink-0 w-6 h-6 rounded-full bg-blue-500 text-white font-bold flex items-center justify-center text-xs mt-0.5">3</span>
-                  <span>{t('settings.installIphoneStep3')}</span>
+                  <span>Appuyez sur le bouton « Partager »</span>
                 </li>
                 <li className="flex items-start gap-3 text-sm sm:text-base text-neutral-700 dark:text-neutral-300">
                   <span className="flex-shrink-0 w-6 h-6 rounded-full bg-blue-500 text-white font-bold flex items-center justify-center text-xs mt-0.5">4</span>
-                  <span>{t('settings.installIphoneStep4')}</span>
+                  <span>Faites défiler vers le bas et sélectionnez « Sur l'écran d'accueil »</span>
                 </li>
               </ol>
             </div>
@@ -370,25 +361,25 @@ export function Settings({ onBack }: SettingsProps) {
                   <Smartphone className="w-5 h-5 sm:w-6 sm:h-6 text-white" strokeWidth={2.5} />
                 </div>
                 <h3 className="text-lg sm:text-xl font-bold text-neutral-900 dark:text-white">
-                  {t('settings.installAndroid')}
+                  Android
                 </h3>
               </div>
               <ol className="space-y-3 ml-2">
                 <li className="flex items-start gap-3 text-sm sm:text-base text-neutral-700 dark:text-neutral-300">
                   <span className="flex-shrink-0 w-6 h-6 rounded-full bg-green-500 text-white font-bold flex items-center justify-center text-xs mt-0.5">1</span>
-                  <span>{t('settings.installAndroidStep1')}</span>
+                  <span>Ouvrez Chrome sur votre appareil</span>
                 </li>
                 <li className="flex items-start gap-3 text-sm sm:text-base text-neutral-700 dark:text-neutral-300">
                   <span className="flex-shrink-0 w-6 h-6 rounded-full bg-green-500 text-white font-bold flex items-center justify-center text-xs mt-0.5">2</span>
-                  <span>{t('settings.installAndroidStep2')}</span>
+                  <span>Accédez à snapfolioo.com</span>
                 </li>
                 <li className="flex items-start gap-3 text-sm sm:text-base text-neutral-700 dark:text-neutral-300">
                   <span className="flex-shrink-0 w-6 h-6 rounded-full bg-green-500 text-white font-bold flex items-center justify-center text-xs mt-0.5">3</span>
-                  <span>{t('settings.installAndroidStep3')}</span>
+                  <span>Appuyez sur le menu (⋮)</span>
                 </li>
                 <li className="flex items-start gap-3 text-sm sm:text-base text-neutral-700 dark:text-neutral-300">
                   <span className="flex-shrink-0 w-6 h-6 rounded-full bg-green-500 text-white font-bold flex items-center justify-center text-xs mt-0.5">4</span>
-                  <span>{t('settings.installAndroidStep4')}</span>
+                  <span>Sélectionnez « Ajouter à l'écran d'accueil »</span>
                 </li>
               </ol>
             </div>
@@ -400,25 +391,25 @@ export function Settings({ onBack }: SettingsProps) {
                   <Monitor className="w-5 h-5 sm:w-6 sm:h-6 text-white" strokeWidth={2.5} />
                 </div>
                 <h3 className="text-lg sm:text-xl font-bold text-neutral-900 dark:text-white">
-                  {t('settings.installDesktop')}
+                  Ordinateur
                 </h3>
               </div>
               <ol className="space-y-3 ml-2">
                 <li className="flex items-start gap-3 text-sm sm:text-base text-neutral-700 dark:text-neutral-300">
                   <span className="flex-shrink-0 w-6 h-6 rounded-full bg-purple-500 text-white font-bold flex items-center justify-center text-xs mt-0.5">1</span>
-                  <span>{t('settings.installDesktopStep1')}</span>
+                  <span>Ouvrez votre navigateur préféré</span>
                 </li>
                 <li className="flex items-start gap-3 text-sm sm:text-base text-neutral-700 dark:text-neutral-300">
                   <span className="flex-shrink-0 w-6 h-6 rounded-full bg-purple-500 text-white font-bold flex items-center justify-center text-xs mt-0.5">2</span>
-                  <span>{t('settings.installDesktopStep2')}</span>
+                  <span>Accédez à snapfolioo.com</span>
                 </li>
                 <li className="flex items-start gap-3 text-sm sm:text-base text-neutral-700 dark:text-neutral-300">
                   <span className="flex-shrink-0 w-6 h-6 rounded-full bg-purple-500 text-white font-bold flex items-center justify-center text-xs mt-0.5">3</span>
-                  <span>{t('settings.installDesktopStep3')}</span>
+                  <span>Appuyez sur Ctrl+D (Windows) ou ⌘+D (Mac)</span>
                 </li>
                 <li className="flex items-start gap-3 text-sm sm:text-base text-neutral-700 dark:text-neutral-300">
                   <span className="flex-shrink-0 w-6 h-6 rounded-full bg-purple-500 text-white font-bold flex items-center justify-center text-xs mt-0.5">4</span>
-                  <span>{t('settings.installDesktopStep4')}</span>
+                  <span>Sélectionnez « Ajouter aux favoris »</span>
                 </li>
               </ol>
             </div>
@@ -426,12 +417,9 @@ export function Settings({ onBack }: SettingsProps) {
         </section>
 
         {/* Légal Section - Premium Design */}
-        <section className="group relative bg-white/80 dark:bg-neutral-900/80 backdrop-blur-sm rounded-2xl sm:rounded-3xl border border-neutral-200/60 dark:border-neutral-800/60 overflow-hidden transition-all duration-500 hover:border-amber-500/40 dark:hover:border-amber-500/40 hover:shadow-2xl hover:shadow-amber-500/10">
-          {/* Gradient overlay on hover */}
-          <div className="absolute inset-0 bg-gradient-to-br from-amber-500/0 via-orange-500/0 to-red-500/0 group-hover:from-amber-500/5 group-hover:via-orange-500/3 group-hover:to-red-500/5 transition-all duration-500 pointer-events-none" />
-
+        <section className="group relative bg-white/90 dark:bg-neutral-900/90 backdrop-blur-sm rounded-2xl sm:rounded-3xl border border-neutral-200 dark:border-neutral-800 overflow-hidden transition-all duration-500 hover:border-amber-500/50 dark:hover:border-amber-500/50 hover:shadow-xl hover:shadow-amber-500/10">
           {/* Section Header - Enhanced */}
-          <div className="relative p-5 sm:p-6 lg:p-8 border-b border-neutral-200/60 dark:border-neutral-800/60 bg-gradient-to-r from-transparent via-neutral-50/50 dark:via-neutral-900/50 to-transparent">
+          <div className="relative p-5 sm:p-6 lg:p-8 border-b border-neutral-200 dark:border-neutral-800 bg-gradient-to-r from-transparent via-neutral-50/50 dark:via-neutral-900/50 to-transparent">
             <div className="flex items-start sm:items-center gap-4">
               <div className="relative p-3 bg-gradient-to-br from-amber-500 via-orange-500 to-red-500 rounded-xl flex-shrink-0 shadow-lg shadow-amber-500/30 group-hover:shadow-xl group-hover:shadow-amber-500/40 transition-all duration-300 group-hover:scale-110">
                 <div className="absolute inset-0 bg-gradient-to-br from-white/20 to-transparent rounded-xl" />
@@ -439,10 +427,10 @@ export function Settings({ onBack }: SettingsProps) {
               </div>
               <div className="flex-1 min-w-0">
                 <h2 className="text-xl sm:text-2xl font-bold text-neutral-900 dark:text-white">
-                  {t('settings.legal')}
+                  Légal
                 </h2>
                 <p className="text-sm text-neutral-500 dark:text-neutral-400 mt-1.5">
-                  {t('settings.legalInfo')}
+                  Informations légales et politiques
                 </p>
               </div>
             </div>
@@ -453,7 +441,7 @@ export function Settings({ onBack }: SettingsProps) {
             <button
               onClick={() => setShowTerms(true)}
               className="group/legal w-full min-h-[90px] p-5 rounded-2xl bg-neutral-50 dark:bg-neutral-800/50 hover:bg-neutral-100 dark:hover:bg-neutral-700/50 transition-all duration-300 flex items-center justify-between active:scale-95 hover:scale-[1.02] border border-transparent hover:border-neutral-200 dark:hover:border-neutral-700 shadow-sm hover:shadow-lg"
-              aria-label={t('settings.viewTerms')}
+              aria-label="Voir les conditions d'utilisation"
             >
               <div className="flex items-center gap-4 flex-1 min-w-0">
                 <div className="p-3 bg-white dark:bg-neutral-900 rounded-xl flex-shrink-0 shadow-md group-hover/legal:shadow-lg transition-all duration-300 group-hover/legal:scale-110">
@@ -461,10 +449,10 @@ export function Settings({ onBack }: SettingsProps) {
                 </div>
                 <div className="text-left flex-1 min-w-0">
                   <p className="text-lg sm:text-xl font-bold text-neutral-900 dark:text-white mb-1.5">
-                    {t('settings.terms')}
+                    Conditions d'Utilisation
                   </p>
                   <p className="text-sm text-neutral-500 dark:text-neutral-400">
-                    {t('settings.termsDescription')}
+                    Règles et directives d'utilisation
                   </p>
                 </div>
               </div>
@@ -474,7 +462,7 @@ export function Settings({ onBack }: SettingsProps) {
             <button
               onClick={() => setShowPrivacy(true)}
               className="group/legal w-full min-h-[90px] p-5 rounded-2xl bg-neutral-50 dark:bg-neutral-800/50 hover:bg-neutral-100 dark:hover:bg-neutral-700/50 transition-all duration-300 flex items-center justify-between active:scale-95 hover:scale-[1.02] border border-transparent hover:border-neutral-200 dark:hover:border-neutral-700 shadow-sm hover:shadow-lg"
-              aria-label={t('settings.viewPrivacy')}
+              aria-label="Voir la politique de confidentialité"
             >
               <div className="flex items-center gap-4 flex-1 min-w-0">
                 <div className="p-3 bg-white dark:bg-neutral-900 rounded-xl flex-shrink-0 shadow-md group-hover/legal:shadow-lg transition-all duration-300 group-hover/legal:scale-110">
@@ -482,10 +470,10 @@ export function Settings({ onBack }: SettingsProps) {
                 </div>
                 <div className="text-left flex-1 min-w-0">
                   <p className="text-lg sm:text-xl font-bold text-neutral-900 dark:text-white mb-1.5">
-                    {t('settings.privacy')}
+                    Politique de Confidentialité
                   </p>
                   <p className="text-sm text-neutral-500 dark:text-neutral-400">
-                    {t('settings.privacyDescription')}
+                    Protection de vos données personnelles
                   </p>
                 </div>
               </div>
@@ -498,274 +486,76 @@ export function Settings({ onBack }: SettingsProps) {
         <div className="text-center py-8 sm:py-10 space-y-4">
           <div className="inline-flex items-center gap-2 px-4 py-2 bg-neutral-100 dark:bg-neutral-900/50 rounded-full">
             <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
-            <p className="text-sm sm:text-base text-neutral-600 dark:text-neutral-400 font-medium">
-              SnapFolioo v{APP_VERSION}
-            </p>
           </div>
-          <p className="text-sm text-neutral-400 dark:text-neutral-500 px-4">
-            {t('settings.appDescription')}
-          </p>
-
-          {/* Copyright */}
-          <div className="pt-4 border-t border-neutral-200 dark:border-neutral-800">
-            <p className="text-xs sm:text-sm text-neutral-500 dark:text-neutral-400">
-              © {new Date().getFullYear()} SnapFolioo. {t('settings.copyright')}
-            </p>
-            <p className="text-xs text-neutral-400 dark:text-neutral-500 mt-1">
-              {t('settings.appCreatedBy')} <span className="font-semibold">Zoubeir</span>
-            </p>
-            <p className="text-xs text-neutral-400 dark:text-neutral-500 mt-2">
-              {t('settings.copyrightWarning')}
-            </p>
+          <div className="text-sm text-neutral-600 dark:text-neutral-400">
+            <p className="mb-1">SnapFolioo v{APP_VERSION}</p>
+            <p>© {new Date().getFullYear()} SnapFolioo. Tous droits réservés.</p>
           </div>
         </div>
-
-        {/* Bottom Safe Area for Mobile */}
-        <div className="h-8 sm:h-0" aria-hidden="true"></div>
       </div>
 
-      {/* Terms Modal - Enhanced */}
+      {/* Modals */}
       {showTerms && (
-        <LegalModal
-          title={t('settings.terms')}
-          onClose={() => setShowTerms(false)}
-        >
-          <div className="prose prose-sm sm:prose-base prose-neutral dark:prose-invert max-w-none">
-            <h3 className="text-base sm:text-lg font-semibold">1. Acceptation des conditions</h3>
-            <p className="text-sm sm:text-base">
-              En accédant et en utilisant SnapFolioo, vous acceptez d'être lié par ces conditions d'utilisation.
-              Si vous n'acceptez pas ces conditions, veuillez ne pas utiliser notre service.
-            </p>
-
-            <h3 className="text-base sm:text-lg font-semibold mt-6">2. Description du service</h3>
-            <p className="text-sm sm:text-base">
-              SnapFolioo est une plateforme de création de portfolios professionnels permettant aux utilisateurs
-              de concevoir, personnaliser et publier leurs portfolios en ligne. Nous nous réservons le droit de
-              modifier, suspendre ou interrompre tout ou partie du service à tout moment.
-            </p>
-
-            <h3 className="text-base sm:text-lg font-semibold mt-6">3. Compte utilisateur</h3>
-            <p className="text-sm sm:text-base">
-              Pour utiliser SnapFolioo, vous devez créer un compte. Vous êtes responsable de :
-            </p>
-            <ul className="text-sm sm:text-base list-disc list-inside space-y-1 mt-2">
-              <li>Maintenir la confidentialité de vos identifiants</li>
-              <li>Toutes les activités effectuées sous votre compte</li>
-              <li>Nous notifier immédiatement de toute utilisation non autorisée</li>
-            </ul>
-
-            <h3 className="text-base sm:text-lg font-semibold mt-6">4. Propriété intellectuelle</h3>
-            <p className="text-sm sm:text-base">
-              Vous conservez tous les droits sur le contenu que vous créez. Cependant, en publiant votre portfolio,
-              vous nous accordez une licence mondiale pour héberger, stocker et afficher votre contenu dans le
-              cadre du service.
-            </p>
-
-            <h3 className="text-base sm:text-lg font-semibold mt-6">5. Utilisation acceptable</h3>
-            <p className="text-sm sm:text-base">
-              Vous vous engagez à ne pas :
-            </p>
-            <ul className="text-sm sm:text-base list-disc list-inside space-y-1 mt-2">
-              <li>Publier du contenu illégal, offensant ou inapproprié</li>
-              <li>Violer les droits de propriété intellectuelle d'autrui</li>
-              <li>Utiliser le service pour du spam ou des activités malveillantes</li>
-              <li>Tenter d'accéder de manière non autorisée à nos systèmes</li>
-            </ul>
-
-            <h3 className="text-base sm:text-lg font-semibold mt-6">6. Limitation de responsabilité</h3>
-            <p className="text-sm sm:text-base">
-              SnapFolioo est fourni "tel quel" sans garantie d'aucune sorte. Nous ne sommes pas responsables
-              des dommages directs, indirects ou consécutifs résultant de l'utilisation du service.
-            </p>
-
-            <h3 className="text-base sm:text-lg font-semibold mt-6">7. Modifications</h3>
-            <p className="text-sm sm:text-base">
-              Nous nous réservons le droit de modifier ces conditions à tout moment. Les modifications seront
-              effectives dès leur publication sur cette page.
-            </p>
-
-            <h3 className="text-base sm:text-lg font-semibold mt-6">8. Contact</h3>
-            <p className="text-sm sm:text-base">
-              Pour toute question concernant ces conditions, contactez-nous à : legal@snapfolioo.com
-            </p>
-          </div>
-        </LegalModal>
-      )}
-
-      {/* Privacy Modal - Enhanced */}
-      {showPrivacy && (
-        <LegalModal
-          title={t('settings.privacy')}
-          onClose={() => setShowPrivacy(false)}
-        >
-          <div className="prose prose-sm sm:prose-base prose-neutral dark:prose-invert max-w-none">
-            <h3 className="text-base sm:text-lg font-semibold">1. Introduction</h3>
-            <p className="text-sm sm:text-base">
-              Chez SnapFolioo, nous prenons votre vie privée très au sérieux. Cette politique explique comment
-              nous collectons, utilisons et protégons vos informations personnelles.
-            </p>
-
-            <h3 className="text-base sm:text-lg font-semibold mt-6">2. Informations collectées</h3>
-            <p className="text-sm sm:text-base">
-              Nous collectons les informations suivantes :
-            </p>
-            <ul className="text-sm sm:text-base list-disc list-inside space-y-1 mt-2">
-              <li>
-                <strong>Informations de compte :</strong> Adresse email, nom d'utilisateur, mot de passe (chiffré)
-              </li>
-              <li>
-                <strong>Contenu du portfolio :</strong> Textes, images, projets que vous créez
-              </li>
-              <li>
-                <strong>Données d'utilisation :</strong> Pages visitées, fonctionnalités utilisées, temps passé
-              </li>
-              <li>
-                <strong>Informations techniques :</strong> Adresse IP, type de navigateur, système d'exploitation
-              </li>
-            </ul>
-
-            <h3 className="text-base sm:text-lg font-semibold mt-6">3. Utilisation des données</h3>
-            <p className="text-sm sm:text-base">
-              Nous utilisons vos données pour :
-            </p>
-            <ul className="text-sm sm:text-base list-disc list-inside space-y-1 mt-2">
-              <li>Fournir et améliorer nos services</li>
-              <li>Personnaliser votre expérience</li>
-              <li>Communiquer avec vous (mises à jour, support)</li>
-              <li>Assurer la sécurité et prévenir la fraude</li>
-              <li>Analyser l'utilisation du service (de manière anonymisée)</li>
-            </ul>
-
-            <h3 className="text-base sm:text-lg font-semibold mt-6">4. Partage des données</h3>
-            <p className="text-sm sm:text-base">
-              Nous ne vendons jamais vos données personnelles. Nous pouvons partager vos informations uniquement :
-            </p>
-            <ul className="text-sm sm:text-base list-disc list-inside space-y-1 mt-2">
-              <li>Avec votre consentement explicite</li>
-              <li>Avec des prestataires de services (hébergement, analytics) sous contrat de confidentialité</li>
-              <li>Si requis par la loi ou pour protéger nos droits légaux</li>
-            </ul>
-
-            <h3 className="text-base sm:text-lg font-semibold mt-6">5. Sécurité des données</h3>
-            <p className="text-sm sm:text-base">
-              Nous mettons en œuvre des mesures de sécurité robustes :
-            </p>
-            <ul className="text-sm sm:text-base list-disc list-inside space-y-1 mt-2">
-              <li>Chiffrement SSL/TLS pour toutes les communications</li>
-              <li>Stockage sécurisé dans des centres de données certifiés</li>
-              <li>Authentification forte et gestion des accès</li>
-              <li>Sauvegardes régulières et plans de récupération</li>
-              <li>Audits de sécurité périodiques</li>
-            </ul>
-
-            <h3 className="text-base sm:text-lg font-semibold mt-6">6. Vos droits</h3>
-            <p className="text-sm sm:text-base">
-              Conformément au RGPD, vous avez le droit de :
-            </p>
-            <ul className="text-sm sm:text-base list-disc list-inside space-y-1 mt-2">
-              <li>Accéder à vos données personnelles</li>
-              <li>Rectifier les informations inexactes</li>
-              <li>Supprimer votre compte et vos données</li>
-              <li>Exporter vos données (portabilité)</li>
-              <li>Vous opposer au traitement de vos données</li>
-              <li>Retirer votre consentement à tout moment</li>
-            </ul>
-
-            <h3 className="text-base sm:text-lg font-semibold mt-6">7. Cookies</h3>
-            <p className="text-sm sm:text-base">
-              Nous utilisons des cookies essentiels pour :
-            </p>
-            <ul className="text-sm sm:text-base list-disc list-inside space-y-1 mt-2">
-              <li>Maintenir votre session connectée</li>
-              <li>Mémoriser vos préférences (thème, langue)</li>
-              <li>Améliorer les performances du site</li>
-            </ul>
-            <p className="text-sm sm:text-base mt-4">
-              Vous pouvez désactiver les cookies dans votre navigateur, mais certaines fonctionnalités
-              pourraient ne plus fonctionner correctement.
-            </p>
-
-            <h3 className="text-base sm:text-lg font-semibold mt-6">8. Conservation des données</h3>
-            <p className="text-sm sm:text-base">
-              Nous conservons vos données aussi longtemps que votre compte est actif. Après suppression
-              de votre compte, vos données sont définitivement effacées sous 30 jours.
-            </p>
-
-            <h3 className="text-base sm:text-lg font-semibold mt-6">9. Modifications</h3>
-            <p className="text-sm sm:text-base">
-              Cette politique peut être mise à jour. Nous vous informerons des changements importants
-              par email ou via une notification dans l'application.
-            </p>
-
-            <h3 className="text-base sm:text-lg font-semibold mt-6">10. Contact</h3>
-            <p className="text-sm sm:text-base">
-              Pour toute question concernant vos données personnelles, contactez notre DPO à :
-              privacy@snapfolioo.com
-            </p>
-          </div>
-        </LegalModal>
-      )}
-    </div>
-  );
-}
-
-// Legal Modal Component - Enhanced
-function LegalModal({
-  title,
-  children,
-  onClose,
-}: {
-  title: string;
-  children: React.ReactNode;
-  onClose: () => void;
-}) {
-  const { t } = useLanguage();
-
-  return (
-    <div className="fixed inset-0 z-[9999] flex items-end sm:items-center justify-center bg-black/70 backdrop-blur-sm animate-in fade-in duration-300">
-      <div className="bg-white dark:bg-neutral-900 rounded-t-3xl sm:rounded-3xl shadow-2xl w-full sm:max-w-3xl sm:mx-4 max-h-[92vh] sm:max-h-[90vh] overflow-hidden flex flex-col animate-in slide-in-from-bottom sm:slide-in-from-bottom-4 zoom-in-95 duration-300">
-        {/* Header - Enhanced */}
-        <div className="flex items-center justify-between p-5 sm:p-6 border-b border-neutral-200 dark:border-neutral-800 flex-shrink-0 bg-gradient-to-r from-neutral-50/50 dark:from-neutral-900/50 to-transparent">
-          <h2 className="text-xl sm:text-2xl font-bold bg-gradient-to-r from-neutral-900 to-neutral-700 dark:from-white dark:to-neutral-300 bg-clip-text text-transparent pr-2 flex-1 min-w-0">
-            {title}
-          </h2>
-          <button
-            onClick={onClose}
-            className="min-w-[44px] min-h-[44px] p-2.5 hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded-xl transition-all duration-200 flex items-center justify-center group hover:scale-110 active:scale-95"
-            aria-label={t('common.close')}
-          >
-            <svg
-              className="w-6 h-6 text-neutral-600 dark:text-neutral-400 transition-transform group-hover:rotate-90"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm" onClick={() => setShowTerms(false)}>
+          <div className="relative max-w-4xl w-full max-h-[90vh] overflow-y-auto bg-white dark:bg-neutral-900 rounded-2xl shadow-2xl" onClick={(e) => e.stopPropagation()}>
+            <button
+              onClick={() => setShowTerms(false)}
+              className="absolute top-4 right-4 p-2 hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded-lg transition-colors"
+              aria-label="Fermer"
             >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M6 18L18 6M6 6l12 12"
-              />
-            </svg>
-          </button>
+              <span className="sr-only">Fermer</span>
+              <span className="text-2xl font-bold text-neutral-900 dark:text-white">×</span>
+            </button>
+            <div className="p-6 sm:p-8">
+              <h2 className="text-2xl font-bold text-neutral-900 dark:text-white mb-4">
+                Conditions d'Utilisation
+              </h2>
+              <p className="text-neutral-600 dark:text-neutral-400 mb-6">
+                Pour consulter les conditions d'utilisation complètes, visitez la page dédiée :
+              </p>
+              <a
+                href="/terms"
+                className="inline-flex items-center gap-2 px-6 py-3 bg-blue-600 text-white font-semibold rounded-xl hover:bg-blue-700 transition-colors"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <FileText className="w-5 h-5" />
+                Voir les Conditions d'Utilisation
+              </a>
+            </div>
+          </div>
         </div>
+      )}
 
-        {/* Content - Scrollable with enhanced styling */}
-        <div className="flex-1 overflow-y-auto overscroll-contain p-5 sm:p-6 custom-scrollbar">
-          <div className="text-neutral-700 dark:text-neutral-300">{children}</div>
+      {showPrivacy && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm" onClick={() => setShowPrivacy(false)}>
+          <div className="relative max-w-4xl w-full max-h-[90vh] overflow-y-auto bg-white dark:bg-neutral-900 rounded-2xl shadow-2xl" onClick={(e) => e.stopPropagation()}>
+            <button
+              onClick={() => setShowPrivacy(false)}
+              className="absolute top-4 right-4 p-2 hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded-lg transition-colors"
+              aria-label="Fermer"
+            >
+              <span className="sr-only">Fermer</span>
+              <span className="text-2xl font-bold text-neutral-900 dark:text-white">×</span>
+            </button>
+            <div className="p-6 sm:p-8">
+              <h2 className="text-2xl font-bold text-neutral-900 dark:text-white mb-4">
+                Politique de Confidentialité
+              </h2>
+              <p className="text-neutral-600 dark:text-neutral-400 mb-6">
+                Pour consulter la politique de confidentialité complète, visitez la page dédiée :
+              </p>
+              <a
+                href="/privacy"
+                className="inline-flex items-center gap-2 px-6 py-3 bg-purple-600 text-white font-semibold rounded-xl hover:bg-purple-700 transition-colors"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <Shield className="w-5 h-5" />
+                Voir la Politique de Confidentialité
+              </a>
+            </div>
+          </div>
         </div>
-
-        {/* Footer - Enhanced */}
-        <div className="p-5 sm:p-6 border-t border-neutral-200 dark:border-neutral-800 flex justify-end flex-shrink-0 bg-gradient-to-r from-transparent to-neutral-50/50 dark:to-neutral-900/50">
-          <button
-            onClick={onClose}
-            className="min-h-[48px] w-full sm:w-auto px-8 py-3 bg-gradient-to-r from-brand-500 to-brand-600 hover:from-brand-600 hover:to-brand-700 active:from-brand-700 active:to-brand-800 text-white rounded-xl font-semibold transition-all duration-200 text-base shadow-lg hover:shadow-xl active:scale-95"
-            aria-label={t('common.close')}
-          >
-            {t('common.close')}
-          </button>
-        </div>
-      </div>
+      )}
     </div>
   );
 }

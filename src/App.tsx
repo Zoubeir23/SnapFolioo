@@ -12,6 +12,7 @@ import { useHistoryBlocker, replaceUrlWithoutHistory } from './hooks/useHistoryB
 import { isSupabaseConfigured } from './lib/supabase';
 import { PublicPortfolio } from './components/public/PublicPortfolio';
 import { LandingPage } from './components/landing/LandingPage';
+import { PrivacyPolicy, TermsOfService } from './components/legal';
 
 // Lazy loading des composants lourds pour réduire le bundle initial
 const Dashboard = lazy(() => import('./components/dashboard/Dashboard').then(module => ({ default: module.Dashboard })));
@@ -33,6 +34,35 @@ function App() {
   const urlParams = useMemo(() => new URLSearchParams(window.location.search), []);
   const portfolioSlug = urlParams.get('portfolio');
   const portfolioId = urlParams.get('p');
+
+  // Vérifier si on accède aux pages légales
+  const pathname = window.location.pathname;
+
+  // Afficher la page de Politique de Confidentialité
+  if (pathname === '/privacy') {
+    return (
+      <ErrorBoundary>
+        <DarkModeProvider>
+          <LanguageProvider>
+            <PrivacyPolicy />
+          </LanguageProvider>
+        </DarkModeProvider>
+      </ErrorBoundary>
+    );
+  }
+
+  // Afficher la page de Conditions d'Utilisation
+  if (pathname === '/terms') {
+    return (
+      <ErrorBoundary>
+        <DarkModeProvider>
+          <LanguageProvider>
+            <TermsOfService />
+          </LanguageProvider>
+        </DarkModeProvider>
+      </ErrorBoundary>
+    );
+  }
 
   // Si on a un paramètre portfolio ou p, afficher le portfolio public
   if (portfolioSlug || portfolioId) {

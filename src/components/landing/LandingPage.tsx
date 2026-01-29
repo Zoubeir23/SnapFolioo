@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { SEO } from '../common/SEO';
 import { useDarkMode } from '../../hooks/useDarkMode';
 import { useLanguage } from '../../contexts/LanguageContext';
@@ -18,8 +18,8 @@ interface LandingPageProps {
 }
 
 export function LandingPage({ onGetStarted }: LandingPageProps) {
-  const { isDark, toggleDarkMode } = useDarkMode();
-  const { t, language, setLanguage } = useLanguage();
+  const { isDark, toggle } = useDarkMode();
+  const { language, setLanguage } = useLanguage();
   const [showLangMenu, setShowLangMenu] = useState(false);
   const [animated, setAnimated] = useState(false);
 
@@ -50,6 +50,28 @@ export function LandingPage({ onGetStarted }: LandingPageProps) {
               <span className="text-xl font-bold text-neutral-900 dark:text-white">
                 SnapFolioo
               </span>
+            </div>
+
+            {/* Desktop Navigation */}
+            <div className="hidden md:flex items-center gap-6">
+              <a href="/" className="text-sm font-medium text-neutral-600 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white transition-colors">
+                Accueil
+              </a>
+              <a href="#features" className="text-sm font-medium text-neutral-600 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white transition-colors">
+                Portfolio
+              </a>
+              <a href="#features" className="text-sm font-medium text-neutral-600 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white transition-colors">
+                CV
+              </a>
+              <a href="#features" className="text-sm font-medium text-neutral-600 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white transition-colors">
+                Bannière LinkedIn
+              </a>
+              <a href="#about" className="text-sm font-medium text-neutral-600 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white transition-colors">
+                À propos
+              </a>
+              <a href="#contact" className="text-sm font-medium text-neutral-600 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white transition-colors">
+                Contact
+              </a>
             </div>
 
             {/* Actions */}
@@ -87,19 +109,38 @@ export function LandingPage({ onGetStarted }: LandingPageProps) {
 
               {/* Dark Mode Toggle */}
               <button
-                onClick={toggleDarkMode}
+                onClick={toggle}
                 className="p-2 text-neutral-600 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded-lg transition-colors"
                 aria-label="Toggle dark mode"
               >
                 {isDark ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
               </button>
 
-              {/* CTA Button */}
+              {/* Auth Buttons */}
+              <div className="hidden sm:flex items-center gap-2">
+                <button
+                  onClick={onGetStarted}
+                  className="px-4 py-2 text-sm font-medium text-neutral-600 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white transition-colors"
+                >
+                  Connexion
+                </button>
+                <button
+                  onClick={onGetStarted}
+                  className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-colors text-sm"
+                >
+                  Inscription
+                </button>
+              </div>
+
+              {/* Mobile Menu Button */}
               <button
-                onClick={onGetStarted}
-                className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-colors text-sm"
+                onClick={() => setShowLangMenu(!showLangMenu)}
+                className="md:hidden p-2 text-neutral-600 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white"
+                aria-label="Menu"
               >
-                Commencer
+                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+                </svg>
               </button>
             </div>
           </div>
@@ -246,6 +287,93 @@ export function LandingPage({ onGetStarted }: LandingPageProps) {
         </div>
       </section>
 
+      {/* About Section */}
+      <section id="about" className="py-20 sm:py-24 px-4 sm:px-6 lg:px-8 bg-white dark:bg-neutral-900/50">
+        <div className="max-w-6xl mx-auto">
+          <div className="grid md:grid-cols-2 gap-12 items-center">
+            <div>
+              <h2 className="text-3xl sm:text-4xl font-bold text-neutral-900 dark:text-white mb-6">
+                À propos de SnapFolioo
+              </h2>
+              <p className="text-lg text-neutral-600 dark:text-neutral-400 mb-6">
+                SnapFolioo est une plateforme innovante conçue pour aider les professionnels à créer leur présence en ligne de manière simple et efficace. Notre mission est de démocratiser l'accès à des outils de création professionnelle de haute qualité.
+              </p>
+              <p className="text-lg text-neutral-600 dark:text-neutral-400 mb-6">
+                Que vous soyez développeur, designer, photographe ou créatif, SnapFolioo vous offre tous les outils nécessaires pour vous démarquer : portfolios professionnels, CVs personnalisés et bannières LinkedIn percutantes.
+              </p>
+              <div className="flex flex-wrap gap-4">
+                <div className="flex items-center gap-2">
+                  <Sparkles className="w-5 h-5 text-blue-500" />
+                  <span className="text-neutral-700 dark:text-neutral-300 font-medium">+15 Templates</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Sparkles className="w-5 h-5 text-purple-500" />
+                  <span className="text-neutral-700 dark:text-neutral-300 font-medium">100% Gratuit</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Sparkles className="w-5 h-5 text-emerald-500" />
+                  <span className="text-neutral-700 dark:text-neutral-300 font-medium">Sans Code</span>
+                </div>
+              </div>
+            </div>
+            <div className="relative">
+              <div className="absolute -inset-2 bg-gradient-to-br from-blue-600 to-purple-600 rounded-3xl blur-lg opacity-25"></div>
+              <div className="relative h-[400px] bg-neutral-100 dark:bg-neutral-800 rounded-3xl overflow-hidden flex items-center justify-center">
+                <div className="text-center p-8">
+                  <div className="w-24 h-24 mx-auto mb-6 bg-gradient-to-br from-blue-600 to-purple-600 rounded-2xl flex items-center justify-center">
+                    <Sparkles className="w-12 h-12 text-white" />
+                  </div>
+                  <h3 className="text-2xl font-bold text-neutral-900 dark:text-white mb-4">
+                    SnapFolioo
+                  </h3>
+                  <p className="text-neutral-600 dark:text-neutral-400">
+                    Votre partenaire pour une présence professionnelle en ligne
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Contact Section */}
+      <section id="contact" className="py-20 sm:py-24 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-4xl mx-auto">
+          <div className="text-center mb-16">
+            <h2 className="text-3xl sm:text-4xl font-bold text-neutral-900 dark:text-white mb-4">
+              Contactez-nous
+            </h2>
+            <p className="text-lg text-neutral-600 dark:text-neutral-400">
+              Une question ? N'hésitez pas à nous contacter
+            </p>
+          </div>
+
+          <div className="bg-white dark:bg-neutral-800 rounded-2xl shadow-xl p-8">
+            <div className="space-y-6">
+              <div className="flex items-center gap-4">
+                <div className="w-12 h-12 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
+                  <svg className="w-6 h-6 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                  </svg>
+                </div>
+                <div>
+                  <h3 className="text-lg font-semibold text-neutral-900 dark:text-white">Email</h3>
+                  <a href="mailto:Zoubeiribrahima@gmail.com" className="text-blue-600 dark:text-blue-400 hover:underline">
+                    Zoubeiribrahima@gmail.com
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-8 pt-8 border-t border-neutral-200 dark:border-neutral-700">
+              <p className="text-center text-neutral-600 dark:text-neutral-400">
+                Vous pouvez également nous suivre sur nos réseaux sociaux pour rester informé des dernières nouveautés.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* CTA Section */}
       <section className="py-20 sm:py-24 px-4 sm:px-6 lg:px-8 bg-gradient-to-br from-blue-600 to-purple-600 relative overflow-hidden">
         <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiNmZmYiIGZpbGwtb3BhY2l0eT0iMC4xIj48Y2lyY2xlIGN4PSIzMCIgY3k9IjMwIiByPSIyIi8+PC9nPjwvZz48L3N2Zz4=')] opacity-30"></div>
@@ -268,31 +396,132 @@ export function LandingPage({ onGetStarted }: LandingPageProps) {
       </section>
 
       {/* Footer */}
-      <footer className="py-16 px-4 sm:px-6 lg:px-8 bg-neutral-100 dark:bg-neutral-900">
-        <div className="max-w-6xl mx-auto text-center">
-            <div className="flex items-center justify-center gap-2 mb-4">
-              <img
-                src={getLogoPath(isDark)}
-                alt="SnapFolioo"
-                className="w-7 h-7 object-contain"
-              />
-              <span className="text-lg font-bold text-neutral-900 dark:text-white">
-                SnapFolioo
-              </span>
+      <footer className="bg-white dark:bg-neutral-900 border-t border-neutral-200 dark:border-neutral-800">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
+            {/* Logo & Branding */}
+            <div className="flex flex-col items-start gap-4">
+              <a href="/" className="flex items-center gap-2 hover:opacity-80 transition-opacity group">
+                <img
+                  src={getLogoPath(isDark)}
+                  alt="SnapFolioo"
+                  className="w-8 h-8 object-contain group-hover:scale-105 transition-transform"
+                />
+                <span className="text-xl font-bold text-neutral-900 dark:text-white">
+                  SnapFolioo
+                </span>
+              </a>
+              <p className="text-sm text-neutral-500 dark:text-neutral-400">
+                {language === 'fr'
+                  ? 'Créez votre présence professionnelle en ligne'
+                  : 'Create your professional online presence'}
+              </p>
             </div>
 
-            <div className="flex items-center justify-center gap-4 text-sm text-neutral-500 dark:text-neutral-400 mb-4">
-              <a href="#" className="hover:text-neutral-900 dark:hover:text-white transition-colors">
-                Confidentialité
-              </a>
-              <a href="#" className="hover:text-neutral-900 dark:hover:text-white transition-colors">
-                Conditions
-              </a>
+            {/* Navigation Links */}
+            <div className="flex flex-col items-start gap-3">
+              <h4 className="text-sm font-semibold text-neutral-900 dark:text-white uppercase tracking-wider">
+                {language === 'fr' ? 'Navigation' : 'Navigation'}
+              </h4>
+              <div className="flex flex-col items-start gap-2">
+                <a
+                  href="/"
+                  className="text-sm text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+                >
+                  {language === 'fr' ? 'Accueil' : 'Home'}
+                </a>
+                <a
+                  href="#features"
+                  className="text-sm text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+                >
+                  Portfolio
+                </a>
+                <a
+                  href="#features"
+                  className="text-sm text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+                >
+                  CV
+                </a>
+                <a
+                  href="#features"
+                  className="text-sm text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+                >
+                  Bannière LinkedIn
+                </a>
+              </div>
             </div>
-            
-            <p className="text-neutral-500 dark:text-neutral-400 text-sm">
-              © {new Date().getFullYear()} SnapFolioo. Tous droits réservés.
-            </p>
+
+            {/* About & Contact */}
+            <div className="flex flex-col items-start gap-3">
+              <h4 className="text-sm font-semibold text-neutral-900 dark:text-white uppercase tracking-wider">
+                {language === 'fr' ? 'À propos' : 'About'}
+              </h4>
+              <div className="flex flex-col items-start gap-2">
+                <a
+                  href="#about"
+                  className="text-sm text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+                >
+                  {language === 'fr' ? 'À propos de nous' : 'About us'}
+                </a>
+                <a
+                  href="#contact"
+                  className="text-sm text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+                >
+                  {language === 'fr' ? 'Contact' : 'Contact'}
+                </a>
+              </div>
+            </div>
+
+            {/* Legal Links */}
+            <div className="flex flex-col items-start gap-3">
+              <h4 className="text-sm font-semibold text-neutral-900 dark:text-white uppercase tracking-wider">
+                {language === 'fr' ? 'Légal' : 'Legal'}
+              </h4>
+              <div className="flex flex-col items-start gap-2">
+                <a
+                  href="/privacy"
+                  className="text-sm text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+                >
+                  {language === 'fr' ? 'Politique de Confidentialité' : 'Privacy Policy'}
+                </a>
+                <a
+                  href="/terms"
+                  className="text-sm text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+                >
+                  {language === 'fr' ? "Conditions d'Utilisation" : 'Terms of Service'}
+                </a>
+              </div>
+            </div>
+          </div>
+
+          {/* Bottom Bar */}
+          <div className="mt-10 pt-8 border-t border-neutral-200 dark:border-neutral-800">
+            <div className="flex flex-col md:flex-row items-center justify-between gap-4">
+              <p className="text-sm text-neutral-500 dark:text-neutral-400 text-center md:text-left">
+                © {new Date().getFullYear()} SnapFolioo. {language === 'fr' ? 'Tous droits réservés.' : 'All rights reserved.'}
+              </p>
+              <div className="flex items-center gap-4 text-sm text-neutral-500 dark:text-neutral-400">
+                <a
+                  href="/"
+                  className="hover:text-neutral-900 dark:hover:text-white transition-colors"
+                >
+                  {language === 'fr' ? 'Accueil' : 'Home'}
+                </a>
+                <a
+                  href="#about"
+                  className="hover:text-neutral-900 dark:hover:text-white transition-colors"
+                >
+                  {language === 'fr' ? 'À propos' : 'About'}
+                </a>
+                <a
+                  href="#contact"
+                  className="hover:text-neutral-900 dark:hover:text-white transition-colors"
+                >
+                  {language === 'fr' ? 'Contact' : 'Contact'}
+                </a>
+              </div>
+            </div>
+          </div>
         </div>
       </footer>
     </div>
