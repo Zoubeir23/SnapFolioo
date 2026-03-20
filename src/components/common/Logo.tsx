@@ -11,19 +11,19 @@ function LogoComponent({ size = 'md', showText = true, className = '', noBackgro
 
   const sizeClasses = {
     sm: 'w-8 h-8',
-    md: 'w-10 h-10 sm:w-12 sm:h-12',
-    lg: 'w-14 h-14 sm:w-16 sm:h-16',
+    md: 'w-10 h-10',
+    lg: 'w-14 h-14',
   };
 
   const textSizeClasses = {
-    sm: 'text-base sm:text-lg font-semibold',
-    md: 'text-lg sm:text-xl font-bold',
-    lg: 'text-2xl sm:text-3xl font-bold',
+    sm: 'text-base font-bold',
+    md: 'text-lg font-bold',
+    lg: 'text-2xl font-bold',
   };
 
   return (
-    <div className={`flex items-center gap-2 sm:gap-3 ${className}`}>
-      <div className={`${sizeClasses[size]} rounded-xl flex items-center justify-center ${noBackground ? 'bg-transparent shadow-none' : 'bg-gradient-to-br from-blue-500 to-blue-700 shadow-lg'} relative overflow-hidden flex-shrink-0`}>
+    <div className={`flex items-center gap-2.5 ${className}`}>
+      <div className={`${sizeClasses[size]} rounded-xl flex items-center justify-center ${noBackground ? 'bg-transparent shadow-none' : 'bg-brand-600 shadow-[0_4px_12px_rgba(79,70,229,0.4),inset_0_1px_0_rgba(255,255,255,0.15)]'} relative overflow-hidden flex-shrink-0`}>
         <svg
           viewBox="0 0 100 100"
           className="w-full h-full relative z-10 p-2"
@@ -32,33 +32,35 @@ function LogoComponent({ size = 'md', showText = true, className = '', noBackgro
           <defs>
             <linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
               <stop offset="0%" style={{ stopColor: '#FFFFFF', stopOpacity: 1 }} />
-              <stop offset="100%" style={{ stopColor: '#FFFFFF', stopOpacity: 0.95 }} />
+              <stop offset="100%" style={{ stopColor: '#FFFFFF', stopOpacity: 0.9 }} />
+            </linearGradient>
+            <linearGradient id="logoAccent" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" style={{ stopColor: '#a5b4fc', stopOpacity: 1 }} />
+              <stop offset="100%" style={{ stopColor: '#818cf8', stopOpacity: 1 }} />
             </linearGradient>
           </defs>
 
-          <g transform="translate(50, 50)">
-            {/* Document principal (devant) */}
-            <rect x="-18" y="-20" width="36" height="40" rx="3" fill="url(#logoGrad)" opacity="1" />
+          {/* Document shape */}
+          <rect x="22" y="15" width="46" height="58" rx="5" fill="url(#logoGrad)" opacity="0.95" />
 
-            {/* Barre de titre du document */}
-            <rect x="-15" y="-17" width="12" height="3" rx="1.5" fill="#3b82f6" opacity="0.8" />
+          {/* Corner fold */}
+          <path d="M54 15 L68 29 L54 29 Z" fill="url(#logoAccent)" opacity="0.8" />
 
-            {/* Lignes de contenu */}
-            <line x1="-15" y1="-10" x2="15" y2="-10" stroke="#3b82f6" strokeWidth="2" opacity="0.6" strokeLinecap="round" />
-            <line x1="-15" y1="-5" x2="10" y2="-5" stroke="#3b82f6" strokeWidth="2" opacity="0.6" strokeLinecap="round" />
-            <line x1="-15" y1="0" x2="15" y2="0" stroke="#3b82f6" strokeWidth="2" opacity="0.6" strokeLinecap="round" />
-            <line x1="-15" y1="5" x2="12" y2="5" stroke="#3b82f6" strokeWidth="2" opacity="0.6" strokeLinecap="round" />
+          {/* Content lines */}
+          <rect x="30" y="36" width="30" height="2.5" rx="1.25" fill="#4338ca" opacity="0.5" />
+          <rect x="30" y="42" width="22" height="2.5" rx="1.25" fill="#4338ca" opacity="0.4" />
+          <rect x="30" y="48" width="28" height="2.5" rx="1.25" fill="#4338ca" opacity="0.4" />
+          <rect x="30" y="54" width="18" height="2.5" rx="1.25" fill="#4338ca" opacity="0.3" />
 
-            {/* Icône + en bas pour créer */}
-            <circle cx="10" cy="13" r="5" fill="#3b82f6" opacity="0.9" />
-            <line x1="10" y1="10" x2="10" y2="16" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round" />
-            <line x1="7" y1="13" x2="13" y2="13" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round" />
-          </g>
+          {/* Snap accent dot */}
+          <circle cx="68" cy="70" r="8" fill="url(#logoAccent)" opacity="0.95" />
+          <path d="M65 70 L67.5 72.5 L72 67" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
         </svg>
       </div>
 
       {showText && (
-        <span className={`${textSizeClasses[size]} text-neutral-900 dark:text-white font-bold tracking-tight whitespace-nowrap`}>
+        <span className={`${textSizeClasses[size]} text-neutral-900 dark:text-white tracking-tight whitespace-nowrap font-display`}
+          style={{ fontFamily: '"Plus Jakarta Sans", system-ui, sans-serif' }}>
           SnapFolioo
         </span>
       )}

@@ -47,7 +47,7 @@ export function LandingPage({ onGetStarted }: LandingPageProps) {
                 alt="SnapFolioo"
                 className="w-8 h-8 object-contain"
               />
-              <span className="text-xl font-bold text-neutral-900 dark:text-white">
+              <span className="text-xl font-bold text-neutral-900 dark:text-white tracking-tight" style={{ fontFamily: '"Plus Jakarta Sans", system-ui, sans-serif' }}>
                 SnapFolioo
               </span>
             </div>
@@ -162,8 +162,8 @@ export function LandingPage({ onGetStarted }: LandingPageProps) {
               <span>Créez votre présence professionnelle en ligne</span>
             </div>
 
-            <h1 className={`text-4xl sm:text-5xl lg:text-6xl font-bold text-neutral-900 dark:text-white mb-6 leading-tight transition-all duration-700 ${animated ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
-              Votre <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-purple-600">Portfolio</span>, <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-500 to-teal-500">CV</span> et <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-500 to-pink-500">Bannière</span> en quelques clics
+            <h1 className={`text-4xl sm:text-5xl lg:text-6xl font-bold text-neutral-900 dark:text-white mb-6 leading-[1.15] tracking-tight transition-all duration-700 ${animated ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`} style={{ fontFamily: '"Plus Jakarta Sans", system-ui, sans-serif' }}>
+              Votre <span className="text-transparent bg-clip-text bg-gradient-to-r from-brand-600 to-brand-400">Portfolio</span>, <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-500 to-teal-400">CV</span> et <span className="text-transparent bg-clip-text bg-gradient-to-r from-violet-500 to-pink-500">Bannière</span> en quelques clics
             </h1>
 
             <p className={`text-lg sm:text-xl text-neutral-600 dark:text-neutral-400 mb-10 max-w-3xl mx-auto lg:mx-0 transition-all duration-700 delay-200 ${animated ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
@@ -173,7 +173,7 @@ export function LandingPage({ onGetStarted }: LandingPageProps) {
             <div className={`flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 transition-all duration-700 delay-300 ${animated ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
               <button
                 onClick={onGetStarted}
-                className="group w-full sm:w-auto px-8 py-4 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl transition-all shadow-lg shadow-blue-500/25 hover:shadow-xl hover:shadow-blue-500/30 flex items-center justify-center gap-3"
+                className="group w-full sm:w-auto px-8 py-4 bg-brand-600 hover:bg-brand-500 text-white font-semibold rounded-xl transition-all shadow-[0_4px_16px_rgba(79,70,229,0.4),inset_0_1px_0_rgba(255,255,255,0.1)] hover:shadow-[0_8px_24px_rgba(79,70,229,0.45)] hover:-translate-y-0.5 flex items-center justify-center gap-3"
               >
                 <span>Créer gratuitement</span>
                 <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />

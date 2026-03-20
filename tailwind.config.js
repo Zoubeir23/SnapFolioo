@@ -12,6 +12,9 @@ export default {
         'float': 'float 6s ease-in-out infinite',
         'glow-pulse': 'glowPulse 2s ease-in-out infinite',
         'spin-slow': 'spin 3s linear infinite',
+        'shimmer': 'shimmer 2s ease-in-out infinite',
+        'reveal-up': 'revealUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+        'border-spin': 'borderSpin 6s linear infinite',
       },
       keyframes: {
         slideIn: {
@@ -30,6 +33,17 @@ export default {
         glowPulse: {
           '0%, 100%': { opacity: '0.5', boxShadow: '0 0 20px rgba(99, 102, 241, 0.5)' },
           '50%': { opacity: '1', boxShadow: '0 0 40px rgba(99, 102, 241, 1)' },
+        },
+        shimmer: {
+          '0%': { backgroundPosition: '100% 0' },
+          '100%': { backgroundPosition: '-100% 0' },
+        },
+        revealUp: {
+          '0%': { opacity: '0', transform: 'translateY(20px)' },
+          '100%': { opacity: '1', transform: 'translateY(0)' },
+        },
+        borderSpin: {
+          '100%': { '--border-angle': '360deg' },
         },
       },
       screens: {
@@ -98,7 +112,7 @@ export default {
       },
       fontFamily: {
         sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'sans-serif'],
-        display: ['Inter', 'system-ui', 'sans-serif'],
+        display: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
       },
       backgroundImage: {
         'grid-white': 'linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px), linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px)',
@@ -116,6 +130,9 @@ export default {
         'brand-glow': '0 8px 24px rgba(99, 102, 241, 0.4), 0 0 60px rgba(99, 102, 241, 0.2)',
         'success-glow': '0 8px 24px rgba(34, 197, 94, 0.35)',
         'error-glow': '0 8px 24px rgba(239, 68, 68, 0.35)',
+        'card-hover': '0 20px 40px rgba(0, 0, 0, 0.08), 0 4px 12px rgba(99, 102, 241, 0.08)',
+        'card-hover-dark': '0 20px 40px rgba(0, 0, 0, 0.4), 0 4px 12px rgba(99, 102, 241, 0.15)',
+        'inner-glow': 'inset 0 1px 0 rgba(255, 255, 255, 0.08)',
       },
     },
   },

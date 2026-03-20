@@ -82,7 +82,7 @@ export function ResumeDashboard({
         )}
         
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between mb-6 gap-4">
-          <h1 className="text-2xl font-bold text-neutral-900 dark:text-white font-['Inter']">
+          <h1 className="text-2xl font-bold text-neutral-900 dark:text-white tracking-tight" style={{ fontFamily: '"Plus Jakarta Sans", system-ui, sans-serif' }}>
             Mes CVs
           </h1>
           
