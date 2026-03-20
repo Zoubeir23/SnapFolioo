@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { SEO } from '../common/SEO';
-import { Plus, List, Grid, ArrowLeft, MoreVertical, Trash2, Edit, Copy } from 'lucide-react';
+import { Plus, List, Grid, ArrowLeft, MoreVertical, Trash2, Edit, Copy, Eye, FileDown } from 'lucide-react';
 import { Resume } from '../../lib/supabase';
 
 interface ResumeDashboardProps {
@@ -12,7 +12,30 @@ interface ResumeDashboardProps {
   onDelete: (id: string) => void;
   onBack?: () => void;
   searchQuery?: string;
+  onExport?: (resume: Resume) => void;
 }
+
+const TEMPLATE_LABELS: Record<string, string> = {
+  classic: 'Classique',
+  modern: 'Moderne',
+  creative: 'Créatif',
+  minimal: 'Minimaliste',
+  executive: 'Executive',
+  elegant: 'Élégant',
+  professional: 'Professionnel',
+};
+
+const STATUS_STYLES = {
+  draft:     'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400',
+  published: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400',
+  archived:  'bg-neutral-100 text-neutral-500 dark:bg-neutral-800 dark:text-neutral-400',
+};
+
+const STATUS_LABELS = {
+  draft:     'Brouillon',
+  published: 'Publié',
+  archived:  'Archivé',
+};
 
 export function ResumeDashboard({
   resumes,
@@ -22,7 +45,8 @@ export function ResumeDashboard({
   onDuplicate,
   onDelete,
   onBack,
-  searchQuery = ''
+  searchQuery = '',
+  onExport,
 }: ResumeDashboardProps) {
   const [menuOpen, setMenuOpen] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
@@ -178,76 +202,96 @@ export function ResumeDashboard({
                     </div>
                 </div>
 
+                {/* Hover quick actions overlay */}
+                <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2 z-20">
+                  <button
+                    onClick={(e) => { e.stopPropagation(); onEdit(resume); }}
+                    className="flex items-center gap-1.5 px-3 py-2 bg-white text-neutral-900 rounded-lg text-xs font-semibold shadow-lg hover:bg-brand-50 hover:text-brand-700 transition-colors"
+                  >
+                    <Edit size={14} /> Éditer
+                  </button>
+                  {onDuplicate && (
+                    <button
+                      onClick={(e) => { e.stopPropagation(); onDuplicate(resume.id); }}
+                      className="flex items-center gap-1.5 px-3 py-2 bg-white text-neutral-900 rounded-lg text-xs font-semibold shadow-lg hover:bg-neutral-100 transition-colors"
+                    >
+                      <Copy size={14} /> Dupliquer
+                    </button>
+                  )}
+                  {onExport && (
+                    <button
+                      onClick={(e) => { e.stopPropagation(); onExport(resume); }}
+                      className="flex items-center gap-1.5 px-3 py-2 bg-white text-neutral-900 rounded-lg text-xs font-semibold shadow-lg hover:bg-neutral-100 transition-colors"
+                    >
+                      <FileDown size={14} /> PDF
+                    </button>
+                  )}
+                </div>
+
                 {/* Footer Info */}
-                <div className="h-[80px] px-5 flex items-center justify-between border-t border-neutral-100 dark:border-neutral-700 bg-white dark:bg-neutral-800 z-10 relative">
-                  <div className="flex flex-col overflow-hidden mr-2">
-                    <h3 className="font-bold text-neutral-900 dark:text-white text-base truncate" title={resume.title}>
-                        {resume.title || 'Mon CV sans titre'}
+                <div className="h-[80px] px-4 flex items-center justify-between border-t border-neutral-100 dark:border-neutral-700 bg-white dark:bg-neutral-800 z-10 relative">
+                  <div className="flex flex-col overflow-hidden mr-2 min-w-0">
+                    <h3 className="font-bold text-neutral-900 dark:text-white text-sm truncate" title={resume.title}>
+                      {resume.title || 'CV sans titre'}
                     </h3>
-                    <span className="text-xs text-neutral-500 dark:text-neutral-400 mt-1 flex items-center gap-1">
-                        Dernière modif : {new Date(resume.updated_at).toLocaleDateString()}
+                    <div className="flex items-center gap-1.5 mt-1 flex-wrap">
+                      {/* Status badge */}
+                      <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-full ${STATUS_STYLES[(resume.status as keyof typeof STATUS_STYLES) || 'draft']}`}>
+                        {STATUS_LABELS[(resume.status as keyof typeof STATUS_LABELS) || 'draft']}
+                      </span>
+                      {/* Template badge */}
+                      <span className="text-[10px] text-neutral-400 dark:text-neutral-500 bg-neutral-100 dark:bg-neutral-700/50 px-1.5 py-0.5 rounded-full truncate max-w-[80px]">
+                        {TEMPLATE_LABELS[resume.template_id] || resume.template_id || 'Classique'}
+                      </span>
+                    </div>
+                    <span className="text-[10px] text-neutral-400 dark:text-neutral-500 mt-0.5">
+                      {new Date(resume.updated_at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' })}
                     </span>
                   </div>
 
                   {/* Context Menu Trigger */}
-                  <div className="relative">
-                      <button 
-                        onClick={(e) => {
-                            e.stopPropagation();
-                            setMenuOpen(menuOpen === resume.id ? null : resume.id);
-                        }}
-                        className="p-2 text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-700 rounded-full transition-colors"
-                      >
-                         <MoreVertical size={20} />
-                      </button>
+                  <div className="relative flex-shrink-0">
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setMenuOpen(menuOpen === resume.id ? null : resume.id);
+                      }}
+                      className="p-2 text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-700 rounded-full transition-colors"
+                    >
+                      <MoreVertical size={18} />
+                    </button>
 
-                      {/* Dropdown Menu */}
-                      {menuOpen === resume.id && (
-                        <>
-                          <div 
-                            className="fixed inset-0 z-40" 
-                            onClick={(e) => {
-                                e.stopPropagation();
-                                setMenuOpen(null);
-                            }} 
-                          />
-                          <div className="absolute bottom-full right-0 mb-2 w-48 bg-white dark:bg-neutral-800 rounded-xl shadow-xl border border-neutral-100 dark:border-neutral-700 z-50 overflow-hidden py-1 animate-in fade-in zoom-in-95 duration-200">
-                             <button 
-                                onClick={(e) => {
-                                   e.stopPropagation();
-                                   onEdit(resume);
-                                   setMenuOpen(null);
-                                }}
-                                className="w-full text-left px-4 py-2.5 text-sm flex items-center gap-2 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50 dark:hover:bg-neutral-700/50"
-                             >
-                                <Edit size={16} /> Éditer
-                             </button>
-                             {onDuplicate && (
-                               <button 
-                                  onClick={(e) => {
-                                     e.stopPropagation();
-                                     onDuplicate(resume.id);
-                                     setMenuOpen(null);
-                                  }}
-                                  className="w-full text-left px-4 py-2.5 text-sm flex items-center gap-2 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50 dark:hover:bg-neutral-700/50"
-                               >
-                                  <Copy size={16} /> Dupliquer
-                               </button>
-                             )}
-                             <div className="h-px bg-neutral-100 dark:bg-neutral-700 my-1"/>
-                             <button 
-                                onClick={(e) => {
-                                    e.stopPropagation();
-                                    onDelete(resume.id);
-                                    setMenuOpen(null);
-                                }}
-                                className="w-full text-left px-4 py-2.5 text-sm flex items-center gap-2 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20"
-                             >
-                                <Trash2 size={16} /> Supprimer
-                             </button>
-                          </div>
-                        </>
-                      )}
+                    {menuOpen === resume.id && (
+                      <>
+                        <div
+                          className="fixed inset-0 z-40"
+                          onClick={(e) => { e.stopPropagation(); setMenuOpen(null); }}
+                        />
+                        <div className="absolute bottom-full right-0 mb-2 w-44 bg-white dark:bg-neutral-800 rounded-xl shadow-xl border border-neutral-100 dark:border-neutral-700 z-50 overflow-hidden py-1">
+                          <button
+                            onClick={(e) => { e.stopPropagation(); onEdit(resume); setMenuOpen(null); }}
+                            className="w-full text-left px-4 py-2.5 text-sm flex items-center gap-2 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50 dark:hover:bg-neutral-700/50"
+                          >
+                            <Edit size={15} /> Éditer
+                          </button>
+                          {onDuplicate && (
+                            <button
+                              onClick={(e) => { e.stopPropagation(); onDuplicate(resume.id); setMenuOpen(null); }}
+                              className="w-full text-left px-4 py-2.5 text-sm flex items-center gap-2 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50 dark:hover:bg-neutral-700/50"
+                            >
+                              <Copy size={15} /> Dupliquer
+                            </button>
+                          )}
+                          <div className="h-px bg-neutral-100 dark:bg-neutral-700 my-1" />
+                          <button
+                            onClick={(e) => { e.stopPropagation(); onDelete(resume.id); setMenuOpen(null); }}
+                            className="w-full text-left px-4 py-2.5 text-sm flex items-center gap-2 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20"
+                          >
+                            <Trash2 size={15} /> Supprimer
+                          </button>
+                        </div>
+                      </>
+                    )}
                   </div>
                 </div>
               </div>

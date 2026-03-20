@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect, useRef } from 'react';
 import { Banner, supabase } from '../../lib/supabase';
 import { Sidebar, SidebarTab } from './layout/Sidebar';
 import { TopBar } from './layout/TopBar';
@@ -27,6 +27,8 @@ export function BannerEditor({ banner, onBack, onUpdate }: BannerEditorProps) {
   const [viewMode, setViewMode] = useState<'edit' | 'preview'>('edit');
   const [device, setDevice] = useState<'desktop' | 'mobile'>('desktop');
   const [isSaving, setIsSaving] = useState(false);
+  const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
+  const lastSavedRef = useRef<string>('');
   const { showToast } = useToast();
   const { t } = useLanguage();
 
@@ -97,6 +99,49 @@ export function BannerEditor({ banner, onBack, onUpdate }: BannerEditorProps) {
     }
   }, [currentBanner.title, showToast]);
 
+  // Marquer comme modifié dès que currentBanner change
+  useEffect(() => {
+    const current = JSON.stringify(currentBanner);
+    if (lastSavedRef.current && current !== lastSavedRef.current) {
+      setHasUnsavedChanges(true);
+    }
+  }, [currentBanner]);
+
+  // Avertissement navigateur si non sauvegardé
+  useEffect(() => {
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (hasUnsavedChanges) {
+        e.preventDefault();
+        e.returnValue = 'Modifications non sauvegardées. Quitter quand même ?';
+      }
+    };
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+  }, [hasUnsavedChanges]);
+
+  // Raccourci Ctrl+S / Cmd+S
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+        e.preventDefault();
+        handleSave();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [handleSave]); // eslint-disable-line react-hooks/exhaustive-deps — handleSave défini plus bas
+
+  // Bouton retour avec confirmation
+  const handleBack = useCallback(() => {
+    if (hasUnsavedChanges) {
+      if (window.confirm('Vous avez des modifications non sauvegardées. Quitter sans sauvegarder ?')) {
+        onBack();
+      }
+    } else {
+      onBack();
+    }
+  }, [hasUnsavedChanges, onBack]);
+
   // Save banner to database
   const handleSave = useCallback(async () => {
     if (isSaving) return;
@@ -152,6 +197,8 @@ export function BannerEditor({ banner, onBack, onUpdate }: BannerEditorProps) {
         if (onUpdate) onUpdate(data);
       }
 
+      lastSavedRef.current = JSON.stringify(currentBanner);
+      setHasUnsavedChanges(false);
       showToast('success', t('banner.editor.saved'));
     } catch (error) {
       console.error('Save error:', error);
@@ -516,8 +563,8 @@ export function BannerEditor({ banner, onBack, onUpdate }: BannerEditorProps) {
         description="Personnalisez votre bannière LinkedIn professionnelle avec notre éditeur intuitif."
         url={'https://snapfolioo.com/banner/create'}
       />
-      <TopBar 
-        onBack={onBack} 
+      <TopBar
+        onBack={handleBack}
         viewMode={viewMode}
         onViewModeChange={setViewMode}
         device={device}
@@ -525,6 +572,7 @@ export function BannerEditor({ banner, onBack, onUpdate }: BannerEditorProps) {
         onExport={handleExport}
         onSave={handleSave}
         isSaving={isSaving}
+        hasUnsavedChanges={hasUnsavedChanges}
       />
       
       <div className="flex flex-1 overflow-hidden relative">
@@ -605,6 +653,7 @@ export function BannerEditor({ banner, onBack, onUpdate }: BannerEditorProps) {
             onClearTitle={handleClearTitle}
             onClearSubtitle={handleClearSubtitle}
             onContentChange={handleContentChange}
+            onDeviceChange={setDevice}
         />
       </div>
     </div>

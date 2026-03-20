@@ -1,6 +1,19 @@
-import React, { useRef, useState } from 'react';
-import { Upload, Image as ImageIcon, User, Trash2, Edit2, X, Check, ZoomIn } from 'lucide-react';
+import React, { useRef, useState, useCallback } from 'react';
+import { Upload, Image as ImageIcon, User, Trash2, Edit2, X, Check, ZoomIn, AlertCircle } from 'lucide-react';
 import { useLanguage } from '../../../contexts/LanguageContext';
+
+const MAX_FILE_SIZE_MB = 5;
+const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/svg+xml'];
+
+function validateImageFile(file: File): string | null {
+  if (!ALLOWED_TYPES.includes(file.type)) {
+    return `Format non supporté. Utilisez : JPG, PNG, GIF, WebP ou SVG.`;
+  }
+  if (file.size > MAX_FILE_SIZE_MB * 1024 * 1024) {
+    return `Image trop lourde (${(file.size / 1024 / 1024).toFixed(1)}MB). Maximum : ${MAX_FILE_SIZE_MB}MB.`;
+  }
+  return null;
+}
 
 export interface LibraryImage {
   id: string;
@@ -42,31 +55,37 @@ export function ImagesPanel({
   const [editingImageId, setEditingImageId] = useState<string | null>(null);
   const [editingName, setEditingName] = useState('');
   const [previewImage, setPreviewImage] = useState<string | null>(null);
+  const [fileError, setFileError] = useState<string | null>(null);
 
-  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileSelect = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file && onUpload) {
-      onUpload(file);
-    }
-    // Reset input
-    if (e.target) e.target.value = '';
-  };
+    e.target.value = ''; // ✅ reset immédiat pour permettre re-sélection du même fichier
+    if (!file) return;
+    const error = validateImageFile(file);
+    if (error) { setFileError(error); return; }
+    setFileError(null);
+    if (onUpload) onUpload(file);
+  }, [onUpload]);
 
-  const handleProfilePhotoSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleProfilePhotoSelect = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file && onProfilePhotoUpload) {
-      onProfilePhotoUpload(file);
-    }
-    if (e.target) e.target.value = '';
-  };
+    e.target.value = ''; // ✅ reset immédiat
+    if (!file) return;
+    const error = validateImageFile(file);
+    if (error) { setFileError(error); return; }
+    setFileError(null);
+    if (onProfilePhotoUpload) onProfilePhotoUpload(file);
+  }, [onProfilePhotoUpload]);
 
-  const handleLibraryUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleLibraryUpload = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file && onUpload) {
-      onUpload(file);
-    }
-    if (e.target) e.target.value = '';
-  };
+    e.target.value = ''; // ✅ reset immédiat
+    if (!file) return;
+    const error = validateImageFile(file);
+    if (error) { setFileError(error); return; }
+    setFileError(null);
+    if (onUpload) onUpload(file);
+  }, [onUpload]);
 
   const startEditing = (image: LibraryImage) => {
     setEditingImageId(image.id);
@@ -94,6 +113,16 @@ export function ImagesPanel({
       </div>
 
       <div className="p-4 md:p-5 flex-1 overflow-y-auto custom-scrollbar">
+        {/* Erreur fichier */}
+        {fileError && (
+          <div className="mb-4 flex items-start gap-2 p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl text-red-700 dark:text-red-400 text-xs">
+            <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" />
+            <div>
+              <span>{fileError}</span>
+              <button onClick={() => setFileError(null)} className="ml-2 underline">Fermer</button>
+            </div>
+          </div>
+        )}
         {/* Profile Photo Upload */}
         <div className="mb-5 md:mb-6">
           <h3 className="text-[10px] md:text-xs font-bold text-neutral-600 dark:text-neutral-400 uppercase tracking-wider mb-2 md:mb-3">

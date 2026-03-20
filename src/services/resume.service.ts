@@ -386,12 +386,30 @@ export class ResumeService {
 
   /**
    * Incrémente le compteur de vues
+   * Utilise un UPDATE direct (pas de RPC) pour éviter les erreurs si la fonction n'existe pas
    */
   static async incrementViews(resumeId: string): Promise<void> {
     try {
-      // Note: Nécessite une colonne views_count dans la BDD
-      await supabase.rpc('increment_resume_views', { resume_id: resumeId });
+      // Tenter via RPC d'abord, fallback sur UPDATE direct
+      const { error: rpcError } = await supabase.rpc('increment_resume_views', { resume_id: resumeId });
+
+      if (rpcError) {
+        // Fallback : UPDATE direct avec increment SQL
+        const { data: current } = await supabase
+          .from('resumes')
+          .select('views_count')
+          .eq('id', resumeId)
+          .single();
+
+        if (current) {
+          await supabase
+            .from('resumes')
+            .update({ views_count: (current.views_count || 0) + 1 })
+            .eq('id', resumeId);
+        }
+      }
     } catch (error) {
+      // Silencieux — ne pas bloquer l'expérience utilisateur pour un compteur
       logger.error('Erreur incrémentation vues', { error, resumeId });
     }
   }
@@ -418,7 +436,7 @@ export class ResumeService {
       if (error) throw error;
 
       const stats = {
-        total: 0,
+        total: 0,      // total non-archivés (actifs)
         published: 0,
         draft: 0,
         archived: 0,
@@ -427,10 +445,9 @@ export class ResumeService {
       };
 
       (data || []).forEach((resume: Record<string, unknown>) => {
-        stats.total++;
-        if (resume.status === 'published') stats.published++;
-        if (resume.status === 'draft') stats.draft++;
-        if (resume.status === 'archived') stats.archived++;
+        if (resume.status === 'published') { stats.published++; stats.total++; }
+        else if (resume.status === 'draft') { stats.draft++; stats.total++; }
+        else if (resume.status === 'archived') { stats.archived++; } // ✅ archivés exclus du total actif
         stats.totalViews += (resume.views_count as number) || 0;
         stats.totalDownloads += (resume.downloads_count as number) || 0;
       });

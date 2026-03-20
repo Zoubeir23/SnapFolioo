@@ -12,6 +12,7 @@ import { useHistoryBlocker, replaceUrlWithoutHistory } from './hooks/useHistoryB
 import { isSupabaseConfigured } from './lib/supabase';
 import { PublicPortfolio } from './components/public/PublicPortfolio';
 import { LandingPage } from './components/landing/LandingPage';
+import CVBrandingLandingPage from './components/landing/CVBrandingLandingPage';
 import { PrivacyPolicy, TermsOfService } from './components/legal';
 
 // Lazy loading des composants lourds pour réduire le bundle initial
@@ -26,17 +27,21 @@ function App() {
   const portfolioSlug = urlParams.get('portfolio');
   const portfolioId = urlParams.get('p');
 
-  // Vérifier si les variables d'environnement sont configurées
-  if (!isSupabaseConfigured) {
+  // Vérifier si on accède aux pages légales
+  const pathname = window.location.pathname;
+
+  // Afficher la landing page CV & Personal Branding (pas besoin de Supabase)
+  if (pathname === '/cv-branding') {
     return (
       <ErrorBoundary>
-        <SetupRequired />
+        <DarkModeProvider>
+          <LanguageProvider>
+            <CVBrandingLandingPage />
+          </LanguageProvider>
+        </DarkModeProvider>
       </ErrorBoundary>
     );
   }
-
-  // Vérifier si on accède aux pages légales
-  const pathname = window.location.pathname;
 
   // Afficher la page de Politique de Confidentialité
   if (pathname === '/privacy') {
@@ -60,6 +65,15 @@ function App() {
             <TermsOfService />
           </LanguageProvider>
         </DarkModeProvider>
+      </ErrorBoundary>
+    );
+  }
+
+  // Vérifier si les variables d'environnement sont configurées
+  if (!isSupabaseConfigured) {
+    return (
+      <ErrorBoundary>
+        <SetupRequired />
       </ErrorBoundary>
     );
   }
