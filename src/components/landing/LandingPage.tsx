@@ -1,8 +1,7 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { SEO } from '../common/SEO';
 import { useDarkMode } from '../../hooks/useDarkMode';
 import { useLanguage } from '../../contexts/LanguageContext';
-import { getLogoPath } from '../../utils/logo';
 import { features, benefits } from '../../data/landingPageData';
 import {
   ArrowRight,
@@ -10,7 +9,14 @@ import {
   Globe,
   Moon,
   Sun,
-  ChevronDown
+  ChevronDown,
+  FileText,
+  Briefcase,
+  Image,
+  Check,
+  Zap,
+  Shield,
+  Star,
 } from 'lucide-react';
 
 interface LandingPageProps {
@@ -21,67 +27,188 @@ export function LandingPage({ onGetStarted }: LandingPageProps) {
   const { isDark, toggle } = useDarkMode();
   const { language, setLanguage } = useLanguage();
   const [showLangMenu, setShowLangMenu] = useState(false);
-  const [animated, setAnimated] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [visible, setVisible] = useState(false);
+  const heroRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const timer = setTimeout(() => setAnimated(true), 100);
-    return () => clearTimeout(timer);
+    const t = setTimeout(() => setVisible(true), 80);
+    const onScroll = () => setScrolled(window.scrollY > 50);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => { clearTimeout(t); window.removeEventListener('scroll', onScroll); };
+  }, []);
+
+  // Spotlight card effect
+  useEffect(() => {
+    const cards = document.querySelectorAll<HTMLElement>('.spotlight-card');
+    const onMove = (e: MouseEvent) => {
+      cards.forEach(card => {
+        const rect = card.getBoundingClientRect();
+        card.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+        card.style.setProperty('--my', `${e.clientY - rect.top}px`);
+      });
+    };
+    window.addEventListener('mousemove', onMove);
+    return () => window.removeEventListener('mousemove', onMove);
   }, []);
 
   return (
-    <div className="min-h-screen bg-neutral-50 dark:bg-neutral-950 transition-colors">
+    <div className="min-h-screen bg-[#07071a] text-white overflow-x-hidden">
       <SEO
         title="SnapFolioo — Créez votre Portfolio, CV et Bannière LinkedIn"
         description="SnapFolioo vous permet de créer facilement des portfolios professionnels, des CVs personnalisés et des bannières LinkedIn percutantes. Démarquez-vous avec des designs modernes."
         url="https://snapfolioo.com"
       />
 
-      {/* Navigation */}
-      <nav className="fixed top-0 left-0 right-0 z-50 bg-white/80 dark:bg-neutral-900/80 backdrop-blur-lg border-b border-neutral-200 dark:border-neutral-800">
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap');
+
+        .sf-font { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+
+        /* Animated gradient orbs */
+        @keyframes orb1 {
+          0%,100% { transform: translate(0,0) scale(1); }
+          33% { transform: translate(60px,-40px) scale(1.15); }
+          66% { transform: translate(-30px,50px) scale(0.9); }
+        }
+        @keyframes orb2 {
+          0%,100% { transform: translate(0,0) scale(1); }
+          33% { transform: translate(-80px,30px) scale(1.2); }
+          66% { transform: translate(50px,-60px) scale(0.85); }
+        }
+        @keyframes orb3 {
+          0%,100% { transform: translate(0,0) scale(1); }
+          50% { transform: translate(40px,40px) scale(1.1); }
+        }
+        .orb1 { animation: orb1 12s ease-in-out infinite; }
+        .orb2 { animation: orb2 15s ease-in-out infinite; }
+        .orb3 { animation: orb3 10s ease-in-out infinite; }
+
+        /* Gradient text */
+        .grad-text {
+          background: linear-gradient(135deg, #a78bfa 0%, #60a5fa 45%, #34d399 100%);
+          background-size: 200% auto;
+          -webkit-background-clip: text;
+          -webkit-text-fill-color: transparent;
+          background-clip: text;
+          animation: grad-shift 5s ease-in-out infinite;
+        }
+        @keyframes grad-shift {
+          0%,100% { background-position: 0% center; }
+          50% { background-position: 100% center; }
+        }
+
+        /* Spotlight card */
+        .spotlight-card::before {
+          content: '';
+          position: absolute;
+          inset: 0;
+          border-radius: inherit;
+          background: radial-gradient(350px circle at var(--mx,50%) var(--my,50%), rgba(139,92,246,0.12), transparent 60%);
+          opacity: 0;
+          transition: opacity 0.3s;
+          pointer-events: none;
+        }
+        .spotlight-card:hover::before { opacity: 1; }
+
+        /* Glow button */
+        .btn-glow {
+          background: linear-gradient(135deg, #7c3aed 0%, #4f46e5 50%, #2563eb 100%);
+          box-shadow: 0 0 0 1px rgba(139,92,246,0.3), 0 4px 20px rgba(79,70,229,0.5), inset 0 1px 0 rgba(255,255,255,0.1);
+          transition: all 0.25s;
+        }
+        .btn-glow:hover {
+          box-shadow: 0 0 0 1px rgba(139,92,246,0.5), 0 8px 32px rgba(79,70,229,0.65), 0 0 60px rgba(124,58,237,0.25), inset 0 1px 0 rgba(255,255,255,0.15);
+          transform: translateY(-2px);
+        }
+
+        /* Grid lines */
+        .grid-bg {
+          background-image:
+            linear-gradient(rgba(139,92,246,0.05) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(139,92,246,0.05) 1px, transparent 1px);
+          background-size: 80px 80px;
+        }
+
+        /* Border gradient card */
+        .border-grad {
+          background: linear-gradient(#0d0d24, #0d0d24) padding-box,
+                      linear-gradient(135deg, rgba(139,92,246,0.4) 0%, rgba(59,130,246,0.2) 50%, rgba(52,211,153,0.2) 100%) border-box;
+          border: 1px solid transparent;
+        }
+        .border-grad:hover {
+          background: linear-gradient(#121228, #121228) padding-box,
+                      linear-gradient(135deg, rgba(139,92,246,0.7) 0%, rgba(59,130,246,0.5) 50%, rgba(52,211,153,0.4) 100%) border-box;
+        }
+
+        /* Fade-in-up */
+        .fade-up {
+          opacity: 0;
+          transform: translateY(28px);
+          transition: opacity 0.7s cubic-bezier(0.16,1,0.3,1), transform 0.7s cubic-bezier(0.16,1,0.3,1);
+        }
+        .fade-up.show { opacity: 1; transform: translateY(0); }
+
+        /* Nav pill */
+        .nav-scrolled {
+          background: rgba(7,7,26,0.85);
+          backdrop-filter: blur(24px) saturate(180%);
+          border-bottom: 1px solid rgba(139,92,246,0.15);
+        }
+
+        /* Step connector */
+        .step-line::after {
+          content: '';
+          position: absolute;
+          top: 28px;
+          left: calc(100% + 16px);
+          width: calc(100% - 32px);
+          height: 1px;
+          background: linear-gradient(90deg, rgba(139,92,246,0.5), transparent);
+        }
+
+        /* Badge */
+        .badge {
+          background: rgba(139,92,246,0.12);
+          border: 1px solid rgba(139,92,246,0.25);
+          backdrop-filter: blur(8px);
+        }
+
+        /* Scroll reveal */
+        .reveal { opacity: 0; transform: translateY(24px); transition: all 0.7s cubic-bezier(0.16,1,0.3,1); }
+        .reveal.visible { opacity: 1; transform: translateY(0); }
+
+        /* Star shimmer */
+        @keyframes star-pulse { 0%,100% { opacity: 0.4; transform: scale(1); } 50% { opacity: 1; transform: scale(1.3); } }
+        .star-1 { animation: star-pulse 3s ease-in-out infinite; }
+        .star-2 { animation: star-pulse 4s ease-in-out infinite 1s; }
+        .star-3 { animation: star-pulse 2.5s ease-in-out infinite 0.5s; }
+      `}</style>
+
+      {/* NAV */}
+      <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${scrolled ? 'nav-scrolled' : ''}`}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
             {/* Logo */}
-            <div className="flex items-center gap-2">
-              <img
-                src={getLogoPath(isDark)}
-                alt="SnapFolioo"
-                className="w-8 h-8 object-contain"
-              />
-              <span className="text-xl font-bold text-neutral-900 dark:text-white tracking-tight" style={{ fontFamily: '"Plus Jakarta Sans", system-ui, sans-serif' }}>
-                SnapFolioo
-              </span>
+            <div className="sf-font flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-violet-600 to-indigo-600 flex items-center justify-center shadow-[0_0_12px_rgba(139,92,246,0.5)]">
+                <Sparkles className="w-4 h-4 text-white" />
+              </div>
+              <span className="text-lg font-bold tracking-tight text-white">SnapFolioo</span>
             </div>
 
-            {/* Desktop Navigation */}
-            <div className="hidden md:flex items-center gap-6">
-              <a href="/" className="text-sm font-medium text-neutral-600 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white transition-colors">
-                Accueil
-              </a>
-              <a href="#features" className="text-sm font-medium text-neutral-600 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white transition-colors">
-                Portfolio
-              </a>
-              <a href="#features" className="text-sm font-medium text-neutral-600 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white transition-colors">
-                CV
-              </a>
-              <a href="#features" className="text-sm font-medium text-neutral-600 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white transition-colors">
-                Bannière LinkedIn
-              </a>
-              <a href="#about" className="text-sm font-medium text-neutral-600 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white transition-colors">
-                À propos
-              </a>
-              <a href="#contact" className="text-sm font-medium text-neutral-600 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white transition-colors">
-                Contact
-              </a>
+            {/* Desktop links */}
+            <div className="hidden md:flex items-center gap-8">
+              {['Portfolio', 'CV', 'Bannière', 'À propos'].map(link => (
+                <a key={link} href="#features" className="text-sm text-white/60 hover:text-white transition-colors duration-200">{link}</a>
+              ))}
             </div>
 
             {/* Actions */}
             <div className="flex items-center gap-3">
-              {/* Language Selector */}
+              {/* Lang */}
               <div className="relative">
-                <button
-                  onClick={() => setShowLangMenu(!showLangMenu)}
-                  className="flex items-center gap-1 px-3 py-2 text-sm text-neutral-600 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white transition-colors"
-                >
+                <button onClick={() => setShowLangMenu(!showLangMenu)} className="flex items-center gap-1 px-2.5 py-1.5 text-sm text-white/60 hover:text-white transition-colors rounded-lg hover:bg-white/5">
                   <Globe className="w-4 h-4" />
                   <span className="hidden sm:inline">{language === 'fr' ? 'FR' : 'EN'}</span>
                   <ChevronDown className="w-3 h-3" />
@@ -89,441 +216,288 @@ export function LandingPage({ onGetStarted }: LandingPageProps) {
                 {showLangMenu && (
                   <>
                     <div className="fixed inset-0 z-40" onClick={() => setShowLangMenu(false)} />
-                    <div className="absolute right-0 mt-2 w-32 bg-white dark:bg-neutral-800 rounded-lg shadow-xl border border-neutral-200 dark:border-neutral-700 z-50 py-1">
-                      <button
-                        onClick={() => { setLanguage('fr'); setShowLangMenu(false); }}
-                        className={`w-full text-left px-4 py-2 text-sm hover:bg-neutral-100 dark:hover:bg-neutral-700 ${language === 'fr' ? 'text-blue-600 dark:text-blue-400 font-medium' : 'text-neutral-700 dark:text-neutral-300'}`}
-                      >
-                        Français
-                      </button>
-                      <button
-                        onClick={() => { setLanguage('en'); setShowLangMenu(false); }}
-                        className={`w-full text-left px-4 py-2 text-sm hover:bg-neutral-100 dark:hover:bg-neutral-700 ${language === 'en' ? 'text-blue-600 dark:text-blue-400 font-medium' : 'text-neutral-700 dark:text-neutral-300'}`}
-                      >
-                        English
-                      </button>
+                    <div className="absolute right-0 mt-2 w-32 bg-[#0d0d24] rounded-xl shadow-2xl border border-white/10 z-50 py-1 overflow-hidden">
+                      {['fr', 'en'].map(lang => (
+                        <button key={lang} onClick={() => { setLanguage(lang as 'fr' | 'en'); setShowLangMenu(false); }}
+                          className={`w-full text-left px-4 py-2.5 text-sm hover:bg-white/5 transition-colors ${language === lang ? 'text-violet-400 font-medium' : 'text-white/70'}`}>
+                          {lang === 'fr' ? 'Français' : 'English'}
+                        </button>
+                      ))}
                     </div>
                   </>
                 )}
               </div>
 
-              {/* Dark Mode Toggle */}
-              <button
-                onClick={toggle}
-                className="p-2 text-neutral-600 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded-lg transition-colors"
-                aria-label="Toggle dark mode"
-              >
-                {isDark ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+              {/* Dark mode */}
+              <button onClick={toggle} className="p-2 text-white/60 hover:text-white hover:bg-white/5 rounded-lg transition-colors">
+                {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
               </button>
 
-              {/* Auth Buttons */}
-              <div className="hidden sm:flex items-center gap-2">
-                <button
-                  onClick={onGetStarted}
-                  className="px-4 py-2 text-sm font-medium text-neutral-600 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white transition-colors"
-                >
-                  Connexion
-                </button>
-                <button
-                  onClick={onGetStarted}
-                  className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-colors text-sm"
-                >
-                  Inscription
-                </button>
-              </div>
-
-              {/* Mobile Menu Button */}
-              <button
-                onClick={() => setShowLangMenu(!showLangMenu)}
-                className="md:hidden p-2 text-neutral-600 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white"
-                aria-label="Menu"
-              >
-                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-                </svg>
+              {/* Auth */}
+              <button onClick={onGetStarted} className="hidden sm:block px-3 py-1.5 text-sm text-white/70 hover:text-white transition-colors">
+                Connexion
+              </button>
+              <button onClick={onGetStarted} className="sf-font btn-glow px-4 py-2 text-sm font-semibold text-white rounded-xl">
+                Commencer
               </button>
             </div>
           </div>
         </div>
       </nav>
 
-      {/* Hero Section */}
-      <section className="pt-32 pb-20 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
-        {/* Background Effects */}
+      {/* HERO */}
+      <section ref={heroRef} className="relative min-h-screen flex items-center justify-center overflow-hidden grid-bg pt-16">
+
+        {/* Animated orbs */}
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-blue-500/10 dark:bg-blue-500/5 rounded-full blur-3xl"></div>
-          <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-purple-500/10 dark:bg-purple-500/5 rounded-full blur-3xl"></div>
+          <div className="orb1 absolute top-1/4 left-1/4 w-[600px] h-[600px] rounded-full bg-violet-600/20 blur-[120px]" />
+          <div className="orb2 absolute bottom-1/4 right-1/4 w-[500px] h-[500px] rounded-full bg-blue-600/15 blur-[100px]" />
+          <div className="orb3 absolute top-2/3 left-1/2 w-[300px] h-[300px] rounded-full bg-emerald-500/10 blur-[80px]" />
         </div>
 
-        <div className="max-w-7xl mx-auto relative z-10 lg:flex lg:items-center lg:gap-12">
-          <div className="lg:w-1/2 text-center lg:text-left">
-            <div className="inline-flex items-center gap-2 px-4 py-2 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded-full text-sm font-medium mb-6">
-              <Sparkles className="w-4 h-4" />
-              <span>Créez votre présence professionnelle en ligne</span>
+        {/* Decorative stars */}
+        <div className="absolute inset-0 pointer-events-none overflow-hidden">
+          <div className="star-1 absolute top-1/5 left-1/6 w-1 h-1 bg-violet-300 rounded-full" />
+          <div className="star-2 absolute top-1/3 right-1/5 w-1.5 h-1.5 bg-blue-300 rounded-full" />
+          <div className="star-3 absolute bottom-1/3 left-1/3 w-1 h-1 bg-emerald-300 rounded-full" />
+          <div className="star-1 absolute top-2/3 right-1/3 w-1 h-1 bg-pink-300 rounded-full" />
+          <div className="star-2 absolute bottom-1/4 left-1/5 w-1.5 h-1.5 bg-violet-200 rounded-full" />
+        </div>
+
+        <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 text-center">
+
+          {/* Badge */}
+          <div className={`sf-font inline-flex items-center gap-2 badge px-4 py-2 rounded-full text-sm font-medium text-violet-300 mb-8 transition-all duration-700 ${visible ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-4'}`}>
+            <Sparkles className="w-3.5 h-3.5" />
+            <span>Portfolio · CV · Bannière LinkedIn</span>
+          </div>
+
+          {/* Headline */}
+          <h1 className={`sf-font text-5xl sm:text-6xl lg:text-7xl font-black tracking-tight leading-[1.08] mb-6 transition-all duration-700 delay-100 ${visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
+            <span className="text-white">Ta présence pro</span>
+            <br />
+            <span className="grad-text">en quelques clics.</span>
+          </h1>
+
+          {/* Sub */}
+          <p className={`sf-font text-lg sm:text-xl text-white/55 max-w-2xl mx-auto mb-10 leading-relaxed transition-all duration-700 delay-200 ${visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
+            Crée ton portfolio, CV et bannière LinkedIn avec des templates pro.
+            Pas de code. Résultat immédiat.
+          </p>
+
+          {/* CTAs */}
+          <div className={`flex flex-col sm:flex-row items-center justify-center gap-4 mb-16 transition-all duration-700 delay-300 ${visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
+            <button onClick={onGetStarted} className="sf-font btn-glow group w-full sm:w-auto px-7 py-3.5 rounded-xl font-semibold text-white flex items-center justify-center gap-2.5 text-base">
+              <span>Créer gratuitement</span>
+              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+            </button>
+            <a href="#features" className="sf-font w-full sm:w-auto px-7 py-3.5 rounded-xl font-medium text-white/70 hover:text-white border border-white/10 hover:border-white/25 transition-all text-center text-base hover:bg-white/5">
+              Voir les fonctionnalités
+            </a>
+          </div>
+
+          {/* Trust */}
+          <div className={`flex flex-wrap items-center justify-center gap-6 text-sm text-white/40 transition-all duration-700 delay-500 ${visible ? 'opacity-100' : 'opacity-0'}`}>
+            {[
+              { icon: Zap, label: '100% Gratuit' },
+              { icon: Shield, label: 'Sans carte bancaire' },
+              { icon: Star, label: '+15 Templates' },
+              { icon: Check, label: 'Export PDF' },
+            ].map(({ icon: Icon, label }) => (
+              <div key={label} className="flex items-center gap-1.5">
+                <Icon className="w-3.5 h-3.5 text-violet-400" />
+                <span className="sf-font">{label}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Bottom fade */}
+        <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-[#07071a] to-transparent pointer-events-none" />
+      </section>
+
+      {/* FEATURES */}
+      <section id="features" className="py-24 px-4 sm:px-6 lg:px-8 relative">
+        <div className="max-w-6xl mx-auto">
+
+          <div className="text-center mb-16 reveal" data-reveal>
+            <div className="sf-font inline-block badge px-3 py-1 rounded-full text-xs font-semibold text-violet-400 uppercase tracking-widest mb-4">
+              Fonctionnalités
+            </div>
+            <h2 className="sf-font text-3xl sm:text-4xl font-bold text-white mb-4 tracking-tight">
+              Tout ce dont tu as besoin
+            </h2>
+            <p className="text-white/50 max-w-xl mx-auto">
+              Trois outils, une seule plateforme. Crée en minutes ce qui prend normalement des heures.
+            </p>
+          </div>
+
+          {/* Big 3 cards */}
+          <div className="grid md:grid-cols-3 gap-5 mb-5">
+            {[
+              {
+                icon: Briefcase, color: 'from-violet-500 to-purple-600', glow: 'rgba(139,92,246,0.3)',
+                label: 'Portfolio', tag: 'Le plus populaire',
+                desc: 'Présente tes projets avec des designs époustouflants. Partage ton URL unique.',
+                items: ['15+ templates', 'URL personnalisée', 'Galerie projets'],
+              },
+              {
+                icon: FileText, color: 'from-blue-500 to-cyan-500', glow: 'rgba(59,130,246,0.3)',
+                label: 'CV', tag: 'Export PDF',
+                desc: 'Génère un CV professionnel en minutes. Format ATS-friendly.',
+                items: ['Templates modernes', 'Export PDF haute qualité', 'Multi-langue'],
+              },
+              {
+                icon: Image, color: 'from-emerald-500 to-teal-500', glow: 'rgba(52,211,153,0.3)',
+                label: 'Bannière LinkedIn', tag: 'Stand out',
+                desc: 'Crée une bannière LinkedIn qui attire les recruteurs et les clients.',
+                items: ['Dimensions parfaites', 'Texte personnalisé', 'Export PNG'],
+              },
+            ].map((f, i) => (
+              <div
+                key={f.label}
+                className="spotlight-card border-grad rounded-2xl p-6 relative overflow-hidden cursor-default transition-all duration-300 hover:-translate-y-1 reveal"
+                data-reveal
+                style={{ transitionDelay: `${i * 80}ms` }}
+              >
+                {/* Top line accent */}
+                <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-violet-500/40 to-transparent" />
+
+                <div className={`w-11 h-11 rounded-xl bg-gradient-to-br ${f.color} flex items-center justify-center mb-5 shadow-[0_4px_16px_${f.glow}]`}>
+                  <f.icon className="w-5 h-5 text-white" />
+                </div>
+
+                <div className="flex items-center gap-2 mb-2">
+                  <h3 className="sf-font text-lg font-bold text-white">{f.label}</h3>
+                  <span className="text-[10px] font-semibold px-2 py-0.5 bg-white/8 border border-white/10 rounded-full text-white/60">{f.tag}</span>
+                </div>
+
+                <p className="text-sm text-white/50 mb-5 leading-relaxed">{f.desc}</p>
+
+                <ul className="space-y-2">
+                  {f.items.map(item => (
+                    <li key={item} className="flex items-center gap-2 text-sm text-white/60">
+                      <div className={`w-4 h-4 rounded-full bg-gradient-to-br ${f.color} flex items-center justify-center flex-shrink-0`}>
+                        <Check className="w-2.5 h-2.5 text-white" />
+                      </div>
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* HOW IT WORKS */}
+      <section className="py-24 px-4 sm:px-6 lg:px-8 relative">
+        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[400px] bg-violet-700/8 rounded-full blur-[100px]" />
+        </div>
+        <div className="max-w-5xl mx-auto relative z-10">
+          <div className="text-center mb-16 reveal" data-reveal>
+            <div className="sf-font inline-block badge px-3 py-1 rounded-full text-xs font-semibold text-violet-400 uppercase tracking-widest mb-4">
+              Comment ça marche
+            </div>
+            <h2 className="sf-font text-3xl sm:text-4xl font-bold text-white tracking-tight">
+              Prêt en 3 étapes
+            </h2>
+          </div>
+
+          <div className="grid md:grid-cols-3 gap-8 relative">
+            {[
+              { n: '01', title: 'Inscris-toi', desc: 'Crée ton compte avec Google en 10 secondes. Zéro formulaire.' },
+              { n: '02', title: 'Personnalise', desc: 'Choisis un template, ajoute tes infos. Notre éditeur est intuitif.' },
+              { n: '03', title: 'Publie & Partage', desc: 'Un clic pour publier. Un lien à partager partout.' },
+            ].map((step, i) => (
+              <div key={step.n} className="reveal text-center relative" data-reveal style={{ transitionDelay: `${i * 100}ms` }}>
+                <div className="relative inline-flex items-center justify-center mb-6">
+                  <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-violet-600/20 to-indigo-600/20 border border-violet-500/25 flex items-center justify-center">
+                    <span className="sf-font text-lg font-black text-violet-400">{step.n}</span>
+                  </div>
+                  {i < 2 && (
+                    <div className="hidden md:block absolute left-full top-1/2 -translate-y-1/2 ml-4 w-[calc(100%+1rem)] h-px bg-gradient-to-r from-violet-500/40 to-transparent" style={{ width: 'calc(100vw / 3 - 56px - 2rem)' }} />
+                  )}
+                </div>
+                <h3 className="sf-font text-lg font-bold text-white mb-2">{step.title}</h3>
+                <p className="text-sm text-white/50 leading-relaxed max-w-xs mx-auto">{step.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* FINAL CTA */}
+      <section className="py-24 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
+        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+          <div className="absolute top-0 left-1/4 w-[400px] h-[400px] bg-violet-600/20 rounded-full blur-[100px]" />
+          <div className="absolute bottom-0 right-1/4 w-[400px] h-[400px] bg-blue-600/15 rounded-full blur-[100px]" />
+        </div>
+        <div className="max-w-3xl mx-auto text-center relative z-10 reveal" data-reveal>
+          <div className="border-grad rounded-3xl p-12 relative overflow-hidden">
+            <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-violet-400/60 to-transparent" />
+            <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-violet-400/20 to-transparent" />
+
+            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-violet-600 to-indigo-600 flex items-center justify-center mx-auto mb-6 shadow-[0_0_24px_rgba(139,92,246,0.5)]">
+              <Sparkles className="w-7 h-7 text-white" />
             </div>
 
-            <h1 className={`text-4xl sm:text-5xl lg:text-6xl font-bold text-neutral-900 dark:text-white mb-6 leading-[1.15] tracking-tight transition-all duration-700 ${animated ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`} style={{ fontFamily: '"Plus Jakarta Sans", system-ui, sans-serif' }}>
-              Votre <span className="text-transparent bg-clip-text bg-gradient-to-r from-brand-600 to-brand-400">Portfolio</span>, <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-500 to-teal-400">CV</span> et <span className="text-transparent bg-clip-text bg-gradient-to-r from-violet-500 to-pink-500">Bannière</span> en quelques clics
-            </h1>
-
-            <p className={`text-lg sm:text-xl text-neutral-600 dark:text-neutral-400 mb-10 max-w-3xl mx-auto lg:mx-0 transition-all duration-700 delay-200 ${animated ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
-              SnapFolioo vous permet de créer facilement des portfolios professionnels, des CVs personnalisés et des bannières LinkedIn percutantes pour vous démarquer.
+            <h2 className="sf-font text-3xl sm:text-4xl font-black text-white mb-4 tracking-tight">
+              Prêt à te démarquer ?
+            </h2>
+            <p className="text-white/50 mb-8 max-w-lg mx-auto">
+              Rejoins les professionnels qui utilisent SnapFolioo pour impressionner recruteurs et clients.
             </p>
 
-            <div className={`flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 transition-all duration-700 delay-300 ${animated ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
-              <button
-                onClick={onGetStarted}
-                className="group w-full sm:w-auto px-8 py-4 bg-brand-600 hover:bg-brand-500 text-white font-semibold rounded-xl transition-all shadow-[0_4px_16px_rgba(79,70,229,0.4),inset_0_1px_0_rgba(255,255,255,0.1)] hover:shadow-[0_8px_24px_rgba(79,70,229,0.45)] hover:-translate-y-0.5 flex items-center justify-center gap-3"
-              >
-                <span>Créer gratuitement</span>
-                <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-              </button>
-              <a
-                href="#features"
-                className="w-full sm:w-auto px-8 py-4 bg-transparent dark:bg-transparent border-2 border-neutral-300 dark:border-neutral-700 hover:border-neutral-400 dark:hover:border-neutral-600 text-neutral-800 dark:text-neutral-200 font-semibold rounded-xl transition-colors text-center"
-              >
-                En savoir plus
-              </a>
+            <button onClick={onGetStarted} className="sf-font btn-glow group inline-flex items-center gap-2.5 px-8 py-4 rounded-xl font-semibold text-white text-base">
+              <span>Créer mon profil gratuitement</span>
+              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+            </button>
+
+            <p className="mt-4 text-sm text-white/30">Sans carte bancaire · Gratuit pour toujours</p>
+          </div>
+        </div>
+      </section>
+
+      {/* FOOTER */}
+      <footer className="border-t border-white/8 py-12 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto">
+          <div className="flex flex-col md:flex-row items-center justify-between gap-8">
+            <div className="sf-font flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-violet-600 to-indigo-600 flex items-center justify-center">
+                <Sparkles className="w-4 h-4 text-white" />
+              </div>
+              <span className="text-lg font-bold tracking-tight text-white">SnapFolioo</span>
             </div>
 
-            {/* Trust badges */}
-            <div className={`mt-12 flex flex-wrap items-center justify-center lg:justify-start gap-6 text-sm text-neutral-500 dark:text-neutral-400 transition-all duration-700 delay-500 ${animated ? 'opacity-100' : 'opacity-0'}`}>
-              {benefits.map((benefit, index) => (
-                <div key={index} className="flex items-center gap-2">
-                  <benefit.icon className="w-4 h-4 text-blue-500" />
-                  <span>{benefit.text}</span>
-                </div>
+            <div className="flex flex-wrap items-center justify-center gap-6">
+              {['Portfolio', 'CV', 'Bannière', 'À propos', 'Contact'].map(link => (
+                <a key={link} href="#features" className="text-sm text-white/40 hover:text-white transition-colors">{link}</a>
               ))}
             </div>
-          </div>
-          
-          <div className={`lg:w-1/2 mt-12 lg:mt-0 hidden lg:block transition-all duration-1000 delay-500 ${animated ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-12'}`}>
-            <div className="relative">
-              <div className="absolute -inset-2 bg-gradient-to-br from-purple-600 to-blue-600 rounded-3xl blur-lg opacity-25"></div>
-              <div className="relative h-[300px] bg-white/50 dark:bg-neutral-800/50 backdrop-blur-lg border border-white/20 dark:border-neutral-700/50 rounded-3xl shadow-2xl overflow-hidden p-6">
-                <div className="h-full flex flex-col">
-                  {/* Mockup UI */}
-                  <div className="flex-shrink-0 flex items-center gap-2">
-                    <span className="w-3 h-3 bg-red-500 rounded-full"></span>
-                    <span className="w-3 h-3 bg-yellow-400 rounded-full"></span>
-                    <span className="w-3 h-3 bg-green-500 rounded-full"></span>
-                  </div>
-                  <div className="flex-grow mt-4 bg-neutral-200/50 dark:bg-neutral-900/50 rounded-xl flex items-center justify-center">
-                    <Sparkles className="w-16 h-16 text-blue-500 opacity-20" />
-                  </div>
-                </div>
-              </div>
+
+            <div className="flex items-center gap-4">
+              <a href="/privacy" className="text-xs text-white/30 hover:text-white/60 transition-colors">Confidentialité</a>
+              <a href="/terms" className="text-xs text-white/30 hover:text-white/60 transition-colors">CGU</a>
             </div>
           </div>
 
-        </div>
-      </section>
-
-      {/* Features Section */}
-      <section id="features" className="py-20 sm:py-24 px-4 sm:px-6 lg:px-8 bg-white dark:bg-neutral-900/50">
-        <div className="max-w-6xl mx-auto">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl sm:text-4xl font-bold text-neutral-900 dark:text-white mb-4">
-              Tout ce dont vous avez besoin
-            </h2>
-            <p className="text-lg text-neutral-600 dark:text-neutral-400 max-w-2xl mx-auto">
-              Des outils puissants et faciles à utiliser pour créer votre présence professionnelle en ligne.
-            </p>
-          </div>
-
-          <div className="grid md:grid-cols-3 gap-8">
-            {features.map((feature, index) => (
-              <div
-                key={index}
-                className={`group bg-neutral-50 dark:bg-neutral-800/50 rounded-2xl p-8 border border-neutral-200 dark:border-neutral-700 hover:border-blue-500/50 dark:hover:border-blue-500/50 transition-all duration-500 hover:shadow-xl ${animated ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}
-                style={{ transitionDelay: `${animated ? 150 * index : 0}ms` }}
-              >
-                <div className={`w-14 h-14 rounded-xl bg-gradient-to-br ${feature.color} flex items-center justify-center mb-6 group-hover:scale-110 transition-transform`}>
-                  <feature.icon className="w-7 h-7 text-white" />
-                </div>
-                <h3 className="text-xl font-bold text-neutral-900 dark:text-white mb-3">
-                  {feature.title}
-                </h3>
-                <p className="text-neutral-600 dark:text-neutral-400">
-                  {feature.description}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* How It Works */}
-      <section className="py-20 sm:py-24 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-6xl mx-auto">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl sm:text-4xl font-bold text-neutral-900 dark:text-white mb-4">
-              Comment ça marche ?
-            </h2>
-            <p className="text-lg text-neutral-600 dark:text-neutral-400">
-              Trois étapes simples pour créer votre présence en ligne
-            </p>
-          </div>
-
-          <div className="grid md:grid-cols-3 gap-8">
-            {[
-              { step: '1', title: 'Inscrivez-vous', description: 'Créez votre compte gratuitement avec Google en quelques secondes.' },
-              { step: '2', title: 'Personnalisez', description: 'Choisissez parmi nos templates et ajoutez vos informations.' },
-              { step: '3', title: 'Partagez', description: 'Publiez et partagez votre portfolio, CV ou bannière avec le monde.' }
-            ].map((item, index) => (
-              <div key={index} className="text-center">
-                <div className="w-16 h-16 rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 flex items-center justify-center text-2xl font-bold mx-auto mb-6">
-                  {item.step}
-                </div>
-                <h3 className="text-xl font-bold text-neutral-900 dark:text-white mb-3">
-                  {item.title}
-                </h3>
-                <p className="text-neutral-600 dark:text-neutral-400">
-                  {item.description}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* About Section */}
-      <section id="about" className="py-20 sm:py-24 px-4 sm:px-6 lg:px-8 bg-white dark:bg-neutral-900/50">
-        <div className="max-w-6xl mx-auto">
-          <div className="grid md:grid-cols-2 gap-12 items-center">
-            <div>
-              <h2 className="text-3xl sm:text-4xl font-bold text-neutral-900 dark:text-white mb-6">
-                À propos de SnapFolioo
-              </h2>
-              <p className="text-lg text-neutral-600 dark:text-neutral-400 mb-6">
-                SnapFolioo est une plateforme innovante conçue pour aider les professionnels à créer leur présence en ligne de manière simple et efficace. Notre mission est de démocratiser l'accès à des outils de création professionnelle de haute qualité.
-              </p>
-              <p className="text-lg text-neutral-600 dark:text-neutral-400 mb-6">
-                Que vous soyez développeur, designer, photographe ou créatif, SnapFolioo vous offre tous les outils nécessaires pour vous démarquer : portfolios professionnels, CVs personnalisés et bannières LinkedIn percutantes.
-              </p>
-              <div className="flex flex-wrap gap-4">
-                <div className="flex items-center gap-2">
-                  <Sparkles className="w-5 h-5 text-blue-500" />
-                  <span className="text-neutral-700 dark:text-neutral-300 font-medium">+15 Templates</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Sparkles className="w-5 h-5 text-purple-500" />
-                  <span className="text-neutral-700 dark:text-neutral-300 font-medium">100% Gratuit</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Sparkles className="w-5 h-5 text-emerald-500" />
-                  <span className="text-neutral-700 dark:text-neutral-300 font-medium">Sans Code</span>
-                </div>
-              </div>
-            </div>
-            <div className="relative">
-              <div className="absolute -inset-2 bg-gradient-to-br from-blue-600 to-purple-600 rounded-3xl blur-lg opacity-25"></div>
-              <div className="relative h-[400px] bg-neutral-100 dark:bg-neutral-800 rounded-3xl overflow-hidden flex items-center justify-center">
-                <div className="text-center p-8">
-                  <div className="w-24 h-24 mx-auto mb-6 bg-gradient-to-br from-blue-600 to-purple-600 rounded-2xl flex items-center justify-center">
-                    <Sparkles className="w-12 h-12 text-white" />
-                  </div>
-                  <h3 className="text-2xl font-bold text-neutral-900 dark:text-white mb-4">
-                    SnapFolioo
-                  </h3>
-                  <p className="text-neutral-600 dark:text-neutral-400">
-                    Votre partenaire pour une présence professionnelle en ligne
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Contact Section */}
-      <section id="contact" className="py-20 sm:py-24 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-4xl mx-auto">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl sm:text-4xl font-bold text-neutral-900 dark:text-white mb-4">
-              Contactez-nous
-            </h2>
-            <p className="text-lg text-neutral-600 dark:text-neutral-400">
-              Une question ? N'hésitez pas à nous contacter
-            </p>
-          </div>
-
-          <div className="bg-white dark:bg-neutral-800 rounded-2xl shadow-xl p-8">
-            <div className="space-y-6">
-              <div className="flex items-center gap-4">
-                <div className="w-12 h-12 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
-                  <svg className="w-6 h-6 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                  </svg>
-                </div>
-                <div>
-                  <h3 className="text-lg font-semibold text-neutral-900 dark:text-white">Email</h3>
-                  <a href="mailto:Zoubeiribrahima@gmail.com" className="text-blue-600 dark:text-blue-400 hover:underline">
-                    Zoubeiribrahima@gmail.com
-                  </a>
-                </div>
-              </div>
-            </div>
-
-            <div className="mt-8 pt-8 border-t border-neutral-200 dark:border-neutral-700">
-              <p className="text-center text-neutral-600 dark:text-neutral-400">
-                Vous pouvez également nous suivre sur nos réseaux sociaux pour rester informé des dernières nouveautés.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* CTA Section */}
-      <section className="py-20 sm:py-24 px-4 sm:px-6 lg:px-8 bg-gradient-to-br from-blue-600 to-purple-600 relative overflow-hidden">
-        <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiNmZmYiIGZpbGwtb3BhY2l0eT0iMC4xIj48Y2lyY2xlIGN4PSIzMCIgY3k9IjMwIiByPSIyIi8+PC9nPjwvZz48L3N2Zz4=')] opacity-30"></div>
-
-        <div className="max-w-4xl mx-auto text-center relative z-10">
-          <h2 className="text-3xl sm:text-4xl font-bold text-white mb-6">
-            Prêt à créer votre présence professionnelle ?
-          </h2>
-          <p className="text-lg text-white/80 mb-10 max-w-2xl mx-auto">
-            Rejoignez des milliers de professionnels qui utilisent SnapFolioo pour se démarquer.
-          </p>
-          <button
-            onClick={onGetStarted}
-            className="group px-8 py-4 bg-white text-blue-600 font-semibold rounded-xl transition-all shadow-lg hover:shadow-xl flex items-center gap-2 mx-auto hover:bg-neutral-100"
-          >
-            Commencer gratuitement
-            <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-          </button>
-        </div>
-      </section>
-
-      {/* Footer */}
-      <footer className="bg-white dark:bg-neutral-900 border-t border-neutral-200 dark:border-neutral-800">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
-            {/* Logo & Branding */}
-            <div className="flex flex-col items-start gap-4">
-              <a href="/" className="flex items-center gap-2 hover:opacity-80 transition-opacity group">
-                <img
-                  src={getLogoPath(isDark)}
-                  alt="SnapFolioo"
-                  className="w-8 h-8 object-contain group-hover:scale-105 transition-transform"
-                />
-                <span className="text-xl font-bold text-neutral-900 dark:text-white">
-                  SnapFolioo
-                </span>
-              </a>
-              <p className="text-sm text-neutral-500 dark:text-neutral-400">
-                {language === 'fr'
-                  ? 'Créez votre présence professionnelle en ligne'
-                  : 'Create your professional online presence'}
-              </p>
-            </div>
-
-            {/* Navigation Links */}
-            <div className="flex flex-col items-start gap-3">
-              <h4 className="text-sm font-semibold text-neutral-900 dark:text-white uppercase tracking-wider">
-                {language === 'fr' ? 'Navigation' : 'Navigation'}
-              </h4>
-              <div className="flex flex-col items-start gap-2">
-                <a
-                  href="/"
-                  className="text-sm text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
-                >
-                  {language === 'fr' ? 'Accueil' : 'Home'}
-                </a>
-                <a
-                  href="#features"
-                  className="text-sm text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
-                >
-                  Portfolio
-                </a>
-                <a
-                  href="#features"
-                  className="text-sm text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
-                >
-                  CV
-                </a>
-                <a
-                  href="#features"
-                  className="text-sm text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
-                >
-                  Bannière LinkedIn
-                </a>
-              </div>
-            </div>
-
-            {/* About & Contact */}
-            <div className="flex flex-col items-start gap-3">
-              <h4 className="text-sm font-semibold text-neutral-900 dark:text-white uppercase tracking-wider">
-                {language === 'fr' ? 'À propos' : 'About'}
-              </h4>
-              <div className="flex flex-col items-start gap-2">
-                <a
-                  href="#about"
-                  className="text-sm text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
-                >
-                  {language === 'fr' ? 'À propos de nous' : 'About us'}
-                </a>
-                <a
-                  href="#contact"
-                  className="text-sm text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
-                >
-                  {language === 'fr' ? 'Contact' : 'Contact'}
-                </a>
-              </div>
-            </div>
-
-            {/* Legal Links */}
-            <div className="flex flex-col items-start gap-3">
-              <h4 className="text-sm font-semibold text-neutral-900 dark:text-white uppercase tracking-wider">
-                {language === 'fr' ? 'Légal' : 'Legal'}
-              </h4>
-              <div className="flex flex-col items-start gap-2">
-                <a
-                  href="/privacy"
-                  className="text-sm text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
-                >
-                  {language === 'fr' ? 'Politique de Confidentialité' : 'Privacy Policy'}
-                </a>
-                <a
-                  href="/terms"
-                  className="text-sm text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
-                >
-                  {language === 'fr' ? "Conditions d'Utilisation" : 'Terms of Service'}
-                </a>
-              </div>
-            </div>
-          </div>
-
-          {/* Bottom Bar */}
-          <div className="mt-10 pt-8 border-t border-neutral-200 dark:border-neutral-800">
-            <div className="flex flex-col md:flex-row items-center justify-between gap-4">
-              <p className="text-sm text-neutral-500 dark:text-neutral-400 text-center md:text-left">
-                © {new Date().getFullYear()} SnapFolioo. {language === 'fr' ? 'Tous droits réservés.' : 'All rights reserved.'}
-              </p>
-              <div className="flex items-center gap-4 text-sm text-neutral-500 dark:text-neutral-400">
-                <a
-                  href="/"
-                  className="hover:text-neutral-900 dark:hover:text-white transition-colors"
-                >
-                  {language === 'fr' ? 'Accueil' : 'Home'}
-                </a>
-                <a
-                  href="#about"
-                  className="hover:text-neutral-900 dark:hover:text-white transition-colors"
-                >
-                  {language === 'fr' ? 'À propos' : 'About'}
-                </a>
-                <a
-                  href="#contact"
-                  className="hover:text-neutral-900 dark:hover:text-white transition-colors"
-                >
-                  {language === 'fr' ? 'Contact' : 'Contact'}
-                </a>
-              </div>
-            </div>
+          <div className="mt-8 pt-8 border-t border-white/5 text-center">
+            <p className="text-xs text-white/25">© {new Date().getFullYear()} SnapFolioo. Tous droits réservés.</p>
           </div>
         </div>
       </footer>
+
+      {/* Scroll reveal init */}
+      <script dangerouslySetInnerHTML={{ __html: `
+        (function() {
+          const obs = new IntersectionObserver(entries => {
+            entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); } });
+          }, { threshold: 0.1 });
+          document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+        })();
+      `}} />
     </div>
   );
 }
