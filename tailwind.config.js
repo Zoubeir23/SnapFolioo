@@ -54,31 +54,31 @@ export default {
         // PALETTE PREMIUM "NOIR & INDIGO" - Design élégant et moderne
         // Inspirée des meilleurs SaaS (Linear, Vercel, Stripe) mais avec une identité unique
         brand: {
-          // Indigo profond - Couleur principale premium
-          50: '#EEF2FF',
-          100: '#E0E7FF',
-          200: '#C7D2FE',
-          300: '#A5B4FC',
-          400: '#818CF8',
-          500: '#6366F1', // Indigo principal - Élégant et professionnel
-          600: '#4F46E5',
-          700: '#4338CA',
-          800: '#3730A3',
-          900: '#312E81',
-          950: '#1E1B4B',
+          // Navy Premium — Bleu royal profond
+          50: '#EFF6FF',
+          100: '#DBEAFE',
+          200: '#BFDBFE',
+          300: '#93C5FD', // Bleu glacé — accent clair
+          400: '#60A5FA',
+          500: '#3B82F6', // Bleu mid
+          600: '#2563EB', // Bleu royal principal
+          700: '#1D4ED8', // Bleu profond
+          800: '#1E40AF',
+          900: '#1E3A8A',
+          950: '#030a18', // Fond navy
         },
         accent: {
-          // Cyan électrique - Accent moderne et dynamique
-          50: '#ECFEFF',
-          100: '#CFFAFE',
-          200: '#A5F3FC',
-          300: '#67E8F9',
-          400: '#22D3EE',
-          500: '#06B6D4', // Cyan principal - Énergique et moderne
-          600: '#0891B2',
-          700: '#0E7490',
-          800: '#155E75',
-          900: '#164E63',
+          // Blanc & nuances — complémentaire
+          50: '#F8FAFC',
+          100: '#F1F5F9',
+          200: '#E2E8F0',
+          300: '#CBD5E1',
+          400: '#94A3B8',
+          500: '#64748B',
+          600: '#475569',
+          700: '#334155',
+          800: '#1E293B',
+          900: '#0F172A',
         },
         neutral: {
           // Gris neutres premium - Base élégante
@@ -125,13 +125,13 @@ export default {
         'soft': '0 2px 8px rgba(0, 0, 0, 0.04)',
         'medium': '0 4px 16px rgba(0, 0, 0, 0.08)',
         'large': '0 8px 32px rgba(0, 0, 0, 0.12)',
-        'glow': '0 0 20px rgba(99, 102, 241, 0.3)',
-        'glow-lg': '0 0 40px rgba(99, 102, 241, 0.4)',
-        'brand-glow': '0 8px 24px rgba(99, 102, 241, 0.4), 0 0 60px rgba(99, 102, 241, 0.2)',
+        'glow': '0 0 20px rgba(37, 99, 235, 0.35)',
+        'glow-lg': '0 0 40px rgba(37, 99, 235, 0.45)',
+        'brand-glow': '0 8px 24px rgba(37, 99, 235, 0.45), 0 0 60px rgba(29, 78, 216, 0.22)',
         'success-glow': '0 8px 24px rgba(34, 197, 94, 0.35)',
         'error-glow': '0 8px 24px rgba(239, 68, 68, 0.35)',
-        'card-hover': '0 20px 40px rgba(0, 0, 0, 0.08), 0 4px 12px rgba(99, 102, 241, 0.08)',
-        'card-hover-dark': '0 20px 40px rgba(0, 0, 0, 0.4), 0 4px 12px rgba(99, 102, 241, 0.15)',
+        'card-hover': '0 20px 40px rgba(0, 0, 0, 0.10), 0 4px 12px rgba(37, 99, 235, 0.10)',
+        'card-hover-dark': '0 20px 40px rgba(0, 0, 0, 0.45), 0 4px 12px rgba(37, 99, 235, 0.18)',
         'inner-glow': 'inset 0 1px 0 rgba(255, 255, 255, 0.08)',
       },
     },

@@ -1,14 +1,11 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { SEO } from '../common/SEO';
-import { useDarkMode } from '../../hooks/useDarkMode';
 import { useLanguage } from '../../contexts/LanguageContext';
-import { features, benefits } from '../../data/landingPageData';
+import { useDarkMode } from '../../hooks/useDarkMode';
+import { Logo } from '../ui/Logo';
 import {
   ArrowRight,
-  Sparkles,
   Globe,
-  Moon,
-  Sun,
   ChevronDown,
   FileText,
   Briefcase,
@@ -17,209 +14,253 @@ import {
   Zap,
   Shield,
   Star,
+  Sun,
+  Moon,
 } from 'lucide-react';
 
 interface LandingPageProps {
   onGetStarted: () => void;
 }
 
+const copy = {
+  fr: {
+    badge: 'Portfolio · CV · Bannière LinkedIn',
+    headline1: 'Ta présence pro',
+    headline2: 'en quelques clics.',
+    sub: 'Crée ton portfolio, CV et bannière LinkedIn avec des templates pro. Pas de code. Résultat immédiat.',
+    cta1: 'Créer gratuitement',
+    cta2: 'Voir les fonctionnalités',
+    trust: ['100% Gratuit', 'Sans carte bancaire', '+15 Templates', 'Export PDF'],
+    featuresTitle: 'Fonctionnalités',
+    featuresHeadline: 'Tout ce dont tu as besoin',
+    featuresSub: 'Trois outils, une seule plateforme. Crée en minutes ce qui prend normalement des heures.',
+    howTitle: 'Comment ça marche',
+    howHeadline: 'Prêt en 3 étapes',
+    steps: [
+      { n: '01', title: 'Inscris-toi', desc: 'Crée ton compte avec Google en 10 secondes. Zéro formulaire.' },
+      { n: '02', title: 'Personnalise', desc: 'Choisis un template, ajoute tes infos. Notre éditeur est intuitif.' },
+      { n: '03', title: 'Publie & Partage', desc: 'Un clic pour publier. Un lien à partager partout.' },
+    ],
+    cards: [
+      { label: 'Portfolio', tag: 'Le plus populaire', desc: 'Présente tes projets avec des designs époustouflants. Partage ton URL unique.', items: ['15+ templates', 'URL personnalisée', 'Galerie projets'] },
+      { label: 'CV', tag: 'Export PDF', desc: 'Génère un CV professionnel en minutes. Format ATS-friendly.', items: ['Templates modernes', 'Export PDF haute qualité', 'Multi-langue'] },
+      { label: 'Bannière LinkedIn', tag: 'Stand out', desc: 'Crée une bannière LinkedIn qui attire les recruteurs et les clients.', items: ['Dimensions parfaites', 'Texte personnalisé', 'Export PNG'] },
+    ],
+    ctaHeadline: 'Prêt à te démarquer ?',
+    ctaSub: 'Rejoins les professionnels qui utilisent SnapFolioo pour impressionner recruteurs et clients.',
+    ctaBtn: 'Créer mon profil gratuitement',
+    ctaNote: 'Sans carte bancaire · Gratuit pour toujours',
+    login: 'Connexion',
+    start: 'Commencer',
+    privacy: 'Confidentialité',
+    terms: 'CGU',
+    footerLinks: ['Portfolio', 'CV', 'Bannière', 'À propos', 'Contact'],
+  },
+  en: {
+    badge: 'Portfolio · Resume · LinkedIn Banner',
+    headline1: 'Your professional presence',
+    headline2: 'in just a few clicks.',
+    sub: 'Build your portfolio, resume and LinkedIn banner with pro templates. No code. Instant results.',
+    cta1: 'Create for free',
+    cta2: 'See features',
+    trust: ['100% Free', 'No credit card', '+15 Templates', 'PDF Export'],
+    featuresTitle: 'Features',
+    featuresHeadline: 'Everything you need',
+    featuresSub: 'Three tools, one platform. Build in minutes what normally takes hours.',
+    howTitle: 'How it works',
+    howHeadline: 'Ready in 3 steps',
+    steps: [
+      { n: '01', title: 'Sign up', desc: 'Create your account with Google in 10 seconds. Zero forms.' },
+      { n: '02', title: 'Customize', desc: 'Pick a template, add your info. Our editor is intuitive.' },
+      { n: '03', title: 'Publish & Share', desc: 'One click to publish. One link to share everywhere.' },
+    ],
+    cards: [
+      { label: 'Portfolio', tag: 'Most popular', desc: 'Showcase your projects with stunning designs. Share your unique URL.', items: ['15+ templates', 'Custom URL', 'Project gallery'] },
+      { label: 'Resume', tag: 'PDF Export', desc: 'Generate a professional resume in minutes. ATS-friendly format.', items: ['Modern templates', 'High-quality PDF export', 'Multi-language'] },
+      { label: 'LinkedIn Banner', tag: 'Stand out', desc: 'Create a LinkedIn banner that attracts recruiters and clients.', items: ['Perfect dimensions', 'Custom text', 'PNG export'] },
+    ],
+    ctaHeadline: 'Ready to stand out?',
+    ctaSub: 'Join professionals using SnapFolioo to impress recruiters and clients.',
+    ctaBtn: 'Create my free profile',
+    ctaNote: 'No credit card · Free forever',
+    login: 'Login',
+    start: 'Get started',
+    privacy: 'Privacy',
+    terms: 'Terms',
+    footerLinks: ['Portfolio', 'Resume', 'Banner', 'About', 'Contact'],
+  },
+} as const;
+
+const cardIcons = [Briefcase, FileText, Image];
+
 export function LandingPage({ onGetStarted }: LandingPageProps) {
-  const { isDark, toggle } = useDarkMode();
   const { language, setLanguage } = useLanguage();
+  const { isDark, toggle } = useDarkMode();
   const [showLangMenu, setShowLangMenu] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
   const [visible, setVisible] = useState(false);
-  const heroRef = useRef<HTMLDivElement>(null);
+
+  const T = copy[language];
+
+  // dark/light CSS vars injected at root so all inline styles respond
+  const d = isDark;
 
   useEffect(() => {
     const t = setTimeout(() => setVisible(true), 80);
-    const onScroll = () => setScrolled(window.scrollY > 50);
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => { clearTimeout(t); window.removeEventListener('scroll', onScroll); };
+    return () => clearTimeout(t);
   }, []);
 
-  // Spotlight card effect
   useEffect(() => {
-    const cards = document.querySelectorAll<HTMLElement>('.spotlight-card');
-    const onMove = (e: MouseEvent) => {
-      cards.forEach(card => {
-        const rect = card.getBoundingClientRect();
-        card.style.setProperty('--mx', `${e.clientX - rect.left}px`);
-        card.style.setProperty('--my', `${e.clientY - rect.top}px`);
-      });
-    };
-    window.addEventListener('mousemove', onMove);
-    return () => window.removeEventListener('mousemove', onMove);
+    const obs = new IntersectionObserver(
+      entries => entries.forEach(e => {
+        if (e.isIntersecting) { e.target.classList.add('is-visible'); obs.unobserve(e.target); }
+      }),
+      { threshold: 0.08 }
+    );
+    document.querySelectorAll('[data-reveal]').forEach(el => obs.observe(el));
+    return () => obs.disconnect();
   }, []);
+
+  // Palette tokens — swapped based on isDark
+  const bg       = d ? '#030a18' : '#f0f7ff';
+  const bgCard   = d ? '#070e1f' : '#ffffff';
+  const bgNav    = d ? 'rgba(3,10,24,0.92)' : 'rgba(240,247,255,0.92)';
+  const textMain = d ? '#ffffff' : '#0c1a3a';
+  const textMute = d ? 'rgba(255,255,255,0.45)' : 'rgba(12,26,58,0.50)';
+  const textDim  = d ? 'rgba(255,255,255,0.28)' : 'rgba(12,26,58,0.30)';
+  const gradText = d
+    ? 'linear-gradient(120deg,#ffffff 0%,#93c5fd 40%,#3b82f6 100%)'
+    : 'linear-gradient(120deg,#1d4ed8 0%,#2563eb 50%,#3b82f6 100%)';
+  const borderNav= d ? '1px solid rgba(59,130,246,0.10)' : '1px solid rgba(29,78,216,0.10)';
+  const cardBorder = d
+    ? 'linear-gradient(#070e1f,#070e1f) padding-box, linear-gradient(135deg,rgba(59,130,246,0.35) 0%,rgba(29,78,216,0.15) 100%) border-box'
+    : 'linear-gradient(#fff,#fff) padding-box, linear-gradient(135deg,rgba(59,130,246,0.30) 0%,rgba(29,78,216,0.12) 100%) border-box';
+  const badgeBg  = d ? 'rgba(37,99,235,0.10)' : 'rgba(37,99,235,0.07)';
+  const badgeBdr = d ? '1px solid rgba(59,130,246,0.20)' : '1px solid rgba(37,99,235,0.18)';
+  const meshBg   = d
+    ? 'radial-gradient(ellipse 80% 50% at 20% 10%,rgba(29,78,216,0.12) 0%,transparent 60%), radial-gradient(ellipse 60% 40% at 80% 80%,rgba(37,99,235,0.08) 0%,transparent 60%)'
+    : 'radial-gradient(ellipse 80% 50% at 20% 10%,rgba(37,99,235,0.06) 0%,transparent 60%), radial-gradient(ellipse 60% 40% at 80% 80%,rgba(59,130,246,0.04) 0%,transparent 60%)';
+  const gridBg   = d
+    ? 'linear-gradient(rgba(59,130,246,0.035) 1px,transparent 1px), linear-gradient(90deg,rgba(59,130,246,0.035) 1px,transparent 1px)'
+    : 'linear-gradient(rgba(37,99,235,0.06) 1px,transparent 1px), linear-gradient(90deg,rgba(37,99,235,0.06) 1px,transparent 1px)';
+  const btnSecBg  = d ? 'rgba(255,255,255,0.03)' : 'rgba(12,26,58,0.04)';
+  const btnSecBdr = d ? '1px solid rgba(255,255,255,0.10)' : '1px solid rgba(12,26,58,0.10)';
+  const stepBg    = d ? 'rgba(29,78,216,0.12)' : 'rgba(37,99,235,0.07)';
+  const stepBdr   = d ? '1px solid rgba(59,130,246,0.18)' : '1px solid rgba(37,99,235,0.15)';
+  const dividerBg = d
+    ? 'linear-gradient(90deg,transparent,rgba(59,130,246,0.18),transparent)'
+    : 'linear-gradient(90deg,transparent,rgba(37,99,235,0.18),transparent)';
+  const shadowHover = d
+    ? '0 16px 48px rgba(0,0,0,0.40),0 4px 16px rgba(37,99,235,0.12)'
+    : '0 16px 48px rgba(12,26,58,0.10),0 4px 16px rgba(37,99,235,0.10)';
 
   return (
-    <div className="min-h-screen bg-[#07071a] text-white overflow-x-hidden">
+    <div style={{ backgroundColor: bg, color: textMain, fontFamily: "'Inter', system-ui, sans-serif" }} className="min-h-screen overflow-x-hidden transition-colors duration-300">
       <SEO
         title="SnapFolioo — Créez votre Portfolio, CV et Bannière LinkedIn"
-        description="SnapFolioo vous permet de créer facilement des portfolios professionnels, des CVs personnalisés et des bannières LinkedIn percutantes. Démarquez-vous avec des designs modernes."
+        description="SnapFolioo vous permet de créer facilement des portfolios professionnels, des CVs personnalisés et des bannières LinkedIn percutantes."
         url="https://snapfolioo.com"
       />
 
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap');
+        .sf-display { font-family:'Syne',system-ui,sans-serif; }
 
-        .sf-font { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
-
-        /* Animated gradient orbs */
-        @keyframes orb1 {
-          0%,100% { transform: translate(0,0) scale(1); }
-          33% { transform: translate(60px,-40px) scale(1.15); }
-          66% { transform: translate(-30px,50px) scale(0.9); }
+        .sf-btn-primary {
+          background:linear-gradient(135deg,#1d4ed8 0%,#2563eb 60%,#3b82f6 100%);
+          box-shadow:0 0 0 1px rgba(59,130,246,0.25),0 4px 24px rgba(37,99,235,0.40),inset 0 1px 0 rgba(255,255,255,0.10);
+          transition:box-shadow 0.2s,transform 0.2s;
+          color:#fff;
         }
-        @keyframes orb2 {
-          0%,100% { transform: translate(0,0) scale(1); }
-          33% { transform: translate(-80px,30px) scale(1.2); }
-          66% { transform: translate(50px,-60px) scale(0.85); }
-        }
-        @keyframes orb3 {
-          0%,100% { transform: translate(0,0) scale(1); }
-          50% { transform: translate(40px,40px) scale(1.1); }
-        }
-        .orb1 { animation: orb1 12s ease-in-out infinite; }
-        .orb2 { animation: orb2 15s ease-in-out infinite; }
-        .orb3 { animation: orb3 10s ease-in-out infinite; }
-
-        /* Gradient text */
-        .grad-text {
-          background: linear-gradient(135deg, #a78bfa 0%, #60a5fa 45%, #34d399 100%);
-          background-size: 200% auto;
-          -webkit-background-clip: text;
-          -webkit-text-fill-color: transparent;
-          background-clip: text;
-          animation: grad-shift 5s ease-in-out infinite;
-        }
-        @keyframes grad-shift {
-          0%,100% { background-position: 0% center; }
-          50% { background-position: 100% center; }
+        .sf-btn-primary:hover {
+          box-shadow:0 0 0 1px rgba(59,130,246,0.45),0 8px 36px rgba(37,99,235,0.55),inset 0 1px 0 rgba(255,255,255,0.15);
+          transform:translateY(-1px);
         }
 
-        /* Spotlight card */
-        .spotlight-card::before {
-          content: '';
-          position: absolute;
-          inset: 0;
-          border-radius: inherit;
-          background: radial-gradient(350px circle at var(--mx,50%) var(--my,50%), rgba(139,92,246,0.12), transparent 60%);
-          opacity: 0;
-          transition: opacity 0.3s;
-          pointer-events: none;
-        }
-        .spotlight-card:hover::before { opacity: 1; }
+        .sf-card { transition:transform 0.25s,box-shadow 0.25s; }
+        .sf-card:hover { transform:translateY(-3px); }
 
-        /* Glow button */
-        .btn-glow {
-          background: linear-gradient(135deg, #7c3aed 0%, #4f46e5 50%, #2563eb 100%);
-          box-shadow: 0 0 0 1px rgba(139,92,246,0.3), 0 4px 20px rgba(79,70,229,0.5), inset 0 1px 0 rgba(255,255,255,0.1);
-          transition: all 0.25s;
-        }
-        .btn-glow:hover {
-          box-shadow: 0 0 0 1px rgba(139,92,246,0.5), 0 8px 32px rgba(79,70,229,0.65), 0 0 60px rgba(124,58,237,0.25), inset 0 1px 0 rgba(255,255,255,0.15);
-          transform: translateY(-2px);
+        .sf-card-line::before {
+          content:'';position:absolute;top:0;left:0;right:0;height:1px;
+          background:linear-gradient(90deg,transparent,rgba(59,130,246,0.5),transparent);
         }
 
-        /* Grid lines */
-        .grid-bg {
-          background-image:
-            linear-gradient(rgba(139,92,246,0.05) 1px, transparent 1px),
-            linear-gradient(90deg, rgba(139,92,246,0.05) 1px, transparent 1px);
-          background-size: 80px 80px;
+        [data-reveal] {
+          opacity:0;transform:translateY(18px);
+          transition:opacity 0.6s cubic-bezier(0.16,1,0.3,1),transform 0.6s cubic-bezier(0.16,1,0.3,1);
         }
+        [data-reveal].is-visible { opacity:1;transform:translateY(0); }
 
-        /* Border gradient card */
-        .border-grad {
-          background: linear-gradient(#0d0d24, #0d0d24) padding-box,
-                      linear-gradient(135deg, rgba(139,92,246,0.4) 0%, rgba(59,130,246,0.2) 50%, rgba(52,211,153,0.2) 100%) border-box;
-          border: 1px solid transparent;
+        .sf-entry {
+          opacity:0;transform:translateY(18px);
+          transition:opacity 0.6s cubic-bezier(0.16,1,0.3,1),transform 0.6s cubic-bezier(0.16,1,0.3,1);
         }
-        .border-grad:hover {
-          background: linear-gradient(#121228, #121228) padding-box,
-                      linear-gradient(135deg, rgba(139,92,246,0.7) 0%, rgba(59,130,246,0.5) 50%, rgba(52,211,153,0.4) 100%) border-box;
+        .sf-entry.show { opacity:1;transform:translateY(0); }
+
+        .sf-connector { background:linear-gradient(90deg,rgba(59,130,246,0.35),transparent); }
+
+        .sf-cta-glow {
+          box-shadow:0 0 24px rgba(37,99,235,0.45);
         }
-
-        /* Fade-in-up */
-        .fade-up {
-          opacity: 0;
-          transform: translateY(28px);
-          transition: opacity 0.7s cubic-bezier(0.16,1,0.3,1), transform 0.7s cubic-bezier(0.16,1,0.3,1);
-        }
-        .fade-up.show { opacity: 1; transform: translateY(0); }
-
-        /* Nav pill */
-        .nav-scrolled {
-          background: rgba(7,7,26,0.85);
-          backdrop-filter: blur(24px) saturate(180%);
-          border-bottom: 1px solid rgba(139,92,246,0.15);
-        }
-
-        /* Step connector */
-        .step-line::after {
-          content: '';
-          position: absolute;
-          top: 28px;
-          left: calc(100% + 16px);
-          width: calc(100% - 32px);
-          height: 1px;
-          background: linear-gradient(90deg, rgba(139,92,246,0.5), transparent);
-        }
-
-        /* Badge */
-        .badge {
-          background: rgba(139,92,246,0.12);
-          border: 1px solid rgba(139,92,246,0.25);
-          backdrop-filter: blur(8px);
-        }
-
-        /* Scroll reveal */
-        .reveal { opacity: 0; transform: translateY(24px); transition: all 0.7s cubic-bezier(0.16,1,0.3,1); }
-        .reveal.visible { opacity: 1; transform: translateY(0); }
-
-        /* Star shimmer */
-        @keyframes star-pulse { 0%,100% { opacity: 0.4; transform: scale(1); } 50% { opacity: 1; transform: scale(1.3); } }
-        .star-1 { animation: star-pulse 3s ease-in-out infinite; }
-        .star-2 { animation: star-pulse 4s ease-in-out infinite 1s; }
-        .star-3 { animation: star-pulse 2.5s ease-in-out infinite 0.5s; }
       `}</style>
 
-      {/* NAV */}
-      <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${scrolled ? 'nav-scrolled' : ''}`}>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
-            {/* Logo */}
-            <div className="sf-font flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-violet-600 to-indigo-600 flex items-center justify-center shadow-[0_0_12px_rgba(139,92,246,0.5)]">
-                <Sparkles className="w-4 h-4 text-white" />
-              </div>
-              <span className="text-lg font-bold tracking-tight text-white">SnapFolioo</span>
+      {/* ── MINIMAL HEADER (pas de nav bar complète) ────────── */}
+      <header
+        className="fixed top-0 left-0 right-0 z-50 transition-all duration-300"
+        style={{ borderBottom: borderNav, backdropFilter: 'blur(20px) saturate(180%)', backgroundColor: bgNav }}
+      >
+        <div className="max-w-6xl mx-auto px-5 sm:px-8">
+          <div className="flex items-center justify-between h-14">
+
+            {/* Logo seul */}
+            <div className="flex items-center gap-2">
+              <Logo size={28} withBackground />
+              <span className="sf-display text-sm font-bold" style={{ color: textMain }}>SnapFolioo</span>
             </div>
 
-            {/* Desktop links */}
-            <div className="hidden md:flex items-center gap-8">
-              {['Portfolio', 'CV', 'Bannière', 'À propos'].map(link => (
-                <a key={link} href="#features" className="text-sm text-white/60 hover:text-white transition-colors duration-200">{link}</a>
-              ))}
-            </div>
+            {/* Actions droite seulement */}
+            <div className="flex items-center gap-1.5">
 
-            {/* Actions */}
-            <div className="flex items-center gap-3">
-              {/* Lang */}
+              {/* Dark mode toggle */}
+              <button
+                onClick={toggle}
+                className="p-2 rounded-lg transition-colors"
+                style={{ color: textMute }}
+                onMouseEnter={e => (e.currentTarget.style.backgroundColor = d ? 'rgba(255,255,255,0.06)' : 'rgba(12,26,58,0.06)')}
+                onMouseLeave={e => (e.currentTarget.style.backgroundColor = 'transparent')}
+                aria-label="Toggle dark mode"
+              >
+                {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+              </button>
+
+              {/* Language switcher */}
               <div className="relative">
-                <button onClick={() => setShowLangMenu(!showLangMenu)} className="flex items-center gap-1 px-2.5 py-1.5 text-sm text-white/60 hover:text-white transition-colors rounded-lg hover:bg-white/5">
-                  <Globe className="w-4 h-4" />
-                  <span className="hidden sm:inline">{language === 'fr' ? 'FR' : 'EN'}</span>
+                <button
+                  onClick={() => setShowLangMenu(!showLangMenu)}
+                  className="flex items-center gap-1 px-2.5 py-1.5 text-xs rounded-lg transition-colors"
+                  style={{ color: textMute }}
+                  onMouseEnter={e => (e.currentTarget.style.backgroundColor = d ? 'rgba(255,255,255,0.06)' : 'rgba(12,26,58,0.06)')}
+                  onMouseLeave={e => (e.currentTarget.style.backgroundColor = 'transparent')}
+                >
+                  <Globe className="w-3.5 h-3.5" />
+                  <span>{language.toUpperCase()}</span>
                   <ChevronDown className="w-3 h-3" />
                 </button>
                 {showLangMenu && (
                   <>
                     <div className="fixed inset-0 z-40" onClick={() => setShowLangMenu(false)} />
-                    <div className="absolute right-0 mt-2 w-32 bg-[#0d0d24] rounded-xl shadow-2xl border border-white/10 z-50 py-1 overflow-hidden">
-                      {['fr', 'en'].map(lang => (
-                        <button key={lang} onClick={() => { setLanguage(lang as 'fr' | 'en'); setShowLangMenu(false); }}
-                          className={`w-full text-left px-4 py-2.5 text-sm hover:bg-white/5 transition-colors ${language === lang ? 'text-violet-400 font-medium' : 'text-white/70'}`}>
+                    <div
+                      className="absolute right-0 mt-1.5 w-28 rounded-xl shadow-2xl z-50 py-1 overflow-hidden"
+                      style={{ backgroundColor: bgCard, border: badgeBdr }}
+                    >
+                      {(['fr', 'en'] as const).map(lang => (
+                        <button
+                          key={lang}
+                          onClick={() => { setLanguage(lang); setShowLangMenu(false); }}
+                          className="w-full text-left px-4 py-2 text-xs transition-colors"
+                          style={{ color: language === lang ? '#3b82f6' : textMute, fontWeight: language === lang ? '600' : '400' }}
+                          onMouseEnter={e => (e.currentTarget.style.backgroundColor = d ? 'rgba(255,255,255,0.05)' : 'rgba(12,26,58,0.05)')}
+                          onMouseLeave={e => (e.currentTarget.style.backgroundColor = 'transparent')}
+                        >
                           {lang === 'fr' ? 'Français' : 'English'}
                         </button>
                       ))}
@@ -228,276 +269,282 @@ export function LandingPage({ onGetStarted }: LandingPageProps) {
                 )}
               </div>
 
-              {/* Dark mode */}
-              <button onClick={toggle} className="p-2 text-white/60 hover:text-white hover:bg-white/5 rounded-lg transition-colors">
-                {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+              <button
+                onClick={onGetStarted}
+                className="hidden sm:block text-xs px-3 py-1.5 rounded-lg transition-colors"
+                style={{ color: textMute }}
+                onMouseEnter={e => (e.currentTarget.style.color = textMain)}
+                onMouseLeave={e => (e.currentTarget.style.color = textMute)}
+              >
+                {T.login}
               </button>
 
-              {/* Auth */}
-              <button onClick={onGetStarted} className="hidden sm:block px-3 py-1.5 text-sm text-white/70 hover:text-white transition-colors">
-                Connexion
-              </button>
-              <button onClick={onGetStarted} className="sf-font btn-glow px-4 py-2 text-sm font-semibold text-white rounded-xl">
-                Commencer
+              <button onClick={onGetStarted} className="sf-display sf-btn-primary px-4 py-1.5 text-xs font-semibold rounded-xl">
+                {T.start}
               </button>
             </div>
           </div>
         </div>
-      </nav>
+      </header>
 
-      {/* HERO */}
-      <section ref={heroRef} className="relative min-h-screen flex items-center justify-center overflow-hidden grid-bg pt-16">
-
-        {/* Animated orbs */}
-        <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          <div className="orb1 absolute top-1/4 left-1/4 w-[600px] h-[600px] rounded-full bg-violet-600/20 blur-[120px]" />
-          <div className="orb2 absolute bottom-1/4 right-1/4 w-[500px] h-[500px] rounded-full bg-blue-600/15 blur-[100px]" />
-          <div className="orb3 absolute top-2/3 left-1/2 w-[300px] h-[300px] rounded-full bg-emerald-500/10 blur-[80px]" />
-        </div>
-
-        {/* Decorative stars */}
-        <div className="absolute inset-0 pointer-events-none overflow-hidden">
-          <div className="star-1 absolute top-1/5 left-1/6 w-1 h-1 bg-violet-300 rounded-full" />
-          <div className="star-2 absolute top-1/3 right-1/5 w-1.5 h-1.5 bg-blue-300 rounded-full" />
-          <div className="star-3 absolute bottom-1/3 left-1/3 w-1 h-1 bg-emerald-300 rounded-full" />
-          <div className="star-1 absolute top-2/3 right-1/3 w-1 h-1 bg-pink-300 rounded-full" />
-          <div className="star-2 absolute bottom-1/4 left-1/5 w-1.5 h-1.5 bg-violet-200 rounded-full" />
-        </div>
-
-        <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 text-center">
+      {/* ── HERO ────────────────────────────────────────────── */}
+      <section
+        className="relative min-h-[88vh] flex items-center justify-center pt-14 pb-10 px-5 sm:px-8"
+        style={{
+          background: `${meshBg}, ${bg}`,
+          backgroundImage: `${meshBg}, ${gridBg}`,
+          backgroundSize: 'auto, 64px 64px',
+        }}
+      >
+        <div className="relative z-10 max-w-4xl mx-auto text-center">
 
           {/* Badge */}
-          <div className={`sf-font inline-flex items-center gap-2 badge px-4 py-2 rounded-full text-sm font-medium text-violet-300 mb-8 transition-all duration-700 ${visible ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-4'}`}>
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>Portfolio · CV · Bannière LinkedIn</span>
+          <div
+            className={`sf-entry ${visible ? 'show' : ''} inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-medium mb-6`}
+            style={{ background: badgeBg, border: badgeBdr, color: '#3b82f6', transitionDelay: '0ms' }}
+          >
+            {T.badge}
           </div>
 
           {/* Headline */}
-          <h1 className={`sf-font text-5xl sm:text-6xl lg:text-7xl font-black tracking-tight leading-[1.08] mb-6 transition-all duration-700 delay-100 ${visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
-            <span className="text-white">Ta présence pro</span>
+          <h1
+            className={`sf-display sf-entry ${visible ? 'show' : ''} text-5xl sm:text-6xl lg:text-[70px] font-extrabold tracking-tight leading-[1.06] mb-5`}
+            style={{ transitionDelay: '80ms', color: textMain }}
+          >
+            {T.headline1}
             <br />
-            <span className="grad-text">en quelques clics.</span>
+            <span style={{ backgroundImage: gradText, WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>
+              {T.headline2}
+            </span>
           </h1>
 
-          {/* Sub */}
-          <p className={`sf-font text-lg sm:text-xl text-white/55 max-w-2xl mx-auto mb-10 leading-relaxed transition-all duration-700 delay-200 ${visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
-            Crée ton portfolio, CV et bannière LinkedIn avec des templates pro.
-            Pas de code. Résultat immédiat.
+          {/* Subline */}
+          <p
+            className={`sf-entry ${visible ? 'show' : ''} text-base sm:text-lg max-w-xl mx-auto mb-8 leading-relaxed`}
+            style={{ color: textMute, transitionDelay: '160ms' }}
+          >
+            {T.sub}
           </p>
 
           {/* CTAs */}
-          <div className={`flex flex-col sm:flex-row items-center justify-center gap-4 mb-16 transition-all duration-700 delay-300 ${visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
-            <button onClick={onGetStarted} className="sf-font btn-glow group w-full sm:w-auto px-7 py-3.5 rounded-xl font-semibold text-white flex items-center justify-center gap-2.5 text-base">
-              <span>Créer gratuitement</span>
-              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+          <div className={`sf-entry ${visible ? 'show' : ''} flex flex-col sm:flex-row items-center justify-center gap-3 mb-10`} style={{ transitionDelay: '240ms' }}>
+            <button onClick={onGetStarted} className="sf-display sf-btn-primary group w-full sm:w-auto px-7 py-3 rounded-xl font-semibold flex items-center justify-center gap-2 text-sm">
+              {T.cta1}
+              <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
             </button>
-            <a href="#features" className="sf-font w-full sm:w-auto px-7 py-3.5 rounded-xl font-medium text-white/70 hover:text-white border border-white/10 hover:border-white/25 transition-all text-center text-base hover:bg-white/5">
-              Voir les fonctionnalités
+            <a
+              href="#features"
+              className="w-full sm:w-auto px-7 py-3 rounded-xl font-medium text-center text-sm transition-colors"
+              style={{ background: btnSecBg, border: btnSecBdr, color: textMute }}
+              onMouseEnter={e => { (e.currentTarget as HTMLAnchorElement).style.color = textMain; }}
+              onMouseLeave={e => { (e.currentTarget as HTMLAnchorElement).style.color = textMute; }}
+            >
+              {T.cta2}
             </a>
           </div>
 
           {/* Trust */}
-          <div className={`flex flex-wrap items-center justify-center gap-6 text-sm text-white/40 transition-all duration-700 delay-500 ${visible ? 'opacity-100' : 'opacity-0'}`}>
+          <div
+            className={`sf-entry ${visible ? 'show' : ''} flex flex-wrap items-center justify-center gap-5 text-xs`}
+            style={{ color: textDim, transitionDelay: '320ms' }}
+          >
             {[
-              { icon: Zap, label: '100% Gratuit' },
-              { icon: Shield, label: 'Sans carte bancaire' },
-              { icon: Star, label: '+15 Templates' },
-              { icon: Check, label: 'Export PDF' },
-            ].map(({ icon: Icon, label }) => (
-              <div key={label} className="flex items-center gap-1.5">
-                <Icon className="w-3.5 h-3.5 text-violet-400" />
-                <span className="sf-font">{label}</span>
-              </div>
+              { Icon: Zap,    label: T.trust[0] },
+              { Icon: Shield, label: T.trust[1] },
+              { Icon: Star,   label: T.trust[2] },
+              { Icon: Check,  label: T.trust[3] },
+            ].map(({ Icon, label }) => (
+              <span key={label} className="flex items-center gap-1.5">
+                <Icon className="w-3.5 h-3.5" style={{ color: '#3b82f6' }} />
+                {label}
+              </span>
             ))}
           </div>
         </div>
 
         {/* Bottom fade */}
-        <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-[#07071a] to-transparent pointer-events-none" />
+        <div
+          className="absolute bottom-0 left-0 right-0 h-20 pointer-events-none"
+          style={{ background: `linear-gradient(to top, ${bg}, transparent)` }}
+        />
       </section>
 
-      {/* FEATURES */}
-      <section id="features" className="py-24 px-4 sm:px-6 lg:px-8 relative">
-        <div className="max-w-6xl mx-auto">
+      {/* ── FEATURES ────────────────────────────────────────── */}
+      <section id="features" className="py-14 px-5 sm:px-8">
+        <div className="max-w-5xl mx-auto">
 
-          <div className="text-center mb-16 reveal" data-reveal>
-            <div className="sf-font inline-block badge px-3 py-1 rounded-full text-xs font-semibold text-violet-400 uppercase tracking-widest mb-4">
-              Fonctionnalités
+          <div className="text-center mb-10" data-reveal>
+            <div
+              className="inline-block px-3 py-1 rounded-full text-[11px] font-semibold uppercase tracking-widest mb-3"
+              style={{ background: badgeBg, border: badgeBdr, color: '#3b82f6' }}
+            >
+              {T.featuresTitle}
             </div>
-            <h2 className="sf-font text-3xl sm:text-4xl font-bold text-white mb-4 tracking-tight">
-              Tout ce dont tu as besoin
+            <h2 className="sf-display text-3xl sm:text-4xl font-bold mb-3 tracking-tight" style={{ color: textMain }}>
+              {T.featuresHeadline}
             </h2>
-            <p className="text-white/50 max-w-xl mx-auto">
-              Trois outils, une seule plateforme. Crée en minutes ce qui prend normalement des heures.
+            <p className="text-sm max-w-md mx-auto leading-relaxed" style={{ color: textMute }}>
+              {T.featuresSub}
             </p>
           </div>
 
-          {/* Big 3 cards */}
-          <div className="grid md:grid-cols-3 gap-5 mb-5">
-            {[
-              {
-                icon: Briefcase, color: 'from-violet-500 to-purple-600', glow: 'rgba(139,92,246,0.3)',
-                label: 'Portfolio', tag: 'Le plus populaire',
-                desc: 'Présente tes projets avec des designs époustouflants. Partage ton URL unique.',
-                items: ['15+ templates', 'URL personnalisée', 'Galerie projets'],
-              },
-              {
-                icon: FileText, color: 'from-blue-500 to-cyan-500', glow: 'rgba(59,130,246,0.3)',
-                label: 'CV', tag: 'Export PDF',
-                desc: 'Génère un CV professionnel en minutes. Format ATS-friendly.',
-                items: ['Templates modernes', 'Export PDF haute qualité', 'Multi-langue'],
-              },
-              {
-                icon: Image, color: 'from-emerald-500 to-teal-500', glow: 'rgba(52,211,153,0.3)',
-                label: 'Bannière LinkedIn', tag: 'Stand out',
-                desc: 'Crée une bannière LinkedIn qui attire les recruteurs et les clients.',
-                items: ['Dimensions parfaites', 'Texte personnalisé', 'Export PNG'],
-              },
-            ].map((f, i) => (
-              <div
-                key={f.label}
-                className="spotlight-card border-grad rounded-2xl p-6 relative overflow-hidden cursor-default transition-all duration-300 hover:-translate-y-1 reveal"
-                data-reveal
-                style={{ transitionDelay: `${i * 80}ms` }}
-              >
-                {/* Top line accent */}
-                <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-violet-500/40 to-transparent" />
+          <div className="grid md:grid-cols-3 gap-4">
+            {T.cards.map((card, i) => {
+              const Icon = cardIcons[i];
+              const gradients = ['from-blue-700 to-blue-500', 'from-blue-500 to-blue-400', 'from-blue-800 to-blue-600'];
+              const glows = ['rgba(37,99,235,0.35)', 'rgba(59,130,246,0.30)', 'rgba(29,78,216,0.35)'];
+              return (
+                <div
+                  key={card.label}
+                  className="sf-card sf-card-line relative rounded-2xl p-6 overflow-hidden"
+                  data-reveal
+                  style={{
+                    background: cardBorder,
+                    border: '1px solid transparent',
+                    transitionDelay: `${i * 70}ms`,
+                    '--sf-hover-shadow': shadowHover,
+                  } as React.CSSProperties}
+                  onMouseEnter={e => (e.currentTarget.style.boxShadow = shadowHover)}
+                  onMouseLeave={e => (e.currentTarget.style.boxShadow = 'none')}
+                >
+                  <div
+                    className={`w-10 h-10 rounded-xl bg-gradient-to-br ${gradients[i]} flex items-center justify-center mb-4`}
+                    style={{ boxShadow: `0 4px 14px ${glows[i]}` }}
+                  >
+                    <Icon className="w-5 h-5 text-white" />
+                  </div>
 
-                <div className={`w-11 h-11 rounded-xl bg-gradient-to-br ${f.color} flex items-center justify-center mb-5 shadow-[0_4px_16px_${f.glow}]`}>
-                  <f.icon className="w-5 h-5 text-white" />
+                  <div className="flex items-center gap-2 mb-2">
+                    <h3 className="sf-display text-base font-bold" style={{ color: textMain }}>{card.label}</h3>
+                    <span
+                      className="text-[10px] px-2 py-0.5 rounded-full font-medium"
+                      style={{ background: badgeBg, border: badgeBdr, color: textMute }}
+                    >{card.tag}</span>
+                  </div>
+
+                  <p className="text-sm mb-4 leading-relaxed" style={{ color: textMute }}>{card.desc}</p>
+
+                  <ul className="space-y-1.5">
+                    {card.items.map(item => (
+                      <li key={item} className="flex items-center gap-2 text-xs" style={{ color: textMute }}>
+                        <div className={`w-3.5 h-3.5 rounded-full bg-gradient-to-br ${gradients[i]} flex items-center justify-center flex-shrink-0`}>
+                          <Check className="w-2 h-2 text-white" />
+                        </div>
+                        {item}
+                      </li>
+                    ))}
+                  </ul>
                 </div>
-
-                <div className="flex items-center gap-2 mb-2">
-                  <h3 className="sf-font text-lg font-bold text-white">{f.label}</h3>
-                  <span className="text-[10px] font-semibold px-2 py-0.5 bg-white/8 border border-white/10 rounded-full text-white/60">{f.tag}</span>
-                </div>
-
-                <p className="text-sm text-white/50 mb-5 leading-relaxed">{f.desc}</p>
-
-                <ul className="space-y-2">
-                  {f.items.map(item => (
-                    <li key={item} className="flex items-center gap-2 text-sm text-white/60">
-                      <div className={`w-4 h-4 rounded-full bg-gradient-to-br ${f.color} flex items-center justify-center flex-shrink-0`}>
-                        <Check className="w-2.5 h-2.5 text-white" />
-                      </div>
-                      {item}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       </section>
 
-      {/* HOW IT WORKS */}
-      <section className="py-24 px-4 sm:px-6 lg:px-8 relative">
-        <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[400px] bg-violet-700/8 rounded-full blur-[100px]" />
-        </div>
-        <div className="max-w-5xl mx-auto relative z-10">
-          <div className="text-center mb-16 reveal" data-reveal>
-            <div className="sf-font inline-block badge px-3 py-1 rounded-full text-xs font-semibold text-violet-400 uppercase tracking-widest mb-4">
-              Comment ça marche
+      {/* ── HOW IT WORKS ────────────────────────────────────── */}
+      <section className="py-14 px-5 sm:px-8">
+        <div className="max-w-4xl mx-auto">
+          <div className="text-center mb-10" data-reveal>
+            <div
+              className="inline-block px-3 py-1 rounded-full text-[11px] font-semibold uppercase tracking-widest mb-3"
+              style={{ background: badgeBg, border: badgeBdr, color: '#3b82f6' }}
+            >
+              {T.howTitle}
             </div>
-            <h2 className="sf-font text-3xl sm:text-4xl font-bold text-white tracking-tight">
-              Prêt en 3 étapes
+            <h2 className="sf-display text-3xl sm:text-4xl font-bold tracking-tight" style={{ color: textMain }}>
+              {T.howHeadline}
             </h2>
           </div>
 
-          <div className="grid md:grid-cols-3 gap-8 relative">
-            {[
-              { n: '01', title: 'Inscris-toi', desc: 'Crée ton compte avec Google en 10 secondes. Zéro formulaire.' },
-              { n: '02', title: 'Personnalise', desc: 'Choisis un template, ajoute tes infos. Notre éditeur est intuitif.' },
-              { n: '03', title: 'Publie & Partage', desc: 'Un clic pour publier. Un lien à partager partout.' },
-            ].map((step, i) => (
-              <div key={step.n} className="reveal text-center relative" data-reveal style={{ transitionDelay: `${i * 100}ms` }}>
-                <div className="relative inline-flex items-center justify-center mb-6">
-                  <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-violet-600/20 to-indigo-600/20 border border-violet-500/25 flex items-center justify-center">
-                    <span className="sf-font text-lg font-black text-violet-400">{step.n}</span>
+          <div className="grid md:grid-cols-3 gap-6">
+            {T.steps.map((step, i) => (
+              <div key={step.n} className="text-center relative" data-reveal style={{ transitionDelay: `${i * 80}ms` }}>
+                <div className="relative inline-flex items-center justify-center mb-5">
+                  <div
+                    className="w-12 h-12 rounded-2xl flex items-center justify-center"
+                    style={{ background: stepBg, border: stepBdr }}
+                  >
+                    <span className="sf-display text-base font-extrabold" style={{ color: '#3b82f6' }}>{step.n}</span>
                   </div>
                   {i < 2 && (
-                    <div className="hidden md:block absolute left-full top-1/2 -translate-y-1/2 ml-4 w-[calc(100%+1rem)] h-px bg-gradient-to-r from-violet-500/40 to-transparent" style={{ width: 'calc(100vw / 3 - 56px - 2rem)' }} />
+                    <div className="hidden md:block absolute left-full top-1/2 -translate-y-1/2 ml-3 h-px sf-connector" style={{ width: 'calc(100vw / 3 - 48px - 1.5rem)' }} />
                   )}
                 </div>
-                <h3 className="sf-font text-lg font-bold text-white mb-2">{step.title}</h3>
-                <p className="text-sm text-white/50 leading-relaxed max-w-xs mx-auto">{step.desc}</p>
+                <h3 className="sf-display text-base font-bold mb-1.5" style={{ color: textMain }}>{step.title}</h3>
+                <p className="text-sm leading-relaxed max-w-[220px] mx-auto" style={{ color: textMute }}>{step.desc}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* FINAL CTA */}
-      <section className="py-24 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
-        <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          <div className="absolute top-0 left-1/4 w-[400px] h-[400px] bg-violet-600/20 rounded-full blur-[100px]" />
-          <div className="absolute bottom-0 right-1/4 w-[400px] h-[400px] bg-blue-600/15 rounded-full blur-[100px]" />
-        </div>
-        <div className="max-w-3xl mx-auto text-center relative z-10 reveal" data-reveal>
-          <div className="border-grad rounded-3xl p-12 relative overflow-hidden">
-            <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-violet-400/60 to-transparent" />
-            <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-violet-400/20 to-transparent" />
-
-            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-violet-600 to-indigo-600 flex items-center justify-center mx-auto mb-6 shadow-[0_0_24px_rgba(139,92,246,0.5)]">
-              <Sparkles className="w-7 h-7 text-white" />
+      {/* ── CTA FINAL ───────────────────────────────────────── */}
+      <section className="py-14 px-5 sm:px-8">
+        <div className="max-w-xl mx-auto text-center" data-reveal>
+          <div
+            className="sf-card-line relative rounded-3xl p-10 overflow-hidden"
+            style={{ background: cardBorder, border: '1px solid transparent' }}
+          >
+            <div
+              className="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-600 to-blue-800 flex items-center justify-center mx-auto mb-5 sf-cta-glow"
+            >
+              <Logo size={22} />
             </div>
 
-            <h2 className="sf-font text-3xl sm:text-4xl font-black text-white mb-4 tracking-tight">
-              Prêt à te démarquer ?
+            <h2 className="sf-display text-3xl font-extrabold mb-3 tracking-tight" style={{ color: textMain }}>
+              {T.ctaHeadline}
             </h2>
-            <p className="text-white/50 mb-8 max-w-lg mx-auto">
-              Rejoins les professionnels qui utilisent SnapFolioo pour impressionner recruteurs et clients.
+            <p className="text-sm mb-7 max-w-sm mx-auto leading-relaxed" style={{ color: textMute }}>
+              {T.ctaSub}
             </p>
 
-            <button onClick={onGetStarted} className="sf-font btn-glow group inline-flex items-center gap-2.5 px-8 py-4 rounded-xl font-semibold text-white text-base">
-              <span>Créer mon profil gratuitement</span>
-              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+            <button onClick={onGetStarted} className="sf-display sf-btn-primary group inline-flex items-center gap-2 px-7 py-3 rounded-xl font-semibold text-sm">
+              {T.ctaBtn}
+              <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
             </button>
 
-            <p className="mt-4 text-sm text-white/30">Sans carte bancaire · Gratuit pour toujours</p>
+            <p className="mt-4 text-xs" style={{ color: textDim }}>{T.ctaNote}</p>
           </div>
         </div>
       </section>
 
-      {/* FOOTER */}
-      <footer className="border-t border-white/8 py-12 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-8">
-            <div className="sf-font flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-violet-600 to-indigo-600 flex items-center justify-center">
-                <Sparkles className="w-4 h-4 text-white" />
-              </div>
-              <span className="text-lg font-bold tracking-tight text-white">SnapFolioo</span>
+      {/* ── FOOTER ──────────────────────────────────────────── */}
+      <footer className="px-5 sm:px-8 pb-8 pt-2">
+        <div className="h-px mb-8" style={{ background: dividerBg }} />
+        <div className="max-w-6xl mx-auto">
+          <div className="flex flex-col md:flex-row items-center justify-between gap-5">
+
+            <div className="flex items-center gap-2">
+              <Logo size={24} withBackground />
+              <span className="sf-display text-sm font-bold" style={{ color: textMain }}>SnapFolioo</span>
             </div>
 
-            <div className="flex flex-wrap items-center justify-center gap-6">
-              {['Portfolio', 'CV', 'Bannière', 'À propos', 'Contact'].map(link => (
-                <a key={link} href="#features" className="text-sm text-white/40 hover:text-white transition-colors">{link}</a>
+            <div className="flex flex-wrap items-center justify-center gap-5">
+              {T.footerLinks.map(link => (
+                <a
+                  key={link}
+                  href="#features"
+                  className="text-xs transition-colors"
+                  style={{ color: textDim }}
+                  onMouseEnter={e => (e.currentTarget.style.color = textMute)}
+                  onMouseLeave={e => (e.currentTarget.style.color = textDim)}
+                >
+                  {link}
+                </a>
               ))}
             </div>
 
             <div className="flex items-center gap-4">
-              <a href="/privacy" className="text-xs text-white/30 hover:text-white/60 transition-colors">Confidentialité</a>
-              <a href="/terms" className="text-xs text-white/30 hover:text-white/60 transition-colors">CGU</a>
+              <a href="/privacy" className="text-xs transition-colors" style={{ color: textDim }}>{T.privacy}</a>
+              <a href="/terms" className="text-xs transition-colors" style={{ color: textDim }}>{T.terms}</a>
             </div>
           </div>
 
-          <div className="mt-8 pt-8 border-t border-white/5 text-center">
-            <p className="text-xs text-white/25">© {new Date().getFullYear()} SnapFolioo. Tous droits réservés.</p>
-          </div>
+          <p className="text-center text-[11px] mt-5" style={{ color: textDim }}>
+            © {new Date().getFullYear()} SnapFolioo. Tous droits réservés.
+          </p>
         </div>
       </footer>
-
-      {/* Scroll reveal init */}
-      <script dangerouslySetInnerHTML={{ __html: `
-        (function() {
-          const obs = new IntersectionObserver(entries => {
-            entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); } });
-          }, { threshold: 0.1 });
-          document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
-        })();
-      `}} />
     </div>
   );
 }

@@ -1,0 +1,282 @@
+<!-- Landing Page (Sombre) -->
+<!DOCTYPE html>
+
+<html class="dark" lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>SnapFolioo | Digital Architect Portfolio Builder</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&amp;family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "tertiary-container": "#3c70a3",
+                        "on-secondary": "#002e6a",
+                        "outline": "#8d90a0",
+                        "surface-variant": "#2d3545",
+                        "on-primary": "#002a78",
+                        "surface-container-high": "#222a39",
+                        "primary-fixed-dim": "#b4c5ff",
+                        "secondary": "#adc6ff",
+                        "on-primary-fixed": "#00174b",
+                        "on-secondary-container": "#e6ecff",
+                        "error": "#ffb4ab",
+                        "on-primary-fixed-variant": "#003ea8",
+                        "primary-container": "#2563eb",
+                        "outline-variant": "#434655",
+                        "inverse-surface": "#dae2f7",
+                        "inverse-primary": "#0053db",
+                        "on-secondary-fixed-variant": "#004395",
+                        "tertiary": "#9ccaff",
+                        "on-tertiary-fixed-variant": "#03497a",
+                        "on-tertiary-fixed": "#001d35",
+                        "surface-container-low": "#131c2a",
+                        "on-error-container": "#ffdad6",
+                        "on-tertiary": "#003257",
+                        "primary-fixed": "#dbe1ff",
+                        "on-error": "#690005",
+                        "surface-container": "#17202f",
+                        "surface": "#0b1322",
+                        "secondary-fixed": "#d8e2ff",
+                        "background": "#0b1322",
+                        "surface-tint": "#b4c5ff",
+                        "surface-bright": "#313949",
+                        "on-primary-container": "#eeefff",
+                        "inverse-on-surface": "#283140",
+                        "error-container": "#93000a",
+                        "tertiary-fixed-dim": "#9ccaff",
+                        "on-secondary-fixed": "#001a42",
+                        "surface-dim": "#0b1322",
+                        "secondary-fixed-dim": "#adc6ff",
+                        "on-tertiary-container": "#e7f0ff",
+                        "tertiary-fixed": "#d0e4ff",
+                        "surface-container-highest": "#2d3545",
+                        "on-surface": "#dae2f7",
+                        "on-surface-variant": "#c3c6d7",
+                        "primary": "#b4c5ff",
+                        "surface-container-lowest": "#060e1c",
+                        "on-background": "#dae2f7",
+                        "secondary-container": "#0566d9"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "fontFamily": {
+                        "headline": ["Syne", "sans-serif"],
+                        "body": ["DM Sans", "sans-serif"],
+                        "label": ["DM Sans", "sans-serif"]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        body { font-family: 'DM Sans', sans-serif; background-color: #0b1322; color: #dae2f7; }
+        .font-syne { font-family: 'Syne', sans-serif; }
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+        .hero-grid {
+            background-image: linear-gradient(to right, rgba(37, 99, 235, 0.1) 1px, transparent 1px),
+                              linear-gradient(to bottom, rgba(37, 99, 235, 0.1) 1px, transparent 1px);
+            background-size: 64px 64px;
+        }
+        .text-gradient {
+            background: linear-gradient(135deg, #b4c5ff 0%, #2563eb 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+    </style>
+</head>
+<body class="selection:bg-primary-container selection:text-white">
+<!-- Section 1: TopNavBar -->
+<nav class="fixed top-0 w-full h-[56px] z-50 bg-[#030a18]/70 backdrop-blur-xl flex justify-between items-center px-6 transition-all duration-200 ease-in-out shadow-lg shadow-blue-900/20">
+<div class="flex items-center gap-2">
+<div class="w-8 h-8 bg-primary-container rounded-lg flex items-center justify-center">
+<span class="material-symbols-outlined text-white text-xl">architecture</span>
+</div>
+<span class="font-headline text-lg font-bold text-white tracking-tight">SnapFolioo</span>
+</div>
+<div class="hidden md:flex items-center gap-6">
+<a class="text-blue-400 border-b-2 border-blue-500 pb-1 text-sm font-medium" href="#">Dashboard</a>
+<a class="text-slate-300 hover:text-white transition-opacity text-sm font-medium" href="#">Analytics</a>
+</div>
+<div class="flex items-center gap-3">
+<div class="flex items-center bg-surface-container-low rounded-full px-2 py-1 mr-2">
+<button class="text-xs font-bold px-2 text-white">FR</button>
+<div class="w-px h-3 bg-outline-variant"></div>
+<button class="text-xs font-medium px-2 text-on-surface-variant">EN</button>
+</div>
+<span class="material-symbols-outlined text-slate-300 cursor-pointer hover:text-white">language</span>
+<span class="material-symbols-outlined text-slate-300 cursor-pointer hover:text-white">dark_mode</span>
+<button class="text-slate-300 hover:text-white text-sm font-medium px-4 py-2 transition-all">Login</button>
+<button class="bg-gradient-to-br from-primary to-primary-container text-on-primary font-semibold px-5 py-2 rounded-full text-sm shadow-[0_4px_12px_rgba(37,99,235,0.3)] hover:scale-105 active:scale-95 transition-all">Get Started</button>
+</div>
+</nav>
+<!-- Section 2: Hero -->
+<header class="relative min-h-screen flex flex-col items-center justify-center pt-24 pb-12 overflow-hidden bg-surface">
+<div class="absolute inset-0 hero-grid opacity-30"></div>
+<div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-primary/10 rounded-full blur-[120px]"></div>
+<div class="relative z-10 flex flex-col items-center text-center px-6">
+<div class="mb-8 px-4 py-1.5 bg-secondary-container/20 border border-secondary-container/30 rounded-full">
+<span class="text-secondary text-xs font-semibold tracking-wider uppercase">Portfolio · CV · Bannière LinkedIn</span>
+</div>
+<h1 class="font-headline text-5xl md:text-7xl lg:text-8xl font-extrabold text-white mb-6 leading-[1.1]">
+                Ta présence pro<br/>
+<span class="text-gradient">en quelques clics.</span>
+</h1>
+<p class="text-on-surface-variant text-lg md:text-xl max-w-[520px] mb-10 font-body">
+                Concevez des portfolios haut de gamme, des CV percutants et des bannières professionnelles sans aucune compétence technique.
+            </p>
+<div class="flex flex-col sm:flex-row items-center gap-4 mb-20">
+<button class="px-8 py-4 bg-gradient-to-br from-primary to-primary-container text-on-primary font-bold text-lg rounded-xl shadow-[0_20px_40px_rgba(37,99,235,0.25)] hover:scale-105 active:scale-95 transition-all">
+                    Créer gratuitement
+                </button>
+<button class="px-8 py-4 bg-transparent border border-outline-variant hover:bg-surface-container transition-all text-white font-bold text-lg rounded-xl">
+                    Voir les fonctionnalités
+                </button>
+</div>
+<!-- Trust Strip -->
+<div class="grid grid-cols-2 md:grid-cols-4 gap-8 md:gap-16">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary text-2xl">verified</span>
+<span class="text-sm font-semibold text-on-surface">100% Gratuit</span>
+</div>
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary text-2xl">credit_card_off</span>
+<span class="text-sm font-semibold text-on-surface">Sans carte bancaire</span>
+</div>
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary text-2xl">auto_awesome</span>
+<span class="text-sm font-semibold text-on-surface">+15 Templates</span>
+</div>
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary text-2xl">picture_as_pdf</span>
+<span class="text-sm font-semibold text-on-surface">Export PDF</span>
+</div>
+</div>
+</div>
+</header>
+<!-- Section 3: Features -->
+<section class="py-24 bg-surface-container-low">
+<div class="max-w-7xl mx-auto px-6">
+<div class="text-center mb-16">
+<span class="text-primary font-bold text-sm tracking-widest uppercase mb-4 block">Fonctionnalités</span>
+<h2 class="font-headline text-4xl md:text-5xl font-bold text-white">Tout ce dont tu as besoin</h2>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+<!-- Card 1 -->
+<div class="group p-8 bg-surface-container rounded-3xl hover:bg-surface-container-high transition-all duration-300">
+<div class="flex justify-between items-start mb-6">
+<div class="w-14 h-14 bg-primary/10 rounded-2xl flex items-center justify-center">
+<span class="material-symbols-outlined text-primary text-3xl">work_history</span>
+</div>
+<span class="px-3 py-1 bg-primary/20 text-primary text-[10px] font-bold rounded-full">Le plus populaire</span>
+</div>
+<h3 class="font-headline text-2xl font-bold text-white mb-4">Portfolio</h3>
+<p class="text-on-surface-variant mb-6 text-sm leading-relaxed">Une vitrine interactive pour vos projets. Créez une galerie numérique qui sublime votre travail avec des mises en page asymétriques.</p>
+<div class="w-full h-40 bg-surface-container-lowest rounded-xl overflow-hidden relative">
+<div class="absolute inset-4 border-2 border-dashed border-outline-variant/30 rounded-lg flex items-center justify-center">
+<img class="w-full h-full object-cover opacity-50 grayscale hover:grayscale-0 transition-all duration-500" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD34PCj5jv15AfCICdGXFKrH2LdIe_cO-vZlQdDEhBxbgIAjLWfzhlOG0ItQNld3usvkZIaF_VGIvnMLwwQIg9BsnAXgWIpZForaLRYeSdtqaH2RmYsn4NeVYU4kBNKBLPg-HGjzNU5SU3BiQxngBhUgf6dCzHa0qakXWQg8OsTcEdyGeYWy9M-en7T3wVN7UzHnBnO-NCe89NOxeHfpEZ_RIQ57xQeT4T3-KcgIN307g0quh9BSF7lIfpBLzJTlF9rAceBa8hLWkHW" alt=""/>
+</div>
+</div>
+</div>
+<!-- Card 2 -->
+<div class="group p-8 bg-surface-container rounded-3xl hover:bg-surface-container-high transition-all duration-300">
+<div class="flex justify-between items-start mb-6">
+<div class="w-14 h-14 bg-primary/10 rounded-2xl flex items-center justify-center">
+<span class="material-symbols-outlined text-primary text-3xl">description</span>
+</div>
+<span class="px-3 py-1 bg-surface-variant text-on-surface-variant text-[10px] font-bold rounded-full">Export PDF</span>
+</div>
+<h3 class="font-headline text-2xl font-bold text-white mb-4">CV Pro</h3>
+<p class="text-on-surface-variant mb-6 text-sm leading-relaxed">Oubliez les templates Word. Générez des CV modernes qui respectent les standards ATS tout en affichant une élégance éditoriale.</p>
+<div class="w-full h-40 bg-surface-container-lowest rounded-xl overflow-hidden">
+<img class="w-full h-full object-cover opacity-50 grayscale hover:grayscale-0 transition-all duration-500" src="https://lh3.googleusercontent.com/aida-public/AB6AXuADgfldWSNZSEM91gImeJWYEvXEM4cCpASZsW0os90Na6l5mVVTOqa0O7ytuF1XYr9yk8SQo69b6F81KH_0L_V2qXLC_B8VCGlmp2xLC-LjC_ks3ZxRl9xB5gn2KN9NRREyI2B3Dv_rgvPaLgCyO_OQ7nLoEM3_LgbWFSBAuKt8okqlzjL4c0dEONPbr1cpvG93v_RJg3KrBABY0pehNN4e1vb4aIlRD4iQQaisH36gLm2MLz7VBtydB2SAQxEmnR-Ru-ARPDMldmbo" alt=""/>
+</div>
+</div>
+<!-- Card 3 -->
+<div class="group p-8 bg-surface-container rounded-3xl hover:bg-surface-container-high transition-all duration-300">
+<div class="flex justify-between items-start mb-6">
+<div class="w-14 h-14 bg-primary/10 rounded-2xl flex items-center justify-center">
+<span class="material-symbols-outlined text-primary text-3xl">image</span>
+</div>
+<span class="px-3 py-1 bg-surface-variant text-on-surface-variant text-[10px] font-bold rounded-full">Stand out</span>
+</div>
+<h3 class="font-headline text-2xl font-bold text-white mb-4">Bannière LinkedIn</h3>
+<p class="text-on-surface-variant mb-6 text-sm leading-relaxed">Optimisez votre profil social. Des bannières sur mesure qui s'adaptent parfaitement à votre secteur d'activité.</p>
+<div class="w-full h-40 bg-surface-container-lowest rounded-xl overflow-hidden">
+<img class="w-full h-full object-cover opacity-50 grayscale hover:grayscale-0 transition-all duration-500" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAXlXIJtZsoSSCVK7g0es1Nr2m7kixrMjym7RND8l5kKYJ0GLqYBbKt1t0BOchEKSeWlSGEqKzuDAjpmkb8YZUVaj_jlnrDFA4Lu_ECq7zLgBqYJx_APzq5oNaWl5tHxc6Zj3LXWfjVwCdx8DjgFNczQ4ihjKB3GxCW63bXmDwkr2Nv4gt1H_mQq9iAJt6oWFjS3BYhd3eXnxx1Ykuwc7QLkOSweInP1PnuKLO4i1lcTUGGMHaW8b1dza_E1he2LDiIi42F9jp8OjyV" alt=""/>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Section 4: How It Works -->
+<section class="py-24 relative overflow-hidden">
+<div class="max-w-4xl mx-auto px-6 relative z-10">
+<div class="text-center mb-16">
+<h2 class="font-headline text-4xl font-bold text-white">Comment ça marche ?</h2>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-12 relative">
+<div class="hidden md:block absolute top-12 left-[15%] right-[15%] h-px bg-gradient-to-r from-transparent via-primary-container/30 to-transparent"></div>
+<div class="flex flex-col items-center text-center">
+<div class="w-16 h-16 rounded-full bg-primary-container text-white flex items-center justify-center font-headline text-2xl font-bold mb-6 shadow-[0_0_20px_rgba(37,99,235,0.4)] relative z-20">1</div>
+<h4 class="font-syne font-bold text-white mb-2">Inscris-toi</h4>
+<p class="text-sm text-on-surface-variant">Crée ton compte en 30 secondes sans carte bancaire.</p>
+</div>
+<div class="flex flex-col items-center text-center">
+<div class="w-16 h-16 rounded-full bg-surface-container-highest border-2 border-primary-container text-white flex items-center justify-center font-headline text-2xl font-bold mb-6 relative z-20">2</div>
+<h4 class="font-syne font-bold text-white mb-2">Personnalise</h4>
+<p class="text-sm text-on-surface-variant">Choisis ton template et ajuste les blocs à ton image.</p>
+</div>
+<div class="flex flex-col items-center text-center">
+<div class="w-16 h-16 rounded-full bg-surface-container-highest border-2 border-primary-container text-white flex items-center justify-center font-headline text-2xl font-bold mb-6 relative z-20">3</div>
+<h4 class="font-syne font-bold text-white mb-2">Publie &amp; Partage</h4>
+<p class="text-sm text-on-surface-variant">Obtiens ton lien public et ton export PDF haute qualité.</p>
+</div>
+</div>
+</div>
+</section>
+<!-- Section 5: Final CTA -->
+<section class="py-24 flex justify-center px-6">
+<div class="w-full max-w-[560px] p-12 rounded-[2.5rem] bg-surface-container relative border border-primary/20 shadow-[0_40px_80px_-20px_rgba(37,99,235,0.2)]">
+<div class="absolute -top-12 -left-12 w-24 h-24 bg-primary/10 rounded-full blur-3xl"></div>
+<div class="absolute -bottom-12 -right-12 w-32 h-32 bg-primary/20 rounded-full blur-3xl"></div>
+<div class="text-center relative z-10">
+<h2 class="font-headline text-3xl font-bold text-white mb-6">Prêt à transformer ta carrière ?</h2>
+<p class="text-on-surface-variant mb-10">Rejoins +2,000 architectes digitaux qui utilisent SnapFolioo pour briller.</p>
+<button class="w-full py-4 bg-gradient-to-r from-primary to-primary-container text-on-primary font-bold text-lg rounded-2xl shadow-lg hover:shadow-primary/40 transition-all duration-300">
+                    Commencer l'aventure
+                </button>
+<p class="mt-6 text-xs text-outline font-medium tracking-wide">GRATUIT À VIE · AUCUN ENGAGEMENT</p>
+</div>
+</div>
+</section>
+<!-- Footer -->
+<footer class="w-full py-12 border-t border-blue-500/20 bg-[#0b1322]">
+<div class="max-w-7xl mx-auto px-12 flex flex-col md:flex-row justify-between items-center gap-8">
+<div class="flex items-center gap-2">
+<span class="font-headline font-bold text-white text-xl">SnapFolioo</span>
+<span class="text-[10px] text-primary font-bold uppercase tracking-widest bg-primary/10 px-2 py-0.5 rounded">Beta</span>
+</div>
+<div class="flex gap-8 text-xs font-label">
+<a class="text-slate-500 hover:text-blue-300 transition-colors" href="#">Product</a>
+<a class="text-slate-500 hover:text-blue-300 transition-colors" href="#">Features</a>
+<a class="text-slate-500 hover:text-blue-300 transition-colors" href="#">Pricing</a>
+<a class="text-slate-500 hover:text-blue-300 transition-colors" href="#">Privacy</a>
+<a class="text-slate-500 hover:text-blue-300 transition-colors" href="#">Terms</a>
+</div>
+<div class="text-slate-500 text-xs font-label text-right">
+                © 2024 SnapFolioo. Built for Architects.
+            </div>
+</div>
+</footer>
+</body></html>

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html class="dark" lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+tailwind.config={darkMode:"class",theme:{extend:{"colors":{"on-secondary":"#002e6a","inverse-primary":"#0053db","tertiary-fixed":"#d0e4ff","on-background":"#dae2f7","on-tertiary":"#003257","outline-variant":"#434655","surface-container":"#17202f","on-tertiary-container":"#e7f0ff","on-secondary-fixed":"#001a42","on-primary-container":"#eeefff","on-secondary-fixed-variant":"#004395","error-container":"#93000a","tertiary":"#9ccaff","tertiary-fixed-dim":"#9ccaff","surface-tint":"#b4c5ff","surface-container-lowest":"#060e1c","primary-container":"#2563eb","primary":"#b4c5ff","inverse-surface":"#dae2f7","secondary-fixed-dim":"#adc6ff","on-error":"#690005","on-surface":"#dae2f7","error":"#ffb4ab","surface-dim":"#0b1322","on-primary":"#002a78","surface-container-high":"#222a39","surface-container-low":"#131c2a","on-secondary-container":"#e6ecff","on-primary-fixed-variant":"#003ea8","background":"#0b1322","surface-variant":"#2d3545","secondary":"#adc6ff","on-surface-variant":"#c3c6d7","secondary-fixed":"#d8e2ff","primary-fixed":"#dbe1ff","on-error-container":"#ffdad6","on-primary-fixed":"#00174b","inverse-on-surface":"#283140","tertiary-container":"#3c70a3","secondary-container":"#0566d9","surface-container-highest":"#2d3545","surface-bright":"#313949","surface":"#0b1322","primary-fixed-dim":"#b4c5ff","on-tertiary-fixed":"#001d35","outline":"#8d90a0","on-tertiary-fixed-variant":"#03497a"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},"fontFamily":{"headline":["Syne","sans-serif"],"body":["DM Sans","sans-serif"],"label":["DM Sans","sans-serif"]}}}}
+</script>
+<style>body{font-family:'DM Sans',sans-serif;}h1,h2,h3{font-family:'Syne',sans-serif;}.material-symbols-outlined{font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;}.active-icon{font-variation-settings:'FILL' 1;}</style>
+</head>
+<body class="bg-background text-on-background min-h-screen">
+<aside class="bg-[#030a18] h-screen w-[240px] fixed left-0 top-0 flex flex-col p-4 z-40">
+<div class="mb-8 px-2"><span class="font-['Syne'] text-xl font-extrabold text-white tracking-tight">SnapFolioo</span><p class="text-slate-500 text-[10px] uppercase tracking-widest mt-1">Digital Architect</p></div>
+<nav class="flex-1 space-y-1">
+<a class="text-slate-400 hover:text-white hover:bg-white/5 flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors" href="#"><span class="material-symbols-outlined text-xl">dashboard</span><span class="text-sm font-medium">Dashboard</span></a>
+<a class="text-slate-400 hover:text-white hover:bg-white/5 flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors" href="#"><span class="material-symbols-outlined text-xl">folder_shared</span><span class="text-sm font-medium">Mes Portfolios</span></a>
+<a class="text-slate-400 hover:text-white hover:bg-white/5 flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors" href="#"><span class="material-symbols-outlined text-xl">description</span><span class="text-sm font-medium">Mes CVs</span></a>
+<a class="text-slate-400 hover:text-white hover:bg-white/5 flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors" href="#"><span class="material-symbols-outlined text-xl">image</span><span class="text-sm font-medium">Mes Bannières</span></a>
+<a class="text-slate-400 hover:text-white hover:bg-white/5 flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors" href="#"><span class="material-symbols-outlined text-xl">analytics</span><span class="text-sm font-medium">Analytics</span></a>
+<a class="text-white font-semibold bg-blue-600/10 rounded-lg flex items-center gap-3 px-3 py-2.5" href="#"><span class="material-symbols-outlined text-xl" style="font-variation-settings:'FILL' 1;">settings</span><span class="text-sm font-medium">Settings</span></a>
+</nav>
+<div class="mt-auto border-t border-white/5 pt-4">
+<div class="flex items-center gap-3 px-3 mb-6"><div class="w-8 h-8 rounded-full bg-surface-variant flex items-center justify-center text-white font-bold">A</div><div><p class="text-xs font-bold text-white">Alexandre D.</p><p class="text-[10px] text-slate-500">Pro Plan</p></div></div>
+<a class="text-slate-400 hover:text-white hover:bg-white/5 flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors" href="#"><span class="material-symbols-outlined text-xl">logout</span><span class="text-sm font-medium">Logout</span></a>
+</div>
+</aside>
+<main class="ml-[240px] p-8 md:p-12 lg:p-16">
+<div class="max-w-[640px] mx-auto">
+<header class="mb-12"><h1 class="text-4xl font-extrabold text-white tracking-tight mb-2">Settings</h1><p class="text-on-surface-variant">Manage your account preferences and workspace.</p></header>
+<div class="space-y-16">
+<!-- PROFIL -->
+<section>
+<div class="flex items-center gap-3 mb-8"><span class="material-symbols-outlined text-primary" style="font-variation-settings:'FILL' 1;">person</span><h2 class="text-xl font-bold text-white uppercase tracking-wider">Profil</h2></div>
+<div class="space-y-8">
+<div class="flex items-center gap-6">
+<div class="relative"><div class="w-24 h-24 rounded-full border-2 border-primary/20 bg-surface-container-highest flex items-center justify-center text-5xl">👤</div><button class="absolute bottom-0 right-0 bg-primary text-on-primary p-1.5 rounded-full shadow-lg hover:scale-105 transition-transform"><span class="material-symbols-outlined text-sm">photo_camera</span></button></div>
+<div><h3 class="text-white font-medium mb-1">Photo de profil</h3><p class="text-xs text-on-surface-variant">PNG ou JPG. Max 5MB.</p></div>
+</div>
+<div class="grid gap-6">
+<div class="space-y-2"><label class="text-xs font-semibold text-on-surface-variant uppercase tracking-widest px-1">Nom complet</label><input class="w-full bg-surface-container-highest border-none rounded-xl px-4 py-3 text-white focus:ring-1 focus:ring-primary" type="text" value="Alexandre Desjardins"/></div>
+<div class="space-y-2"><label class="text-xs font-semibold text-on-surface-variant uppercase tracking-widest px-1">Email</label><div class="relative"><input class="w-full bg-surface-container-low border-none rounded-xl px-4 py-3 text-on-surface-variant cursor-not-allowed" readonly type="email" value="alexandre.d@snapfolioo.com"/><span class="absolute right-4 top-1/2 -translate-y-1/2 bg-emerald-500/10 text-emerald-400 text-[10px] font-bold px-2 py-0.5 rounded-full border border-emerald-500/20">VÉRIFIÉ</span></div></div>
+<div class="space-y-2"><label class="text-xs font-semibold text-on-surface-variant uppercase tracking-widest px-1">Bio</label><textarea class="w-full bg-surface-container-highest border-none rounded-xl px-4 py-3 text-white focus:ring-1 focus:ring-primary resize-none" rows="4">Digital Architect & UI Enthusiast. Building the next generation of creative portfolios.</textarea></div>
+</div>
+<div class="flex justify-end pt-2"><button class="bg-gradient-to-br from-primary to-primary-container text-on-primary font-bold px-8 py-3 rounded-full shadow-[0_12px_24px_-8px_rgba(37,99,235,0.4)] hover:scale-[1.02] active:scale-95 transition-all">Enregistrer</button></div>
+</div>
+</section>
+<hr class="border-outline-variant/10"/>
+<!-- APPARENCE -->
+<section>
+<div class="flex items-center gap-3 mb-8"><span class="material-symbols-outlined text-primary" style="font-variation-settings:'FILL' 1;">palette</span><h2 class="text-xl font-bold text-white uppercase tracking-wider">Apparence</h2></div>
+<div class="space-y-6">
+<div class="flex items-center justify-between p-4 rounded-2xl bg-surface-container-low hover:bg-surface-container transition-colors"><div><h3 class="text-white font-medium">Mode sombre</h3><p class="text-xs text-on-surface-variant">Activer l'interface de nuit</p></div><div class="relative inline-flex items-center cursor-pointer"><input checked class="sr-only peer" type="checkbox"/><div class="w-11 h-6 bg-surface-variant rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-container"></div></div></div>
+<div class="flex items-center justify-between p-4 rounded-2xl bg-surface-container-low hover:bg-surface-container transition-colors"><div><h3 class="text-white font-medium">Language</h3><p class="text-xs text-on-surface-variant">Langue préférée</p></div><select class="bg-surface-container-highest border-none rounded-lg text-sm text-white px-4 py-2 focus:ring-1 focus:ring-primary"><option>Français</option><option>English</option></select></div>
+</div>
+</section>
+<hr class="border-outline-variant/10"/>
+<!-- SÉCURITÉ -->
+<section>
+<div class="flex items-center gap-3 mb-8"><span class="material-symbols-outlined text-primary" style="font-variation-settings:'FILL' 1;">shield_lock</span><h2 class="text-xl font-bold text-white uppercase tracking-wider">Sécurité</h2></div>
+<div class="space-y-4">
+<button class="w-full flex items-center justify-between p-4 rounded-2xl bg-surface-container-low hover:bg-surface-container transition-colors group"><div class="flex items-center gap-4"><div class="w-10 h-10 rounded-xl bg-surface-container-highest flex items-center justify-center"><span class="material-symbols-outlined text-on-surface-variant">lock_reset</span></div><div class="text-left"><h3 class="text-white font-medium">Réinitialiser le mot de passe</h3><p class="text-xs text-on-surface-variant">Mise à jour de vos accès sécurisés</p></div></div><span class="material-symbols-outlined text-on-surface-variant group-hover:translate-x-1 transition-transform">chevron_right</span></button>
+<div class="w-full flex items-center justify-between p-4 rounded-2xl bg-surface-container-low"><div class="flex items-center gap-4"><div class="w-10 h-10 rounded-xl bg-[#ffffff10] flex items-center justify-center"><svg class="w-5 h-5 fill-white" viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg></div><div class="text-left"><h3 class="text-white font-medium">Connexion Google</h3><p class="text-xs text-on-surface-variant">Connecté via alexandre.d@gmail.com</p></div></div><div class="bg-primary-container/20 text-primary p-1 rounded-full"><span class="material-symbols-outlined text-sm" style="font-variation-settings:'FILL' 1;">check_circle</span></div></div>
+</div>
+</section>
+<hr class="border-outline-variant/10"/>
+<!-- DANGER -->
+<section>
+<div class="flex items-center gap-3 mb-8"><span class="material-symbols-outlined text-error" style="font-variation-settings:'FILL' 1;">warning</span><h2 class="text-xl font-bold text-white uppercase tracking-wider">Zone sensible</h2></div>
+<div class="border border-error/30 bg-error-container/5 rounded-2xl p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-6"><div class="max-w-md"><h3 class="text-error font-bold mb-1">Supprimer mon compte</h3><p class="text-xs text-on-surface-variant">Une fois supprimé, toutes vos données seront définitivement perdues. Cette action est irréversible.</p></div><button class="whitespace-nowrap px-6 py-2.5 rounded-full border border-error text-error font-bold text-sm hover:bg-error hover:text-white transition-all active:scale-95">Supprimer mon compte</button></div>
+</section>
+<footer class="pt-8 pb-12 flex flex-col md:flex-row justify-between items-center border-t border-blue-500/20">
+<p class="text-slate-500 text-[10px]">© 2024 SnapFolioo.</p>
+<div class="flex gap-6"><a class="text-slate-500 hover:text-blue-300 text-[10px] uppercase tracking-widest" href="#">Confidentialité</a><a class="text-slate-500 hover:text-blue-300 text-[10px] uppercase tracking-widest" href="#">CGU</a></div>
+</footer>
+</div>
+</div>
+</main>
+</body></html>
