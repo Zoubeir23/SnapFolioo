@@ -1137,7 +1137,7 @@ export function Dashboard() {
             WebkitBackdropFilter: 'none',
             filter: 'none',
             WebkitFilter: 'none',
-            backgroundColor: isDark ? '#000000' : '#FFFFFF',
+            backgroundColor: isDark ? '#030a18' : '#FFFFFF',
             opacity: '1',
             willChange: 'transform',
             imageRendering: 'crisp-edges',
@@ -1379,7 +1379,7 @@ export function Dashboard() {
                   }}
                   className={`w-12 h-12 justify-center mx-auto flex items-center rounded-xl transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 border ${
                     activeTab === 'banners'
-                      ? 'bg-emerald-100 dark:bg-emerald-900/30 border-emerald-500 text-emerald-600 dark:text-emerald-400'
+                      ? 'bg-blue-100 dark:bg-blue-900/30 border-blue-500 text-blue-600 dark:text-blue-400'
                       : 'bg-neutral-100 dark:bg-neutral-900 hover:bg-neutral-200 dark:hover:bg-neutral-800 border-neutral-200 dark:border-neutral-800'
                   }`}
                   aria-label={t('nav.banners')}
@@ -1397,13 +1397,13 @@ export function Dashboard() {
                 }}
                 className={`w-full justify-start px-3 sm:px-4 h-11 sm:h-12 flex items-center rounded-xl transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 border ${
                   activeTab === 'banners'
-                    ? 'bg-emerald-100 dark:bg-emerald-900/30 border-emerald-500 text-emerald-600 dark:text-emerald-400'
+                    ? 'bg-blue-100 dark:bg-blue-900/30 border-blue-500 text-blue-600 dark:text-blue-400'
                     : 'bg-neutral-100 dark:bg-neutral-900 hover:bg-neutral-200 dark:hover:bg-neutral-800 border-neutral-200 dark:border-neutral-800'
                 }`}
                 aria-label={t('nav.banners')}
               >
-                <ImageIcon className={`w-5 h-5 flex-shrink-0 transition-transform duration-200 hover:scale-110 ${activeTab === 'banners' ? 'text-emerald-600 dark:text-emerald-400' : 'text-neutral-900 dark:text-white'}`} strokeWidth={2} />
-                <span className={`ml-2 sm:ml-3 text-xs sm:text-sm font-semibold whitespace-nowrap ${activeTab === 'banners' ? 'text-emerald-600 dark:text-emerald-400' : 'text-neutral-900 dark:text-white'}`}>{t('nav.banners')}</span>
+                <ImageIcon className={`w-5 h-5 flex-shrink-0 transition-transform duration-200 hover:scale-110 ${activeTab === 'banners' ? 'text-blue-600 dark:text-blue-400' : 'text-neutral-900 dark:text-white'}`} strokeWidth={2} />
+                <span className={`ml-2 sm:ml-3 text-xs sm:text-sm font-semibold whitespace-nowrap ${activeTab === 'banners' ? 'text-blue-600 dark:text-blue-400' : 'text-neutral-900 dark:text-white'}`}>{t('nav.banners')}</span>
               </button>
             )}
           </div>
@@ -1440,7 +1440,7 @@ export function Dashboard() {
                     activeTab === 'resumes' 
                       ? 'bg-blue-500 hover:bg-blue-600 active:bg-blue-700 focus:ring-blue-500' 
                       : activeTab === 'banners' 
-                        ? 'bg-emerald-500 hover:bg-emerald-600 active:bg-emerald-700 focus:ring-emerald-500' 
+                        ? 'bg-blue-500 hover:bg-blue-600 active:bg-blue-700 focus:ring-blue-500'
                         : 'bg-brand-500 hover:bg-brand-600 active:bg-brand-700 focus:ring-brand-500'
                   }`}
                   aria-label={activeTab === 'resumes' ? t('nav.newResume') : activeTab === 'banners' ? t('nav.newBanner') : t('nav.newPortfolio')}
@@ -1464,7 +1464,7 @@ export function Dashboard() {
                   activeTab === 'resumes' 
                     ? 'bg-blue-500 hover:bg-blue-600 active:bg-blue-700 focus:ring-blue-500' 
                     : activeTab === 'banners' 
-                      ? 'bg-emerald-500 hover:bg-emerald-600 active:bg-emerald-700 focus:ring-emerald-500' 
+                      ? 'bg-blue-500 hover:bg-blue-600 active:bg-blue-700 focus:ring-blue-500'
                       : 'bg-brand-500 hover:bg-brand-600 active:bg-brand-700 focus:ring-brand-500'
                 }`}
                 aria-label={activeTab === 'resumes' ? t('nav.newResume') : activeTab === 'banners' ? t('nav.newBanner') : t('nav.newPortfolio')}
@@ -1546,7 +1546,7 @@ export function Dashboard() {
           } as React.CSSProperties}
         >
           {/* NAVBAR */}
-          <nav className="bg-white dark:bg-black border-b border-neutral-200 dark:border-neutral-900 px-3 xs:px-4 sm:px-6 py-3 z-30">
+          <nav className="bg-white dark:bg-[#030a18] border-b border-neutral-200 dark:border-blue-500/10 px-3 xs:px-4 sm:px-6 py-3 z-30">
             <div className="flex justify-between items-center">
               <div className="flex items-center gap-3">
                 {/* Toggle Sidebar - MOBILE UNIQUEMENT */}
@@ -1865,8 +1865,8 @@ export function Dashboard() {
                       <p className="text-sm text-neutral-600 dark:text-neutral-400">{t('emptyState.features.professionalDesc')}</p>
                     </div>
 
-                    <div className="group p-5 rounded-2xl bg-gradient-to-br from-neutral-50 to-neutral-100 dark:from-neutral-900/50 dark:to-neutral-800/50 border border-neutral-200 dark:border-neutral-700 hover:border-emerald-500 dark:hover:border-emerald-400 transition-all hover:shadow-md">
-                      <div className="w-14 h-14 bg-gradient-to-br from-emerald-100 to-emerald-200 dark:from-emerald-900/40 dark:to-emerald-800/40 rounded-2xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                    <div className="group p-5 rounded-2xl bg-gradient-to-br from-neutral-50 to-neutral-100 dark:from-neutral-900/50 dark:to-neutral-800/50 border border-neutral-200 dark:border-neutral-700 hover:border-blue-500 dark:hover:border-blue-400 transition-all hover:shadow-md">
+                      <div className="w-14 h-14 bg-gradient-to-br from-blue-100 to-blue-200 dark:from-blue-900/40 dark:to-blue-800/40 rounded-2xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
                         <span className="text-3xl">📱</span>
                       </div>
                       <h4 className="font-bold text-neutral-900 dark:text-white mb-2">{t('emptyState.features.responsive')}</h4>
@@ -1976,7 +1976,7 @@ export function Dashboard() {
                           
                           {/* Badge Publié amélioré avec animation */}
                           {portfolio.is_published && (
-                            <div className="absolute top-2 right-2 sm:top-3 sm:right-3 flex items-center gap-1 sm:gap-1.5 px-2 py-1 sm:px-3 sm:py-1.5 rounded-full shadow-2xl bg-gradient-to-r from-emerald-500 via-emerald-600 to-emerald-500 dark:from-emerald-600 dark:via-emerald-700 dark:to-emerald-600 border border-white/40 sm:border-2 backdrop-blur-md group-hover:scale-110 transition-transform duration-300 z-20">
+                            <div className="absolute top-2 right-2 sm:top-3 sm:right-3 flex items-center gap-1 sm:gap-1.5 px-2 py-1 sm:px-3 sm:py-1.5 rounded-full shadow-2xl bg-gradient-to-r from-blue-500 via-blue-600 to-blue-500 dark:from-blue-600 dark:via-blue-700 dark:to-blue-600 border border-white/40 sm:border-2 backdrop-blur-md group-hover:scale-110 transition-transform duration-300 z-20">
                               <div className="relative">
                                 <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-white rounded-full animate-pulse shadow-lg"></div>
                                 <div className="absolute inset-0 w-1.5 h-1.5 sm:w-2 sm:h-2 bg-white rounded-full animate-ping opacity-75"></div>
@@ -2127,7 +2127,7 @@ export function Dashboard() {
                               <AutoTooltip content={t('action.duplicate')} preferredPosition="top">
                               <button
                                 onClick={() => duplicatePortfolio(portfolio.id)}
-                                  className="group/action relative w-full aspect-square flex items-center justify-center bg-gradient-to-br from-emerald-500 via-emerald-600 to-emerald-500 hover:from-emerald-600 hover:via-emerald-700 hover:to-emerald-600 dark:from-emerald-600 dark:via-emerald-700 dark:to-emerald-600 dark:hover:from-emerald-700 dark:hover:via-emerald-800 dark:hover:to-emerald-700 text-white rounded-xl shadow-lg hover:shadow-xl transform hover:scale-110 hover:-translate-y-0.5 active:scale-95 transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 min-h-[44px] overflow-hidden"
+                                  className="group/action relative w-full aspect-square flex items-center justify-center bg-gradient-to-br from-blue-500 via-blue-600 to-blue-500 hover:from-blue-600 hover:via-blue-700 hover:to-blue-600 dark:from-blue-600 dark:via-blue-700 dark:to-blue-600 dark:hover:from-blue-700 dark:hover:via-blue-800 dark:hover:to-blue-700 text-white rounded-xl shadow-lg hover:shadow-xl transform hover:scale-110 hover:-translate-y-0.5 active:scale-95 transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 min-h-[44px] overflow-hidden"
                                 aria-label={t('action.duplicate')}
                               >
                                   <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent translate-x-[-100%] group-hover/action:translate-x-[100%] transition-transform duration-700"></div>
