@@ -1,9 +1,18 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import path from 'path';
 
 // https://vitejs.dev/config/
-export default defineConfig({
-  plugins: [react()],
+export default defineConfig(() => ({
+  plugins: [
+    // Utilisation du runtime automatique par défaut (React 18+)
+    react(),
+  ],
+  resolve: {
+    alias: {
+      '@': path.resolve(__dirname, './src'),
+    },
+  },
   optimizeDeps: {
     include: ['lucide-react', '@phosphor-icons/react'],
   },
@@ -13,22 +22,22 @@ export default defineConfig({
     },
   },
   build: {
+    outDir: 'dist',
+    sourcemap: false,
     rollupOptions: {
       output: {
         manualChunks: {
-          // Séparer les vendors pour optimiser le cache
           'react-vendor': ['react', 'react-dom'],
-          'supabase-vendor': ['@supabase/supabase-js'],
-          'icons': ['lucide-react', '@phosphor-icons/react'],
+          'ui-vendor': ['lucide-react', '@phosphor-icons/react'],
+          'db-vendor': ['@supabase/supabase-js'],
         },
+        chunkFileNames: 'assets/[name]-[hash].js',
+        entryFileNames: 'assets/[name]-[hash].js',
+        assetFileNames: 'assets/[name]-[hash].[ext]',
       },
     },
-    // Optimisation de la taille du bundle avec esbuild (plus rapide que terser)
-    chunkSizeWarningLimit: 1000,
-    minify: 'esbuild',
+    minify: 'esbuild' as const,
     target: 'es2015',
+    cssCodeSplit: true,
   },
-  esbuild: {
-    drop: ['console', 'debugger'], // Retirer console.log et debugger en production
-  },
-});
+}));

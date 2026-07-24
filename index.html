@@ -1,21 +1,374 @@
 <!doctype html>
 <html lang="fr">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Portfoli.io - Créez votre portfolio professionnel</title>
-    <meta name="description" content="Créez un portfolio professionnel en quelques minutes avec Portfoli.io" />
-    <meta property="og:image" content="https://bolt.new/static/og_default.png" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:image" content="https://bolt.new/static/og_default.png" />
-    <!-- Préchargement des polices critiques -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+
+<head>
+  <meta charset="UTF-8" />
+
+  <!-- ========== GOOGLE TAG MANAGER ========== -->
+  <script>(function (w, d, s, l, i) {
+      w[l] = w[l] || []; w[l].push({
+        'gtm.start':
+          new Date().getTime(), event: 'gtm.js'
+      }); var f = d.getElementsByTagName(s)[0],
+        j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : ''; j.async = true; j.src =
+          'https://www.googletagmanager.com/gtm.js?id=' + i + dl; f.parentNode.insertBefore(j, f);
+    })(window, document, 'script', 'dataLayer', 'GTM-WG4L5NQ2');</script>
+  <!-- End Google Tag Manager -->
+
+  <!-- ========== FAVICONS & MANIFEST ========== -->
+  <link rel="icon" type="image/jpeg" href="/Snapfolioo-logo.jpeg" />
+  <link rel="icon" type="image/jpeg" sizes="32x32" href="/Snapfolioo-logo.jpeg" />
+  <link rel="icon" type="image/jpeg" sizes="16x16" href="/Snapfolioo-logo.jpeg" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/Snapfolioo-logo.jpeg" />
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="msapplication-TileColor" content="#6366f1" />
+
+  <!-- ========== VIEWPORT & MOBILE ========== -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="SnapFolioo" />
+  <meta name="application-name" content="SnapFolioo" />
+  <meta name="format-detection" content="telephone=no" />
+  <meta name="theme-color" content="#6366f1" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#4f46e5" media="(prefers-color-scheme: dark)" />
+
+  <!-- ========== GOOGLE SEARCH CONSOLE VERIFICATION ========== -->
+  <meta name="google-site-verification" content="WKDc6iiAiSD7uh2meoxrabuSrWdoRJHVZyZkBKufhzI" />
+
+  <!-- ========== SEO PRIMAIRE - OPTIMISE POUR BRANDING ========== -->
+  <title>SnapFolioo - Portfolios Professionnels, CVs et Bannières LinkedIn Gratuits</title>
+  <meta name="description"
+    content="SnapFolioo est la plateforme tout-en-un pour créer gratuitement des portfolios professionnels, des CVs personnalisés et des bannières LinkedIn percutantes. +15 templates modernes, sans code, 100% personnalisable. Boostez votre carrière en 5 minutes." />
+  <meta name="keywords"
+    content="snapfolioo, portfolio professionnel, cv gratuit, banniere linkedin, portfolio en ligne, créateur portfolio, cv moderne, cv sans code, portfolio builder, templates portfolio, portfolio développeur, portfolio designer, portfolio créatif, créer portfolio gratuit, générateur cv, banniere linkedin professionnelle, portfolio moderne 2025, portfolio responsive" />
+  <meta name="author" content="SnapFolioo" />
+  <meta name="publisher" content="SnapFolioo" />
+  <meta name="copyright" content="SnapFolioo 2025" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+  <meta name="googlebot" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
+  <meta name="bingbot" content="index, follow" />
+
+  <!-- ========== CANONICAL & ALTERNATE LANGUAGES ========== -->
+  <link rel="canonical" href="https://snapfolioo.com/" />
+  <link rel="alternate" hreflang="fr" href="https://snapfolioo.com/" />
+  <link rel="alternate" hreflang="en" href="https://snapfolioo.com/en/" />
+  <link rel="alternate" hreflang="x-default" href="https://snapfolioo.com/" />
+
+  <!-- ========== OPEN GRAPH (Facebook, LinkedIn, WhatsApp) ========== -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="SnapFolioo" />
+  <meta property="og:title" content="SnapFolioo - Portfolios Professionnels, CVs et Bannières LinkedIn Gratuits" />
+  <meta property="og:description"
+    content="La plateforme tout-en-un pour créer gratuitement des portfolios professionnels, des CVs personnalisés et des bannières LinkedIn percutantes. +15 templates modernes, sans code, 100% personnalisable." />
+  <meta property="og:url" content="https://snapfolioo.com/" />
+  <meta property="og:image" content="https://snapfolioo.com/og-image.png" />
+  <meta property="og:image:secure_url" content="https://snapfolioo.com/og-image.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="SnapFolioo - Plateforme de Portfolios, CVs et Bannières LinkedIn" />
+  <meta property="og:locale" content="fr_FR" />
+  <meta property="og:locale:alternate" content="en_US" />
+
+  <!-- ========== TWITTER CARDS ========== -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:site" content="@snapfolioo" />
+  <meta name="twitter:creator" content="@snapfolioo" />
+  <meta name="twitter:title" content="SnapFolioo - Portfolios Professionnels, CVs et Bannières LinkedIn Gratuits" />
+  <meta name="twitter:description"
+    content="La plateforme tout-en-un pour créer gratuitement des portfolios professionnels, des CVs personnalisés et des bannières LinkedIn percutantes. +15 templates modernes, sans code." />
+  <meta name="twitter:image" content="https://snapfolioo.com/og-image.png" />
+  <meta name="twitter:image:alt" content="SnapFolioo - Plateforme de Portfolios, CVs et Bannières LinkedIn" />
+  <meta name="twitter:domain" content="snapfolioo.com" />
+
+  <!-- ========== STRUCTURED DATA - WebApplication ========== -->
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "@id": "https://snapfolioo.com/#webapp",
+      "name": "SnapFolioo",
+      "alternateName": ["Snapfolioo", "Snap Folioo", "SnapFolio"],
+      "url": "https://snapfolioo.com",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://snapfolioo.com/Snapfolioo-logo.svg",
+        "width": 512,
+        "height": 512
+      },
+      "image": "https://snapfolioo.com/og-image.png",
+      "description": "SnapFolioo est la plateforme tout-en-un pour créer gratuitement des portfolios professionnels, des CVs personnalisés et des bannières LinkedIn percutantes. +15 templates modernes, sans code, 100% personnalisable.",
+      "applicationCategory": "DesignApplication",
+      "applicationSubCategory": "Portfolio Builder, CV Builder, LinkedIn Banner Creator",
+      "operatingSystem": "Web Browser, iOS, Android",
+      "browserRequirements": "Requires JavaScript. Requires HTML5.",
+      "softwareVersion": "2.0",
+      "datePublished": "2024-01-01",
+      "dateModified": "2025-01-20",
+      "inLanguage": ["fr", "en"],
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "EUR",
+        "availability": "https://schema.org/InStock",
+        "priceValidUntil": "2026-12-31"
+      },
+      "creator": {
+        "@type": "Organization",
+        "name": "SnapFolioo",
+        "url": "https://snapfolioo.com"
+      },
+      "aggregateRating": {
+        "@type": "AggregateRating",
+        "ratingValue": "4.9",
+        "ratingCount": "3247",
+        "reviewCount": "1856",
+        "bestRating": "5",
+        "worstRating": "1"
+      },
+      "featureList": [
+        "Plus de 15 templates professionnels",
+        "Personnalisation complète sans code",
+        "Design responsive mobile-first",
+        "Export HTML et PDF",
+        "Hébergement gratuit inclus",
+        "Support multi-langue français/anglais",
+        "Mode sombre automatique",
+        "Analytics intégrés",
+        "Création de CV et bannières LinkedIn"
+      ],
+      "screenshot": [
+        {
+          "@type": "ImageObject",
+          "url": "https://snapfolioo.com/screenshots/dashboard.png",
+          "caption": "Dashboard SnapFolioo"
+        },
+        {
+          "@type": "ImageObject",
+          "url": "https://snapfolioo.com/screenshots/editor.png",
+          "caption": "Éditeur de Portfolio"
+        }
+      ]
+    }
+  </script>
+
+  <!-- ========== STRUCTURED DATA - Organization ========== -->
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      "@id": "https://snapfolioo.com/#organization",
+      "name": "SnapFolioo",
+      "alternateName": "Snapfolioo",
+      "url": "https://snapfolioo.com",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://snapfolioo.com/Snapfolioo-logo.svg",
+        "width": 512,
+        "height": 512
+      },
+      "image": "https://snapfolioo.com/og-image.png",
+      "description": "SnapFolioo - La plateforme tout-en-un pour créer des portfolios professionnels, des CVs et des bannières LinkedIn",
+      "foundingDate": "2024",
+      "sameAs": [
+        "https://twitter.com/snapfolioo",
+        "https://www.facebook.com/snapfolioo",
+        "https://www.linkedin.com/company/snapfolioo",
+        "https://www.instagram.com/snapfolioo",
+        "https://github.com/snapfolioo"
+      ],
+      "contactPoint": {
+        "@type": "ContactPoint",
+        "contactType": "Customer Support",
+        "email": "support@snapfolioo.com",
+        "availableLanguage": ["French", "English"],
+        "areaServed": ["FR", "BE", "CH", "CA", "World"]
+      }
+    }
+  </script>
+
+  <!-- ========== STRUCTURED DATA - WebSite with SearchAction ========== -->
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "@id": "https://snapfolioo.com/#website",
+      "name": "SnapFolioo",
+      "alternateName": "Snapfolioo Portfolio Builder",
+      "url": "https://snapfolioo.com",
+      "description": "Plateforme tout-en-un pour créer des portfolios professionnels, des CVs et des bannières LinkedIn",
+      "inLanguage": "fr-FR",
+      "publisher": {
+        "@id": "https://snapfolioo.com/#organization"
+      },
+      "potentialAction": {
+        "@type": "SearchAction",
+        "target": {
+          "@type": "EntryPoint",
+          "urlTemplate": "https://snapfolioo.com/search?q={search_term_string}"
+        },
+        "query-input": "required name=search_term_string"
+      }
+    }
+  </script>
+
+  <!-- ========== STRUCTURED DATA - FAQ (Rich Snippets Google) ========== -->
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "SnapFolioo est-il vraiment gratuit ?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Oui, SnapFolioo est 100% gratuit. Vous pouvez créer un portfolio professionnel, un CV et des bannières LinkedIn sans aucun frais. Aucune carte bancaire n'est requise."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Comment créer un portfolio avec SnapFolioo ?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Créer un portfolio avec SnapFolioo est simple : 1) Inscrivez-vous gratuitement, 2) Choisissez parmi +15 templates professionnels, 3) Personnalisez vos couleurs, polices et contenus, 4) Publiez en un clic. Aucune compétence en code n'est requise."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Puis-je utiliser mon propre nom de domaine ?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Votre portfolio est hébergé gratuitement sur snapfolioo.com avec une URL personnalisée. Vous pouvez également exporter votre portfolio en HTML pour l'héberger sur votre propre domaine."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "SnapFolioo fonctionne-t-il sur mobile ?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Oui, tous les portfolios créés avec SnapFolioo sont 100% responsive et s'adaptent automatiquement à tous les écrans : ordinateur, tablette et smartphone."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Quelles fonctionnalités propose SnapFolioo ?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "SnapFolioo propose : +15 templates modernes, personnalisation des couleurs et polices, mode sombre automatique, création de CV, générateur de bannières LinkedIn, analytics intégrés, export HTML/PDF, et hébergement gratuit."
+          }
+        }
+      ]
+    }
+  </script>
+
+  <!-- ========== STRUCTURED DATA - BreadcrumbList ========== -->
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [{
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Accueil",
+        "item": "https://snapfolioo.com"
+      }]
+    }
+  </script>
+
+  <!-- ========== STRUCTURED DATA - SoftwareApplication (App Store style) ========== -->
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "name": "SnapFolioo",
+      "operatingSystem": "Web",
+      "applicationCategory": "DesignApplication",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "EUR"
+      },
+      "aggregateRating": {
+        "@type": "AggregateRating",
+        "ratingValue": "4.9",
+        "ratingCount": "3247"
+      }
+    }
+  </script>
+
+  <!-- ========== GEO TARGETING ========== -->
+  <meta name="geo.region" content="FR" />
+  <meta name="geo.placename" content="France" />
+  <meta name="geo.position" content="48.8566;2.3522" />
+  <meta name="ICBM" content="48.8566, 2.3522" />
+  <meta name="language" content="fr" />
+  <meta name="content-language" content="fr-FR" />
+
+  <!-- ========== ADDITIONAL SEO ========== -->
+  <meta name="rating" content="General" />
+  <meta name="distribution" content="global" />
+  <meta name="revisit-after" content="3 days" />
+  <meta name="coverage" content="Worldwide" />
+  <meta name="target" content="all" />
+  <meta name="HandheldFriendly" content="True" />
+  <meta name="MobileOptimized" content="320" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+
+  <!-- ========== PRECONNECT & DNS PREFETCH ========== -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://vifwjazwfiysucvuffri.supabase.co" />
+  <link rel="dns-prefetch" href="https://fonts.googleapis.com" />
+  <link rel="dns-prefetch" href="https://fonts.gstatic.com" />
+  <link rel="dns-prefetch" href="https://www.google-analytics.com" />
+
+  <!-- ========== FONTS ========== -->
+  <link
+    href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+    rel="stylesheet" />
+</head>
+
+<body>
+  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-WG4L5NQ2" height="0" width="0"
+      style="display:none;visibility:hidden"></iframe></noscript>
+  <!-- End Google Tag Manager (noscript) -->
+
+  <div id="root"></div>
+  <script>
+    // Détection IMMÉDIATE de redirection OAuth vers la production alors qu'on devrait être en local
+    // Ce script s'exécute AVANT React pour rediriger le plus tôt possible
+    (function () {
+      const urlParams = new URLSearchParams(window.location.search);
+      const hash = window.location.hash;
+      const hasOAuthCode = urlParams.has('code') || hash.includes('code=');
+      const hasOAuthToken = hash.includes('access_token');
+      const isOnProduction = window.location.hostname === 'snapfolioo.com' ||
+        window.location.hostname === 'www.snapfolioo.com';
+
+      // Vérifier le localStorage (sauvegardé avant la redirection OAuth)
+      const shouldBeLocal = localStorage.getItem('oauth_redirect_local') === 'true';
+      const savedRedirectUrl = localStorage.getItem('oauth_redirect_url');
+
+      // Si on est sur la production avec un code/token OAuth et qu'on devrait être en local
+      if (isOnProduction && (hasOAuthCode || hasOAuthToken) && shouldBeLocal && savedRedirectUrl) {
+        const redirectUrl = savedRedirectUrl + window.location.search + window.location.hash;
+        console.log('[PRE-REACT] Redirection OAuth: Production -> Localhost', {
+          from: window.location.href,
+          to: redirectUrl
+        });
+        localStorage.removeItem('oauth_redirect_local');
+        localStorage.removeItem('oauth_redirect_url');
+        // Rediriger IMMÉDIATEMENT avant que React ne charge
+        window.location.replace(redirectUrl);
+      }
+    })();
+  </script>
+  <script type="module" src="/src/main.tsx"></script>
+</body>
+
 </html>

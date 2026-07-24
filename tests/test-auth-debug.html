@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Authentification Debug</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            border-bottom: 3px solid #4CAF50;
+            padding-bottom: 10px;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 20px;
+            background: #f9f9f9;
+            border-left: 4px solid #2196F3;
+        }
+        button {
+            background: #4CAF50;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 5px;
+        }
+        button:hover {
+            background: #45a049;
+        }
+        .error {
+            color: #f44336;
+            background: #ffebee;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        .success {
+            color: #4CAF50;
+            background: #e8f5e9;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        .log {
+            background: #263238;
+            color: #aed581;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            max-height: 400px;
+            overflow-y: auto;
+            margin: 10px 0;
+        }
+        input {
+            width: 100%;
+            padding: 10px;
+            margin: 5px 0;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        label {
+            font-weight: bold;
+            color: #555;
+            display: block;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 Debug Authentification Supabase</h1>
+
+        <div class="test-section">
+            <h2>1. Configuration</h2>
+            <div id="config-status"></div>
+        </div>
+
+        <div class="test-section">
+            <h2>2. Test Email/Password</h2>
+            <label for="email">Email:</label>
+            <input type="email" id="email" placeholder="test@example.com" value="test@example.com">
+
+            <label for="password">Password:</label>
+            <input type="password" id="password" placeholder="Minimum 6 caractères" value="Test123456">
+
+            <button onclick="testSignUp()">📝 Tester Inscription</button>
+            <button onclick="testSignIn()">🔐 Tester Connexion</button>
+            <div id="email-result"></div>
+        </div>
+
+        <div class="test-section">
+            <h2>3. Test Google OAuth</h2>
+            <button onclick="testGoogleOAuth()">🌐 Tester Google OAuth</button>
+            <div id="oauth-result"></div>
+        </div>
+
+        <div class="test-section">
+            <h2>4. Logs Console</h2>
+            <button onclick="clearLogs()">🗑️ Effacer Logs</button>
+            <div id="logs" class="log"></div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+        const SUPABASE_URL = 'https://vifwjazwfiysucvuffri.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZpZndqYXp3Zml5c3VjdnVmZnJpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjU4MjU3NjEsImV4cCI6MjA4MTQwMTc2MX0.ui3b_DG8NvoSUbAcgdNYdazw_ExzapH7N14AiO9a_Ps';
+
+        const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+            auth: {
+                autoRefreshToken: true,
+                persistSession: true,
+                detectSessionInUrl: true,
+                flowType: 'implicit',
+                storage: window.localStorage,
+                storageKey: 'portfoli-auth-test',
+            }
+        });
+
+        function log(message, type = 'info') {
+            const logsDiv = document.getElementById('logs');
+            const timestamp = new Date().toLocaleTimeString();
+            const emoji = type === 'error' ? '❌' : type === 'success' ? '✅' : 'ℹ️';
+            logsDiv.innerHTML += `[${timestamp}] ${emoji} ${message}\n`;
+            logsDiv.scrollTop = logsDiv.scrollHeight;
+            console.log(message);
+        }
+
+        window.clearLogs = function() {
+            document.getElementById('logs').innerHTML = '';
+        };
+
+        // Vérifier la configuration au chargement
+        window.addEventListener('DOMContentLoaded', async () => {
+            log('=== Initialisation ===');
+            log(`URL Supabase: ${SUPABASE_URL}`);
+            log(`Anon Key: ${SUPABASE_ANON_KEY.substring(0, 30)}...`);
+
+            try {
+                const { data, error } = await supabase.auth.getSession();
+                if (error) {
+                    document.getElementById('config-status').innerHTML =
+                        `<div class="error">❌ Erreur: ${error.message}</div>`;
+                    log(`Erreur getSession: ${error.message}`, 'error');
+                } else {
+                    document.getElementById('config-status').innerHTML =
+                        `<div class="success">✅ Configuration OK - Session: ${data.session ? 'Connecté' : 'Non connecté'}</div>`;
+                    log(`Configuration OK - Session: ${data.session ? 'Connecté' : 'Non connecté'}`, 'success');
+                }
+            } catch (err) {
+                document.getElementById('config-status').innerHTML =
+                    `<div class="error">❌ Erreur critique: ${err.message}</div>`;
+                log(`Erreur critique: ${err.message}`, 'error');
+            }
+        });
+
+        window.testSignUp = async function() {
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const resultDiv = document.getElementById('email-result');
+
+            log('=== Test Inscription ===');
+            log(`Email: ${email}`);
+            log(`Password: ${password.replace(/./g, '*')}`);
+
+            resultDiv.innerHTML = '<div>⏳ Inscription en cours...</div>';
+
+            try {
+                const { data, error } = await supabase.auth.signUp({
+                    email: email.trim(),
+                    password,
+                    options: {
+                        emailRedirectTo: window.location.origin,
+                    }
+                });
+
+                if (error) {
+                    resultDiv.innerHTML = `<div class="error">❌ Erreur: ${error.message}</div>`;
+                    log(`Erreur inscription: ${error.message}`, 'error');
+                    log(`Error details: ${JSON.stringify(error)}`, 'error');
+                } else {
+                    const needsConfirmation = !data.session && !!data.user;
+                    resultDiv.innerHTML = `<div class="success">✅ Inscription réussie!<br>
+                        User ID: ${data.user?.id}<br>
+                        Email: ${data.user?.email}<br>
+                        Confirmation nécessaire: ${needsConfirmation ? 'Oui' : 'Non'}<br>
+                        Session créée: ${data.session ? 'Oui' : 'Non'}</div>`;
+                    log(`Inscription réussie - User: ${data.user?.email}`, 'success');
+                    log(`Confirmation nécessaire: ${needsConfirmation}`);
+                    log(`Session: ${data.session ? 'Créée' : 'Non créée'}`);
+                }
+            } catch (err) {
+                resultDiv.innerHTML = `<div class="error">❌ Exception: ${err.message}</div>`;
+                log(`Exception inscription: ${err.message}`, 'error');
+            }
+        };
+
+        window.testSignIn = async function() {
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const resultDiv = document.getElementById('email-result');
+
+            log('=== Test Connexion ===');
+            log(`Email: ${email}`);
+            log(`Password: ${password.replace(/./g, '*')}`);
+
+            resultDiv.innerHTML = '<div>⏳ Connexion en cours...</div>';
+
+            try {
+                const { data, error } = await supabase.auth.signInWithPassword({
+                    email: email.trim(),
+                    password
+                });
+
+                if (error) {
+                    resultDiv.innerHTML = `<div class="error">❌ Erreur: ${error.message}</div>`;
+                    log(`Erreur connexion: ${error.message}`, 'error');
+                    log(`Error code: ${error.status}`, 'error');
+                } else {
+                    resultDiv.innerHTML = `<div class="success">✅ Connexion réussie!<br>
+                        User ID: ${data.user?.id}<br>
+                        Email: ${data.user?.email}<br>
+                        Session valide jusqu'à: ${new Date(data.session?.expires_at * 1000).toLocaleString()}</div>`;
+                    log(`Connexion réussie - User: ${data.user?.email}`, 'success');
+                    log(`Session expires: ${new Date(data.session?.expires_at * 1000).toLocaleString()}`);
+                }
+            } catch (err) {
+                resultDiv.innerHTML = `<div class="error">❌ Exception: ${err.message}</div>`;
+                log(`Exception connexion: ${err.message}`, 'error');
+            }
+        };
+
+        window.testGoogleOAuth = async function() {
+            const resultDiv = document.getElementById('oauth-result');
+
+            log('=== Test Google OAuth ===');
+            log(`Redirect vers: ${window.location.origin}/`);
+
+            resultDiv.innerHTML = '<div>⏳ Initialisation OAuth...</div>';
+
+            try {
+                const { data, error } = await supabase.auth.signInWithOAuth({
+                    provider: 'google',
+                    options: {
+                        redirectTo: `${window.location.origin}/`,
+                        queryParams: {
+                            access_type: 'offline',
+                            prompt: 'select_account',
+                        },
+                    },
+                });
+
+                if (error) {
+                    resultDiv.innerHTML = `<div class="error">❌ Erreur: ${error.message}</div>`;
+                    log(`Erreur OAuth: ${error.message}`, 'error');
+                } else {
+                    resultDiv.innerHTML = `<div class="success">✅ Redirection vers Google initiée!<br>
+                        Provider: ${data.provider}<br>
+                        URL: ${data.url}</div>`;
+                    log(`OAuth initialisé - Provider: ${data.provider}`, 'success');
+                    log(`Redirection URL: ${data.url}`);
+                    // La redirection se fait automatiquement
+                }
+            } catch (err) {
+                resultDiv.innerHTML = `<div class="error">❌ Exception: ${err.message}</div>`;
+                log(`Exception OAuth: ${err.message}`, 'error');
+            }
+        };
+    </script>
+</body>
+</html>

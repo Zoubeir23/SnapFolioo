@@ -1,0 +1,106 @@
+{
+  "name": "SnapFolioo - Createur de Portfolio Professionnel",
+  "short_name": "SnapFolioo",
+  "description": "Creez votre portfolio professionnel gratuit en 5 minutes. +15 templates modernes, 100% personnalisable, sans code.",
+  "start_url": "/",
+  "scope": "/",
+  "id": "/",
+  "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone", "browser"],
+  "background_color": "#0f172a",
+  "theme_color": "#6366f1",
+  "orientation": "any",
+  "dir": "ltr",
+  "lang": "fr-FR",
+  "categories": ["productivity", "design", "utilities"],
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-maskable-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icon-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/screenshots/dashboard.png",
+      "sizes": "1280x720",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Dashboard SnapFolioo"
+    },
+    {
+      "src": "/screenshots/editor.png",
+      "sizes": "1280x720",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Editeur de Portfolio"
+    },
+    {
+      "src": "/screenshots/mobile.png",
+      "sizes": "390x844",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Version Mobile"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Creer un Portfolio",
+      "short_name": "Portfolio",
+      "description": "Creer un nouveau portfolio professionnel",
+      "url": "/dashboard?action=new-portfolio",
+      "icons": [{ "src": "/favicon.svg", "sizes": "any" }]
+    },
+    {
+      "name": "Creer un CV",
+      "short_name": "CV",
+      "description": "Creer un nouveau CV professionnel",
+      "url": "/dashboard?action=new-resume",
+      "icons": [{ "src": "/favicon.svg", "sizes": "any" }]
+    },
+    {
+      "name": "Banniere LinkedIn",
+      "short_name": "Banniere",
+      "description": "Creer une banniere LinkedIn",
+      "url": "/dashboard?action=new-banner",
+      "icons": [{ "src": "/favicon.svg", "sizes": "any" }]
+    }
+  ],
+  "related_applications": [],
+  "prefer_related_applications": false,
+  "handle_links": "preferred",
+  "launch_handler": {
+    "client_mode": "navigate-existing"
+  }
+}

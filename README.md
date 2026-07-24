@@ -1,95 +1,115 @@
-# Portfoli.io - Générateur de Portfolio Professionnel
+# 🎨 Portfoli.io - Générateur de Portfolio Professionnel
 
-Une application SaaS moderne permettant de créer et gérer des portfolios professionnels en quelques minutes.
+Application SaaS moderne permettant de créer et gérer des portfolios professionnels avec un éditeur visuel en temps réel.
 
-## Fonctionnalités
+## ✨ Fonctionnalités
 
-### Authentification
-- Inscription et connexion sécurisées avec Supabase
-- Gestion automatique des sessions
-- Interface utilisateur moderne et intuitive
+- 🔐 **Authentification sécurisée** (Email/Password + Google OAuth)
+- ✏️ **Éditeur visuel** avec prévisualisation en temps réel
+- 📱 **Design responsive** (Desktop, Tablette, Mobile)
+- 🎨 **Personnalisation complète** (couleurs, polices, mise en page)
+- ☁️ **Sauvegarde automatique** avec Supabase
+- 🚀 **Publication instantanée** de votre portfolio
 
-### Gestion de Portfolios
-- Création illimitée de portfolios
-- Édition en temps réel avec prévisualisation instantanée
-- Sauvegarde automatique toutes les 2 secondes
-- Suppression de portfolios
-- Publication/dépublication avec un clic
+## 🚀 Démarrage Rapide
 
-### Éditeur Visuel
-- **Section Hero** : Image d'arrière-plan, titre, sous-titre, boutons d'action
-- **Profil** : Nom, rôle, bio, email, téléphone, avatar, réseaux sociaux
-- **Services & Compétences** : Liste de services avec icônes et compétences
-- **Portfolio** : Galerie de projets avec images et catégories
-- **Expérience** : Timeline du parcours professionnel
-- **Témoignages** : Avis clients avec avatars
-- **Blog** : Articles et actualités
-- **Style** : Personnalisation des couleurs et typographies
+### Prérequis
 
-### Prévisualisation Multi-device
-- Vue desktop, tablet et mobile
-- Rendu en temps réel des modifications
-- Design responsive automatique
+- Node.js (v18+)
+- npm ou yarn
+- Compte Supabase
 
-### Design Premium
-- Interface utilisateur élégante et moderne
-- Animations fluides et micro-interactions
-- Thème sombre/clair
-- Palette de couleurs personnalisables
-- Typographies Google Fonts (Manrope & Playfair Display)
-- Icônes Phosphor Icons
+### Installation
 
-## Technologies Utilisées
+```bash
+# Cloner le repository
+git clone https://github.com/votre-username/Generate-Portfolio.git
+cd Generate-Portfolio
 
-- **Frontend** : React 18, TypeScript, Vite
-- **Styling** : Tailwind CSS
-- **Base de données** : Supabase PostgreSQL
-- **Authentification** : Supabase Auth
-- **Icons** : Lucide React, Phosphor Icons
-- **Fonts** : Google Fonts (Manrope, Playfair Display)
+# Installer les dépendances
+npm install
 
-## Structure de la Base de Données
+# Configurer les variables d'environnement
+cp .env.example .env
+# Puis éditez .env avec vos clés Supabase
+```
 
-### Table `portfolios`
-- Stockage de tous les portfolios utilisateurs
-- Données structurées en JSONB pour flexibilité
-- Row Level Security (RLS) activé pour la sécurité
-- Chaque utilisateur peut uniquement accéder à ses propres portfolios
-- Les portfolios publiés sont visibles publiquement
+### Configuration
 
-## Installation
+Créez un fichier `.env` à la racine avec:
 
-1. Les dépendances sont déjà installées
-2. Les variables d'environnement Supabase sont configurées dans `.env`
-3. La base de données est migrée et prête à l'emploi
+```env
+VITE_SUPABASE_URL=https://votre-projet.supabase.co
+VITE_SUPABASE_ANON_KEY=votre_cle_anonyme
+```
 
-## Utilisation
+### Lancer l'application
 
-L'application démarre automatiquement. Voici le parcours utilisateur :
+```bash
+npm run dev
+```
 
-1. **Inscription/Connexion** : Créez un compte ou connectez-vous
-2. **Dashboard** : Vue d'ensemble de vos portfolios
-3. **Créer un Portfolio** : Cliquez sur "Nouveau Portfolio"
-4. **Éditer** : Personnalisez chaque section via la barre latérale
-5. **Prévisualiser** : Visualisez en temps réel sur différents appareils
-6. **Publier** : Activez la publication pour rendre votre portfolio public
+Ouvrez http://localhost:5173 dans votre navigateur.
 
-## Sécurité
+## 📚 Documentation
 
-- Authentification sécurisée avec Supabase
-- Row Level Security (RLS) sur toutes les tables
-- Validation côté client et serveur
-- Sessions sécurisées avec JWT
-- Protection CSRF intégrée
+Toute la documentation technique est disponible dans le dossier `docs/`:
 
-## Améliorations Futures
+- **[📖 Index Documentation](./docs/README.md)** - Point d'entrée de la documentation
+- **[🔧 Guide Authentification](./docs/CORRECTIF_AUTHENTIFICATION.md)** - Résolution problèmes de connexion
+- **[✅ Checklist Supabase](./docs/CHECKLIST_SUPABASE.md)** - Configuration pas à pas
+- **[🧪 Tests Cross-Browser](./docs/RAPPORT_TESTS_CROSS_BROWSER.md)** - Résultats des tests
 
-- Export en HTML statique
-- Templates de portfolios pré-conçus
-- Domaines personnalisés
-- Analytics intégrés
-- Upload d'images direct
-- Éditeur de blog complet
-- Mode collaboratif
-- Versions et historique
-- SEO automatique
+## 🛠️ Technologies
+
+- **Frontend**: React 18 + TypeScript + Vite
+- **Styling**: Tailwind CSS
+- **Backend**: Supabase (PostgreSQL + Auth)
+- **Icônes**: Lucide React, Phosphor Icons
+- **Tests**: Playwright
+
+## 📦 Scripts Disponibles
+
+```bash
+npm run dev          # Lancer en mode développement
+npm run build        # Compiler pour la production
+npm run preview      # Prévisualiser le build
+npm run test         # Lancer les tests Playwright
+npm run typecheck    # Vérifier les types TypeScript
+npm run lint         # Linter le code
+```
+
+## 🔐 Authentification
+
+L'application supporte deux méthodes d'authentification:
+
+1. **Email/Password** - Inscription classique avec confirmation email
+2. **Google OAuth** - Connexion rapide avec compte Google
+
+> **Note**: Consultez [docs/AUTHENTICATION_FIX.md](./docs/AUTHENTICATION_FIX.md) pour la configuration complète.
+
+## 🌐 Compatibilité Navigateurs
+
+✅ Chrome/Edge (Chromium)  
+✅ Firefox  
+✅ Safari (WebKit)  
+✅ Opera  
+✅ Brave  
+
+## 🤝 Contribution
+
+Les contributions sont les bienvenues! Consultez [docs/AMELIORATIONS-RECOMMANDEES.md](./docs/AMELIORATIONS-RECOMMANDEES.md) pour voir les améliorations suggérées.
+
+## 📝 Licence
+
+Ce projet est sous licence MIT.
+
+## 🆘 Support
+
+- **Documentation**: Consultez le dossier [docs/](./docs/)
+- **Issues**: Ouvrez une issue sur GitHub
+- **Contact**: [Votre email]
+
+---
+
+**Fait avec ❤️ et React**

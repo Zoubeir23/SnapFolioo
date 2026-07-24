@@ -1,0 +1,20 @@
+# Robots.txt pour Snapfolioo
+User-agent: *
+Allow: /
+# Bloquer les chemins d'administration et API exposés
+Disallow: /admin/
+Disallow: /api/
+Disallow: /debug/
+
+# Sitemap principal (assurez-vous que public/sitemap.xml existe et est à jour)
+Sitemap: https://snapfolioo.com/sitemap.xml
+
+# Directives spécifiques aux principaux crawlers (répétées pour clarté)
+User-agent: Googlebot
+Allow: /
+Disallow: /admin/
+Disallow: /api/
+Sitemap: https://snapfolioo.com/sitemap.xml
+
+# Remarque: si vous utilisez des versions staging/dev publiques, ajoutez des règles
+# spécifiques pour les bloquer afin d'éviter l'indexation non désirée.

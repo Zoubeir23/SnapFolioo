@@ -1,28 +1,45 @@
 {
   "name": "vite-react-typescript-starter",
   "private": true,
-  "version": "0.0.0",
+  "version": "4.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "audit:sitemap": "tsx scripts/audit-sitemap.ts",
+    "submit:sitemap": "tsx scripts/submit-sitemap.ts",
     "lint": "eslint .",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit -p tsconfig.app.json",
     "test": "npx playwright test",
     "test:ui": "npx playwright test --ui",
-    "test:headed": "npx playwright test --headed"
+    "test:headed": "npx playwright test --headed",
+    "db:check": "npx tsx scripts/check-database.ts",
+    "db:migrations": "npx tsx scripts/apply-migrations.ts"
   },
   "dependencies": {
     "@phosphor-icons/react": "^2.1.10",
     "@supabase/supabase-js": "^2.57.4",
+    "@tailwindcss/container-queries": "^0.1.1",
+    "ccusage": "^17.2.0",
+    "clsx": "^2.1.1",
+    "googleapis": "^121.0.0",
+    "html2canvas": "^1.4.1",
+    "i18next": "^25.7.4",
+    "jspdf": "^4.0.0",
     "lucide-react": "^0.344.0",
     "react": "^18.3.1",
-    "react-dom": "^18.3.1"
+    "react-dom": "^18.3.1",
+    "react-helmet-async": "^2.0.5",
+    "react-i18next": "^16.5.1",
+    "recharts": "^3.6.0",
+    "tailwind-merge": "^3.4.0",
+    "zod": "^4.3.5"
   },
   "devDependencies": {
     "@eslint/js": "^9.9.1",
     "@playwright/test": "^1.57.0",
+    "@types/html2canvas": "^0.5.35",
     "@types/react": "^18.3.5",
     "@types/react-dom": "^18.3.0",
     "@vitejs/plugin-react": "^4.3.1",
@@ -33,6 +50,7 @@
     "globals": "^15.9.0",
     "postcss": "^8.4.35",
     "tailwindcss": "^3.4.1",
+    "tsx": "^4.21.0",
     "typescript": "^5.5.3",
     "typescript-eslint": "^8.3.0",
     "vite": "^7.3.0"

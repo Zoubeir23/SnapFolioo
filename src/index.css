@@ -1,3 +1,745 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&display=swap');
+@import './styles/digital-pulse.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* =============================================================================
+   ACCESSIBILITÉ - Respect des préférences utilisateur
+   ============================================================================= */
+
+/* Réduire les animations pour les utilisateurs qui le préfèrent */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Amélioration du mode high contrast */
+@media (prefers-contrast: high) {
+  :root {
+    --tw-ring-color: currentColor;
+  }
+
+  .btn-primary,
+  .btn-secondary,
+  .card {
+    border-width: 2px !important;
+  }
+}
+
+@layer base {
+  * {
+    @apply antialiased;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    overflow-x: hidden;
+    max-width: 100vw;
+    min-height: 100vh;
+    min-height: -webkit-fill-available;
+    position: relative;
+    width: 100%;
+    overscroll-behavior: none;
+  }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    overflow-x: hidden;
+    overflow-y: auto;
+    max-width: 100vw;
+    width: 100%;
+    height: 100%;
+    position: relative;
+    overscroll-behavior: none;
+    overscroll-behavior-y: none;
+    background-color: #ffffff;
+    color: #171717;
+    transition: background-color 0.2s ease, color 0.2s ease;
+    /* Désactiver le flou sur mobile */
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    filter: none;
+  }
+
+  /* Sur mobile, forcer l'absence de flou partout */
+  @media (max-width: 1023px) {
+    * {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
+
+    body,
+    html,
+    #root {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      filter: none !important;
+    }
+
+    /* Forcer l'absence de flou sur le sidebar mobile - OPTIMISÉ */
+    aside[aria-label="Navigation principale"],
+    aside[aria-label="Navigation principale"] *,
+    aside[aria-label="Navigation principale"]::before,
+    aside[aria-label="Navigation principale"]::after,
+    .no-blur-sidebar,
+    .no-blur-sidebar * {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      filter: none !important;
+      -webkit-filter: none !important;
+      opacity: 1 !important;
+      /* Supprimé : transform: translateZ(0) !important - causait des conflits d'animation */
+      mix-blend-mode: normal !important;
+      -webkit-font-smoothing: antialiased !important;
+      -moz-osx-font-smoothing: grayscale !important;
+      text-rendering: optimizeLegibility !important;
+      image-rendering: crisp-edges !important;
+    }
+
+    /* S'assurer que le sidebar a un fond solide sans transparence - FORCÉ IMMÉDIATEMENT */
+    aside[aria-label="Navigation principale"],
+    .no-blur-sidebar {
+      background-color: #FFFFFF !important;
+      background-image: none !important;
+      opacity: 1 !important;
+      -webkit-font-smoothing: antialiased !important;
+      -moz-osx-font-smoothing: grayscale !important;
+      will-change: transform !important;
+      contain: layout style paint !important;
+    }
+
+    html.dark aside[aria-label="Navigation principale"],
+    body.dark aside[aria-label="Navigation principale"],
+    html.dark .no-blur-sidebar,
+    body.dark .no-blur-sidebar,
+    html.dark aside[aria-label="Navigation principale"] *,
+    body.dark aside[aria-label="Navigation principale"] *,
+    html.dark .no-blur-sidebar *,
+    body.dark .no-blur-sidebar * {
+      background-color: #080810 !important;
+      background-image: none !important;
+      opacity: 1 !important;
+      -webkit-font-smoothing: antialiased !important;
+      -moz-osx-font-smoothing: grayscale !important;
+    }
+
+    /* Forcer le rendu immédiat du sidebar quand il est ouvert */
+    aside[aria-label="Navigation principale"][style*="translateX(0)"] {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      filter: none !important;
+      -webkit-filter: none !important;
+    }
+
+    /* Désactiver tous les effets de flou sur l'overlay */
+    div[class*="overlay"],
+    div[class*="Overlay"] {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      filter: none !important;
+      -webkit-filter: none !important;
+    }
+  }
+
+  html {
+    background-color: #ffffff;
+    transition: background-color 0.2s ease;
+  }
+
+  html.dark,
+  html.dark body,
+  body.dark {
+    background-color: #080810;
+    color: #f5f5f5;
+  }
+
+  /* Conteneurs principaux */
+  #root {
+    max-width: 100vw;
+    overflow-x: hidden;
+    overflow-y: auto;
+    height: 100vh;
+    max-height: 100vh;
+    position: relative;
+    overscroll-behavior: none;
+    background-color: #ffffff;
+    transition: background-color 0.2s ease;
+  }
+
+  html.dark #root {
+    background-color: #080810;
+  }
+
+  main, [role="main"] {
+    max-width: 100vw;
+    overflow-x: hidden;
+    overscroll-behavior: none;
+  }
+
+  /* Prévention des débordements sur les images */
+  img {
+    max-width: 100%;
+    height: auto;
+  }
+
+  /* Prévention des débordements sur les textes */
+  p, h1, h2, h3, h4, h5, h6, span, div {
+    word-break: break-word;
+    overflow-wrap: break-word;
+  }
+
+  /* Amélioration du scrollbar pour un look moderne */
+  ::-webkit-scrollbar {
+    @apply w-2 h-2;
+  }
+
+  ::-webkit-scrollbar-track {
+    @apply bg-neutral-100 dark:bg-neutral-800;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    @apply bg-neutral-300 dark:bg-neutral-600 rounded-full;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-neutral-400 dark:bg-neutral-500;
+  }
+
+  /* Scrollbar personnalisée pour le Studio - Fine et discrète */
+  .custom-scrollbar::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .custom-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .custom-scrollbar::-webkit-scrollbar-thumb {
+    background: #525252;
+    border-radius: 3px;
+  }
+
+  .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: #737373;
+  }
+
+  /* Support pour les scrollbars dans Firefox */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(212 212 212) rgb(245 245 245);
+  }
+
+  .dark * {
+    scrollbar-color: rgb(82 82 82) rgb(23 23 23);
+  }
+
+  /* Focus visible pour l'accessibilité */
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-brand-600 dark:outline-brand-400 ring-2 ring-brand-500 ring-offset-2;
+  }
+
+  /* Amélioration des transitions globales */
+  * {
+    transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  /* Amélioration de la sélection de texte */
+  ::selection {
+    @apply bg-brand-200 dark:bg-brand-800 text-brand-900 dark:text-brand-100;
+  }
+}
+
+/* =============================================================================
+   DESIGN SYSTEM - Composants UI Standardisés
+   ============================================================================= */
+
+@layer components {
+  /* ---------------------------------------------------------------------------
+     BOUTONS - Styles unifiés
+     --------------------------------------------------------------------------- */
+
+  /* Bouton primaire - Gradient premium */
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 px-6 py-3
+           bg-brand-600
+           text-white font-semibold rounded-xl
+           shadow-[0_2px_8px_rgba(79,70,229,0.35),inset_0_1px_0_rgba(255,255,255,0.1)]
+           hover:bg-brand-500 hover:shadow-[0_4px_16px_rgba(79,70,229,0.45),inset_0_1px_0_rgba(255,255,255,0.15)]
+           transform hover:-translate-y-0.5
+           transition-all duration-200
+           focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2
+           disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none
+           relative overflow-hidden;
+  }
+
+  .btn-primary::after {
+    content: '';
+    @apply absolute inset-0 bg-gradient-to-b from-white/10 to-transparent pointer-events-none;
+  }
+
+  /* Bouton secondaire - Outline */
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 px-6 py-3
+           bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700
+           text-neutral-700 dark:text-neutral-300 font-semibold rounded-xl
+           shadow-soft
+           hover:border-brand-400/70 dark:hover:border-brand-500/70 hover:text-brand-700 dark:hover:text-brand-400
+           hover:shadow-[0_4px_12px_rgba(99,102,241,0.12)]
+           transition-all duration-200
+           focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2;
+  }
+
+  /* Bouton ghost - Minimal */
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2
+           text-neutral-600 dark:text-neutral-400 font-medium rounded-xl
+           hover:bg-neutral-100 dark:hover:bg-neutral-800 hover:text-neutral-900 dark:hover:text-white
+           transition-all duration-200
+           focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2;
+  }
+
+  /* Bouton icon - Carré */
+  .btn-icon {
+    @apply inline-flex items-center justify-center p-2.5
+           text-neutral-600 dark:text-neutral-400 rounded-xl
+           hover:bg-neutral-100 dark:hover:bg-neutral-700 hover:text-neutral-900 dark:hover:text-white
+           transition-all duration-200
+           focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2;
+  }
+
+  /* Variantes de taille */
+  .btn-sm {
+    @apply px-4 py-2 text-sm;
+  }
+
+  .btn-lg {
+    @apply px-8 py-4 text-lg;
+  }
+
+  /* ---------------------------------------------------------------------------
+     CARTES - Conteneurs standardisés
+     --------------------------------------------------------------------------- */
+
+  /* Carte de base */
+  .card {
+    @apply bg-white dark:bg-neutral-900/80
+           rounded-2xl border border-neutral-200/80 dark:border-neutral-800
+           shadow-soft
+           transition-all duration-300;
+  }
+
+  /* Carte interactive */
+  .card-interactive {
+    @apply card cursor-pointer
+           hover:border-brand-400/40 dark:hover:border-brand-500/30
+           hover:-translate-y-1
+           hover:shadow-[0_16px_40px_rgba(0,0,0,0.08),0_4px_12px_rgba(99,102,241,0.08)]
+           dark:hover:shadow-[0_16px_40px_rgba(0,0,0,0.5),0_4px_12px_rgba(99,102,241,0.12)]
+           focus-within:ring-2 focus-within:ring-brand-500 focus-within:ring-offset-2;
+  }
+
+  /* Carte avec padding standard */
+  .card-body {
+    @apply p-5 sm:p-6;
+  }
+
+  /* ---------------------------------------------------------------------------
+     INPUTS - Champs de formulaire
+     --------------------------------------------------------------------------- */
+
+  /* Input de base */
+  .input {
+    @apply w-full px-4 py-3
+           bg-white dark:bg-neutral-800/50
+           border border-neutral-200 dark:border-neutral-700
+           rounded-xl text-neutral-900 dark:text-white
+           placeholder-neutral-400 dark:placeholder-neutral-500
+           outline-none
+           focus:ring-2 focus:ring-brand-500/20 dark:focus:ring-brand-400/20 focus:border-brand-500 dark:focus:border-brand-400
+           shadow-soft hover:shadow-medium
+           transition-all duration-200;
+  }
+
+  /* Textarea */
+  .textarea {
+    @apply input resize-none;
+  }
+
+  /* Select */
+  .select {
+    @apply input appearance-none cursor-pointer pr-10;
+  }
+
+  /* ---------------------------------------------------------------------------
+     ACCESSIBILITÉ MOBILE - Touch targets minimum
+     --------------------------------------------------------------------------- */
+
+  /* Touch target minimum WCAG AA (44x44px) */
+  .touch-target {
+    @apply min-h-[44px] min-w-[44px];
+  }
+
+  /* Touch target large pour meilleure accessibilité (48x48px) */
+  .touch-target-lg {
+    @apply min-h-[48px] min-w-[48px];
+  }
+
+  /* Bouton d'action mobile avec touch target garanti */
+  .action-btn-mobile {
+    @apply w-full aspect-square min-h-[44px] min-w-[44px]
+           flex items-center justify-center
+           rounded-lg shadow-sm hover:shadow-md
+           transform hover:scale-105 active:scale-95
+           transition-all duration-200
+           focus:outline-none focus:ring-2 focus:ring-offset-1;
+  }
+
+  /* Label */
+  .label {
+    @apply block text-sm font-semibold text-neutral-700 dark:text-neutral-300 mb-2;
+  }
+
+  /* ---------------------------------------------------------------------------
+     BADGES - Étiquettes et statuts
+     --------------------------------------------------------------------------- */
+
+  .badge {
+    @apply inline-flex items-center px-2.5 py-1
+           rounded-lg text-xs font-semibold;
+  }
+
+  .badge-primary {
+    @apply badge bg-brand-500/15 text-brand-700 dark:text-brand-400;
+  }
+
+  .badge-success {
+    @apply badge bg-success-500/20 text-success-600 dark:text-success-500 shadow-sm;
+  }
+
+  .badge-warning {
+    @apply badge bg-yellow-500/15 text-yellow-600 dark:text-yellow-400;
+  }
+
+  .badge-error {
+    @apply badge bg-red-500/15 text-red-600 dark:text-red-400;
+  }
+
+  /* ---------------------------------------------------------------------------
+     ALERTES - Messages et notifications
+     --------------------------------------------------------------------------- */
+
+  .alert {
+    @apply flex items-start gap-3 px-4 py-3
+           rounded-xl border-2 text-sm animate-fade-in;
+  }
+
+  .alert-success {
+    @apply alert bg-green-50 dark:bg-green-900/20
+           border-green-200 dark:border-green-800
+           text-green-700 dark:text-green-300;
+  }
+
+  .alert-error {
+    @apply alert bg-red-50 dark:bg-red-900/20
+           border-red-200 dark:border-red-800
+           text-red-700 dark:text-red-300;
+  }
+
+  .alert-info {
+    @apply alert bg-blue-50 dark:bg-blue-900/20
+           border-blue-200 dark:border-blue-800
+           text-blue-700 dark:text-blue-300;
+  }
+
+  /* ---------------------------------------------------------------------------
+     NAVIGATION - Composants de navigation
+     --------------------------------------------------------------------------- */
+
+  .nav-link {
+    @apply px-4 py-2 text-sm font-medium
+           text-neutral-600 dark:text-neutral-400
+           hover:text-neutral-900 dark:hover:text-white
+           hover:bg-neutral-100 dark:hover:bg-neutral-800
+           rounded-xl transition-all duration-200;
+  }
+
+  .nav-link-active {
+    @apply nav-link bg-brand-500/10 text-brand-700 dark:text-brand-400;
+  }
+
+  /* ---------------------------------------------------------------------------
+     OVERLAYS - Modals et popups
+     --------------------------------------------------------------------------- */
+
+  .overlay {
+    @apply fixed inset-0 bg-black/50 backdrop-blur-sm z-50
+           flex items-center justify-center p-4;
+  }
+
+  .modal {
+    @apply bg-white dark:bg-neutral-900
+           rounded-2xl shadow-large
+           border border-neutral-200 dark:border-neutral-700
+           max-w-lg w-full max-h-[90vh] overflow-auto;
+  }
+
+  /* ---------------------------------------------------------------------------
+     SECTIONS - Conteneurs de page
+     --------------------------------------------------------------------------- */
+
+  .section {
+    @apply py-8 sm:py-12 md:py-16 lg:py-20 px-4 sm:px-6 lg:px-8;
+  }
+
+  .section-dark {
+    @apply section bg-neutral-950 text-white;
+  }
+
+  .container-narrow {
+    @apply max-w-4xl mx-auto;
+  }
+
+  .container-wide {
+    @apply max-w-7xl mx-auto;
+  }
+}
+
+@layer utilities {
+  .line-clamp-1 {
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .line-clamp-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .line-clamp-3 {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border-width: 0;
+  }
+
+  /* Éviter les débordements de texte */
+  .overflow-wrap-anywhere {
+    overflow-wrap: anywhere;
+  }
+
+  /* Empêcher le scroll infini (overscroll) */
+  .overscroll-none {
+    overscroll-behavior: none;
+  }
+
+  .overscroll-y-none {
+    overscroll-behavior-y: none;
+  }
+
+  .overscroll-x-none {
+    overscroll-behavior-x: none;
+  }
+
+  /* Amélioration de la performance des animations */
+  .will-change-transform {
+    will-change: transform;
+  }
+
+  .will-change-opacity {
+    will-change: opacity;
+  }
+
+  /* Text gradient utility - Gradient premium */
+  .text-gradient-brand {
+    @apply bg-gradient-to-r from-brand-600 via-brand-500 to-accent-500 bg-clip-text text-transparent;
+  }
+
+  /* Display font for headings */
+  .font-display {
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  }
+
+  /* Gradient border card */
+  .card-gradient-border {
+    position: relative;
+  }
+  .card-gradient-border::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(135deg, rgba(99, 102, 241, 0.3), rgba(6, 182, 212, 0.2), transparent 60%);
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    -webkit-mask-composite: xor;
+    pointer-events: none;
+  }
+
+  /* Shimmer text effect */
+  .text-shimmer {
+    background: linear-gradient(110deg, currentColor 35%, rgba(255,255,255,0.8) 50%, currentColor 65%);
+    background-size: 250% 100%;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: shimmer 3s ease-in-out infinite;
+  }
+
+  @keyframes shimmer {
+    0% { background-position: 100% 0; }
+    100% { background-position: -100% 0; }
+  }
+
+  /* Section gradient backgrounds */
+  .bg-section-light {
+    background: linear-gradient(180deg, #fafafa 0%, #f5f5f5 100%);
+  }
+  .dark .bg-section-light {
+    background: linear-gradient(180deg, #0a0a0a 0%, #111111 100%);
+  }
+
+  /* =============================================================================
+     DELIGHTFUL MICRO-INTERACTIONS - Custom Animations for Dashboard
+     ============================================================================= */
+
+  /* Fade In Animation - Used for page entrance */
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* Slide In Animation - Used for tooltips and menus */
+  @keyframes slide-in {
+    from {
+      opacity: 0;
+      transform: translateX(-20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  /* Logo Entrance - Bounce effect when sidebar expands */
+  @keyframes logo-entrance {
+    0% {
+      opacity: 0;
+      transform: scale(0.9);
+    }
+    50% {
+      transform: scale(1.05);
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  /* Card Entrance - Staggered animation for portfolio cards */
+  @keyframes card-entrance {
+    from {
+      opacity: 0;
+      transform: translateY(20px) scale(0.95);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  /* Modal Entrance - Pop-in animation for modals */
+  @keyframes modal-entrance {
+    from {
+      opacity: 0;
+      transform: scale(0.9) translateY(-20px);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+  }
+
+  /* Subtle Pulse - For create button when no portfolios */
+  @keyframes pulse-subtle {
+    0%, 100% {
+      opacity: 1;
+      box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.7);
+    }
+    50% {
+      opacity: 0.95;
+      box-shadow: 0 0 0 8px rgba(37, 99, 235, 0);
+    }
+  }
+
+  /* Gradient Animation - For animated gradient text */
+  @keyframes gradient {
+    0%, 100% {
+      background-position: 0% 50%;
+    }
+    50% {
+      background-position: 100% 50%;
+    }
+  }
+
+  /* Apply animations */
+  .animate-fade-in {
+    animation: fade-in 0.5s ease-out;
+  }
+
+  .animate-slide-in {
+    animation: slide-in 0.5s ease-out;
+  }
+
+  .animate-logo-entrance {
+    animation: logo-entrance 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .animate-card-entrance {
+    animation: card-entrance 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .animate-modal-entrance {
+    animation: modal-entrance 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .animate-pulse-subtle {
+    animation: pulse-subtle 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+
+  .animate-gradient {
+    background-size: 200% 200%;
+    animation: gradient 3s ease infinite;
+  }
+}
