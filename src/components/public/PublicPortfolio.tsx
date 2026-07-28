@@ -43,8 +43,7 @@ export function PublicPortfolio({ portfolioId, portfolioSlug }: PublicPortfolioP
         let query = supabase
           .from('portfolios')
           .select('*')
-          .eq('is_published', true)
-          .single();
+          .eq('is_published', true);
 
         if (portfolioSlug) {
           query = query.eq('slug', portfolioSlug);
@@ -54,7 +53,7 @@ export function PublicPortfolio({ portfolioId, portfolioSlug }: PublicPortfolioP
           throw new Error('Portfolio ID ou slug requis');
         }
 
-        const { data, error: fetchError } = await query;
+        const { data, error: fetchError } = await query.single();
 
         if (fetchError) {
           throw fetchError;
@@ -202,7 +201,7 @@ export function PublicPortfolio({ portfolioId, portfolioSlug }: PublicPortfolioP
           }
           url={publicUrl}
           image={
-            portfolio.hero_data?.backgroundImage ||
+            portfolio.hero_data?.bgImage ||
             portfolio.profile_data?.avatar ||
             undefined
           }
