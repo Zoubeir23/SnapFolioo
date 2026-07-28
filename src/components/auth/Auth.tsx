@@ -23,7 +23,7 @@ export function Auth() {
   const { signInWithGoogle, error: authError, clearError } = useAuth();
   const { showToast } = useToast();
   const { isDark } = useDarkMode();
-  const { t, language } = useLanguage();
+  const { t } = useLanguage();
 
   // Détecter si on est dans une webview au chargement
   useEffect(() => {

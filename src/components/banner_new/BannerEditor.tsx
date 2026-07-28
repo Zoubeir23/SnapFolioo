@@ -119,18 +119,6 @@ export function BannerEditor({ banner, onBack, onUpdate }: BannerEditorProps) {
     return () => window.removeEventListener('beforeunload', handleBeforeUnload);
   }, [hasUnsavedChanges]);
 
-  // Raccourci Ctrl+S / Cmd+S
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key === 's') {
-        e.preventDefault();
-        handleSave();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [handleSave]); // eslint-disable-line react-hooks/exhaustive-deps — handleSave défini plus bas
-
   // Bouton retour avec confirmation
   const handleBack = useCallback(() => {
     if (hasUnsavedChanges) {
@@ -207,6 +195,18 @@ export function BannerEditor({ banner, onBack, onUpdate }: BannerEditorProps) {
       setIsSaving(false);
     }
   }, [currentBanner, isSaving, showToast, t, onUpdate]);
+
+  // Raccourci Ctrl+S / Cmd+S
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+        e.preventDefault();
+        handleSave();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [handleSave]);
 
   const handleTemplateSelect = (templateId: string) => {
     // Find the template
@@ -533,10 +533,11 @@ export function BannerEditor({ banner, onBack, onUpdate }: BannerEditorProps) {
     });
   };
 
-  const handleAddText = (type: 'heading' | 'subheading' | 'body', text: string, style: any) => {
+  const handleAddText = (textType: 'heading' | 'subheading' | 'body', text: string, style: any) => {
     const newElement: any = {
       id: crypto.randomUUID(),
       type: 'text',
+      textType,
       content: text,
       position: { x: 50, y: 50 }, // Default position relative to banner
       style: style

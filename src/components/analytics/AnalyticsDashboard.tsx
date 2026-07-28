@@ -8,10 +8,6 @@
 
 import { useEffect, useState } from 'react';
 import {
-  BarChart,
-  Bar,
-  LineChart,
-  Line,
   PieChart,
   Pie,
   Cell,
@@ -30,8 +26,6 @@ import {
   MousePointerClick,
   TrendingUp,
   TrendingDown,
-  Calendar,
-  Users,
   ExternalLink,
   Activity
 } from 'lucide-react';
