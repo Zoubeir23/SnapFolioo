@@ -9,6 +9,8 @@ import {
   ResumeExperience,
   ResumeEducation,
   ResumeSkill,
+  ResumeLanguage,
+  ResumeCertification,
 } from "../../../lib/supabase";
 
 interface MinimalTemplateProps {
@@ -211,7 +213,7 @@ export function MinimalTemplate({ resume, scale = 0.5 }: MinimalTemplateProps) {
                 </h2>
 
                 <div className="space-y-1">
-                  {resume.languages.map((lang: any) => (
+                  {resume.languages.map((lang: ResumeLanguage) => (
                     <div key={lang.id} className="text-sm text-neutral-700">
                       <span className="font-medium">{lang.name}</span> ·{" "}
                       <span className="capitalize">{lang.level}</span>
@@ -233,7 +235,7 @@ export function MinimalTemplate({ resume, scale = 0.5 }: MinimalTemplateProps) {
               </h2>
 
               <div className="space-y-2">
-                {resume.certifications.map((cert: any) => (
+                {resume.certifications.map((cert: ResumeCertification) => (
                   <div key={cert.id} className="text-sm">
                     <span className="font-semibold text-neutral-900">
                       {cert.name}

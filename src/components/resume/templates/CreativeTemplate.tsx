@@ -9,6 +9,8 @@ import {
   ResumeExperience,
   ResumeEducation,
   ResumeSkill,
+  ResumeLanguage,
+  ResumeCertification,
 } from "../../../lib/supabase";
 import {
   Mail,
@@ -346,7 +348,7 @@ export function CreativeTemplate({
                   </h3>
 
                   <div className="space-y-3">
-                    {resume.languages.map((lang: any) => (
+                    {resume.languages.map((lang: ResumeLanguage) => (
                       <div
                         key={lang.id}
                         className="p-3 rounded-lg"
@@ -420,7 +422,7 @@ export function CreativeTemplate({
                   </h3>
 
                   <div className="space-y-3">
-                    {resume.certifications.map((cert: any) => (
+                    {resume.certifications.map((cert: ResumeCertification) => (
                       <div
                         key={cert.id}
                         className="p-3 rounded-lg border"
