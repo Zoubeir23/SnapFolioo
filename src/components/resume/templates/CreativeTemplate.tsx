@@ -455,9 +455,17 @@ export function CreativeTemplate({
 
 // Helper functions
 function adjustColor(color: string, amount: number): string {
-  // Simple color adjustment for demonstration
-  // In production, use a proper color manipulation library
-  return color;
+  const hex = color.replace('#', '');
+  if (!/^[0-9a-fA-F]{6}$/.test(hex)) {
+    return color;
+  }
+
+  const clamp = (value: number) => Math.min(255, Math.max(0, value));
+  const channel = (start: number) => clamp(parseInt(hex.slice(start, start + 2), 16) + amount)
+    .toString(16)
+    .padStart(2, '0');
+
+  return `#${channel(0)}${channel(2)}${channel(4)}`;
 }
 
 function getLevelStars(level: string): number {

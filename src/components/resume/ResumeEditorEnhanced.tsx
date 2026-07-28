@@ -28,7 +28,7 @@ import { ResumeService } from '../../services/resume.service';
 import { useAuth } from '../../contexts/AuthContext';
 import { useToast } from '../../contexts/ToastContext';
 import { logger } from '../../lib/logger';
-import { exportResumeToPDF, downloadResumeAsJSON, shareResumeLink } from '../../utils/resumeExport';
+import { exportResumeToPDF, shareResumeLink } from '../../utils/resumeExport';
 import { resumeTemplates } from '../../data/resumeTemplates';
 import { ResumeTemplateSelector } from './ResumeTemplateSelector';
 import { ResumeCompletenessBar } from './ResumeCompletenessBar';

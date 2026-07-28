@@ -8,10 +8,6 @@
  * 4. Possibilité future: intégration Canva API si partenariat
  */
 
-import { BannerTemplate } from '../data/bannerTemplates';
-import { ResumeTemplate } from '../data/resumeTemplates';
-import { PortfolioTemplate } from '../data/templates';
-
 export interface TemplateSource {
   id: string;
   name: string;
@@ -32,7 +28,7 @@ export class TemplateService {
    */
   static async getTemplates(
     type: 'banner' | 'resume' | 'portfolio',
-    options?: {
+    _options?: {
       category?: string;
       includeExternal?: boolean;
     }
@@ -75,7 +71,7 @@ export class TemplateService {
    * - OAuth pour accéder aux templates
    */
   static async fetchCanvaTemplates(
-    type: 'banner' | 'resume' | 'portfolio'
+    _type: 'banner' | 'resume' | 'portfolio'
   ): Promise<TemplateSource[]> {
     // TODO: Implémenter l'intégration Canva API
     // Documentation: https://www.canva.dev/docs/api/
@@ -98,8 +94,8 @@ export class TemplateService {
    * Inspiration Canva mais création propre
    */
   static generateProfessionalTemplate(
-    type: 'banner' | 'resume' | 'portfolio',
-    style: 'modern' | 'minimalist' | 'corporate' | 'creative'
+    _type: 'banner' | 'resume' | 'portfolio',
+    _style: 'modern' | 'minimalist' | 'corporate' | 'creative'
   ) {
     // Logique pour générer des templates avec des designs de qualité
     // Utilise des couleurs, typographies et layouts professionnels
@@ -115,7 +111,7 @@ export class TemplateService {
  * Utilise des designs patterns populaires mais créés par nous
  */
 export function createCanvaInspiredTemplate(
-  type: 'banner' | 'resume' | 'portfolio',
+  _type: 'banner' | 'resume' | 'portfolio',
   baseDesign: {
     colors: string[];
     fonts: { head: string; body: string };
