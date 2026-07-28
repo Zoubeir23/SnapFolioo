@@ -150,7 +150,7 @@ export async function checkMigrations() {
         } else {
           console.log(`   ✅ Table "${tableName}" existe`);
         }
-      } catch (err) {
+      } catch {
         console.log(`   ❓ Table "${tableName}": erreur de vérification`);
       }
     }

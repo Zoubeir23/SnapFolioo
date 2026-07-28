@@ -1568,7 +1568,7 @@ export function EditorStudio({ portfolio, onBack, onUpdate }: EditorStudioProps)
                 try {
                   downloadHTML(data);
                   showToast('success', 'Portfolio exporté en HTML avec succès !');
-                } catch (error) {
+                } catch {
                   showToast('error', 'Erreur lors de l\'export HTML');
                 }
               }}

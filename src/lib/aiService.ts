@@ -218,7 +218,7 @@ function parseAIResponse(
 
     // Si pas de JSON, essayer de structurer manuellement
     return structureTextResponse(section, content);
-  } catch (error) {
+  } catch {
     // En cas d'erreur, retourner une structure par défaut
     return structureTextResponse(section, content);
   }

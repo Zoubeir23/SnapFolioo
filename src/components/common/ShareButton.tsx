@@ -56,7 +56,7 @@ export function ShareButton({
       setTimeout(() => {
         setCopied(false);
       }, 2000);
-    } catch (err) {
+    } catch {
       showToast('error', 'Erreur lors de la copie du lien');
     }
   };
@@ -207,7 +207,7 @@ export function PublicLinkDisplay({ url, className = '' }: PublicLinkDisplayProp
       setTimeout(() => {
         setCopied(false);
       }, 2000);
-    } catch (err) {
+    } catch {
       showToast('error', 'Erreur lors de la copie');
     }
   };

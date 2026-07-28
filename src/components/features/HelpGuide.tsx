@@ -110,7 +110,7 @@ export function HelpGuide({ portfolio, onClose }: HelpGuideProps) {
     try {
       await navigator.clipboard.writeText(text);
       showToast('success', 'Lien copié dans le presse-papiers !');
-    } catch (error) {
+    } catch {
       showToast('error', 'Erreur lors de la copie du lien');
     }
   };

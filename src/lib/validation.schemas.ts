@@ -46,7 +46,7 @@ const phoneSchema = z.string().refine(
   (phone) => {
     if (!phone) return true; // Téléphone optionnel
     // Accepte formats: +33612345678, +1-555-123-4567, (555) 123-4567
-    const phoneRegex = /^[\+]?[(]?[0-9]{1,4}[)]?[-\s\.]?[(]?[0-9]{1,4}[)]?[-\s\.]?[0-9]{1,9}$/;
+    const phoneRegex = /^[+]?[(]?[0-9]{1,4}[)]?[-\s.]?[(]?[0-9]{1,4}[)]?[-\s.]?[0-9]{1,9}$/;
     return phoneRegex.test(phone.replace(/\s/g, ''));
   },
   { message: "Numéro de téléphone invalide" }
