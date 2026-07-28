@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { SEO } from '../common/SEO';
 import { TEMPLATES } from './data/templates';
 import { Layout, Sparkles, Search, X } from 'lucide-react';

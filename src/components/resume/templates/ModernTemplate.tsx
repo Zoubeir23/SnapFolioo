@@ -1,4 +1,3 @@
-import React from 'react';
 /**
  * Template CV Moderne
  * Design contemporain avec sidebar droite colorée

@@ -1,4 +1,3 @@
-import React from 'react';
 /**
  * Template CV Executive
  * En-tête full-width avec photo ronde à gauche

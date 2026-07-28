@@ -6,7 +6,7 @@
  * Dashboard complet pour visualiser les statistiques et performances des portfolios.
  */
 
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   BarChart,
   Bar,

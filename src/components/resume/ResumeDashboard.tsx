@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { SEO } from '../common/SEO';
 import { Plus, List, Grid, ArrowLeft, MoreVertical, Trash2, Edit, Copy, Eye, FileDown } from 'lucide-react';
 import { Resume } from '../../lib/supabase';

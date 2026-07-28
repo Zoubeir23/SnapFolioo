@@ -1,4 +1,3 @@
-import React from 'react';
 /**
  * Template CV Minimaliste
  * Design ultra-épuré, focus sur le contenu

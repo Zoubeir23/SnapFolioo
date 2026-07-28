@@ -1,4 +1,3 @@
-import React from 'react';
 import { Search, AlertCircle, CheckCircle, Lightbulb, TrendingUp } from 'lucide-react';
 import { Portfolio } from '../../lib/supabase';
 import { analyzeSEO, generateSEO } from '../../utils/seoGenerator';

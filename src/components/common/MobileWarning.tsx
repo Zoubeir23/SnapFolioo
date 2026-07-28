@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Monitor, X, AlertTriangle } from 'lucide-react';
 import { isMobileDevice } from '../../utils/deviceDetector';
 

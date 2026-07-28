@@ -1,4 +1,3 @@
-import React from 'react';
 import { Type, Heading1, Heading2, AlignLeft } from 'lucide-react';
 import { useLanguage } from '../../../contexts/LanguageContext';
 

@@ -1,4 +1,3 @@
-import React from 'react';
 /**
  * Template CV Elegant
  * Design minimaliste avec beaucoup d'espace blanc

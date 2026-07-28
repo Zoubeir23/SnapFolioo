@@ -8,7 +8,7 @@
  * Inclut le compteur de vues et analytics.
  */
 
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import type { Portfolio } from '../../lib/supabase';
 import { PortfolioPreview } from '../portfolio/PortfolioPreview';

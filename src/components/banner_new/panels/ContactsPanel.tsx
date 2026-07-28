@@ -1,5 +1,5 @@
 import { Github, Linkedin, Mail, Globe, Twitter, Instagram, Youtube, Facebook, Plus, X } from 'lucide-react';
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useLanguage } from '../../../contexts/LanguageContext';
 
 export interface ContactInfo {

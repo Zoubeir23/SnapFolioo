@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { StudioLayout } from './StudioLayout';
 import { StudioSidebar } from './StudioSidebar';
 import { StudioEditorPanel, EditorFieldGroup, StudioTextarea, StudioInput, AIButton } from './StudioEditorPanel';

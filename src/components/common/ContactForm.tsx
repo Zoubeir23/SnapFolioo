@@ -7,7 +7,7 @@
  * Peut être intégré dans les portfolios publics pour recevoir des messages.
  */
 
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Send, Loader2, CheckCircle } from 'lucide-react';
 import { useFormValidation } from '../../hooks/useFormValidation';
 import { contactFormSchema, type ContactFormInput } from '../../lib/validation.schemas';

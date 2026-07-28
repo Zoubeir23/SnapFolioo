@@ -6,7 +6,7 @@
  * Composant pour générer et partager des liens publics vers portfolios/CVs.
  */
 
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Share2, Link2, Check, ExternalLink } from 'lucide-react';
 import { useToast } from '../../contexts/ToastContext';
 

@@ -1,4 +1,3 @@
-import React from 'react';
 /**
  * Template CV Professional
  * Design corporate moderne avec accent bleu
