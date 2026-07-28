@@ -11,7 +11,6 @@ import { useState } from 'react';
 import { Send, Loader2, CheckCircle } from 'lucide-react';
 import { useFormValidation } from '../../hooks/useFormValidation';
 import { contactFormSchema, type ContactFormInput } from '../../lib/validation.schemas';
-import { useDarkMode } from '../../hooks/useDarkMode';
 
 interface ContactFormProps {
   portfolioId?: string;
@@ -28,11 +27,9 @@ export function ContactForm({
   recipientEmail,
   className = ''
 }: ContactFormProps) {
-  const { isDark } = useDarkMode();
   const [isSubmitted, setIsSubmitted] = useState(false);
 
   const {
-    values,
     getFieldProps,
     getFieldError,
     hasFieldError,
@@ -53,39 +50,35 @@ export function ContactForm({
       showToastOnError: true,
       showToastOnSuccess: false,
       onSuccess: async (data) => {
-        try {
-          // Envoyer l'email via l'API
-          const response = await fetch('/api/contact', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-              ...data,
-              recipientEmail
-            })
-          });
+        // Envoyer l'email via l'API (voir api/contact.ts)
+        const response = await fetch('/api/contact', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            ...data,
+            recipientEmail
+          })
+        });
 
-          if (!response.ok) {
-            const error = await response.json();
-            throw new Error(error.message || 'Échec de l\'envoi du message');
-          }
-
-          setIsSubmitted(true);
-
-          // Callback optionnel
-          if (onSuccess) {
-            onSuccess();
-          }
-
-          // Réinitialiser après 3 secondes
-          setTimeout(() => {
-            setIsSubmitted(false);
-            resetForm();
-          }, 3000);
-        } catch (error) {
-          throw error;
+        if (!response.ok) {
+          const error = await response.json();
+          throw new Error(error.message || 'Échec de l\'envoi du message');
         }
+
+        setIsSubmitted(true);
+
+        // Callback optionnel
+        if (onSuccess) {
+          onSuccess();
+        }
+
+        // Réinitialiser après 3 secondes
+        setTimeout(() => {
+          setIsSubmitted(false);
+          resetForm();
+        }, 3000);
       }
     }
   );

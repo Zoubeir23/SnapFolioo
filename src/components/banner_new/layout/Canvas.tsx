@@ -1,7 +1,7 @@
 import React, { useState, useCallback, useEffect, useRef } from 'react';
 import { Banner, BannerCustomElement } from '../../../lib/supabase';
 import { getIconById } from '../data/iconsMap';
-import { Briefcase, MapPin, Users, UserPlus, Send, MoreHorizontal, Building2, GraduationCap, X, Trash2, Github, Linkedin, Mail, Globe, Twitter, Instagram, Youtube, Facebook, Move, Monitor, Smartphone } from 'lucide-react';
+import { UserPlus, Send, MoreHorizontal, Building2, GraduationCap, X, Github, Linkedin, Mail, Globe, Twitter, Instagram, Youtube, Facebook, Move, Monitor, Smartphone } from 'lucide-react';
 import type { ContactInfo, AddedContacts } from '../panels/ContactsPanel';
 
 // Contact config for rendering
@@ -109,7 +109,6 @@ export function Canvas({
   // Extract style and data safely
   const bg = (banner.style_config as any)?.background_color || '#1f2937';
   const textColor = (banner.style_config as any)?.text_color || '#FFFFFF';
-  const accentColor = (banner.style_config as any)?.accent_color || '#22D3EE';
   const imageUrl = (banner.data as any)?.image_url;
   const subtitle = (banner.data as any)?.subtitle;
   const templateIcons = ((banner.data as any)?.template_icons || []) as string[];

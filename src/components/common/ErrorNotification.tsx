@@ -1,4 +1,4 @@
-import { X, AlertCircle, ExternalLink } from 'lucide-react';
+import { X, ExternalLink } from 'lucide-react';
 import { useEffect } from 'react';
 import { formatError, ErrorMessage } from '../../utils/errorMessages';
 
