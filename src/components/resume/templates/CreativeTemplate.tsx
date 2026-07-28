@@ -201,7 +201,7 @@ export function CreativeTemplate({
                               }}
                             >
                               {exp.start_date.split("-")[0]} -{" "}
-                              {exp.current ? "Now" : exp.end_date.split("-")[0]}
+                              {exp.current ? "Now" : (exp.end_date?.split("-")[0] ?? "")}
                             </span>
                           </div>
 
@@ -468,12 +468,16 @@ function adjustColor(color: string, amount: number): string {
   return `#${channel(0)}${channel(2)}${channel(4)}`;
 }
 
-function getLevelStars(level: string): number {
+function getLevelStars(level: string | number | undefined): number {
+  if (typeof level === 'number') {
+    return level;
+  }
+
   const levelMap: Record<string, number> = {
     beginner: 2,
     intermediate: 3,
     advanced: 4,
     expert: 5,
   };
-  return levelMap[level] || 3;
+  return levelMap[level ?? ''] || 3;
 }

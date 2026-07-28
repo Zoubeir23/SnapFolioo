@@ -94,11 +94,33 @@ export interface ProfileData {
   avatar: string;
   photo?: string; // Photo de profil optionnelle
   socials: {
-    linkedin: string;
-    twitter: string;
-    instagram: string;
-    facebook: string;
-    gmail: string;
+    linkedin?: string;
+    twitter?: string;
+    instagram?: string;
+    facebook?: string;
+    gmail?: string;
+    github?: string;
+    behance?: string;
+    dribbble?: string;
+    pinterest?: string;
+    tiktok?: string;
+    vimeo?: string;
+    medium?: string;
+    codepen?: string;
+    gitlab?: string;
+    etsy?: string;
+    stackoverflow?: string;
+    unsplash?: string;
+    crunchbase?: string;
+    malt?: string;
+    discord?: string;
+    steam?: string;
+    substack?: string;
+    hashnode?: string;
+    telegram?: string;
+    itch?: string;
+    youtube?: string;
+    '500px'?: string;
   };
 }
 
@@ -148,8 +170,9 @@ export interface StyleConfig {
   secondaryDark?: string;
   accentDark?: string;
   backgroundDark?: string;
-  shadow?: 'hard' | 'soft' | 'glow' | 'none';
+  shadow?: 'hard' | 'soft' | 'glow' | 'none' | 'medium' | 'subtle';
   style?: string; // Identifiant du style (ex: 'soft-pop-neo-brutalism', 'playful-kinetic', '3d-interactive')
+  template_style?: string; // Identifiant de variante de style pour les templates étendus
   splineScene?: string; // URL de la scène Spline pour les templates 3D
   glassmorphism?: boolean; // Activer glassmorphism
   blur?: 'light' | 'medium' | 'heavy'; // Intensité du blur
@@ -159,6 +182,28 @@ export interface StyleConfig {
   glitch?: boolean; // Activer effets de glitch
   organic?: boolean; // Formes organiques
   biophilic?: boolean; // Esthétique biophilique
+  shadow_style?: string;
+  animation_intensity?: string;
+  animations?: boolean;
+  border_width?: string;
+  color_palette?: string[];
+  availability_badge?: boolean;
+  blockchain?: boolean;
+  gaming?: boolean;
+  serif?: boolean;
+  metrics?: boolean;
+  case_studies?: boolean;
+  tech?: boolean;
+  terminal?: boolean;
+  masonry?: boolean;
+  bold?: boolean;
+  particles?: boolean;
+  asymmetric?: boolean;
+  crypto?: boolean;
+  readable?: boolean;
+  parallax?: boolean;
+  fullscreen_gallery?: boolean;
+  bold_typography?: boolean;
 }
 
 // Resume interfaces
@@ -178,6 +223,13 @@ export interface Resume {
   interests?: string[];
   resume_references?: ResumeReference[];
   style_config: ResumeStyleConfig;
+  status?: 'draft' | 'published' | 'archived';
+  version?: number;
+  views_count?: number;
+  downloads_count?: number;
+  published_at?: string | null;
+  archived_at?: string | null;
+  last_viewed_at?: string | null;
   created_at: string;
   updated_at: string;
 }

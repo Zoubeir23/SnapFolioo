@@ -6,6 +6,7 @@ export interface PortfolioTemplate {
   description: string;
   category: string;
   thumbnail: string;
+  isPremium?: boolean;
   data: Omit<Portfolio, 'id' | 'user_id' | 'created_at' | 'updated_at' | 'slug'>;
 }
 
