@@ -1,4 +1,5 @@
 import { Portfolio } from '../lib/supabase';
+import { escapeHtml, safeUrl } from './htmlEscape';
 
 /**
  * Génère un HTML statique qui correspond EXACTEMENT à PortfolioPreview.tsx
@@ -29,20 +30,20 @@ export function generateStaticHTML(portfolio: Portfolio): string {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
-  <meta name="description" content="${(profile_data.bio || '').substring(0, 160)}">
-  <meta name="author" content="${profile_data.name}">
-  <title>${profile_data.name} - ${profile_data.role}</title>
+  <meta name="description" content="${escapeHtml((profile_data.bio || '').substring(0, 160))}">
+  <meta name="author" content="${escapeHtml(profile_data.name)}">
+  <title>${escapeHtml(profile_data.name)} - ${escapeHtml(profile_data.role)}</title>
 
   <!-- Open Graph / Facebook -->
   <meta property="og:type" content="website">
-  <meta property="og:title" content="${profile_data.name} - ${profile_data.role}">
-  <meta property="og:description" content="${(profile_data.bio || '').substring(0, 160)}">
-  ${profile_data.avatar ? `<meta property="og:image" content="${profile_data.avatar}">` : ''}
+  <meta property="og:title" content="${escapeHtml(profile_data.name)} - ${escapeHtml(profile_data.role)}">
+  <meta property="og:description" content="${escapeHtml((profile_data.bio || '').substring(0, 160))}">
+  ${profile_data.avatar ? `<meta property="og:image" content="${safeUrl(profile_data.avatar)}">` : ''}
 
   <!-- Twitter -->
   <meta property="twitter:card" content="summary_large_image">
-  <meta property="twitter:title" content="${profile_data.name} - ${profile_data.role}">
-  <meta property="twitter:description" content="${(profile_data.bio || '').substring(0, 160)}">
+  <meta property="twitter:title" content="${escapeHtml(profile_data.name)} - ${escapeHtml(profile_data.role)}">
+  <meta property="twitter:description" content="${escapeHtml((profile_data.bio || '').substring(0, 160))}">
 
   <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -3295,9 +3296,9 @@ export function generateStaticHTML(portfolio: Portfolio): string {
       <div class="nav-inner">
         <a href="#" class="logo-link">
           <div class="logo-icon">
-            <span>${profile_data.name.charAt(0).toUpperCase()}</span>
+            <span>${escapeHtml(profile_data.name.charAt(0).toUpperCase())}</span>
           </div>
-          <span class="logo-text">${profile_data.name.split(' ')[0]}</span>
+          <span class="logo-text">${escapeHtml(profile_data.name.split(' ')[0])}</span>
         </a>
 
         <!-- Desktop Navigation -->
@@ -3343,7 +3344,7 @@ export function generateStaticHTML(portfolio: Portfolio): string {
   <!-- Hero Section -->
   <section class="hero">
     ${hero_data.bgImage ? `
-    <div class="hero-bg" style="background-image: url('${hero_data.bgImage}');"></div>
+    <div class="hero-bg" style="background-image: url('${safeUrl(hero_data.bgImage)}');"></div>
     <div class="hero-gradient" style="background: linear-gradient(to bottom right, rgba(15, 23, 42, 0.95), rgba(30, 41, 59, 0.9), rgba(15, 23, 42, 0.95));"></div>
     ` : `
     <div class="hero-gradient" style="background: linear-gradient(to bottom right, #0f172a, #1e293b, #0f172a);"></div>
@@ -3358,16 +3359,16 @@ export function generateStaticHTML(portfolio: Portfolio): string {
         <i data-lucide="sparkles" style="width: 16px; height: 16px;"></i>
         <span>Bienvenue sur mon portfolio</span>
       </div>
-      <h1>${hero_data.title || 'Votre Titre'}</h1>
-      <p>${hero_data.subtitle || 'Votre sous-titre'}</p>
+      <h1>${escapeHtml(hero_data.title || 'Votre Titre')}</h1>
+      <p>${escapeHtml(hero_data.subtitle || 'Votre sous-titre')}</p>
       <div class="hero-buttons">
         <a href="#projects" class="btn-primary">
-          <span>${hero_data.ctaPrimary || 'Explorer mon portfolio'}</span>
+          <span>${escapeHtml(hero_data.ctaPrimary || 'Explorer mon portfolio')}</span>
           <i data-lucide="arrow-right" style="width: 18px; height: 18px;"></i>
         </a>
         ${hero_data.ctaSecondary ? `
         <a href="#contact" class="btn-secondary">
-          <span>${hero_data.ctaSecondary}</span>
+          <span>${escapeHtml(hero_data.ctaSecondary)}</span>
         </a>
         ` : ''}
       </div>
@@ -3385,15 +3386,15 @@ export function generateStaticHTML(portfolio: Portfolio): string {
     <div class="container">
       <div class="about-content">
         <div class="about-avatar">
-          <img src="${profile_data.avatar || 'https://via.placeholder.com/400'}" alt="${profile_data.name}" style="border-radius: var(--radius); box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1); object-fit: cover;">
+          <img src="${safeUrl(profile_data.avatar) || 'https://via.placeholder.com/400'}" alt="${escapeHtml(profile_data.name)}" style="border-radius: var(--radius); box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1); object-fit: cover;">
         </div>
         <div class="about-text">
-          <div class="role-badge">${profile_data.role || 'Votre Rôle'}</div>
-          <h2>Bonjour, je suis ${profile_data.name.split(' ')[0]}</h2>
-          <p>${profile_data.bio || 'Votre bio'}</p>
+          <div class="role-badge">${escapeHtml(profile_data.role || 'Votre Rôle')}</div>
+          <h2>Bonjour, je suis ${escapeHtml(profile_data.name.split(' ')[0])}</h2>
+          <p>${escapeHtml(profile_data.bio || 'Votre bio')}</p>
           ${skills.length > 0 ? `
           <div class="skills">
-            ${skills.slice(0, 6).map(skill => `<span class="skill-tag">${skill}</span>`).join('')}
+            ${skills.slice(0, 6).map(skill => `<span class="skill-tag">${escapeHtml(skill)}</span>`).join('')}
           </div>
           ` : ''}
         </div>
@@ -3412,10 +3413,10 @@ export function generateStaticHTML(portfolio: Portfolio): string {
         ${services.map(service => `
         <div class="service-card">
           <div class="service-icon">
-            <i data-lucide="${service.icon || 'zap'}"></i>
+            <i data-lucide="${escapeHtml(service.icon || 'zap')}"></i>
           </div>
-          <h3>${service.title || 'Service'}</h3>
-          <p>${service.desc || 'Description du service'}</p>
+          <h3>${escapeHtml(service.title || 'Service')}</h3>
+          <p>${escapeHtml(service.desc || 'Description du service')}</p>
         </div>
         `).join('')}
       </div>
@@ -3439,10 +3440,10 @@ export function generateStaticHTML(portfolio: Portfolio): string {
         ${projects.map(project => `
         <div class="project-card">
           <div class="project-image">
-            <img src="${project.img || 'https://via.placeholder.com/600'}" alt="${project.title || 'Projet'}" style="width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s;">
+            <img src="${safeUrl(project.img) || 'https://via.placeholder.com/600'}" alt="${escapeHtml(project.title || 'Projet')}" style="width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s;">
             <div class="project-overlay">
-              <h3>${project.title || 'Projet'}</h3>
-              <p>${project.category || 'Catégorie'}</p>
+              <h3>${escapeHtml(project.title || 'Projet')}</h3>
+              <p>${escapeHtml(project.category || 'Catégorie')}</p>
             </div>
           </div>
         </div>
@@ -3465,11 +3466,11 @@ export function generateStaticHTML(portfolio: Portfolio): string {
           </div>
           <div class="timeline-content">
             <div class="timeline-header">
-              <h3>${exp.role || 'Rôle'}</h3>
-              <span class="timeline-date">${exp.date || 'Date'}</span>
+              <h3>${escapeHtml(exp.role || 'Rôle')}</h3>
+              <span class="timeline-date">${escapeHtml(exp.date || 'Date')}</span>
             </div>
-            <p class="timeline-company">${exp.company || 'Entreprise'}</p>
-            <p class="timeline-description">${exp.desc || 'Description'}</p>
+            <p class="timeline-company">${escapeHtml(exp.company || 'Entreprise')}</p>
+            <p class="timeline-description">${escapeHtml(exp.desc || 'Description')}</p>
           </div>
         </div>
         `).join('')}
@@ -3489,12 +3490,12 @@ export function generateStaticHTML(portfolio: Portfolio): string {
         ${testimonials.map(testimonial => `
         <div class="testimonial-card">
           <i data-lucide="quote" class="testimonial-quote-icon"></i>
-          <p class="testimonial-text">"${testimonial.text || 'Témoignage'}"</p>
+          <p class="testimonial-text">"${escapeHtml(testimonial.text || 'Témoignage')}"</p>
           <div class="testimonial-author">
-            <img src="${testimonial.avatar || 'https://via.placeholder.com/100'}" alt="${testimonial.name || 'Nom'}" class="testimonial-avatar">
+            <img src="${safeUrl(testimonial.avatar) || 'https://via.placeholder.com/100'}" alt="${escapeHtml(testimonial.name || 'Nom')}" class="testimonial-avatar">
             <div style="min-width: 0; flex: 1;">
-              <h4>${testimonial.name || 'Nom'}</h4>
-              <p>${testimonial.role || 'Rôle'}</p>
+              <h4>${escapeHtml(testimonial.name || 'Nom')}</h4>
+              <p>${escapeHtml(testimonial.role || 'Rôle')}</p>
             </div>
           </div>
         </div>
@@ -3514,9 +3515,9 @@ export function generateStaticHTML(portfolio: Portfolio): string {
       <div class="blog-grid">
         ${blog_posts.map(post => `
         <article class="blog-card">
-          <span class="blog-date">${post.date || 'Date'}</span>
-          <h3>${post.title || 'Titre'}</h3>
-          <p>${post.excerpt || 'Extrait'}</p>
+          <span class="blog-date">${escapeHtml(post.date || 'Date')}</span>
+          <h3>${escapeHtml(post.title || 'Titre')}</h3>
+          <p>${escapeHtml(post.excerpt || 'Extrait')}</p>
           <a href="#" class="blog-link" style="display: inline-flex; align-items: center; gap: 0.5rem; color: var(--primary-color); font-weight: 600; text-decoration: none; transition: gap 0.3s;">
             Lire l'article
             <i data-lucide="arrow-right" style="width: 14px; height: 14px; transition: transform 0.3s;"></i>
@@ -3536,48 +3537,48 @@ export function generateStaticHTML(portfolio: Portfolio): string {
           <h2>Travaillons ensemble</h2>
           <p>Vous avez un projet en tête ? Discutons-en et créons quelque chose d'exceptionnel ensemble.</p>
           <div class="contact-info">
-            <a href="mailto:${profile_data.email || ''}" class="contact-link">
+            <a href="mailto:${escapeHtml(profile_data.email || '')}" class="contact-link">
               <div class="contact-link-icon">
                 <i data-lucide="mail" style="width: 18px; height: 18px;"></i>
               </div>
               <div class="contact-link-content">
                 <p class="contact-link-label">Email</p>
-                <p class="contact-link-value">${profile_data.email || 'email@example.com'}</p>
+                <p class="contact-link-value">${escapeHtml(profile_data.email || 'email@example.com')}</p>
               </div>
             </a>
-            <a href="tel:${profile_data.phone || ''}" class="contact-link">
+            <a href="tel:${escapeHtml(profile_data.phone || '')}" class="contact-link">
               <div class="contact-link-icon">
                 <i data-lucide="phone" style="width: 18px; height: 18px;"></i>
               </div>
               <div class="contact-link-content">
                 <p class="contact-link-label">Téléphone</p>
-                <p class="contact-link-value">${profile_data.phone || '+33 6 12 34 56 78'}</p>
+                <p class="contact-link-value">${escapeHtml(profile_data.phone || '+33 6 12 34 56 78')}</p>
               </div>
             </a>
           </div>
           <div class="social-links">
             ${profile_data.socials?.linkedin ? `
-            <a href="${profile_data.socials.linkedin}" class="social-link" aria-label="LinkedIn">
+            <a href="${safeUrl(profile_data.socials.linkedin)}" class="social-link" aria-label="LinkedIn">
               <i data-lucide="linkedin" style="width: 20px; height: 20px;"></i>
             </a>
             ` : ''}
             ${profile_data.socials?.twitter ? `
-            <a href="${profile_data.socials.twitter}" class="social-link" aria-label="Twitter">
+            <a href="${safeUrl(profile_data.socials.twitter)}" class="social-link" aria-label="Twitter">
               <i data-lucide="twitter" style="width: 20px; height: 20px;"></i>
             </a>
             ` : ''}
             ${profile_data.socials?.instagram ? `
-            <a href="${profile_data.socials.instagram}" class="social-link" aria-label="Instagram">
+            <a href="${safeUrl(profile_data.socials.instagram)}" class="social-link" aria-label="Instagram">
               <i data-lucide="instagram" style="width: 20px; height: 20px;"></i>
             </a>
             ` : ''}
             ${profile_data.socials?.facebook && profile_data.socials.facebook !== '#' ? `
-            <a href="${profile_data.socials.facebook}" class="social-link" aria-label="Facebook" target="_blank" rel="noopener noreferrer">
+            <a href="${safeUrl(profile_data.socials.facebook)}" class="social-link" aria-label="Facebook" target="_blank" rel="noopener noreferrer">
               <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NjYuNjY3IDY2Ni42NjciPjxwYXRoIGZpbGw9IiMwODY2ZmYiIGQ9Ik0wIDcwMGg3MDBWMEgwWiIvPjxwYXRoIGZpbGw9IiNmZmYiIGQ9Ik0wIDBjMCAxMzguMDcxLTExMS45MjkgMjUwLTI1MCAyNTBTLTUwMCAxMzguMDcxLTUwMCAwYzAtMTE3LjI0NSA4MC43MTUtMjE1LjYyMiAxODkuNjA2LTI0Mi42Mzh2MTY2LjI0MmgtNTEuNTUyVjBoNTEuNTUydjMyLjkxOWMwIDg1LjA5MiAzOC41MDggMTI0LjUzMiAxMjIuMDQ4IDEyNC41MzIgMTUuODM4IDAgNDMuMTY3LTMuMTA1IDU0LjM0Ny02LjIxMVY4MS45ODZjLTUuOTAxLjYyMS0xNi4xNDkuOTMyLTI4Ljg4Mi45MzItNDAuOTkzIDAtNTYuODMyLTE1LjUyOC01Ni44MzItNTUuOVYwaDgxLjY1OWwtMTQuMDI4LTc2LjM5NmgtNjcuNjMxdi0xNzEuNzczQy05NS45MjctMjMzLjIxOCAwLTEyNy44MTggMCAwIi8+PC9zdmc+" style="width: 20px; height: 20px;" alt="Facebook" />
             </a>
             ` : ''}
             ${profile_data.socials?.gmail && profile_data.socials.gmail !== '#' ? `
-            <a href="mailto:${profile_data.socials.gmail}" class="social-link" aria-label="Gmail">
+            <a href="mailto:${escapeHtml(profile_data.socials.gmail)}" class="social-link" aria-label="Gmail">
               <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgNDkuNCA1MTIgMzk5LjQyIj48cGF0aCBmaWxsPSIjNDI4NWY0IiBkPSJNMzQuOTEgNDQ4LjgxOGg4MS40NTRWMjUxTDAgMTYzLjcyN1Y0MTMuOTFjMCAxOS4yODcgMTUuNjIyIDM0LjkxIDM0LjkxIDM0LjkxeiIvPjxwYXRoIGZpbGw9IiMzNGE4NTMiIGQ9Ik0zOTUuNjM2IDQ0OC44MThoODEuNDU1YzE5LjI4NyAwIDM0LjkwOS0xNS42MjIgMzQuOTA5LTM0LjkwOVYxNjMuNzI3TDM5NS42MzYgMjUxeiIvPjxwYXRoIGZpbGw9IiNmYmMwNCIgZD0iTTM5NS42MzYgOTkuNzI3VjI1MUw1MTIgMTYzLjcyN3YtNDYuNTQ1YzAtNDMuMTQyLTQ5LjI1LTY3Ljc4Mi04My43ODItNDEuODkxeiIvPjxwYXRoIGZpbGw9IiNlYTQzMzUiIGQ9Ik0xMTYuMzY0IDI1MVY5OS43MjdMMjU2IDIwNC40NTUgMzk1LjYzNiA5OS43MjdWMjUxTDI1NiAzNTUuNzI3eiIvPjxwYXRoIGZpbGw9IiNjNTIyMWYiIGQ9Ik0wIDExNy4xODJ2NDYuNTQ1TDE2LjM2NCAyNTFWOTkuNzI3TDgzLjc4MiA3NS4yOTFDNDkuMjUgNDkuNCAwIDc0LjA0IDAgMTE3LjE4eiIvPjwvc3ZnPg==" style="width: 20px; height: 20px;" alt="Gmail" />
             </a>
             ` : ''}
@@ -3585,7 +3586,7 @@ export function generateStaticHTML(portfolio: Portfolio): string {
         </div>
       </div>
       <div class="footer-bottom">
-        &copy; ${new Date().getFullYear()} ${profile_data.name}. Tous droits réservés.
+        &copy; ${new Date().getFullYear()} ${escapeHtml(profile_data.name)}. Tous droits réservés.
       </div>
     </div>
   </footer>
