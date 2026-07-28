@@ -132,7 +132,7 @@ export function PublicPortfolio({ portfolioId, portfolioSlug }: PublicPortfolioP
           text: `Découvrez mon portfolio : ${portfolio?.title}`,
           url: url
         });
-        showToast('Portfolio partagé avec succès', 'success');
+        showToast('success', 'Portfolio partagé avec succès');
       } catch (err) {
         if ((err as Error).name !== 'AbortError') {
           copyToClipboard(url);
@@ -147,9 +147,9 @@ export function PublicPortfolio({ portfolioId, portfolioSlug }: PublicPortfolioP
   const copyToClipboard = async (text: string) => {
     try {
       await navigator.clipboard.writeText(text);
-      showToast('Lien copié dans le presse-papiers', 'success');
+      showToast('success', 'Lien copié dans le presse-papiers');
     } catch (err) {
-      showToast('Erreur lors de la copie du lien', 'error');
+      showToast('error', 'Erreur lors de la copie du lien');
     }
   };
 
