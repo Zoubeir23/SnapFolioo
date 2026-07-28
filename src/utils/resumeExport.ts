@@ -2,7 +2,14 @@
  * Utilitaires pour exporter les CV en différents formats
  */
 
-import { Resume } from '../lib/supabase';
+import {
+  Resume,
+  ResumeSkill,
+  ResumeLanguage,
+  ResumeCertification,
+  ResumeExperience,
+  ResumeEducation,
+} from '../lib/supabase';
 import { logger } from '../lib/logger';
 
 /**
@@ -347,7 +354,7 @@ function generateClassicTemplateHTML(resume: Resume): string {
       ${resume.skills && resume.skills.length > 0 ? `
         <div class="sidebar-section">
           <h2 class="sidebar-title">Compétences</h2>
-          ${resume.skills.map((skill: any) => {
+          ${resume.skills.map((skill: ResumeSkill) => {
             const level = skill.level === 'expert' ? '100%' :
                          skill.level === 'advanced' ? '75%' :
                          skill.level === 'intermediate' ? '50%' : '25%';
@@ -367,7 +374,7 @@ function generateClassicTemplateHTML(resume: Resume): string {
       ${resume.languages && resume.languages.length > 0 ? `
         <div class="sidebar-section">
           <h2 class="sidebar-title">Langues</h2>
-          ${resume.languages.map((lang: any) => `
+          ${resume.languages.map((lang: ResumeLanguage) => `
             <div class="language-item">
               <span class="language-name">${lang.name || lang.language}</span>
               <span class="language-level">${lang.level}</span>
@@ -380,7 +387,7 @@ function generateClassicTemplateHTML(resume: Resume): string {
       ${resume.certifications && resume.certifications.length > 0 ? `
         <div class="sidebar-section">
           <h2 class="sidebar-title">Certifications</h2>
-          ${resume.certifications.map((cert: any) => `
+          ${resume.certifications.map((cert: ResumeCertification) => `
             <div class="cert-item">
               <div class="cert-name">${cert.name}</div>
               <div class="cert-issuer">${cert.issuer}</div>
@@ -412,7 +419,7 @@ function generateClassicTemplateHTML(resume: Resume): string {
       ${resume.experience && resume.experience.length > 0 ? `
         <section class="section">
           <h2 class="section-title">Expérience Professionnelle</h2>
-          ${resume.experience.map((exp: any) => `
+          ${resume.experience.map((exp: ResumeExperience) => `
             <div class="timeline-item">
               <div class="timeline-dot"></div>
               <h3 class="timeline-position">${exp.position}</h3>
@@ -430,7 +437,7 @@ function generateClassicTemplateHTML(resume: Resume): string {
       ${resume.education && resume.education.length > 0 ? `
         <section class="section">
           <h2 class="section-title">Formation</h2>
-          ${resume.education.map((edu: any) => `
+          ${resume.education.map((edu: ResumeEducation) => `
             <div class="timeline-item">
               <div class="timeline-dot"></div>
               <h3 class="timeline-position">${edu.degree}</h3>
@@ -728,7 +735,7 @@ function generateExecutiveTemplateHTML(resume: Resume): string {
         ${resume.experience && resume.experience.length > 0 ? `
           <div class="section">
             <h2 class="section-title">Expérience Professionnelle</h2>
-            ${resume.experience.map((exp: any) => `
+            ${resume.experience.map((exp: ResumeExperience) => `
               <div class="exp-item">
                 <div class="exp-header">
                   <div class="exp-position">${exp.position}</div>
@@ -744,7 +751,7 @@ function generateExecutiveTemplateHTML(resume: Resume): string {
         ${resume.education && resume.education.length > 0 ? `
           <div class="section">
             <h2 class="section-title">Formation</h2>
-            ${resume.education.map((edu: any) => `
+            ${resume.education.map((edu: ResumeEducation) => `
               <div class="exp-item">
                 <div class="exp-position">${edu.degree}</div>
                 <div class="exp-company">${edu.institution}</div>
@@ -760,7 +767,7 @@ function generateExecutiveTemplateHTML(resume: Resume): string {
         ${resume.skills && resume.skills.length > 0 ? `
           <div class="section">
             <h3 class="sidebar-title">Compétences Clés</h3>
-            ${resume.skills.map((skill: any) => {
+            ${resume.skills.map((skill: ResumeSkill) => {
               const level = skill.level === 'expert' ? '100%' :
                            skill.level === 'advanced' ? '75%' :
                            skill.level === 'intermediate' ? '50%' : '25%';
@@ -779,7 +786,7 @@ function generateExecutiveTemplateHTML(resume: Resume): string {
         ${resume.languages && resume.languages.length > 0 ? `
           <div class="section">
             <h3 class="sidebar-title">Langues</h3>
-            ${resume.languages.map((lang: any) => `
+            ${resume.languages.map((lang: ResumeLanguage) => `
               <div class="lang-item">
                 <div class="lang-name">${lang.name || lang.language}</div>
                 <div class="lang-level">${lang.level}</div>
@@ -791,7 +798,7 @@ function generateExecutiveTemplateHTML(resume: Resume): string {
         ${resume.certifications && resume.certifications.length > 0 ? `
           <div class="section">
             <h3 class="sidebar-title">Certifications</h3>
-            ${resume.certifications.map((cert: any) => `
+            ${resume.certifications.map((cert: ResumeCertification) => `
               <div class="cert-item">
                 <div class="cert-name">${cert.name}</div>
                 <div class="cert-issuer">${cert.issuer}</div>
