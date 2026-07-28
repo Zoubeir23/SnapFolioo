@@ -122,8 +122,6 @@ function PortfolioPreviewComponent({
     const shadowType = style_config.shadow || 'soft';
     const hasGlassmorphism = style_config.glassmorphism || false;
     const hasGrid = style_config.grid || false;
-    const isMonospace = style_config.monospace || false;
-    const hasGradient = style_config.gradient || false;
     const hasGlitch = style_config.glitch || false;
     const isOrganic = style_config.organic || false;
 
@@ -211,10 +209,7 @@ function PortfolioPreviewComponent({
   };
 
   const styleClasses = getStyleClasses();
-
-  // Déterminer quel layout utiliser (structure vraiment différente, pas juste CSS)
   const styleType = style_config.style || 'default';
-  const useSpecialLayout = ['saas-modern-landing', 'saas-modern', 'kinetic-typography', 'bento-grids', 'big-typography'].includes(styleType);
 
   return (
     <div className={`w-full min-h-screen relative overflow-x-hidden ${styleClasses.container || darkClass('bg-white', 'bg-neutral-900')}`} style={isMobilePreview ? { maxWidth: '100%', width: '100%', paddingTop: 0, marginTop: 0, top: 0 } : {}}>
