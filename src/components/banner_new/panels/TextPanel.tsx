@@ -1,14 +1,29 @@
 import { Type, Heading1, Heading2, AlignLeft } from 'lucide-react';
 import { useLanguage } from '../../../contexts/LanguageContext';
 
+interface TextElementStyle {
+  fontSize: number;
+  fontWeight: string;
+  fontFamily: string;
+  color: string;
+}
+
+type TextElementType = 'heading' | 'subheading' | 'body';
+
 interface TextPanelProps {
-  onAddText: (type: 'heading' | 'subheading' | 'body', text: string, style: any) => void;
+  onAddText: (type: TextElementType, text: string, style: TextElementStyle) => void;
 }
 
 export function TextPanel({ onAddText }: TextPanelProps) {
   const { t } = useLanguage();
 
-  const textOptions = [
+  const textOptions: Array<{
+    id: TextElementType;
+    label: string;
+    icon: typeof Heading1;
+    defaultText: string;
+    style: TextElementStyle;
+  }> = [
     {
       id: 'heading',
       label: t('banner.text.addHeading'),
@@ -60,7 +75,7 @@ export function TextPanel({ onAddText }: TextPanelProps) {
         {textOptions.map((option) => (
           <button
             key={option.id}
-            onClick={() => onAddText(option.id as any, option.defaultText, option.style)}
+            onClick={() => onAddText(option.id, option.defaultText, option.style)}
             className="flex items-center gap-3 p-4 rounded-xl border border-neutral-200 dark:border-neutral-800 hover:bg-neutral-50 dark:hover:bg-neutral-800 transition-all hover:scale-[1.02] active:scale-[0.98] group text-left"
           >
             <div className="w-10 h-10 rounded-lg bg-neutral-100 dark:bg-neutral-800 flex items-center justify-center group-hover:bg-white dark:group-hover:bg-neutral-700 transition-colors">

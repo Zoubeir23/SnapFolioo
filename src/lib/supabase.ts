@@ -341,7 +341,11 @@ export interface BannerData {
   name?: string;
   role?: string;
   tagline?: string;
+  subtitle?: string;
   profile_photo?: string; // URL de la photo de profil LinkedIn
+  image_url?: string; // Image de fond de la banniere
+  library_images?: Array<{ id: string; url: string; name: string; createdAt: Date }>;
+  template_icons?: string[];
   badge_style?: 'flat' | 'glass' | 'none'; // Style des badges pour les liens sociaux
   contact?: {
     email?: string;
@@ -356,12 +360,34 @@ export interface BannerData {
     email?: string;
     website?: string;
   };
+  contacts?: {
+    github?: string;
+    linkedin?: string;
+    email?: string;
+    website?: string;
+    twitter?: string;
+    instagram?: string;
+    youtube?: string;
+    facebook?: string;
+  };
+  addedContacts?: {
+    github?: boolean;
+    linkedin?: boolean;
+    email?: boolean;
+    website?: boolean;
+    twitter?: boolean;
+    instagram?: boolean;
+    youtube?: boolean;
+    facebook?: boolean;
+  };
+  showContacts?: boolean;
   custom_elements?: BannerCustomElement[];
 }
 
 export interface BannerCustomElement {
   id: string;
   type: 'text' | 'image' | 'icon';
+  textType?: 'heading' | 'subheading' | 'body';
   content: string;
   position: { x: number; y: number };
   style: {
@@ -378,6 +404,8 @@ export interface BannerStyleConfig {
   background_image?: string;
   primary_color?: string;
   secondary_color?: string;
+  accent_color?: string;
+  text_color?: string;
   font_head?: string;
   font_body?: string;
   overlay_opacity?: number;

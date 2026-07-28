@@ -107,17 +107,17 @@ export function Canvas({
   }, [viewMode]);
 
   // Extract style and data safely
-  const bg = (banner.style_config as any)?.background_color || '#1f2937';
-  const textColor = (banner.style_config as any)?.text_color || '#FFFFFF';
-  const imageUrl = (banner.data as any)?.image_url;
-  const subtitle = (banner.data as any)?.subtitle;
-  const templateIcons = ((banner.data as any)?.template_icons || []) as string[];
-  const profilePhoto = (banner.data as any)?.profile_photo;
-  const contacts = (banner.data as any)?.contacts as ContactInfo | undefined;
-  const addedContacts = (banner.data as any)?.addedContacts as AddedContacts | undefined;
-  const showContacts = (banner.data as any)?.showContacts ?? false;
+  const bg = banner.style_config?.background_color || '#1f2937';
+  const textColor = banner.style_config?.text_color || '#FFFFFF';
+  const imageUrl = banner.data?.image_url;
+  const subtitle = banner.data?.subtitle;
+  const templateIcons = banner.data?.template_icons || [];
+  const profilePhoto = banner.data?.profile_photo;
+  const contacts = banner.data?.contacts as ContactInfo | undefined;
+  const addedContacts = banner.data?.addedContacts as AddedContacts | undefined;
+  const showContacts = banner.data?.showContacts ?? false;
 
-  const customElements = ((banner.data as any)?.custom_elements || []) as BannerCustomElement[];
+  const customElements: BannerCustomElement[] = banner.data?.custom_elements || [];
 
   // Get active contacts (ones that have been added via the + button)
   const activeContacts = CONTACT_ICONS.filter(c => {
@@ -156,7 +156,7 @@ export function Canvas({
                 onChange={(e) => onContentChange?.('title', e.target.value)}
                 placeholder="Votre nom..."
                 className="text-3xl font-bold tracking-tight mb-2 drop-shadow-sm leading-tight bg-transparent border-none outline-none focus:ring-2 focus:ring-white/30 rounded px-1"
-                style={{ fontFamily: (banner.style_config as any)?.font_head, color: textColor }}
+                style={{ fontFamily: banner.style_config?.font_head, color: textColor }}
               />
               {banner.title && onClearTitle && (
                 <button
@@ -169,7 +169,7 @@ export function Canvas({
               )}
             </div>
           ) : (
-            <h1 className="text-3xl font-bold tracking-tight mb-2 drop-shadow-sm leading-tight" style={{ fontFamily: (banner.style_config as any)?.font_head, color: textColor }}>
+            <h1 className="text-3xl font-bold tracking-tight mb-2 drop-shadow-sm leading-tight" style={{ fontFamily: banner.style_config?.font_head, color: textColor }}>
               {banner.title}
             </h1>
           )}
@@ -186,7 +186,7 @@ export function Canvas({
                   onChange={(e) => onContentChange?.('subtitle', e.target.value)}
                   placeholder="Votre rôle / description..."
                   className="text-lg opacity-90 font-light drop-shadow-sm bg-transparent border-none outline-none focus:ring-2 focus:ring-white/30 rounded px-1 min-w-[200px]"
-                  style={{ fontFamily: (banner.style_config as any)?.font_body, color: textColor }}
+                  style={{ fontFamily: banner.style_config?.font_body, color: textColor }}
                 />
                 {subtitle && onClearSubtitle && (
                   <button
@@ -199,7 +199,7 @@ export function Canvas({
                 )}
               </div>
             ) : (
-              <p className="text-lg opacity-90 font-light drop-shadow-sm" style={{ fontFamily: (banner.style_config as any)?.font_body, color: textColor }}>
+              <p className="text-lg opacity-90 font-light drop-shadow-sm" style={{ fontFamily: banner.style_config?.font_body, color: textColor }}>
                 {subtitle}
               </p>
             )}
