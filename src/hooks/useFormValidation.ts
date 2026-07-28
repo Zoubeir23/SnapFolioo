@@ -29,7 +29,7 @@ interface FormState<T> {
   touched: Record<string, boolean>;
 }
 
-export function useFormValidation<T extends Record<string, any>>(
+export function useFormValidation<T extends Record<string, unknown>>(
   initialData: Partial<T>,
   options: UseFormValidationOptions<T>
 ) {
@@ -54,7 +54,7 @@ export function useFormValidation<T extends Record<string, any>>(
   /**
    * Met à jour la valeur d'un champ
    */
-  const setFieldValue = useCallback((field: keyof T, value: any) => {
+  const setFieldValue = useCallback((field: keyof T, value: T[keyof T]) => {
     setFormState((prev) => ({
       ...prev,
       data: {
@@ -328,7 +328,7 @@ export function useFormValidation<T extends Record<string, any>>(
     getFieldProps: (field: keyof T) => ({
       value: formState.data[field] ?? '',
       onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
-        setFieldValue(field, e.target.value),
+        setFieldValue(field, e.target.value as T[keyof T]),
       onBlur: () => {
         setFieldTouched(field);
         validateField(field);

@@ -1,14 +1,6 @@
 import React, { useState } from 'react';
 import { GripVertical, Lock, Trash2, Type, Image as ImageIcon, Sticker, ArrowUp, ArrowDown } from 'lucide-react';
-
-interface Layer {
-  id: string;
-  type: 'text' | 'image' | 'icon';
-  content?: string;
-  position?: { x: number; y: number };
-  style?: Record<string, unknown>;
-  zIndex?: number;
-}
+import type { BannerCustomElement as Layer } from '../../../lib/supabase';
 
 interface LayersPanelProps {
   layers?: Layer[];

@@ -8,7 +8,7 @@ interface LanguageContextType {
   language: Language;
   setLanguage: (lang: Language) => void;
   toggleLanguage: () => void;
-  t: (key: string, options?: any) => string;
+  t: (key: string, options?: Record<string, string | number>) => string;
 }
 
 const translations = {
@@ -605,7 +605,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   };
 
   // Fonction de traduction - utilise le système legacy en priorité pour assurer la cohérence
-  const t = (key: string, options?: any): string => {
+  const t = (key: string, options?: Record<string, string | number>): string => {
     // Utiliser le système legacy qui est complet et bien synchronisé
     const legacyTranslation = translations[language][key as keyof typeof translations['fr']];
     if (legacyTranslation) {
@@ -613,7 +613,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
       if (options && typeof legacyTranslation === 'string') {
         let result = legacyTranslation;
         Object.keys(options).forEach(optKey => {
-          result = result.replace(`{{${optKey}}}`, options[optKey]);
+          result = result.replace(`{{${optKey}}}`, String(options[optKey]));
         });
         return result;
       }

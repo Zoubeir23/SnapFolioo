@@ -28,8 +28,9 @@ async function main() {
       feedpath: sitemapUrl
     });
     console.log('Sitemap soumis avec succès:', res.status, res.statusText || 'OK');
-  } catch (err: any) {
-    console.error('Erreur lors de la soumission du sitemap:', err.message || err);
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    console.error('Erreur lors de la soumission du sitemap:', message);
     process.exit(1);
   }
 }

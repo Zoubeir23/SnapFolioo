@@ -434,7 +434,7 @@ export function BannerEditor({ banner, onBack, onUpdate }: BannerEditorProps) {
             ...prev,
             data: {
                 ...prevData,
-                custom_elements: currentElements.filter((el: any) => el.id !== elementId)
+                custom_elements: currentElements.filter((el) => el.id !== elementId)
             }
         };
     });
@@ -449,7 +449,7 @@ export function BannerEditor({ banner, onBack, onUpdate }: BannerEditorProps) {
         ...prev,
         data: {
           ...prevData,
-          custom_elements: currentElements.map((el: any) =>
+          custom_elements: currentElements.map((el) =>
             el.id === elementId ? { ...el, position } : el
           )
         }
@@ -458,7 +458,7 @@ export function BannerEditor({ banner, onBack, onUpdate }: BannerEditorProps) {
   };
 
   // Handle layer reordering
-  const handleLayersReorder = (newLayers: any[]) => {
+  const handleLayersReorder = (newLayers: BannerCustomElement[]) => {
     setCurrentBanner(prev => {
       const prevData = prev.data || {};
       return {

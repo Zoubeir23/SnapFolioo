@@ -19,7 +19,7 @@ import { Settings as SettingsPage } from '../settings/Settings';
 import { HelpGuide } from '../features/HelpGuide';
 import { AutoTooltip } from '../ui/AutoTooltip';
 import { ResumeTemplate } from '../../data/resumeTemplates';
-import { BannerTemplate } from '../../data/bannerTemplates';
+import type { Template as BannerLayoutTemplate } from '../banner_new/data/templates';
 import { SEO } from '../common/SEO';
 import { useDashboardStats } from '../../hooks/useDashboardStats';
 import { DashboardStatsComponent } from './DashboardStats';
@@ -527,30 +527,54 @@ export function Dashboard() {
     setResumeToDelete(null);
   };
 
-  const createBannerFromTemplate = async (template?: BannerTemplate) => {
+  const createBannerFromTemplate = async (template?: BannerLayoutTemplate) => {
     try {
-      const templateData = template?.data || {
-        title: 'Ma Bannière',
-        template_id: 'linkedin-modern',
-        data: {
-          name: 'ZOubeir ibrahima Amed',
-          role: 'Votre Poste',
-          tagline: 'Votre tagline professionnelle',
-          contact: {
-            email: user?.email || '',
-          },
-          socials: {},
-        },
-        style_config: {
-          background_color: '#0a66c2',
-          primary_color: '#ffffff',
-          secondary_color: '#e9ecef',
-          font_head: 'Inter',
-          font_body: 'Inter',
-          overlay_opacity: 0.2,
-          gradient_direction: 'diagonal',
-        },
-      };
+      const templateData = template
+        ? {
+            title: template.name,
+            template_id: template.id,
+            data: {
+              name: 'ZOubeir ibrahima Amed',
+              role: template.role,
+              tagline: template.tagline || '',
+              template_icons: template.icons || [],
+              contact: {
+                email: user?.email || '',
+              },
+              socials: {},
+            },
+            style_config: {
+              background_color: template.backgroundColor || '#0a66c2',
+              text_color: template.textColor || '#ffffff',
+              accent_color: template.accentColor || '#22D3EE',
+              font_head: 'Inter',
+              font_body: 'Inter',
+              overlay_opacity: 0.2,
+              gradient_direction: 'diagonal' as const,
+            },
+          }
+        : {
+            title: 'Ma Bannière',
+            template_id: 'linkedin-modern',
+            data: {
+              name: 'ZOubeir ibrahima Amed',
+              role: 'Votre Poste',
+              tagline: 'Votre tagline professionnelle',
+              contact: {
+                email: user?.email || '',
+              },
+              socials: {},
+            },
+            style_config: {
+              background_color: '#0a66c2',
+              primary_color: '#ffffff',
+              secondary_color: '#e9ecef',
+              font_head: 'Inter',
+              font_body: 'Inter',
+              overlay_opacity: 0.2,
+              gradient_direction: 'diagonal' as const,
+            },
+          };
 
       const { data, error } = await supabase
         .from('banners')

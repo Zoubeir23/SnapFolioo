@@ -3,9 +3,10 @@ import { SEO } from '../common/SEO';
 import { TEMPLATES } from './data/templates';
 import { Layout, Sparkles, Search, X } from 'lucide-react';
 import { getIconById } from './data/iconsMap';
+import type { Template } from './data/templates';
 
 export interface BannerTemplateSelectorProps {
-  onSelect: (template?: any) => void;
+  onSelect: (template?: Template) => void;
   onClose: () => void;
 }
 

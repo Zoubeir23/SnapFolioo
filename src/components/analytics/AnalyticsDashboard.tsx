@@ -113,7 +113,10 @@ export function AnalyticsDashboard() {
   };
 
   // Agréger les données par jour
-  const aggregateByDay = (data: any[], days: number): TimeSeriesData[] => {
+  const aggregateByDay = (
+    data: Array<{ created_at: string; event_type: string }>,
+    days: number
+  ): TimeSeriesData[] => {
     const map = new Map<string, TimeSeriesData>();
 
     // Initialiser les X derniers jours

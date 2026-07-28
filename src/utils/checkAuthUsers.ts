@@ -77,12 +77,13 @@ export async function checkMigrations() {
           .select('*', { count: 'exact', head: true });
         console.log(`   📊 Nombre de bannières: ${bannerCount || 0}`);
       }
-    } catch (err: any) {
+    } catch (err) {
       // Gérer les erreurs de réseau ou autres exceptions
-      if (err?.code === 'PGRST205' || err?.message?.includes('Could not find the table') || err?.message?.includes('does not exist')) {
+      const errWithDetails = err as { code?: string; message?: string } | undefined;
+      if (errWithDetails?.code === 'PGRST205' || errWithDetails?.message?.includes('Could not find the table') || errWithDetails?.message?.includes('does not exist')) {
         console.error('❌ Table "banners" N\'EXISTE PAS');
-        console.error('   Code:', err.code);
-        console.error('   Message:', err.message);
+        console.error('   Code:', errWithDetails.code);
+        console.error('   Message:', errWithDetails.message);
         console.log('\n💡 Solution: Exécutez la migration suivante dans Supabase SQL Editor:');
         console.log('   supabase/migrations/20250128000000_create_banners_table.sql');
       } else {
