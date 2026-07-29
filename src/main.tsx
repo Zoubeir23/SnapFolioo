@@ -5,16 +5,16 @@ import App from './App.tsx';
 import './index.css';
 import { AuthProvider } from './contexts/AuthContext';
 import { heartbeatService } from './utils/heartbeat';
-import { printSecurityReport } from './utils/security-check';
 
 // Démarrer le heartbeat pour éviter la suspension Supabase
 heartbeatService.start();
 
-// Vérification de sécurité en développement
+// Vérification de sécurité en développement (dynamic import pour etre
+// tree-shake du bundle de production)
 if (import.meta.env.DEV) {
   // Attendre que le DOM soit prêt
   setTimeout(() => {
-    printSecurityReport();
+    import('./utils/security-check').then(({ printSecurityReport }) => printSecurityReport());
   }, 1000);
 }
 
