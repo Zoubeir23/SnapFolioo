@@ -1057,13 +1057,17 @@ export function Dashboard() {
           onComplete={async (completedResume) => {
             // Save final state
             try {
-               await ResumeService.updateResume(completedResume.id, completedResume.user_id, completedResume);
+               const result = await ResumeService.updateResume(completedResume.id, completedResume.user_id, completedResume);
+               if (result.error) {
+                 showToast('error', result.error);
+                 return;
+               }
                setResumes(resumes.map(r => r.id === completedResume.id ? completedResume : r));
                setSelectedResume(completedResume);
                setShowResumeWizard(false);
                setShowResumeEditor(true); // Switch to full editor
             } catch (err) {
-               console.error(err);
+               logger.error('Erreur de sauvegarde du wizard CV', err);
                showToast('error', 'Erreur de sauvegarde');
             }
           }}
