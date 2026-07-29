@@ -258,9 +258,9 @@ export const useBannerStore = create<BannerState & BannerActions>()(
         })
     })),
     {
-       // Zundo options
+       // Zundo options (v2.3+ : partialize remplace include/exclude)
        limit: 100, // History limit
-       exclude: (state) => ['selectedIds', 'canvasConfig'], // Don't undo selection changes
+       partialize: (state) => ({ elements: state.elements }), // Ne pas suivre selection/canvasConfig
     }
   )
 );

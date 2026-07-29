@@ -13,6 +13,7 @@ import {
   CloudOff
 } from 'lucide-react';
 import { useState, useCallback } from 'react';
+import { useStore } from 'zustand';
 import { useLanguage } from '../../../contexts/LanguageContext';
 import { useBannerStore } from '../store/bannerStore';
 
@@ -33,9 +34,12 @@ export function TopBar({ onBack, viewMode, onViewModeChange, device, onDeviceCha
   const { t } = useLanguage();
 
   // Access Temporal Store for Undo/Redo
-  // const { undo, redo, pastStates, futureStates } = useBannerStore.temporal((state) => state);
-  const canUndo = false; // pastStates.length > 0;
-  const canRedo = false; // futureStates.length > 0;
+  const pastStatesLength = useStore(useBannerStore.temporal, (state) => state.pastStates.length);
+  const futureStatesLength = useStore(useBannerStore.temporal, (state) => state.futureStates.length);
+  const canUndo = pastStatesLength > 0;
+  const canRedo = futureStatesLength > 0;
+  const handleUndo = useCallback(() => useBannerStore.temporal.getState().undo(), []);
+  const handleRedo = useCallback(() => useBannerStore.temporal.getState().redo(), []);
 
   const handleExport = useCallback(async () => {
     if (isExporting || !onExport) return;
@@ -59,10 +63,10 @@ export function TopBar({ onBack, viewMode, onViewModeChange, device, onDeviceCha
           <ArrowLeft className="w-5 h-5" />
         </button>
 
-        {/* Undo / Redo Controls - Disabled temporarily */}
-        {/* <div className="flex items-center gap-1 border-l border-r border-neutral-200 dark:border-neutral-800 px-2 h-8">
+        {/* Undo / Redo Controls */}
+        <div className="flex items-center gap-1 border-l border-r border-neutral-200 dark:border-neutral-800 px-2 h-8">
             <button
-                onClick={() => {}}
+                onClick={handleUndo}
                 disabled={!canUndo}
                 className="p-1.5 hover:bg-neutral-100 dark:hover:bg-neutral-800 disabled:opacity-30 disabled:hover:bg-transparent rounded transition-colors text-neutral-600 dark:text-neutral-400"
                 title="Annuler (Ctrl+Z)"
@@ -70,14 +74,14 @@ export function TopBar({ onBack, viewMode, onViewModeChange, device, onDeviceCha
                 <Undo2 className="w-4 h-4" />
             </button>
             <button
-                onClick={() => {}}
+                onClick={handleRedo}
                 disabled={!canRedo}
                 className="p-1.5 hover:bg-neutral-100 dark:hover:bg-neutral-800 disabled:opacity-30 disabled:hover:bg-transparent rounded transition-colors text-neutral-600 dark:text-neutral-400"
                 title="Rétablir (Ctrl+Shift+Z)"
             >
                 <Redo2 className="w-4 h-4" />
             </button>
-        </div> */}
+        </div>
 
         <div className="hidden sm:flex flex-col">
           <h1 className="text-neutral-900 dark:text-white font-bold text-sm leading-none">{t('banner.editor.title')}</h1>

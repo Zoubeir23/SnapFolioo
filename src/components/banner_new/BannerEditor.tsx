@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useEffect } from 'react';
+import React, { useState, useCallback, useEffect, useRef } from 'react';
 import { Banner, supabase } from '../../lib/supabase';
 import { Sidebar, SidebarTab } from './layout/Sidebar';
 import { TopBar } from './layout/TopBar';
@@ -14,7 +14,7 @@ import { TEMPLATES } from './data/templates';
 import { SEO } from '../features/SEO';
 import { useToast } from '../../contexts/ToastContext';
 import { useLanguage } from '../../contexts/LanguageContext';
-import { useBannerStore } from './store/bannerStore';
+import { useBannerStore, CanvasElement, BannerState } from './store/bannerStore';
 
 export interface BannerEditorProps {
   banner: Banner | null;
@@ -27,10 +27,12 @@ export function BannerEditor({ banner, onBack, onUpdate }: BannerEditorProps) {
   const [viewMode, setViewMode] = useState<'edit' | 'preview'>('edit');
   const [device, setDevice] = useState<'desktop' | 'mobile'>('desktop');
   const [isSaving, setIsSaving] = useState(false);
+  const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
   const { showToast } = useToast();
   const { t } = useLanguage();
 
-  const { importFromLegacy, elements, canvasConfig, selectedIds } = useBannerStore();
+  const { importFromLegacy, setElements, setCanvasConfig, elements, canvasConfig, selectedIds } = useBannerStore();
+  const isInitializing = useRef(true);
 
   // Apply default template on initial load
   const defaultTemplate = TEMPLATES[0];
@@ -49,6 +51,21 @@ export function BannerEditor({ banner, onBack, onUpdate }: BannerEditorProps) {
 
   // Initialize Store
   useEffect(() => {
+      isInitializing.current = true;
+
+      // Format v2 : la bannière a déjà été sauvegardée avec le nouveau canvas.
+      // importFromLegacy ne sait lire que l'ancien format (title/subtitle/
+      // custom_elements/template_icons) et effacerait ces éléments.
+      if (banner?.data?.elements) {
+          setElements(banner.data.elements as CanvasElement[]);
+          if (banner.data.canvasConfig) {
+              setCanvasConfig(banner.data.canvasConfig as Partial<BannerState['canvasConfig']>);
+          }
+          setHasUnsavedChanges(false);
+          isInitializing.current = false;
+          return;
+      }
+
       const initialBanner = banner || {
         id: 'local',
         title: defaultTemplate?.name || 'Ma Bannière',
@@ -64,7 +81,16 @@ export function BannerEditor({ banner, onBack, onUpdate }: BannerEditorProps) {
       };
 
       importFromLegacy(initialBanner);
+      setHasUnsavedChanges(false);
+      isInitializing.current = false;
   }, [banner]);
+
+  // Marquer les modifications non sauvegardées dès que le canvas change
+  // (mais pas lors du chargement initial ci-dessus)
+  useEffect(() => {
+    if (isInitializing.current) return;
+    setHasUnsavedChanges(true);
+  }, [elements, canvasConfig]);
 
   // Keyboard Shortcuts
   useEffect(() => {
@@ -82,9 +108,9 @@ export function BannerEditor({ banner, onBack, onUpdate }: BannerEditorProps) {
       if ((e.metaKey || e.ctrlKey) && e.key === 'z') {
           e.preventDefault();
           if (e.shiftKey) {
-             // useBannerStore.temporal.getState().redo();
+             useBannerStore.temporal.getState().redo();
           } else {
-             // useBannerStore.temporal.getState().undo();
+             useBannerStore.temporal.getState().undo();
           }
       }
     };
@@ -194,6 +220,7 @@ export function BannerEditor({ banner, onBack, onUpdate }: BannerEditorProps) {
         if (onUpdate) onUpdate(data as any);
       }
 
+      setHasUnsavedChanges(false);
       showToast('success', t('banner.editor.saved'));
     } catch (error) {
       console.error('Save error:', error);
@@ -263,6 +290,7 @@ export function BannerEditor({ banner, onBack, onUpdate }: BannerEditorProps) {
         onExport={handleExport}
         onSave={handleSave}
         isSaving={isSaving}
+        hasUnsavedChanges={hasUnsavedChanges}
       />
       
       <div className="flex flex-1 overflow-hidden relative">
