@@ -1,4 +1,3 @@
-import React from 'react';
 import { Home, User, Briefcase, Image as ImageIcon, Settings } from 'lucide-react';
 import { Logo } from '../common/Logo';
 

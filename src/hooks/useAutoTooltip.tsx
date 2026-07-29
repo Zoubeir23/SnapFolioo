@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, RefObject, useCallback } from 'react';
+import { useState, useEffect, useRef, RefObject, useCallback } from 'react';
 
 export type TooltipPosition = 'top' | 'bottom' | 'left' | 'right';
 

@@ -12,7 +12,12 @@
       "Bash(git branch:*)",
       "Bash(npm install:*)",
       "Bash(git restore:*)",
-      "Bash(git clean:*)"
+      "Bash(git clean:*)",
+      "Bash(dir /b \"C:\\Users\\Public\\Libraries\\one\\Snapfolioo\\temp-templates\\assets\")",
+      "Bash(findstr:*)",
+      "Bash(dir /b \"C:\\Users\\Public\\Libraries\\one\\Snapfolioo\\public\\assets\")",
+      "Bash(dir /s/b \"C:\\Users\\Public\\Libraries\\one\\Snapfolioo\\public\\*.png\" \"C:\\Users\\Public\\Libraries\\one\\Snapfolioo\\public\\*.svg\")",
+      "Bash(ls:*)"
     ]
   }
 }

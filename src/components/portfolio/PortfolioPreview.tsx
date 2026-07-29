@@ -1,4 +1,4 @@
-import React, { memo, useState, useEffect } from 'react';
+import { memo, useState, useEffect } from 'react';
 import { Portfolio } from '../../lib/supabase';
 import {
   Quote,
@@ -15,6 +15,7 @@ import {
   Moon
 } from 'lucide-react';
 import { DynamicIcon } from '../ui/DynamicIcon';
+import { getPortfolioStyleClasses } from '../../utils/portfolioStyleClasses';
 
 interface PortfolioPreviewProps {
   portfolio: Portfolio;
@@ -116,105 +117,8 @@ function PortfolioPreviewComponent({
     background: getColor(style_config.background, style_config.backgroundDark),
   };
 
-  // Helper pour obtenir les styles basés sur le style_config.style
-  const getStyleClasses = () => {
-    const styleType = style_config.style || 'default';
-    const shadowType = style_config.shadow || 'soft';
-    const hasGlassmorphism = style_config.glassmorphism || false;
-    const hasGrid = style_config.grid || false;
-    const isMonospace = style_config.monospace || false;
-    const hasGradient = style_config.gradient || false;
-    const hasGlitch = style_config.glitch || false;
-    const isOrganic = style_config.organic || false;
-
-    const classes: {
-      container?: string;
-      card?: string;
-      button?: string;
-      text?: string;
-      shadow?: string;
-      border?: string;
-    } = {};
-
-    // Styles Neo-Brutalism
-    if (styleType.includes('neo-brutalism') || styleType.includes('soft-pop')) {
-      classes.shadow = shadowType === 'hard'
-        ? 'shadow-[4px_4px_0_0_rgba(0,0,0,1)]'
-        : 'shadow-lg';
-      classes.border = 'border-[3px] border-black dark:border-white';
-      classes.card = 'bg-white dark:bg-neutral-900';
-      if (styleType.includes('electric-blue') || styleType.includes('electric')) {
-        classes.container = 'bg-[#FAFAFA] dark:bg-[#0A0A0A]';
-      } else if (styleType.includes('pastel-yellow') || styleType.includes('pastel')) {
-        classes.container = 'bg-[#FFF8E1] dark:bg-[#1A1A1A]';
-      } else if (styleType.includes('coral')) {
-        classes.container = 'bg-[#FAFAFA] dark:bg-[#1A0A0A]';
-      } else if (styleType.includes('mint')) {
-        classes.container = 'bg-[#FAFAFA] dark:bg-[#0A1A1A]';
-      } else if (styleType.includes('multicolor') || styleType.includes('multi-color')) {
-        classes.container = 'bg-[#FAFAFA] dark:bg-[#0A0A0A]';
-        classes.card = 'bg-white dark:bg-neutral-900';
-      } else if (styleType.includes('dark')) {
-        classes.container = 'bg-[#0A0A0A] dark:bg-[#000000]';
-      } else {
-        // Style Soft Pop par défaut
-        classes.container = 'bg-[#FAFAFA] dark:bg-[#0A0A0A]';
-      }
-    }
-
-    // Styles Playful Kinetic
-    if (styleType.includes('playful-kinetic')) {
-      classes.shadow = shadowType === 'soft' ? 'shadow-md' : 'shadow-lg';
-      classes.border = 'border-2 border-neutral-300 dark:border-neutral-600';
-      if (styleType.includes('bento')) {
-        classes.card = 'bg-white dark:bg-neutral-900';
-      } else if (styleType.includes('glass')) {
-        classes.card = hasGlassmorphism
-          ? 'bg-white/80 dark:bg-neutral-900/80 backdrop-blur-xl border border-white/20'
-          : 'bg-white dark:bg-neutral-900';
-      } else if (styleType.includes('dark')) {
-        classes.container = 'bg-[#0A0A0A] dark:bg-[#000000]';
-      }
-    }
-
-    // Style Glassmorphism Luxury
-    if (styleType.includes('glassmorphism-luxury')) {
-      classes.card = 'bg-white/20 dark:bg-neutral-900/20 backdrop-blur-2xl border border-white/30 dark:border-white/10';
-      classes.shadow = 'shadow-2xl';
-      classes.container = 'bg-gradient-to-br from-neutral-900 via-purple-900 to-neutral-900';
-    }
-
-    // Style Cyber Dark
-    if (styleType.includes('cyber-dark')) {
-      classes.container = 'bg-black dark:bg-black';
-      classes.card = 'bg-neutral-900/50 dark:bg-neutral-800/50 border border-neutral-700';
-      classes.shadow = 'shadow-[0_0_20px_rgba(0,255,65,0.3)]';
-      classes.border = hasGrid ? 'border border-neutral-700' : 'border border-neutral-800';
-    }
-
-    // Style Retro Vaporwave
-    if (styleType.includes('retro-vaporwave')) {
-      classes.container = 'bg-[#0A0A0A] dark:bg-[#000000]';
-      classes.card = 'bg-neutral-900/80 dark:bg-neutral-800/80';
-      classes.shadow = hasGlitch ? 'shadow-[0_0_30px_rgba(255,0,110,0.5)]' : 'shadow-lg';
-    }
-
-    // Style Organic Nature
-    if (styleType.includes('organic-nature')) {
-      classes.container = 'bg-[#F9FAFB] dark:bg-neutral-900';
-      classes.card = 'bg-white/90 dark:bg-neutral-800/90';
-      classes.shadow = 'shadow-sm';
-      classes.border = isOrganic ? 'border-0' : 'border border-neutral-200 dark:border-neutral-700';
-    }
-
-    return classes;
-  };
-
-  const styleClasses = getStyleClasses();
-
-  // Déterminer quel layout utiliser (structure vraiment différente, pas juste CSS)
+  const styleClasses = getPortfolioStyleClasses(style_config);
   const styleType = style_config.style || 'default';
-  const useSpecialLayout = ['saas-modern-landing', 'saas-modern', 'kinetic-typography', 'bento-grids', 'big-typography'].includes(styleType);
 
   return (
     <div className={`w-full min-h-screen relative overflow-x-hidden ${styleClasses.container || darkClass('bg-white', 'bg-neutral-900')}`} style={isMobilePreview ? { maxWidth: '100%', width: '100%', paddingTop: 0, marginTop: 0, top: 0 } : {}}>

@@ -6,7 +6,7 @@
  * Composant pour générer et partager des liens publics vers portfolios/CVs.
  */
 
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Share2, Link2, Check, ExternalLink } from 'lucide-react';
 import { useToast } from '../../contexts/ToastContext';
 
@@ -51,13 +51,13 @@ export function ShareButton({
     try {
       await navigator.clipboard.writeText(publicUrl);
       setCopied(true);
-      showToast('Lien copié dans le presse-papiers', 'success');
+      showToast('success', 'Lien copié dans le presse-papiers');
 
       setTimeout(() => {
         setCopied(false);
       }, 2000);
-    } catch (err) {
-      showToast('Erreur lors de la copie du lien', 'error');
+    } catch {
+      showToast('error', 'Erreur lors de la copie du lien');
     }
   };
 
@@ -70,7 +70,7 @@ export function ShareButton({
           text: `Découvrez ${type === 'portfolio' ? 'mon portfolio' : 'mon CV'} : ${title}`,
           url: publicUrl
         });
-        showToast('Partagé avec succès', 'success');
+        showToast('success', 'Partagé avec succès');
       } catch (err) {
         if ((err as Error).name !== 'AbortError') {
           // Si l'API Web Share échoue, copier le lien
@@ -86,7 +86,7 @@ export function ShareButton({
   // Ouvrir dans un nouvel onglet
   const handleOpenInNewTab = () => {
     window.open(publicUrl, '_blank', 'noopener,noreferrer');
-    showToast('Ouvert dans un nouvel onglet', 'success');
+    showToast('success', 'Ouvert dans un nouvel onglet');
   };
 
   // Variant icon (icône seule)
@@ -202,13 +202,13 @@ export function PublicLinkDisplay({ url, className = '' }: PublicLinkDisplayProp
     try {
       await navigator.clipboard.writeText(url);
       setCopied(true);
-      showToast('Lien copié', 'success');
+      showToast('success', 'Lien copié');
 
       setTimeout(() => {
         setCopied(false);
       }, 2000);
-    } catch (err) {
-      showToast('Erreur lors de la copie', 'error');
+    } catch {
+      showToast('error', 'Erreur lors de la copie');
     }
   };
 

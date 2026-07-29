@@ -6,11 +6,12 @@ import {
   Image as ImageIcon,
   Sticker,
   AtSign,
-  Type
+  Type,
+  Layers
 } from 'lucide-react';
 import { useLanguage } from '../../../contexts/LanguageContext';
 
-export type SidebarTab = 'profile' | 'templates' | 'background' | 'images' | 'icons' | 'contacts' | 'text';
+export type SidebarTab = 'profile' | 'templates' | 'background' | 'images' | 'icons' | 'contacts' | 'text' | 'layers';
 
 interface SidebarProps {
   activeTab: SidebarTab;
@@ -24,6 +25,7 @@ const MENU_ITEMS: { id: SidebarTab; labelKey: string; icon: React.ElementType }[
   { id: 'background', labelKey: 'banner.panel.background', icon: Palette },
   { id: 'images', labelKey: 'banner.panel.images', icon: ImageIcon },
   { id: 'icons', labelKey: 'banner.panel.icons', icon: Sticker },
+  { id: 'layers', labelKey: 'banner.panel.layers', icon: Layers },
   { id: 'contacts', labelKey: 'banner.panel.contacts', icon: AtSign },
 ];
 

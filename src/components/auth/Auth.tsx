@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useToast } from '../../contexts/ToastContext';
 import { useDarkMode } from '../../hooks/useDarkMode';
@@ -23,7 +23,7 @@ export function Auth() {
   const { signInWithGoogle, error: authError, clearError } = useAuth();
   const { showToast } = useToast();
   const { isDark } = useDarkMode();
-  const { t, language } = useLanguage();
+  const { t } = useLanguage();
 
   // Détecter si on est dans une webview au chargement
   useEffect(() => {

@@ -1,18 +1,21 @@
-import React, { useState } from 'react';
-import { 
-  ArrowLeft, 
-  Save, 
-  Layout, 
-  Palette, 
-  Download, 
-  Eye, 
+import { useState } from 'react';
+import {
+  ArrowLeft,
+  Save,
+  Layout,
+  Palette,
+  Download,
+  Eye,
   User,
   Briefcase,
   GraduationCap,
   Sparkles,
-  Edit
+  Edit,
+  Plus,
+  Trash2,
+  Languages
 } from 'lucide-react';
-import { Resume, ResumeExperience, ResumeSkill, ResumeEducation } from '../../lib/supabase';
+import { Resume, ResumeExperience, ResumeSkill, ResumeEducation, ResumeLanguage } from '../../lib/supabase';
 
 interface ResumeEditorProps {
   resume: Resume;
@@ -41,6 +44,103 @@ export function ResumeEditor({ resume, onBack, onUpdate }: ResumeEditorProps) {
       onUpdate(resumeData);
       setSaving(false);
     }, 500);
+  };
+
+  // Experience Management
+  const addExperience = () => {
+    const newExp: ResumeExperience = {
+      id: crypto.randomUUID(),
+      position: '',
+      company: '',
+      location: '',
+      start_date: '',
+      end_date: '',
+      current: false,
+      description: ''
+    };
+    handleUpdate({ experience: [...(resumeData.experience || []), newExp] });
+  };
+
+  const updateExperience = (id: string, updates: Partial<ResumeExperience>) => {
+    const updatedExp = (resumeData.experience || []).map(exp =>
+      exp.id === id ? { ...exp, ...updates } : exp
+    );
+    handleUpdate({ experience: updatedExp });
+  };
+
+  const deleteExperience = (id: string) => {
+    const filtered = (resumeData.experience || []).filter(exp => exp.id !== id);
+    handleUpdate({ experience: filtered });
+  };
+
+  // Education Management
+  const addEducation = () => {
+    const newEdu: ResumeEducation = {
+      id: crypto.randomUUID(),
+      degree: '',
+      institution: '',
+      location: '',
+      start_date: '',
+      end_date: '',
+      description: ''
+    };
+    handleUpdate({ education: [...(resumeData.education || []), newEdu] });
+  };
+
+  const updateEducation = (id: string, updates: Partial<ResumeEducation>) => {
+    const updatedEdu = (resumeData.education || []).map(edu =>
+      edu.id === id ? { ...edu, ...updates } : edu
+    );
+    handleUpdate({ education: updatedEdu });
+  };
+
+  const deleteEducation = (id: string) => {
+    const filtered = (resumeData.education || []).filter(edu => edu.id !== id);
+    handleUpdate({ education: filtered });
+  };
+
+  // Skills Management
+  const addSkill = () => {
+    const newSkill: ResumeSkill = {
+      id: crypto.randomUUID(),
+      name: '',
+      level: 'intermediate'
+    };
+    handleUpdate({ skills: [...(resumeData.skills || []), newSkill] });
+  };
+
+  const updateSkill = (id: string, updates: Partial<ResumeSkill>) => {
+    const updatedSkills = (resumeData.skills || []).map(skill =>
+      skill.id === id ? { ...skill, ...updates } : skill
+    );
+    handleUpdate({ skills: updatedSkills });
+  };
+
+  const deleteSkill = (id: string) => {
+    const filtered = (resumeData.skills || []).filter(skill => skill.id !== id);
+    handleUpdate({ skills: filtered });
+  };
+
+  // Language Management
+  const addLanguage = () => {
+    const newLang = {
+      id: crypto.randomUUID(),
+      name: '',
+      level: 'intermediate'
+    };
+    handleUpdate({ languages: [...(resumeData.languages || []), newLang] });
+  };
+
+  const updateLanguage = (id: string, updates: Partial<ResumeLanguage>) => {
+    const updatedLangs = (resumeData.languages || []).map((lang: ResumeLanguage) =>
+      lang.id === id ? { ...lang, ...updates } : lang
+    );
+    handleUpdate({ languages: updatedLangs });
+  };
+
+  const deleteLanguage = (id: string) => {
+    const filtered = (resumeData.languages || []).filter((lang: ResumeLanguage) => lang.id !== id);
+    handleUpdate({ languages: filtered });
   };
 
   return (
@@ -122,6 +222,9 @@ export function ResumeEditor({ resume, onBack, onUpdate }: ResumeEditorProps) {
                 </button>
                 <button onClick={() => setActiveSection('skills')} className={`p-3 rounded-xl border text-left flex items-center gap-2 transition-all ${activeSection === 'skills' ? 'border-brand-500 bg-brand-50 dark:bg-brand-900/20 text-brand-700' : 'border-neutral-200 dark:border-neutral-700 hover:border-brand-300'}`}>
                   <Sparkles size={18} /> <span>Compétences</span>
+                </button>
+                <button onClick={() => setActiveSection('languages')} className={`p-3 rounded-xl border text-left flex items-center gap-2 transition-all ${activeSection === 'languages' ? 'border-brand-500 bg-brand-50 dark:bg-brand-900/20 text-brand-700' : 'border-neutral-200 dark:border-neutral-700 hover:border-brand-300'}`}>
+                  <Languages size={18} /> <span>Langues</span>
                 </button>
               </div>
 
@@ -240,9 +343,292 @@ export function ResumeEditor({ resume, onBack, onUpdate }: ResumeEditorProps) {
                 </div>
               )}
               
-              {activeSection !== 'personal' && (
-                <div className="text-center py-10 text-neutral-500">
-                  <p>Édition de la section {activeSection} non implémentée dans cette démo.</p>
+              {/* Experience Section */}
+              {activeSection === 'experience' && (
+                <div className="space-y-4 animate-fade-in">
+                  <div className="flex items-center justify-between mb-4">
+                    <h3 className="text-lg font-bold dark:text-white">Expériences Professionnelles</h3>
+                    <button
+                      onClick={addExperience}
+                      className="flex items-center gap-2 px-3 py-2 bg-brand-600 text-white rounded-lg hover:bg-brand-700 transition-colors text-sm font-medium"
+                    >
+                      <Plus size={16} /> Ajouter
+                    </button>
+                  </div>
+
+                  {(resumeData.experience || []).length === 0 && (
+                    <div className="text-center py-8 text-neutral-500 dark:text-neutral-400 border-2 border-dashed border-neutral-200 dark:border-neutral-700 rounded-lg">
+                      <Briefcase size={32} className="mx-auto mb-2 opacity-50" />
+                      <p className="text-sm">Aucune expérience ajoutée</p>
+                      <p className="text-xs mt-1">Cliquez sur "Ajouter" pour commencer</p>
+                    </div>
+                  )}
+
+                  {(resumeData.experience || []).map((exp, index) => (
+                    <div key={exp.id} className="p-4 border border-neutral-200 dark:border-neutral-700 rounded-lg space-y-3 bg-white dark:bg-neutral-800/50">
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm font-bold text-neutral-600 dark:text-neutral-400">Expérience #{index + 1}</span>
+                        <button
+                          onClick={() => deleteExperience(exp.id)}
+                          className="text-red-500 hover:text-red-600 p-1"
+                        >
+                          <Trash2 size={16} />
+                        </button>
+                      </div>
+
+                      <div className="space-y-3">
+                        <input
+                          value={exp.position}
+                          onChange={(e) => updateExperience(exp.id, { position: e.target.value })}
+                          placeholder="Poste"
+                          className="w-full p-2 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-transparent dark:text-white text-sm"
+                        />
+                        <input
+                          value={exp.company}
+                          onChange={(e) => updateExperience(exp.id, { company: e.target.value })}
+                          placeholder="Entreprise"
+                          className="w-full p-2 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-transparent dark:text-white text-sm"
+                        />
+                        <input
+                          value={exp.location}
+                          onChange={(e) => updateExperience(exp.id, { location: e.target.value })}
+                          placeholder="Lieu"
+                          className="w-full p-2 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-transparent dark:text-white text-sm"
+                        />
+
+                        <div className="grid grid-cols-2 gap-2">
+                          <div>
+                            <label className="text-xs text-neutral-500 mb-1 block">Date de début</label>
+                            <input
+                              type="month"
+                              value={exp.start_date}
+                              onChange={(e) => updateExperience(exp.id, { start_date: e.target.value })}
+                              className="w-full p-2 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-transparent dark:text-white text-sm"
+                            />
+                          </div>
+                          <div>
+                            <label className="text-xs text-neutral-500 mb-1 block">Date de fin</label>
+                            <input
+                              type="month"
+                              value={exp.end_date}
+                              onChange={(e) => updateExperience(exp.id, { end_date: e.target.value })}
+                              disabled={exp.current}
+                              className="w-full p-2 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-transparent dark:text-white text-sm disabled:opacity-50"
+                            />
+                          </div>
+                        </div>
+
+                        <label className="flex items-center gap-2 text-sm">
+                          <input
+                            type="checkbox"
+                            checked={exp.current}
+                            onChange={(e) => updateExperience(exp.id, { current: e.target.checked, end_date: e.target.checked ? '' : exp.end_date })}
+                            className="rounded"
+                          />
+                          <span className="text-neutral-700 dark:text-neutral-300">Poste actuel</span>
+                        </label>
+
+                        <textarea
+                          value={exp.description}
+                          onChange={(e) => updateExperience(exp.id, { description: e.target.value })}
+                          placeholder="Description de vos responsabilités et réalisations..."
+                          className="w-full p-2 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-transparent dark:text-white text-sm h-24"
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {/* Education Section */}
+              {activeSection === 'education' && (
+                <div className="space-y-4 animate-fade-in">
+                  <div className="flex items-center justify-between mb-4">
+                    <h3 className="text-lg font-bold dark:text-white">Formation</h3>
+                    <button
+                      onClick={addEducation}
+                      className="flex items-center gap-2 px-3 py-2 bg-brand-600 text-white rounded-lg hover:bg-brand-700 transition-colors text-sm font-medium"
+                    >
+                      <Plus size={16} /> Ajouter
+                    </button>
+                  </div>
+
+                  {(resumeData.education || []).length === 0 && (
+                    <div className="text-center py-8 text-neutral-500 dark:text-neutral-400 border-2 border-dashed border-neutral-200 dark:border-neutral-700 rounded-lg">
+                      <GraduationCap size={32} className="mx-auto mb-2 opacity-50" />
+                      <p className="text-sm">Aucune formation ajoutée</p>
+                      <p className="text-xs mt-1">Cliquez sur "Ajouter" pour commencer</p>
+                    </div>
+                  )}
+
+                  {(resumeData.education || []).map((edu, index) => (
+                    <div key={edu.id} className="p-4 border border-neutral-200 dark:border-neutral-700 rounded-lg space-y-3 bg-white dark:bg-neutral-800/50">
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm font-bold text-neutral-600 dark:text-neutral-400">Formation #{index + 1}</span>
+                        <button
+                          onClick={() => deleteEducation(edu.id)}
+                          className="text-red-500 hover:text-red-600 p-1"
+                        >
+                          <Trash2 size={16} />
+                        </button>
+                      </div>
+
+                      <div className="space-y-3">
+                        <input
+                          value={edu.degree}
+                          onChange={(e) => updateEducation(edu.id, { degree: e.target.value })}
+                          placeholder="Diplôme / Certification"
+                          className="w-full p-2 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-transparent dark:text-white text-sm"
+                        />
+                        <input
+                          value={edu.institution}
+                          onChange={(e) => updateEducation(edu.id, { institution: e.target.value })}
+                          placeholder="Établissement"
+                          className="w-full p-2 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-transparent dark:text-white text-sm"
+                        />
+                        <input
+                          value={edu.location || ''}
+                          onChange={(e) => updateEducation(edu.id, { location: e.target.value })}
+                          placeholder="Lieu"
+                          className="w-full p-2 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-transparent dark:text-white text-sm"
+                        />
+
+                        <div className="grid grid-cols-2 gap-2">
+                          <div>
+                            <label className="text-xs text-neutral-500 mb-1 block">Année de début</label>
+                            <input
+                              type="text"
+                              value={edu.start_date}
+                              onChange={(e) => updateEducation(edu.id, { start_date: e.target.value })}
+                              placeholder="2020"
+                              className="w-full p-2 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-transparent dark:text-white text-sm"
+                            />
+                          </div>
+                          <div>
+                            <label className="text-xs text-neutral-500 mb-1 block">Année de fin</label>
+                            <input
+                              type="text"
+                              value={edu.end_date}
+                              onChange={(e) => updateEducation(edu.id, { end_date: e.target.value })}
+                              placeholder="2024"
+                              className="w-full p-2 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-transparent dark:text-white text-sm"
+                            />
+                          </div>
+                        </div>
+
+                        <textarea
+                          value={edu.description || ''}
+                          onChange={(e) => updateEducation(edu.id, { description: e.target.value })}
+                          placeholder="Description, mentions, projets..."
+                          className="w-full p-2 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-transparent dark:text-white text-sm h-20"
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {/* Skills Section */}
+              {activeSection === 'skills' && (
+                <div className="space-y-4 animate-fade-in">
+                  <div className="flex items-center justify-between mb-4">
+                    <h3 className="text-lg font-bold dark:text-white">Compétences</h3>
+                    <button
+                      onClick={addSkill}
+                      className="flex items-center gap-2 px-3 py-2 bg-brand-600 text-white rounded-lg hover:bg-brand-700 transition-colors text-sm font-medium"
+                    >
+                      <Plus size={16} /> Ajouter
+                    </button>
+                  </div>
+
+                  {(resumeData.skills || []).length === 0 && (
+                    <div className="text-center py-8 text-neutral-500 dark:text-neutral-400 border-2 border-dashed border-neutral-200 dark:border-neutral-700 rounded-lg">
+                      <Sparkles size={32} className="mx-auto mb-2 opacity-50" />
+                      <p className="text-sm">Aucune compétence ajoutée</p>
+                      <p className="text-xs mt-1">Cliquez sur "Ajouter" pour commencer</p>
+                    </div>
+                  )}
+
+                  <div className="grid grid-cols-1 gap-3">
+                    {(resumeData.skills || []).map((skill) => (
+                      <div key={skill.id} className="flex items-center gap-2 p-3 border border-neutral-200 dark:border-neutral-700 rounded-lg bg-white dark:bg-neutral-800/50">
+                        <input
+                          value={skill.name}
+                          onChange={(e) => updateSkill(skill.id, { name: e.target.value })}
+                          placeholder="Ex: JavaScript, Design UI/UX..."
+                          className="flex-1 p-2 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-transparent dark:text-white text-sm"
+                        />
+                        <select
+                          value={skill.level}
+                          onChange={(e) => updateSkill(skill.id, { level: e.target.value })}
+                          className="p-2 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-transparent dark:text-white text-sm"
+                        >
+                          <option value="beginner">Débutant</option>
+                          <option value="intermediate">Intermédiaire</option>
+                          <option value="advanced">Avancé</option>
+                          <option value="expert">Expert</option>
+                        </select>
+                        <button
+                          onClick={() => deleteSkill(skill.id)}
+                          className="text-red-500 hover:text-red-600 p-2"
+                        >
+                          <Trash2 size={16} />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Languages Section */}
+              {activeSection === 'languages' && (
+                <div className="space-y-4 animate-fade-in">
+                  <div className="flex items-center justify-between mb-4">
+                    <h3 className="text-lg font-bold dark:text-white">Langues</h3>
+                    <button
+                      onClick={addLanguage}
+                      className="flex items-center gap-2 px-3 py-2 bg-brand-600 text-white rounded-lg hover:bg-brand-700 transition-colors text-sm font-medium"
+                    >
+                      <Plus size={16} /> Ajouter
+                    </button>
+                  </div>
+
+                  {(resumeData.languages || []).length === 0 && (
+                    <div className="text-center py-8 text-neutral-500 dark:text-neutral-400 border-2 border-dashed border-neutral-200 dark:border-neutral-700 rounded-lg">
+                      <Languages size={32} className="mx-auto mb-2 opacity-50" />
+                      <p className="text-sm">Aucune langue ajoutée</p>
+                      <p className="text-xs mt-1">Cliquez sur "Ajouter" pour commencer</p>
+                    </div>
+                  )}
+
+                  <div className="grid grid-cols-1 gap-3">
+                    {(resumeData.languages || []).map((lang: ResumeLanguage) => (
+                      <div key={lang.id} className="flex items-center gap-2 p-3 border border-neutral-200 dark:border-neutral-700 rounded-lg bg-white dark:bg-neutral-800/50">
+                        <input
+                          value={lang.name}
+                          onChange={(e) => updateLanguage(lang.id, { name: e.target.value })}
+                          placeholder="Ex: Français, Anglais..."
+                          className="flex-1 p-2 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-transparent dark:text-white text-sm"
+                        />
+                        <select
+                          value={lang.level}
+                          onChange={(e) => updateLanguage(lang.id, { level: e.target.value })}
+                          className="p-2 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-transparent dark:text-white text-sm"
+                        >
+                          <option value="basic">Notions</option>
+                          <option value="intermediate">Intermédiaire</option>
+                          <option value="fluent">Courant</option>
+                          <option value="native">Natif</option>
+                        </select>
+                        <button
+                          onClick={() => deleteLanguage(lang.id)}
+                          className="text-red-500 hover:text-red-600 p-2"
+                        >
+                          <Trash2 size={16} />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               )}
             </div>

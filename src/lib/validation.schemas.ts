@@ -46,7 +46,7 @@ const phoneSchema = z.string().refine(
   (phone) => {
     if (!phone) return true; // Téléphone optionnel
     // Accepte formats: +33612345678, +1-555-123-4567, (555) 123-4567
-    const phoneRegex = /^[\+]?[(]?[0-9]{1,4}[)]?[-\s\.]?[(]?[0-9]{1,4}[)]?[-\s\.]?[0-9]{1,9}$/;
+    const phoneRegex = /^[+]?[(]?[0-9]{1,4}[)]?[-\s.]?[(]?[0-9]{1,4}[)]?[-\s.]?[0-9]{1,9}$/;
     return phoneRegex.test(phone.replace(/\s/g, ''));
   },
   { message: "Numéro de téléphone invalide" }
@@ -443,12 +443,12 @@ export type ContactFormInput = z.infer<typeof contactFormSchema>;
 /**
  * Formate les erreurs Zod en messages lisibles pour l'utilisateur
  */
-export function formatZodErrors(errors: z.ZodError): Record<string, string> {
+export function formatZodErrors(error: z.ZodError): Record<string, string> {
   const formattedErrors: Record<string, string> = {};
 
-  errors.errors.forEach((error) => {
-    const path = error.path.join('.');
-    formattedErrors[path] = error.message;
+  error.issues.forEach((issue) => {
+    const path = issue.path.join('.');
+    formattedErrors[path] = issue.message;
   });
 
   return formattedErrors;

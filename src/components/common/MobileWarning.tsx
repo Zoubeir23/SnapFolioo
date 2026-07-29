@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Monitor, X, AlertTriangle } from 'lucide-react';
 import { isMobileDevice } from '../../utils/deviceDetector';
+import { useEscapeKey } from '../../hooks/useEscapeKey';
 
 export function MobileWarning() {
   const [isMobile, setIsMobile] = useState(false);
@@ -34,13 +35,15 @@ export function MobileWarning() {
     }
   };
 
+  useEscapeKey(handleDismiss, isMobile && !isDismissed);
+
   // Ne pas afficher si ce n'est pas un mobile ou si l'utilisateur a déjà ignoré l'avertissement
   if (!isMobile || isDismissed) {
     return null;
   }
 
   return (
-    <div className="fixed inset-0 z-[99999] bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div role="dialog" aria-modal="true" aria-label="Avertissement mobile" className="fixed inset-0 z-[99999] bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
       <div className="bg-white dark:bg-neutral-900 rounded-2xl shadow-2xl border border-neutral-200 dark:border-neutral-800 max-w-md w-full p-6 sm:p-8 relative animate-fade-in">
         {/* Bouton de fermeture */}
         <button

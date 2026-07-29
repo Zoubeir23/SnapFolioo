@@ -1,14 +1,14 @@
-import React, { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { SEO } from '../common/SEO';
 import { X, Check } from 'lucide-react';
-import { templates, PortfolioTemplate } from '../../data/templates';
-import { modernTemplates } from '../../data/modernTemplates';
 import { Logo } from '../common/Logo';
-import { iPhoneThumbnail as IPhoneThumbnail } from '../portfolio/iPhoneTemplatePreview';
 import { PortfolioPreview } from '../portfolio/PortfolioPreview';
+import { templates, PortfolioTemplate } from '../../data/templates';
+import { useEscapeKey } from '../../hooks/useEscapeKey';
 
 // Combiner tous les templates : existants + nouveaux modernes
-const allTemplates = [...templates, ...modernTemplates];
+// Pour l'instant on utilise la liste statique `templates` définie dans `src/data/templates`
+const allTemplates: PortfolioTemplate[] = templates;
 
 interface TemplateSelectorProps {
   onSelect: (template: PortfolioTemplate) => void;
@@ -17,7 +17,6 @@ interface TemplateSelectorProps {
 
 export function TemplateSelector({ onSelect, onClose }: TemplateSelectorProps) {
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
-  const [scale, setScale] = useState<number>(0.85);
 
   const categories = ['all', ...Array.from(new Set(allTemplates.map(t => t.category)))];
 
@@ -25,30 +24,10 @@ export function TemplateSelector({ onSelect, onClose }: TemplateSelectorProps) {
     ? allTemplates
     : allTemplates.filter(t => t.category === selectedCategory);
 
-  // Calcul du scale adaptatif selon la taille d'écran
-  useEffect(() => {
-    const updateScale = () => {
-      const width = window.innerWidth;
-      if (width < 640) {
-        setScale(0.45);  // Mobile - augmenté pour meilleure visibilité
-      } else if (width < 768) {
-        setScale(0.5);  // Small tablet
-      } else if (width < 1024) {
-        setScale(0.55); // Tablet
-      } else if (width < 1280) {
-        setScale(0.6); // Small desktop
-      } else {
-        setScale(0.65); // Desktop - augmenté pour meilleure visibilité
-      }
-    };
-
-    updateScale();
-    window.addEventListener('resize', updateScale);
-    return () => window.removeEventListener('resize', updateScale);
-  }, []);
+  useEscapeKey(onClose);
 
   return (
-    <div className="fixed inset-0 bg-black/60 dark:bg-black/80 backdrop-blur-md z-[10000] flex items-center justify-center p-4 sm:p-6 animate-fade-in">
+    <div role="dialog" aria-modal="true" aria-label="Sélectionner un template de portfolio" className="fixed inset-0 bg-black/60 dark:bg-black/80 backdrop-blur-md z-[10000] flex items-center justify-center p-4 sm:p-6 animate-fade-in">
       {/* Template selector is a client-side modal — keep canonical pointing to the main templates hub to avoid creating category URLs */}
       <SEO
         title={selectedCategory === 'all' ? 'Templates — SnapFolioo' : `Templates — ${selectedCategory} — SnapFolioo`}
@@ -160,9 +139,9 @@ export function TemplateSelector({ onSelect, onClose }: TemplateSelectorProps) {
                       portfolio={{
                         id: 'preview',
                         user_id: 'preview',
-                        title: template.data.title,
                         slug: template.id,
                         ...template.data,
+                        title: template.data.title,
                         created_at: new Date().toISOString(),
                         updated_at: new Date().toISOString(),
                       }}

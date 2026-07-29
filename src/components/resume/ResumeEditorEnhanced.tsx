@@ -20,7 +20,7 @@ import {
   Globe,
   Check
 } from 'lucide-react';
-import { Resume, ResumeExperience, ResumeSkill, ResumeEducation, ResumeCertification, ResumeProject } from '../../lib/supabase';
+import { Resume, ResumeExperience, ResumeSkill, ResumeEducation, ResumeCertification, ResumeProject, ResumeLanguage } from '../../lib/supabase';
 import { ResumeService } from '../../services/resume.service';
 import { useAuth } from '../../contexts/AuthContext';
 import { useToast } from '../../contexts/ToastContext';
@@ -164,15 +164,15 @@ export function ResumeEditorEnhanced({ resume, onBack, onUpdate }: ResumeEditorE
     handleUpdate({ languages: [...(resumeData.languages || []), newLang] });
   };
 
-  const updateLanguage = (id: string, updates: any) => {
-    const updatedLangs = (resumeData.languages || []).map((lang: any) =>
+  const updateLanguage = (id: string, updates: Partial<ResumeLanguage>) => {
+    const updatedLangs = (resumeData.languages || []).map((lang: ResumeLanguage) =>
       lang.id === id ? { ...lang, ...updates } : lang
     );
     handleUpdate({ languages: updatedLangs });
   };
 
   const deleteLanguage = (id: string) => {
-    const filtered = (resumeData.languages || []).filter((lang: any) => lang.id !== id);
+    const filtered = (resumeData.languages || []).filter((lang: ResumeLanguage) => lang.id !== id);
     handleUpdate({ languages: filtered });
   };
 
@@ -744,7 +744,7 @@ export function ResumeEditorEnhanced({ resume, onBack, onUpdate }: ResumeEditorE
                   )}
 
                   <div className="grid grid-cols-1 gap-3">
-                    {(resumeData.languages || []).map((lang: any) => (
+                    {(resumeData.languages || []).map((lang: ResumeLanguage) => (
                       <div key={lang.id} className="flex items-center gap-2 p-3 border border-neutral-200 dark:border-neutral-700 rounded-lg bg-white dark:bg-neutral-800/50">
                         <input
                           value={lang.name}

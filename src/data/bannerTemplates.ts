@@ -1,4 +1,4 @@
-import { Banner, BannerData, BannerStyleConfig } from '../lib/supabase';
+import { Banner } from '../lib/supabase';
 
 export interface BannerTemplate {
   id: string;

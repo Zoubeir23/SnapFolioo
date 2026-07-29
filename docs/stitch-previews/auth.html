@@ -1,0 +1,213 @@
+<!-- Authentification -->
+<!DOCTYPE html>
+
+<html class="dark" lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>SnapFolioo — Authentication</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&amp;family=DM+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "tertiary-container": "#3c70a3",
+                        "on-secondary": "#002e6a",
+                        "outline": "#8d90a0",
+                        "surface-variant": "#2d3545",
+                        "on-primary": "#002a78",
+                        "surface-container-high": "#222a39",
+                        "primary-fixed-dim": "#b4c5ff",
+                        "secondary": "#adc6ff",
+                        "on-primary-fixed": "#00174b",
+                        "on-secondary-container": "#e6ecff",
+                        "error": "#ffb4ab",
+                        "on-primary-fixed-variant": "#003ea8",
+                        "primary-container": "#2563eb",
+                        "outline-variant": "#434655",
+                        "inverse-surface": "#dae2f7",
+                        "inverse-primary": "#0053db",
+                        "on-secondary-fixed-variant": "#004395",
+                        "tertiary": "#9ccaff",
+                        "on-tertiary-fixed-variant": "#03497a",
+                        "on-tertiary-fixed": "#001d35",
+                        "surface-container-low": "#131c2a",
+                        "on-error-container": "#ffdad6",
+                        "on-tertiary": "#003257",
+                        "primary-fixed": "#dbe1ff",
+                        "on-error": "#690005",
+                        "surface-container": "#17202f",
+                        "surface": "#0b1322",
+                        "secondary-fixed": "#d8e2ff",
+                        "background": "#0b1322",
+                        "surface-tint": "#b4c5ff",
+                        "surface-bright": "#313949",
+                        "on-primary-container": "#eeefff",
+                        "inverse-on-surface": "#283140",
+                        "error-container": "#93000a",
+                        "tertiary-fixed-dim": "#9ccaff",
+                        "on-secondary-fixed": "#001a42",
+                        "surface-dim": "#0b1322",
+                        "secondary-fixed-dim": "#adc6ff",
+                        "on-tertiary-container": "#e7f0ff",
+                        "tertiary-fixed": "#d0e4ff",
+                        "surface-container-highest": "#2d3545",
+                        "on-surface": "#dae2f7",
+                        "on-surface-variant": "#c3c6d7",
+                        "primary": "#b4c5ff",
+                        "surface-container-lowest": "#060e1c",
+                        "on-background": "#dae2f7",
+                        "secondary-container": "#0566d9"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "fontFamily": {
+                        "headline": ["Syne", "sans-serif"],
+                        "body": ["DM Sans", "sans-serif"],
+                        "label": ["DM Sans", "sans-serif"]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        body { font-family: 'DM Sans', sans-serif; }
+        .font-syne { font-family: 'Syne', sans-serif; }
+        .mesh-gradient {
+            background-color: #030a18;
+            background-image:
+                radial-gradient(at 0% 0%, hsla(220,100%,15%,1) 0, transparent 50%),
+                radial-gradient(at 50% 0%, hsla(217,91%,20%,1) 0, transparent 50%),
+                radial-gradient(at 100% 0%, hsla(214,84%,25%,1) 0, transparent 50%);
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+    </style>
+</head>
+<body class="bg-white dark:bg-surface selection:bg-primary-container selection:text-white">
+<main class="min-h-screen flex flex-col md:flex-row">
+<!-- Left Panel (Decorative 40%) -->
+<section class="hidden md:flex md:w-[40%] mesh-gradient p-12 flex-col justify-between relative overflow-hidden">
+<!-- Brand Logo -->
+<div class="z-10">
+<span class="font-syne text-xl font-extrabold text-white tracking-tight">SnapFolioo</span>
+</div>
+<!-- Hero Text -->
+<div class="z-10 space-y-12">
+<h1 class="font-syne text-5xl font-extrabold text-white leading-tight">
+                    Rejoins des milliers de professionnels.
+                </h1>
+<!-- Testimonial Stack -->
+<div class="space-y-4">
+<!-- Card 1 -->
+<div class="bg-white/5 backdrop-blur-xl border border-white/10 p-4 rounded-xl flex items-center gap-4 translate-x-4">
+<div class="w-10 h-10 rounded-full bg-primary-container/20 flex-shrink-0 overflow-hidden">
+<img alt="Marc L." class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAPa45eCho21O45AaCFpgSB_4pso7KIQo12NBQijofdPNLZQr0-5axg9i5BoPAloXJ40hkYnjR-YtN7Psp2fnKKsKa3GTuoHbxQISb5Yil0__yXlvK5YY9N5VWOszI_iSf1Q5rcpSytFyZd0joS9nmHHuBlIhKcmdxh19_C0IOxC91wnctpjoz4bllHYMDHQbxDPyqCJGxXHzNv3gU7HnmGciH_IRW1FQuQpzQ4EUvfgY2LVMvIOE5wjKEP91gD4OEk122xSMXhyZeF"/>
+</div>
+<div>
+<p class="text-white text-sm font-medium">"L'outil ultime pour mon portfolio."</p>
+<p class="text-slate-400 text-xs">Marc L., Architecte</p>
+</div>
+</div>
+<!-- Card 2 -->
+<div class="bg-white/5 backdrop-blur-xl border border-white/10 p-4 rounded-xl flex items-center gap-4">
+<div class="w-10 h-10 rounded-full bg-primary-container/20 flex-shrink-0 overflow-hidden">
+<img alt="Sophie D." class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAqDY20egVv-1tq8lbOgb2JPz22Bmqfx8g5jCDb-EsuX3fE_JXZoRNWp0s-ELtNr9BzyVnmGtf9XwiNyXHsdlUdWzoFPtAEDp_1XHxId3qDlLGVNMt-vtDYCbbldJp7wcKDdSP2aw696NrmZlCkdDWxcCr6FqCVCzl20lb_sN6x5wjHzd9MgzO6SRMP6PNrziKxugw2eov-CwfPd3Y2TGSW0focmOb3CPy5mjw63HkpahjjlvJLXdb4IhuCwKUF5FqCOPUTTMNyNMOM"/>
+</div>
+<div>
+<p class="text-white text-sm font-medium">"Un design d'une précision rare."</p>
+<p class="text-slate-400 text-xs">Sophie D., UI Designer</p>
+</div>
+</div>
+<!-- Card 3 -->
+<div class="bg-white/5 backdrop-blur-xl border border-white/10 p-4 rounded-xl flex items-center gap-4 translate-x-8">
+<div class="w-10 h-10 rounded-full bg-primary-container/20 flex-shrink-0 overflow-hidden">
+<img alt="Thomas V." class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDiiL9CBLU02663npH__4o4yenrYuqj_guvE6YIzonm9_zhl64owF255_LMye_2I9jtu7l83P2FyilX3n3HgGUaoXYKWUXEPxalFEJZ1N25xhYRyicWwCeGXDT9slzkJJogNtOFCUM5c_ZGxaNiFzwJOcoVTG2rjIRDljlcvSXRmZOyIRB1X1diF"/>
+</div>
+<div>
+<p class="text-white text-sm font-medium">"Indispensable pour mes clients."</p>
+<p class="text-slate-400 text-xs">Thomas V., Freelance</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Footer Text -->
+<div class="z-10">
+<p class="text-slate-500 text-xs font-medium uppercase tracking-widest">© 2024 Digital Architect</p>
+</div>
+<!-- Abstract Element -->
+<div class="absolute -bottom-20 -left-20 w-80 h-80 bg-primary-container/20 blur-[120px] rounded-full"></div>
+</section>
+<!-- Right Panel (Form 60%) -->
+<section class="flex-1 flex items-center justify-center p-8 bg-white dark:bg-surface">
+<div class="w-full max-w-[380px] space-y-8">
+<!-- Header -->
+<div class="space-y-2">
+<h2 class="font-syne text-3xl font-bold text-surface-container-lowest dark:text-white">Bienvenue</h2>
+<p class="text-slate-500 dark:text-on-surface-variant font-medium">Crée ton compte ou connecte-toi.</p>
+</div>
+<!-- Auth Actions -->
+<div class="space-y-4">
+<!-- Google Auth -->
+<button class="w-full flex items-center justify-center gap-3 bg-white dark:bg-surface-container border border-slate-200 dark:border-outline-variant/20 py-3.5 rounded-xl shadow-sm hover:shadow-md transition-all active:scale-[0.98]">
+<svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"></path>
+<path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"></path>
+<path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"></path>
+<path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"></path>
+</svg>
+<span class="text-slate-700 dark:text-white font-semibold">Continuer avec Google</span>
+</button>
+<!-- Divider -->
+<div class="relative py-4 flex items-center">
+<div class="flex-grow border-t border-slate-100 dark:border-outline-variant/10"></div>
+<span class="flex-shrink mx-4 text-slate-400 text-xs font-semibold uppercase tracking-widest">ou continuer avec email</span>
+<div class="flex-grow border-t border-slate-100 dark:border-outline-variant/10"></div>
+</div>
+<!-- Email Form -->
+<form class="space-y-4">
+<div class="space-y-1.5">
+<label class="text-[11px] font-bold text-slate-500 dark:text-outline uppercase tracking-wider ml-1">Email</label>
+<input class="w-full bg-slate-50 dark:bg-surface-container-high border-none rounded-xl px-4 py-3.5 text-sm focus:ring-2 focus:ring-primary-container outline-none transition-all dark:text-white placeholder:text-slate-400" placeholder="nom@exemple.com" type="email"/>
+</div>
+<div class="space-y-1.5">
+<label class="text-[11px] font-bold text-slate-500 dark:text-outline uppercase tracking-wider ml-1">Mot de passe</label>
+<div class="relative">
+<input class="w-full bg-slate-50 dark:bg-surface-container-high border-none rounded-xl px-4 py-3.5 text-sm focus:ring-2 focus:ring-primary-container outline-none transition-all dark:text-white placeholder:text-slate-400" placeholder="••••••••" type="password"/>
+<button class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-primary-container transition-colors" type="button">
+<span class="material-symbols-outlined text-[20px]">visibility</span>
+</button>
+</div>
+</div>
+<div class="flex items-center justify-end">
+<a class="text-xs font-semibold text-primary-container hover:underline" href="#">Mot de passe oublié ?</a>
+</div>
+<button class="w-full bg-gradient-to-br from-primary to-primary-container text-on-primary py-4 rounded-xl font-bold text-sm shadow-lg shadow-blue-500/20 hover:shadow-blue-500/30 transition-all active:scale-[0.98]" type="submit">
+                            Se connecter
+                        </button>
+</form>
+</div>
+<!-- Footer -->
+<div class="pt-6 border-t border-slate-100 dark:border-outline-variant/10 text-center space-y-4">
+<p class="text-slate-500 dark:text-on-surface-variant text-sm font-medium">
+                        Pas encore de compte ?
+                        <a class="text-primary-container font-bold hover:underline" href="#">S'inscrire</a>
+</p>
+<p class="text-[10px] text-slate-400 dark:text-outline-variant leading-relaxed px-4">
+                        En continuant, vous acceptez nos <a class="underline" href="#">CGU</a> et notre <a class="underline" href="#">Politique de Confidentialité</a>.
+                    </p>
+</div>
+</div>
+</section>
+</main>
+<div class="fixed top-0 right-0 w-[500px] h-[500px] bg-primary/5 blur-[120px] rounded-full pointer-events-none -z-10"></div>
+<div class="fixed bottom-0 left-0 w-[500px] h-[500px] bg-primary-container/5 blur-[120px] rounded-full pointer-events-none -z-10"></div>
+</body></html>

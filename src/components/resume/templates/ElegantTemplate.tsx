@@ -1,4 +1,3 @@
-import React from 'react';
 /**
  * Template CV Elegant
  * Design minimaliste avec beaucoup d'espace blanc
@@ -11,6 +10,8 @@ import {
   ResumeExperience,
   ResumeEducation,
   ResumeSkill,
+  ResumeLanguage,
+  ResumeCertification,
 } from "../../../lib/supabase";
 import { Mail, Phone, MapPin, Linkedin, Globe } from "lucide-react";
 
@@ -244,7 +245,7 @@ export function ElegantTemplate({ resume, scale = 0.5 }: ElegantTemplateProps) {
                     Langues
                   </h2>
                   <div className="space-y-2">
-                    {resume.languages.map((lang: any) => (
+                    {resume.languages.map((lang: ResumeLanguage) => (
                       <div key={lang.id} className="text-sm">
                         <div className="font-semibold text-neutral-700">{lang.name}</div>
                         <div className="text-xs text-neutral-500 capitalize">{lang.level}</div>
@@ -264,7 +265,7 @@ export function ElegantTemplate({ resume, scale = 0.5 }: ElegantTemplateProps) {
                     Certifications
                   </h2>
                   <div className="space-y-3">
-                    {resume.certifications.map((cert: any) => (
+                    {resume.certifications.map((cert: ResumeCertification) => (
                       <div key={cert.id} className="text-xs">
                         <div className="font-bold text-neutral-700">{cert.name}</div>
                         <div className="text-neutral-500">{cert.issuer}</div>

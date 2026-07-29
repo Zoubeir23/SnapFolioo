@@ -615,6 +615,248 @@ export const TEMPLATES: Template[] = [
     textColor: '#4a044e',
     accentColor: '#581c87',
     icons: ['javascript', 'react', 'git']
+  },
+
+  // === LINKREFINE INSPIRED COLLECTION ===
+
+  // Sales & Marketing
+  {
+    id: 'sales-champion',
+    name: 'Sales Champion',
+    category: 'Community',
+    role: 'Sales Director',
+    tagline: 'Closing deals, building relationships',
+    stats: '892',
+    tags: ['sales', 'business', 'professional'],
+    type: 'gradient',
+    backgroundColor: 'linear-gradient(90deg, #059669 0%, #10b981 100%)',
+    textColor: '#FFFFFF',
+    accentColor: '#fef3c7',
+    icons: ['linkedin', 'github', 'git']
+  },
+  {
+    id: 'marketing-guru',
+    name: 'Marketing Guru',
+    category: 'Community',
+    role: 'Growth Marketing Lead',
+    tagline: 'Data-driven growth strategies',
+    stats: '1.5k',
+    tags: ['marketing', 'growth', 'analytics'],
+    type: 'gradient',
+    backgroundColor: 'linear-gradient(90deg, #f59e0b 0%, #ef4444 100%)',
+    textColor: '#FFFFFF',
+    accentColor: '#fef3c7',
+    icons: ['react', 'nodejs', 'git']
+  },
+
+  // HR & Recruitment
+  {
+    id: 'talent-acquisition',
+    name: 'Talent Finder',
+    category: 'Community',
+    role: 'Senior Recruiter',
+    tagline: 'Connecting talent with opportunity',
+    stats: '2.3k',
+    tags: ['hr', 'recruitment', 'people'],
+    type: 'gradient',
+    backgroundColor: 'linear-gradient(90deg, #8b5cf6 0%, #ec4899 100%)',
+    textColor: '#FFFFFF',
+    accentColor: '#fef3c7',
+    icons: ['linkedin', 'github']
+  },
+  {
+    id: 'hr-leader',
+    name: 'People & Culture',
+    category: 'Community',
+    role: 'HR Director',
+    tagline: 'Building thriving teams',
+    stats: '1.8k',
+    tags: ['hr', 'leadership', 'culture'],
+    type: 'solid',
+    backgroundColor: '#7c3aed',
+    textColor: '#FFFFFF',
+    accentColor: '#fbbf24',
+    icons: ['linkedin']
+  },
+
+  // Creative & Design
+  {
+    id: 'brand-designer',
+    name: 'Brand Designer',
+    category: 'Community',
+    role: 'Brand & Identity Designer',
+    tagline: 'Crafting memorable brands',
+    stats: '1.1k',
+    tags: ['design', 'branding', 'creative'],
+    type: 'gradient',
+    backgroundColor: 'linear-gradient(135deg, #ec4899 0%, #f97316 50%, #eab308 100%)',
+    textColor: '#FFFFFF',
+    accentColor: '#fef3c7',
+    icons: ['photoshop', 'react', 'vite']
+  },
+  {
+    id: 'motion-designer',
+    name: 'Motion Graphics',
+    category: 'Community',
+    role: 'Motion Designer',
+    tagline: 'Bringing designs to life',
+    stats: '945',
+    tags: ['animation', 'motion', 'creative'],
+    type: 'gradient',
+    backgroundColor: 'linear-gradient(135deg, #06b6d4 0%, #8b5cf6 50%, #ec4899 100%)',
+    textColor: '#FFFFFF',
+    accentColor: '#fef3c7',
+    icons: ['photoshop', 'vite']
+  },
+
+  // Tech Leadership
+  {
+    id: 'cto-vision',
+    name: 'CTO Vision',
+    category: 'Community',
+    role: 'Chief Technology Officer',
+    tagline: 'Driving technical excellence',
+    stats: '3.2k',
+    tags: ['leadership', 'tech', 'executive'],
+    type: 'solid',
+    backgroundColor: '#0a0a0a',
+    textColor: '#FFFFFF',
+    accentColor: '#22d3ee',
+    icons: ['python', 'java', 'git', 'github']
+  },
+  {
+    id: 'vp-engineering',
+    name: 'Engineering VP',
+    category: 'Community',
+    role: 'VP of Engineering',
+    tagline: 'Scaling teams & products',
+    stats: '2.8k',
+    tags: ['leadership', 'engineering', 'scale'],
+    type: 'gradient',
+    backgroundColor: 'linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%)',
+    textColor: '#FFFFFF',
+    accentColor: '#fbbf24',
+    icons: ['react', 'nodejs', 'git', 'github']
+  },
+
+  // Data & Analytics
+  {
+    id: 'data-analyst',
+    name: 'Data Analyst',
+    category: 'Community',
+    role: 'Senior Data Analyst',
+    tagline: 'Transforming data into insights',
+    stats: '1.4k',
+    tags: ['data', 'analytics', 'insights'],
+    type: 'gradient',
+    backgroundColor: 'linear-gradient(90deg, #0ea5e9 0%, #06b6d4 100%)',
+    textColor: '#FFFFFF',
+    accentColor: '#fef3c7',
+    icons: ['python', 'gemini', 'github']
+  },
+  {
+    id: 'ml-engineer',
+    name: 'Machine Learning',
+    category: 'Community',
+    role: 'ML Engineer',
+    tagline: 'Building intelligent systems',
+    stats: '1.7k',
+    tags: ['ml', 'ai', 'data'],
+    type: 'gradient',
+    backgroundColor: 'linear-gradient(135deg, #4c1d95 0%, #7c3aed 50%, #a855f7 100%)',
+    textColor: '#FFFFFF',
+    accentColor: '#fbbf24',
+    icons: ['python', 'gemini', 'claude', 'copilot']
+  },
+
+  // Consulting & Strategy
+  {
+    id: 'management-consultant',
+    name: 'Strategy Consultant',
+    category: 'Community',
+    role: 'Management Consultant',
+    tagline: 'Solving complex business challenges',
+    stats: '2.1k',
+    tags: ['consulting', 'strategy', 'business'],
+    type: 'solid',
+    backgroundColor: '#1e40af',
+    textColor: '#FFFFFF',
+    accentColor: '#fbbf24',
+    icons: ['linkedin', 'github']
+  },
+  {
+    id: 'digital-transformation',
+    name: 'Digital Leader',
+    category: 'Community',
+    role: 'Digital Transformation Lead',
+    tagline: 'Modernizing businesses',
+    stats: '1.9k',
+    tags: ['transformation', 'digital', 'innovation'],
+    type: 'gradient',
+    backgroundColor: 'linear-gradient(90deg, #dc2626 0%, #f97316 100%)',
+    textColor: '#FFFFFF',
+    accentColor: '#fef3c7',
+    icons: ['react', 'nodejs', 'vercel']
+  },
+
+  // Specialized Tech Roles
+  {
+    id: 'cybersecurity-expert',
+    name: 'Cybersecurity Pro',
+    category: 'Community',
+    role: 'Security Architect',
+    tagline: 'Protecting digital assets',
+    stats: '1.6k',
+    tags: ['security', 'cyber', 'protection'],
+    type: 'solid',
+    backgroundColor: '#0a0a0a',
+    textColor: '#22c55e',
+    accentColor: '#ef4444',
+    icons: ['python', 'git', 'github']
+  },
+  {
+    id: 'cloud-architect',
+    name: 'Cloud Native',
+    category: 'Community',
+    role: 'Solutions Architect',
+    tagline: 'Designing scalable cloud systems',
+    stats: '2.2k',
+    tags: ['cloud', 'architecture', 'aws'],
+    type: 'gradient',
+    backgroundColor: 'linear-gradient(135deg, #0ea5e9 0%, #06b6d4 50%, #14b8a6 100%)',
+    textColor: '#FFFFFF',
+    accentColor: '#fbbf24',
+    icons: ['vercel', 'nodejs', 'git']
+  },
+
+  // Entrepreneurship
+  {
+    id: 'saas-founder',
+    name: 'SaaS Founder',
+    category: 'Community',
+    role: 'Founder & CEO',
+    tagline: 'Building products people love',
+    stats: '3.5k',
+    tags: ['startup', 'saas', 'founder'],
+    type: 'gradient',
+    backgroundColor: 'linear-gradient(90deg, #6366f1 0%, #a855f7 100%)',
+    textColor: '#FFFFFF',
+    accentColor: '#fbbf24',
+    icons: ['react', 'nextjs', 'vercel']
+  },
+  {
+    id: 'solo-entrepreneur',
+    name: 'Indie Maker',
+    category: 'Community',
+    role: 'Solo Entrepreneur',
+    tagline: 'Shipping products independently',
+    stats: '2.7k',
+    tags: ['indie', 'maker', 'solo'],
+    type: 'gradient',
+    backgroundColor: 'linear-gradient(135deg, #f59e0b 0%, #f97316 50%, #ef4444 100%)',
+    textColor: '#FFFFFF',
+    accentColor: '#fef3c7',
+    icons: ['react', 'nodejs', 'vercel', 'git']
   }
 ];
 

@@ -1,4 +1,3 @@
-import React from 'react';
 /**
  * Template CV Classique
  * Sidebar gauche avec photo et infos, contenu principal à droite
@@ -11,6 +10,8 @@ import {
   ResumeEducation,
   ResumeSkill,
   ResumeProject,
+  ResumeLanguage,
+  ResumeCertification,
 } from "../../../lib/supabase";
 import { Mail, Phone, MapPin, Linkedin, Globe, Calendar } from "lucide-react";
 
@@ -164,7 +165,7 @@ export function ClassicTemplate({ resume, scale = 0.5 }: ClassicTemplateProps) {
                   Langues
                 </h2>
                 <div className="space-y-2 text-sm">
-                  {resume.languages.map((lang: any) => (
+                  {resume.languages.map((lang: ResumeLanguage) => (
                     <div key={lang.id} className="flex justify-between">
                       <span className="font-medium">{lang.name}</span>
                       <span className="opacity-80 capitalize">
@@ -183,7 +184,7 @@ export function ClassicTemplate({ resume, scale = 0.5 }: ClassicTemplateProps) {
                   Certifications
                 </h2>
                 <div className="space-y-3 text-sm">
-                  {resume.certifications.map((cert: any) => (
+                  {resume.certifications.map((cert: ResumeCertification) => (
                     <div key={cert.id}>
                       <div className="font-semibold">{cert.name}</div>
                       <div className="opacity-80 text-xs">{cert.issuer}</div>

@@ -6,12 +6,8 @@
  * Dashboard complet pour visualiser les statistiques et performances des portfolios.
  */
 
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
-  BarChart,
-  Bar,
-  LineChart,
-  Line,
   PieChart,
   Pie,
   Cell,
@@ -30,8 +26,6 @@ import {
   MousePointerClick,
   TrendingUp,
   TrendingDown,
-  Calendar,
-  Users,
   ExternalLink,
   Activity
 } from 'lucide-react';
@@ -119,7 +113,10 @@ export function AnalyticsDashboard() {
   };
 
   // Agréger les données par jour
-  const aggregateByDay = (data: any[], days: number): TimeSeriesData[] => {
+  const aggregateByDay = (
+    data: Array<{ created_at: string; event_type: string }>,
+    days: number
+  ): TimeSeriesData[] => {
     const map = new Map<string, TimeSeriesData>();
 
     // Initialiser les X derniers jours

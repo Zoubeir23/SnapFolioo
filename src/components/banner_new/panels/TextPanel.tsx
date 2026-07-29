@@ -1,17 +1,25 @@
-import React from 'react';
 import { Type, Heading1, Heading2, AlignLeft } from 'lucide-react';
 import { useLanguage } from '../../../contexts/LanguageContext';
 import { useBannerStore } from '../store/bannerStore';
+
+interface TextElementStyle {
+  fontSize: number;
+  fontWeight: string;
+  fontFamily: string;
+  color: string;
+}
+
+type TextElementType = 'heading' | 'subheading' | 'body';
 
 export function TextPanel() {
   const { t } = useLanguage();
   const { addElement } = useBannerStore();
 
-  const handleAddText = (type: string, text: string, style: any) => {
+  const handleAddText = (_type: TextElementType, text: string, style: TextElementStyle) => {
       addElement({
           type: 'text',
           content: text,
-          style: style,
+          style,
           x: 100,
           y: 100,
           width: 300,
@@ -21,7 +29,13 @@ export function TextPanel() {
       });
   };
 
-  const textOptions = [
+  const textOptions: Array<{
+    id: TextElementType;
+    label: string;
+    icon: typeof Heading1;
+    defaultText: string;
+    style: TextElementStyle;
+  }> = [
     {
       id: 'heading',
       label: t('banner.text.addHeading'),

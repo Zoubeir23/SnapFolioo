@@ -1,4 +1,3 @@
-import React from 'react';
 /**
  * Template CV Executive
  * En-tête full-width avec photo ronde à gauche
@@ -11,6 +10,8 @@ import {
   ResumeExperience,
   ResumeEducation,
   ResumeSkill,
+  ResumeLanguage,
+  ResumeCertification,
 } from "../../../lib/supabase";
 import { Mail, Phone, MapPin, Linkedin, Globe, Briefcase, GraduationCap } from "lucide-react";
 
@@ -255,7 +256,7 @@ export function ExecutiveTemplate({ resume, scale = 0.5 }: ExecutiveTemplateProp
                   Langues
                 </h2>
                 <div className="space-y-2">
-                  {resume.languages.map((lang: any) => (
+                  {resume.languages.map((lang: ResumeLanguage) => (
                     <div key={lang.id} className="flex justify-between text-sm">
                       <span className="font-medium text-neutral-700">{lang.name}</span>
                       <span className="text-neutral-500 text-xs capitalize">{lang.level}</span>
@@ -275,7 +276,7 @@ export function ExecutiveTemplate({ resume, scale = 0.5 }: ExecutiveTemplateProp
                   Certifications
                 </h2>
                 <div className="space-y-3">
-                  {resume.certifications.map((cert: any) => (
+                  {resume.certifications.map((cert: ResumeCertification) => (
                     <div key={cert.id} className="text-xs">
                       <div className="font-bold text-neutral-700">{cert.name}</div>
                       <div className="text-neutral-500">{cert.issuer}</div>

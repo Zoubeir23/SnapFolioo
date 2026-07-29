@@ -1,4 +1,4 @@
-import React, { ReactNode } from 'react';
+import { ReactNode } from 'react';
 import { ArrowLeft, Type, Sparkles } from 'lucide-react';
 
 interface StudioEditorPanelProps {

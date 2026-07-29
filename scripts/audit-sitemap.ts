@@ -30,7 +30,7 @@ function extractLocsFromSitemap(xml: string): string[] {
     try {
       const u = new URL(m[1]);
       urls.push(u.pathname + (u.search || ''));
-    } catch (e) {
+    } catch {
       // fallback: keep as-is
       urls.push(m[1]);
     }
@@ -49,7 +49,7 @@ function extractSeoUrlsFromSource(content: string): string[] {
     try {
       const u = raw.startsWith('http') ? new URL(raw) : new URL(raw, 'https://snapfolioo.com');
       urls.push(u.pathname + (u.search || ''));
-    } catch (e) {
+    } catch {
       urls.push(raw);
     }
   }
@@ -60,7 +60,7 @@ function extractSeoUrlsFromSource(content: string): string[] {
     try {
       const u = new URL(m[0]);
       urls.push(u.pathname + (u.search || ''));
-    } catch (e) {
+    } catch {
       urls.push(m[0]);
     }
   }

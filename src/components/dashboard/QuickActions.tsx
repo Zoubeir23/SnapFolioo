@@ -1,6 +1,4 @@
-import React from 'react';
-
-import { Plus, FileText, Briefcase, Image, Zap } from 'lucide-react';
+import { Plus, FileText, Briefcase, Image, ArrowRight } from 'lucide-react';
 import { useLanguage } from '../../contexts/LanguageContext';
 
 interface QuickActionsProps {
@@ -11,71 +9,73 @@ interface QuickActionsProps {
 
 export function QuickActions({ onCreateResume, onCreatePortfolio, onCreateBanner }: QuickActionsProps) {
   const { t } = useLanguage();
-  
+
   const actions = [
     {
       label: t('dashboard.quickActions.newCv'),
       description: t('dashboard.quickActions.newCvDesc'),
       icon: FileText,
       onClick: onCreateResume,
-      color: 'from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700',
-      iconBg: 'bg-blue-100 dark:bg-blue-900/30',
-      iconColor: 'text-blue-600 dark:text-blue-400',
+      bgClass: 'bg-brand-600 hover:bg-brand-500',
+      lightBg: 'bg-brand-50 dark:bg-brand-500/10',
+      lightIcon: 'text-brand-600 dark:text-brand-400',
+      shadow: 'hover:shadow-[0_8px_24px_rgba(79,70,229,0.35)]',
     },
     {
       label: t('dashboard.quickActions.newPortfolio'),
       description: t('dashboard.quickActions.newPortfolioDesc'),
       icon: Briefcase,
       onClick: onCreatePortfolio,
-      color: 'from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700',
-      iconBg: 'bg-purple-100 dark:bg-purple-900/30',
-      iconColor: 'text-purple-600 dark:text-purple-400',
+      bgClass: 'bg-violet-600 hover:bg-violet-500',
+      lightBg: 'bg-violet-50 dark:bg-violet-500/10',
+      lightIcon: 'text-violet-600 dark:text-violet-400',
+      shadow: 'hover:shadow-[0_8px_24px_rgba(124,58,237,0.35)]',
     },
     {
       label: t('dashboard.quickActions.newBanner'),
       description: t('dashboard.quickActions.newBannerDesc'),
       icon: Image,
       onClick: onCreateBanner,
-      color: 'from-green-500 to-green-600 hover:from-green-600 hover:to-green-700',
-      iconBg: 'bg-green-100 dark:bg-green-900/30',
-      iconColor: 'text-green-600 dark:text-green-400',
+      bgClass: 'bg-emerald-600 hover:bg-emerald-500',
+      lightBg: 'bg-emerald-50 dark:bg-emerald-500/10',
+      lightIcon: 'text-emerald-600 dark:text-emerald-400',
+      shadow: 'hover:shadow-[0_8px_24px_rgba(5,150,105,0.35)]',
     },
   ];
 
   return (
     <div className="mb-8">
-      <div className="flex items-center gap-2 mb-4">
-        <Zap className="w-5 h-5 text-yellow-500" strokeWidth={2.5} />
-        <h3 className="text-lg font-bold text-neutral-900 dark:text-white">
+      <div className="flex items-center gap-2 mb-5">
+        <h3 className="text-base font-display font-bold text-neutral-900 dark:text-white tracking-tight">
           {t('dashboard.quickActions')}
         </h3>
       </div>
-      
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         {actions.map((action) => (
           <button
             key={action.label}
             onClick={action.onClick}
-            className={`group relative overflow-hidden bg-gradient-to-r ${action.color} text-white rounded-xl p-6 shadow-sm hover:shadow-md transition-all duration-200 hover:scale-[1.02] active:scale-[0.98]`}
+            className={`group relative flex items-center gap-4 p-5 rounded-2xl border border-neutral-200/80 dark:border-neutral-800 bg-white dark:bg-neutral-900/80 hover:-translate-y-0.5 ${action.shadow} transition-all duration-200 text-left overflow-hidden`}
           >
-            {/* Shimmer effect */}
-            <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent translate-x-[-200%] group-hover:translate-x-[200%] transition-transform duration-1000"></div>
-            
-            <div className="relative flex items-start gap-4">
-              <div className={`p-3 ${action.iconBg} rounded-lg`}>
-                <action.icon className={`w-6 h-6 ${action.iconColor}`} strokeWidth={2.5} />
-              </div>
-              
-              <div className="flex-1 text-left">
-                <h4 className="font-bold text-base mb-1 flex items-center gap-2">
-                  {action.label}
-                  <Plus className="w-4 h-4 transition-transform group-hover:rotate-90" strokeWidth={3} />
-                </h4>
-                <p className="text-sm text-white/90">
-                  {action.description}
-                </p>
-              </div>
+            {/* Subtle gradient bg on hover */}
+            <div className={`absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 ${action.lightBg}`} />
+
+            <div className={`relative flex-shrink-0 w-11 h-11 rounded-xl ${action.bgClass} flex items-center justify-center shadow-[0_2px_8px_rgba(0,0,0,0.2),inset_0_1px_0_rgba(255,255,255,0.15)] transition-all duration-200 group-hover:scale-105`}>
+              <action.icon className="w-5 h-5 text-white" strokeWidth={2} />
             </div>
+
+            <div className="relative flex-1 min-w-0">
+              <p className="font-semibold text-sm text-neutral-900 dark:text-white mb-0.5 flex items-center gap-1.5">
+                {action.label}
+                <Plus className="w-3.5 h-3.5 text-neutral-400 group-hover:text-neutral-700 dark:group-hover:text-neutral-300 transition-transform duration-200 group-hover:rotate-90" strokeWidth={2.5} />
+              </p>
+              <p className="text-xs text-neutral-500 dark:text-neutral-500 truncate">
+                {action.description}
+              </p>
+            </div>
+
+            <ArrowRight className="relative flex-shrink-0 w-4 h-4 text-neutral-300 dark:text-neutral-600 group-hover:text-neutral-500 dark:group-hover:text-neutral-400 group-hover:translate-x-0.5 transition-all duration-200" />
           </button>
         ))}
       </div>

@@ -4,6 +4,7 @@ import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../contexts/AuthContext';
 import { useToast } from '../../contexts/ToastContext';
 import { logger } from '../../lib/logger';
+import { useEscapeKey } from '../../hooks/useEscapeKey';
 
 interface ImageUploaderProps {
   onUploadComplete: (url: string) => void;
@@ -138,8 +139,10 @@ export function ImageUploader({ onUploadComplete, onClose, currentImage }: Image
     }
   };
 
+  useEscapeKey(onClose);
+
   return (
-    <div className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-sm" onClick={onClose}>
+    <div role="dialog" aria-modal="true" aria-label="Ajouter une image" className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-sm" onClick={onClose}>
       <div 
         className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-white dark:bg-neutral-900 rounded-xl sm:rounded-2xl shadow-2xl border border-neutral-200 dark:border-neutral-700"
         onClick={(e) => e.stopPropagation()}
@@ -185,11 +188,20 @@ export function ImageUploader({ onUploadComplete, onClose, currentImage }: Image
             <>
               {/* Upload area */}
               <div
+                role="button"
+                tabIndex={0}
+                aria-label="Glissez-déposez une image ou appuyez pour sélectionner un fichier"
                 onClick={() => fileInputRef.current?.click()}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    fileInputRef.current?.click();
+                  }
+                }}
                 onDragOver={handleDragOver}
                 onDragLeave={handleDragLeave}
                 onDrop={handleDrop}
-                className={`border-2 border-dashed rounded-lg sm:rounded-xl p-6 sm:p-12 text-center cursor-pointer transition-all duration-200 ${
+                className={`border-2 border-dashed rounded-lg sm:rounded-xl p-6 sm:p-12 text-center cursor-pointer transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 ${
                   isDragging
                     ? 'border-brand-500 bg-brand-50 dark:bg-brand-900/20 scale-[1.02]'
                     : 'border-neutral-300 dark:border-neutral-600 hover:border-brand-500 dark:hover:border-brand-400 hover:bg-neutral-50 dark:hover:bg-neutral-800/50'

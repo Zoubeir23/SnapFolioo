@@ -1,4 +1,4 @@
-import React, { useEffect, lazy, Suspense, useState, useMemo } from 'react';
+import { useEffect, lazy, Suspense } from 'react';
 import { Routes, Route, Navigate, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import { useAuth } from './contexts/AuthContext';
 import { Auth } from './components/auth/Auth';
@@ -12,6 +12,8 @@ import { LanguageProvider } from './contexts/LanguageContext';
 import { useHistoryBlocker, replaceUrlWithoutHistory } from './hooks/useHistoryBlocker';
 import { isSupabaseConfigured } from './lib/supabase';
 import { PublicPortfolio } from './components/public/PublicPortfolio';
+import CVBrandingLandingPage from './components/landing/CVBrandingLandingPage';
+import { PrivacyPolicy, TermsOfService } from './components/legal';
 
 // Public Pages
 import { PublicLayout } from './components/layout/PublicLayout';
@@ -25,10 +27,57 @@ const Dashboard = lazy(() => import('./components/dashboard/Dashboard').then(mod
 const BannerEditor = lazy(() => import('./components/banner_new/BannerEditor').then(module => ({ default: module.BannerEditor })));
 const ResumeWizard = lazy(() => import('./components/resume/wizard/ResumeWizard').then(module => ({ default: module.ResumeWizard })));
 
-// Import des utilitaires de debug (disponibles dans la console)
-import './utils/checkAuthUsers';
-
 function App() {
+  // Utilitaires de debug (disponibles dans la console) — dynamic import
+  // pour etre tree-shake du bundle de production.
+  useEffect(() => {
+    if (import.meta.env.DEV) {
+      import('./utils/checkAuthUsers');
+    }
+  }, []);
+
+  // Vérifier si on accède aux pages légales
+  const pathname = window.location.pathname;
+
+  // Afficher la landing page CV & Personal Branding (pas besoin de Supabase)
+  if (pathname === '/cv-branding') {
+    return (
+      <ErrorBoundary>
+        <DarkModeProvider>
+          <LanguageProvider>
+            <CVBrandingLandingPage />
+          </LanguageProvider>
+        </DarkModeProvider>
+      </ErrorBoundary>
+    );
+  }
+
+  // Afficher la page de Politique de Confidentialité
+  if (pathname === '/privacy') {
+    return (
+      <ErrorBoundary>
+        <DarkModeProvider>
+          <LanguageProvider>
+            <PrivacyPolicy />
+          </LanguageProvider>
+        </DarkModeProvider>
+      </ErrorBoundary>
+    );
+  }
+
+  // Afficher la page de Conditions d'Utilisation
+  if (pathname === '/terms') {
+    return (
+      <ErrorBoundary>
+        <DarkModeProvider>
+          <LanguageProvider>
+            <TermsOfService />
+          </LanguageProvider>
+        </DarkModeProvider>
+      </ErrorBoundary>
+    );
+  }
+
   // Vérifier si les variables d'environnement sont configurées
   if (!isSupabaseConfigured) {
     return (

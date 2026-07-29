@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { ALL_ICONS, ICON_CATEGORIES, getIconsByCategory } from '../data/iconsMap';
+import { useState } from 'react';
+import { ICON_CATEGORIES, getIconsByCategory } from '../data/iconsMap';
 import { useLanguage } from '../../../contexts/LanguageContext';
 import { useBannerStore } from '../store/bannerStore';
 

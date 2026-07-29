@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import '../i18n'; // Initialiser i18next
 
@@ -8,7 +8,7 @@ interface LanguageContextType {
   language: Language;
   setLanguage: (lang: Language) => void;
   toggleLanguage: () => void;
-  t: (key: string, options?: any) => string;
+  t: (key: string, options?: Record<string, string | number>) => string;
 }
 
 const translations = {
@@ -191,6 +191,7 @@ const translations = {
     'banner.panel.profile': 'Profil',
     'banner.panel.images': 'Images',
     'banner.panel.icons': 'Icônes',
+    'banner.panel.layers': 'Calques',
     'banner.panel.contacts': 'Contacts',
     'banner.contacts.title': 'Contacts & Réseaux',
     'banner.contacts.subtitle': 'Ajoutez vos liens de contact sur la bannière.',
@@ -470,6 +471,7 @@ const translations = {
     'banner.panel.profile': 'Profile',
     'banner.panel.images': 'Images',
     'banner.panel.icons': 'Icons',
+    'banner.panel.layers': 'Layers',
     'banner.panel.contacts': 'Contacts',
     'banner.contacts.title': 'Contacts & Social',
     'banner.contacts.subtitle': 'Add your contact links to the banner.',
@@ -603,7 +605,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   };
 
   // Fonction de traduction - utilise le système legacy en priorité pour assurer la cohérence
-  const t = (key: string, options?: any): string => {
+  const t = (key: string, options?: Record<string, string | number>): string => {
     // Utiliser le système legacy qui est complet et bien synchronisé
     const legacyTranslation = translations[language][key as keyof typeof translations['fr']];
     if (legacyTranslation) {
@@ -611,7 +613,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
       if (options && typeof legacyTranslation === 'string') {
         let result = legacyTranslation;
         Object.keys(options).forEach(optKey => {
-          result = result.replace(`{{${optKey}}}`, options[optKey]);
+          result = result.replace(`{{${optKey}}}`, String(options[optKey]));
         });
         return result;
       }

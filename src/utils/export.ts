@@ -33,9 +33,9 @@ export async function sharePortfolio(portfolio: Portfolio, baseUrl: string): Pro
     try {
       await navigator.share(shareData);
       logger.debug('Partage réussi via Web Share API');
-    } catch (error: any) {
+    } catch (error) {
       // Si l'utilisateur annule, on ne fait rien
-      if (error.name === 'AbortError') {
+      if (error instanceof Error && error.name === 'AbortError') {
         logger.debug('Partage annulé par l\'utilisateur');
         return;
       }

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html class="dark" lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>SnapFolioo — Éditeur Bannière</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+tailwind.config={darkMode:"class",theme:{extend:{"colors":{"surface-container":"#17202f","surface-container-low":"#131c2a","surface-container-highest":"#2d3545","on-surface-variant":"#c3c6d7","primary-container":"#2563eb","outline-variant":"#434655","surface-variant":"#2d3545"}}}}
+</script>
+<style>body{font-family:'DM Sans',sans-serif;}.material-symbols-outlined{font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;}</style>
+</head>
+<body class="bg-[#0b1322] text-white min-h-screen flex flex-col">
+
+<!-- TOP BAR -->
+<header class="h-[52px] bg-[#030a18] border-b border-white/5 flex items-center px-4 gap-4 shrink-0 z-30">
+<button class="flex items-center gap-1.5 text-slate-400 hover:text-white text-sm"><span class="material-symbols-outlined text-base">arrow_back</span>Retour</button>
+<div class="w-px h-5 bg-white/10"></div>
+<span class="font-['Syne'] font-bold text-white text-sm">Ma Bannière LinkedIn</span>
+<div class="flex items-center gap-2 ml-8">
+<button class="p-1.5 rounded-lg text-slate-500 hover:text-slate-300 hover:bg-white/5"><span class="material-symbols-outlined text-lg">undo</span></button>
+<button class="p-1.5 rounded-lg text-slate-500 hover:text-slate-300 hover:bg-white/5"><span class="material-symbols-outlined text-lg">redo</span></button>
+<div class="w-px h-4 bg-white/10 mx-1"></div>
+<button class="p-1.5 rounded-lg text-slate-500 hover:text-slate-300 hover:bg-white/5"><span class="material-symbols-outlined text-lg">zoom_out</span></button>
+<span class="text-xs text-slate-400 w-10 text-center">100%</span>
+<button class="p-1.5 rounded-lg text-slate-500 hover:text-slate-300 hover:bg-white/5"><span class="material-symbols-outlined text-lg">zoom_in</span></button>
+</div>
+<div class="ml-auto flex items-center gap-2">
+<button class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-white/10 text-slate-400 hover:text-white text-xs"><span class="material-symbols-outlined text-sm">preview</span>Aperçu LinkedIn</button>
+<button class="flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-bold hover:bg-blue-500"><span class="material-symbols-outlined text-sm">download</span>Exporter PNG</button>
+</div>
+</header>
+
+<div class="flex flex-1 overflow-hidden">
+
+<!-- LEFT SIDEBAR (icons) -->
+<div class="w-[56px] bg-[#030a18] border-r border-white/5 flex flex-col items-center py-3 gap-1 shrink-0">
+<button class="w-10 h-10 flex flex-col items-center justify-center gap-0.5 rounded-xl bg-blue-600/20 text-blue-400"><span class="material-symbols-outlined text-lg">grid_view</span><span class="text-[8px] font-semibold">Templates</span></button>
+<button class="w-10 h-10 flex flex-col items-center justify-center gap-0.5 rounded-xl text-slate-500 hover:text-slate-300 hover:bg-white/5"><span class="material-symbols-outlined text-lg">wallpaper</span><span class="text-[8px] font-semibold">Fond</span></button>
+<button class="w-10 h-10 flex flex-col items-center justify-center gap-0.5 rounded-xl text-slate-500 hover:text-slate-300 hover:bg-white/5"><span class="material-symbols-outlined text-lg">title</span><span class="text-[8px] font-semibold">Texte</span></button>
+<button class="w-10 h-10 flex flex-col items-center justify-center gap-0.5 rounded-xl text-slate-500 hover:text-slate-300 hover:bg-white/5"><span class="material-symbols-outlined text-lg">star</span><span class="text-[8px] font-semibold">Icônes</span></button>
+<button class="w-10 h-10 flex flex-col items-center justify-center gap-0.5 rounded-xl text-slate-500 hover:text-slate-300 hover:bg-white/5"><span class="material-symbols-outlined text-lg">image</span><span class="text-[8px] font-semibold">Images</span></button>
+<button class="w-10 h-10 flex flex-col items-center justify-center gap-0.5 rounded-xl text-slate-500 hover:text-slate-300 hover:bg-white/5"><span class="material-symbols-outlined text-lg">contact_page</span><span class="text-[8px] font-semibold">Contact</span></button>
+<button class="w-10 h-10 flex flex-col items-center justify-center gap-0.5 rounded-xl text-slate-500 hover:text-slate-300 hover:bg-white/5"><span class="material-symbols-outlined text-lg">layers</span><span class="text-[8px] font-semibold">Calques</span></button>
+</div>
+
+<!-- CENTER CANVAS -->
+<div class="flex-1 bg-[#1a1f2e] overflow-auto flex flex-col items-center justify-center p-8 gap-6">
+<!-- Canvas (LinkedIn banner ratio ~4:1) -->
+<div class="relative" style="width:760px;">
+<div class="bg-white rounded-lg shadow-2xl overflow-hidden" style="height:190px;position:relative;">
+<!-- Banner content -->
+<div class="absolute inset-0 bg-gradient-to-br from-[#030a18] via-[#0d2054] to-[#1d4ed8]">
+<!-- Blue geometric shapes -->
+<div class="absolute right-0 top-0 w-64 h-full opacity-30">
+<div class="absolute right-12 top-6 w-32 h-32 rounded-full border-2 border-blue-400/40"></div>
+<div class="absolute right-4 top-16 w-20 h-20 rounded-full bg-blue-500/20"></div>
+<div class="absolute right-32 top-10 w-40 h-1 bg-blue-400/20 rotate-45"></div>
+</div>
+<!-- Text on left -->
+<div class="absolute left-8 top-1/2 -translate-y-1/2">
+<p class="text-white/60 text-xs mb-1">DÉVELOPPEUR</p>
+<p class="text-white font-extrabold text-2xl" style="font-family:'Syne',sans-serif;">Alexandre D.</p>
+<p class="text-blue-300 text-sm font-medium mt-0.5">Frontend Senior · React · TypeScript</p>
+<div class="flex gap-2 mt-3">
+<span class="text-[10px] bg-white/10 text-white/70 px-2 py-0.5 rounded-full border border-white/10">linkedin.com/in/alexandre</span>
+</div>
+</div>
+<!-- Profile circle -->
+<div class="absolute left-[320px] top-1/2 -translate-y-1/2 w-20 h-20 rounded-full border-4 border-white/20 bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center text-white font-bold text-xl">AD</div>
+<!-- Selection handles on text block -->
+<div class="absolute left-6 top-[30px] w-[200px] h-[130px] border-2 border-blue-400 rounded">
+<div class="absolute -top-1 -left-1 w-2.5 h-2.5 bg-blue-400 rounded-sm"></div>
+<div class="absolute -top-1 -right-1 w-2.5 h-2.5 bg-blue-400 rounded-sm"></div>
+<div class="absolute -bottom-1 -left-1 w-2.5 h-2.5 bg-blue-400 rounded-sm"></div>
+<div class="absolute -bottom-1 -right-1 w-2.5 h-2.5 bg-blue-400 rounded-sm"></div>
+</div>
+</div>
+</div>
+<!-- Ruler -->
+<div class="absolute -top-4 left-0 right-0 h-4 bg-[#12171f] border-b border-white/5 flex items-center">
+<div class="flex w-full overflow-hidden">
+<span class="text-[8px] text-slate-600 ml-2">0</span>
+<div class="flex-1 flex justify-around"><span class="text-[8px] text-slate-600">200</span><span class="text-[8px] text-slate-600">400</span><span class="text-[8px] text-slate-600">600</span></div>
+<span class="text-[8px] text-slate-600 mr-2">760</span>
+</div>
+</div>
+</div>
+<!-- Layers strip -->
+<div class="bg-[#0f1520] rounded-xl border border-white/5 p-3 w-[760px]">
+<p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-2">Calques</p>
+<div class="flex gap-2">
+<div class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-blue-600/20 border border-blue-500/30 text-xs text-blue-300 font-medium"><span class="material-symbols-outlined text-sm">title</span>Texte principal</div>
+<div class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-surface-container border border-white/5 text-xs text-slate-400"><span class="material-symbols-outlined text-sm">person</span>Photo profil</div>
+<div class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-surface-container border border-white/5 text-xs text-slate-400"><span class="material-symbols-outlined text-sm">pentagon</span>Formes géo.</div>
+<div class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-surface-container border border-white/5 text-xs text-slate-400"><span class="material-symbols-outlined text-sm">gradient</span>Arrière-plan</div>
+</div>
+</div>
+</div>
+
+<!-- RIGHT PROPERTIES -->
+<div class="w-[260px] bg-[#030a18] border-l border-white/5 overflow-y-auto p-4 shrink-0">
+<p class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-4">Propriétés</p>
+<div class="space-y-5">
+<!-- Typo -->
+<div>
+<p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-3">Typographie</p>
+<div class="space-y-2">
+<div class="flex gap-2">
+<select class="flex-1 bg-surface-container border border-white/10 rounded-lg px-2 py-1.5 text-xs text-white outline-none">
+<option>Syne</option><option>DM Sans</option>
+</select>
+<input class="w-12 bg-surface-container border border-white/10 rounded-lg px-2 py-1.5 text-xs text-white text-center outline-none" value="24"/>
+</div>
+<div class="flex gap-1">
+<button class="flex-1 py-1.5 rounded-lg bg-blue-600/20 text-blue-400 text-xs font-bold">B</button>
+<button class="flex-1 py-1.5 rounded-lg bg-surface-container text-slate-400 text-xs italic">I</button>
+<button class="flex-1 py-1.5 rounded-lg bg-surface-container text-slate-400 text-xs underline">U</button>
+</div>
+</div>
+</div>
+<!-- Colors -->
+<div>
+<p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-3">Couleur du texte</p>
+<div class="grid grid-cols-6 gap-1.5">
+<div class="w-7 h-7 rounded-lg bg-white border-2 border-blue-500 cursor-pointer"></div>
+<div class="w-7 h-7 rounded-lg bg-blue-600 cursor-pointer"></div>
+<div class="w-7 h-7 rounded-lg bg-blue-400 cursor-pointer"></div>
+<div class="w-7 h-7 rounded-lg bg-blue-200 cursor-pointer"></div>
+<div class="w-7 h-7 rounded-lg bg-slate-600 cursor-pointer"></div>
+<div class="w-7 h-7 rounded-lg bg-[#030a18] border border-white/10 cursor-pointer"></div>
+</div>
+</div>
+<!-- Position -->
+<div>
+<p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-3">Position</p>
+<div class="grid grid-cols-2 gap-2">
+<div><label class="text-[10px] text-slate-600 block mb-1">X</label><input class="w-full bg-surface-container border border-white/10 rounded-lg px-2 py-1.5 text-xs text-white outline-none" value="32"/></div>
+<div><label class="text-[10px] text-slate-600 block mb-1">Y</label><input class="w-full bg-surface-container border border-white/10 rounded-lg px-2 py-1.5 text-xs text-white outline-none" value="28"/></div>
+</div>
+</div>
+<!-- Opacity -->
+<div>
+<p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-3">Opacité</p>
+<div class="flex items-center gap-3"><input type="range" class="flex-1 accent-blue-500" value="100" min="0" max="100"/><span class="text-xs text-white w-8 text-right">100%</span></div>
+</div>
+</div>
+</div>
+
+</div>
+</body></html>

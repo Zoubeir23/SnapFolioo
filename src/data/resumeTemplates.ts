@@ -1,4 +1,4 @@
-import { Resume, ResumePersonalInfo, ResumeStyleConfig } from '../lib/supabase';
+import { Resume } from '../lib/supabase';
 import { ClassicTemplate } from '../components/resume/templates/ClassicTemplate';
 import { ModernTemplate } from '../components/resume/templates/ModernTemplate';
 import { CreativeTemplate } from '../components/resume/templates/CreativeTemplate';

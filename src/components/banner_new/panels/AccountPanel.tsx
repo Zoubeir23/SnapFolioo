@@ -1,4 +1,3 @@
-import React from 'react';
 // AccountPanel.tsx
 import { User, Settings, LogOut, Crown } from 'lucide-react';
 
