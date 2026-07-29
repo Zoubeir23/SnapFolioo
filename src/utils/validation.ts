@@ -73,23 +73,6 @@ export function validatePassword(password: string): { valid: boolean; errors: st
   };
 }
 
-/**
- * Sanitize input to prevent XSS attacks
- * REFACTORED: Removed innerHTML usage, using textContent only for safety
- */
-export function sanitizeInput(input: string): string {
-  if (!input || typeof input !== 'string') return '';
-  
-  // Échapper les caractères HTML dangereux pour prévenir XSS
-  // Utilisation de textContent uniquement (plus sûr que innerHTML)
-  const div = document.createElement('div');
-  div.textContent = input;
-  
-  // Récupérer le texte échappé (les caractères HTML seront encodés)
-  // textContent retourne déjà le texte sécurisé, pas besoin d'innerHTML
-  return div.textContent || '';
-}
-
 export function validateSlug(slug: string): boolean {
   // Slug valide : lettres minuscules, chiffres, tirets et underscores uniquement
   const slugRegex = /^[a-z0-9_-]+$/;
