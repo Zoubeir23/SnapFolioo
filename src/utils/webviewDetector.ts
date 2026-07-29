@@ -109,40 +109,70 @@ export function openInExternalBrowser(url?: string): void {
     document.body.removeChild(link);
   }, 100);
 
-  // Afficher un message de fallback
+  // Afficher un message de fallback (construit via DOM APIs, jamais via innerHTML,
+  // car targetUrl peut provenir de window.location.href et donc être contrôlé par l'attaquant)
   setTimeout(() => {
-    const message = document.createElement('div');
-    message.style.cssText = `
-      position: fixed;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      background: white;
-      padding: 2rem;
-      border-radius: 1rem;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.3);
-      z-index: 10000;
-      max-width: 90%;
-      text-align: center;
-      font-family: system-ui, -apple-system, sans-serif;
-    `;
-
-    message.innerHTML = `
-      <h2 style="margin: 0 0 1rem 0; font-size: 1.25rem; color: #1f2937;">Ouvrir dans le navigateur</h2>
-      <p style="margin: 0 0 1rem 0; color: #6b7280;">Si le navigateur ne s'ouvre pas automatiquement, copiez le lien ci-dessous :</p>
-      <input type="text" value="${targetUrl}" readonly style="width: 100%; padding: 0.75rem; border: 1px solid #d1d5db; border-radius: 0.5rem; font-size: 0.875rem; margin-bottom: 1rem;">
-      <div style="display: flex; gap: 0.5rem;">
-        <button onclick="navigator.clipboard.writeText('${targetUrl}').then(() => alert('Lien copié !')); this.parentElement.parentElement.remove();" style="flex: 1; padding: 0.75rem; background: #2563eb; color: white; border: none; border-radius: 0.5rem; font-weight: 600; cursor: pointer;">
-          Copier le lien
-        </button>
-        <button onclick="this.parentElement.parentElement.remove();" style="flex: 1; padding: 0.75rem; background: #f3f4f6; color: #1f2937; border: none; border-radius: 0.5rem; font-weight: 600; cursor: pointer;">
-          Fermer
-        </button>
-      </div>
-    `;
-
-    document.body.appendChild(message);
+    renderExternalBrowserFallbackMessage(targetUrl);
   }, 500);
+}
+
+function renderExternalBrowserFallbackMessage(targetUrl: string): void {
+  const message = document.createElement('div');
+  message.style.cssText = `
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: white;
+    padding: 2rem;
+    border-radius: 1rem;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+    z-index: 10000;
+    max-width: 90%;
+    text-align: center;
+    font-family: system-ui, -apple-system, sans-serif;
+  `;
+
+  const title = document.createElement('h2');
+  title.style.cssText = 'margin: 0 0 1rem 0; font-size: 1.25rem; color: #1f2937;';
+  title.textContent = 'Ouvrir dans le navigateur';
+
+  const description = document.createElement('p');
+  description.style.cssText = 'margin: 0 0 1rem 0; color: #6b7280;';
+  description.textContent = "Si le navigateur ne s'ouvre pas automatiquement, copiez le lien ci-dessous :";
+
+  const urlInput = document.createElement('input');
+  urlInput.type = 'text';
+  urlInput.value = targetUrl;
+  urlInput.readOnly = true;
+  urlInput.style.cssText = 'width: 100%; padding: 0.75rem; border: 1px solid #d1d5db; border-radius: 0.5rem; font-size: 0.875rem; margin-bottom: 1rem;';
+
+  const buttonRow = document.createElement('div');
+  buttonRow.style.cssText = 'display: flex; gap: 0.5rem;';
+
+  const copyButton = document.createElement('button');
+  copyButton.style.cssText = 'flex: 1; padding: 0.75rem; background: #2563eb; color: white; border: none; border-radius: 0.5rem; font-weight: 600; cursor: pointer;';
+  copyButton.textContent = 'Copier le lien';
+  copyButton.addEventListener('click', () => {
+    navigator.clipboard.writeText(targetUrl).then(() => alert('Lien copié !'));
+    message.remove();
+  });
+
+  const closeButton = document.createElement('button');
+  closeButton.style.cssText = 'flex: 1; padding: 0.75rem; background: #f3f4f6; color: #1f2937; border: none; border-radius: 0.5rem; font-weight: 600; cursor: pointer;';
+  closeButton.textContent = 'Fermer';
+  closeButton.addEventListener('click', () => {
+    message.remove();
+  });
+
+  buttonRow.appendChild(copyButton);
+  buttonRow.appendChild(closeButton);
+  message.appendChild(title);
+  message.appendChild(description);
+  message.appendChild(urlInput);
+  message.appendChild(buttonRow);
+
+  document.body.appendChild(message);
 }
 
 /**

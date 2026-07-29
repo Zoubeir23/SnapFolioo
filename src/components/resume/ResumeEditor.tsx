@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import {
   ArrowLeft,
   Save,
@@ -15,7 +15,7 @@ import {
   Trash2,
   Languages
 } from 'lucide-react';
-import { Resume, ResumeExperience, ResumeSkill, ResumeEducation } from '../../lib/supabase';
+import { Resume, ResumeExperience, ResumeSkill, ResumeEducation, ResumeLanguage } from '../../lib/supabase';
 
 interface ResumeEditorProps {
   resume: Resume;
@@ -131,15 +131,15 @@ export function ResumeEditor({ resume, onBack, onUpdate }: ResumeEditorProps) {
     handleUpdate({ languages: [...(resumeData.languages || []), newLang] });
   };
 
-  const updateLanguage = (id: string, updates: any) => {
-    const updatedLangs = (resumeData.languages || []).map((lang: any) =>
+  const updateLanguage = (id: string, updates: Partial<ResumeLanguage>) => {
+    const updatedLangs = (resumeData.languages || []).map((lang: ResumeLanguage) =>
       lang.id === id ? { ...lang, ...updates } : lang
     );
     handleUpdate({ languages: updatedLangs });
   };
 
   const deleteLanguage = (id: string) => {
-    const filtered = (resumeData.languages || []).filter((lang: any) => lang.id !== id);
+    const filtered = (resumeData.languages || []).filter((lang: ResumeLanguage) => lang.id !== id);
     handleUpdate({ languages: filtered });
   };
 
@@ -602,7 +602,7 @@ export function ResumeEditor({ resume, onBack, onUpdate }: ResumeEditorProps) {
                   )}
 
                   <div className="grid grid-cols-1 gap-3">
-                    {(resumeData.languages || []).map((lang: any) => (
+                    {(resumeData.languages || []).map((lang: ResumeLanguage) => (
                       <div key={lang.id} className="flex items-center gap-2 p-3 border border-neutral-200 dark:border-neutral-700 rounded-lg bg-white dark:bg-neutral-800/50">
                         <input
                           value={lang.name}

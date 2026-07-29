@@ -1,4 +1,3 @@
-import React from 'react';
 import { FileText, Briefcase, Image, Eye } from 'lucide-react';
 import type { DashboardStats } from '../../hooks/useDashboardStats';
 import { useLanguage } from '../../contexts/LanguageContext';

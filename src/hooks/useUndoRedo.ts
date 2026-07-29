@@ -184,7 +184,7 @@ export function useUndoRedo<T>({
 
     if (!canUndo) {
       if (showToasts) {
-        showToast('Aucune action à annuler', 'info');
+        showToast('info', 'Aucune action à annuler');
       }
       return;
     }
@@ -198,7 +198,7 @@ export function useUndoRedo<T>({
       }
 
       if (showToasts) {
-        showToast('Action annulée', 'success');
+        showToast('success', 'Action annulée');
       }
 
       return {
@@ -221,7 +221,7 @@ export function useUndoRedo<T>({
 
     if (!canRedo) {
       if (showToasts) {
-        showToast('Aucune action à refaire', 'info');
+        showToast('info', 'Aucune action à refaire');
       }
       return;
     }
@@ -235,7 +235,7 @@ export function useUndoRedo<T>({
       }
 
       if (showToasts) {
-        showToast('Action refaite', 'success');
+        showToast('success', 'Action refaite');
       }
 
       return {

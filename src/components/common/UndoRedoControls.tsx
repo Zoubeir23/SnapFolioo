@@ -6,7 +6,6 @@
  * Composant UI pour afficher les boutons Undo/Redo dans les éditeurs.
  */
 
-import React from 'react';
 import { Undo2, Redo2 } from 'lucide-react';
 
 interface UndoRedoControlsProps {

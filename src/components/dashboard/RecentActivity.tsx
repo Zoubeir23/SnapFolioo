@@ -1,4 +1,3 @@
-import React from 'react';
 
 import { Clock, FileText, Briefcase, Image } from 'lucide-react';
 import type { RecentActivity } from '../../hooks/useDashboardStats';

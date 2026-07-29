@@ -10,7 +10,7 @@ import {
   Check,
   CloudOff
 } from 'lucide-react';
-import React, { useState, useCallback } from 'react';
+import { useState, useCallback } from 'react';
 import { useLanguage } from '../../../contexts/LanguageContext';
 
 interface TopBarProps {

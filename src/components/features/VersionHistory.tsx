@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { History, RotateCcw, Clock } from 'lucide-react';
 import { supabase, Portfolio } from '../../lib/supabase';
 import { logger } from '../../lib/logger';

@@ -3,6 +3,7 @@ import { ArrowLeft, Moon, Sun, Globe, FileText, Shield, ChevronRight, Check, Dow
 import { useDarkMode } from '../../hooks/useDarkMode';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { APP_VERSION } from '../../config/version';
+import { useEscapeKey } from '../../hooks/useEscapeKey';
 
 interface SettingsProps {
   onBack: () => void;
@@ -13,6 +14,9 @@ export function Settings({ onBack }: SettingsProps) {
   const { language, setLanguage } = useLanguage();
   const [showTerms, setShowTerms] = useState(false);
   const [showPrivacy, setShowPrivacy] = useState(false);
+
+  useEscapeKey(() => setShowTerms(false), showTerms);
+  useEscapeKey(() => setShowPrivacy(false), showPrivacy);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-neutral-50 via-white to-neutral-50 dark:from-neutral-950 dark:via-black dark:to-neutral-950 overflow-y-auto">
@@ -496,7 +500,7 @@ export function Settings({ onBack }: SettingsProps) {
 
       {/* Modals */}
       {showTerms && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm" onClick={() => setShowTerms(false)}>
+        <div role="dialog" aria-modal="true" aria-labelledby="terms-modal-title" className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm" onClick={() => setShowTerms(false)}>
           <div className="relative max-w-4xl w-full max-h-[90vh] overflow-y-auto bg-white dark:bg-neutral-900 rounded-2xl shadow-2xl" onClick={(e) => e.stopPropagation()}>
             <button
               onClick={() => setShowTerms(false)}
@@ -507,7 +511,7 @@ export function Settings({ onBack }: SettingsProps) {
               <span className="text-2xl font-bold text-neutral-900 dark:text-white">×</span>
             </button>
             <div className="p-6 sm:p-8">
-              <h2 className="text-2xl font-bold text-neutral-900 dark:text-white mb-4">
+              <h2 id="terms-modal-title" className="text-2xl font-bold text-neutral-900 dark:text-white mb-4">
                 Conditions d'Utilisation
               </h2>
               <p className="text-neutral-600 dark:text-neutral-400 mb-6">
@@ -527,7 +531,7 @@ export function Settings({ onBack }: SettingsProps) {
       )}
 
       {showPrivacy && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm" onClick={() => setShowPrivacy(false)}>
+        <div role="dialog" aria-modal="true" aria-labelledby="privacy-modal-title" className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm" onClick={() => setShowPrivacy(false)}>
           <div className="relative max-w-4xl w-full max-h-[90vh] overflow-y-auto bg-white dark:bg-neutral-900 rounded-2xl shadow-2xl" onClick={(e) => e.stopPropagation()}>
             <button
               onClick={() => setShowPrivacy(false)}
@@ -538,7 +542,7 @@ export function Settings({ onBack }: SettingsProps) {
               <span className="text-2xl font-bold text-neutral-900 dark:text-white">×</span>
             </button>
             <div className="p-6 sm:p-8">
-              <h2 className="text-2xl font-bold text-neutral-900 dark:text-white mb-4">
+              <h2 id="privacy-modal-title" className="text-2xl font-bold text-neutral-900 dark:text-white mb-4">
                 Politique de Confidentialité
               </h2>
               <p className="text-neutral-600 dark:text-neutral-400 mb-6">

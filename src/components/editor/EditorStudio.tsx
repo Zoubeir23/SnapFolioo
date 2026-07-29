@@ -25,10 +25,9 @@ import { ImageUploader } from '../features/ImageUploader';
 import { SEOPanel } from './SEOPanel';
 import { SEO } from '../common/SEO';
 import { VersionHistory } from '../features/VersionHistory';
-import { ColorPicker, PaletteSelector, COLOR_PALETTES } from '../ui/ColorPicker';
+import { ColorPicker, PaletteSelector } from '../ui/ColorPicker';
 import { useDebouncedCallback } from '../../hooks/useDebouncedCallback';
 import { ErrorNotification } from '../common/ErrorNotification';
-import { Logo } from '../common/Logo';
 import { useDarkMode } from '../../hooks/useDarkMode';
 import { logger } from '../../lib/logger';
 import { EmptyState } from '../ui/EmptyState';
@@ -225,7 +224,7 @@ export function EditorStudio({ portfolio, onBack, onUpdate }: EditorStudioProps)
       />
       {error && (
         <ErrorNotification
-          message={error}
+          error={error}
           onClose={() => setError(null)}
         />
       )}
@@ -492,12 +491,16 @@ export function EditorStudio({ portfolio, onBack, onUpdate }: EditorStudioProps)
           {/* Header - ENHANCED for mobile */}
           <div className="min-h-[64px] sm:min-h-[60px] lg:min-h-[56px] flex items-center justify-between px-4 sm:px-5 lg:px-6 py-3 sm:py-3.5 border-b border-neutral-200 dark:border-neutral-700/50 bg-white dark:bg-neutral-900 flex-shrink-0">
             <div className="flex-1 min-w-0">
-              {lastSaved && (
+              {saving ? (
+                <p className="text-xs lg:text-[11px] text-neutral-500 dark:text-neutral-400 flex items-center gap-1.5">
+                  <span>Enregistrement...</span>
+                </p>
+              ) : lastSaved ? (
                 <p className="text-xs lg:text-[11px] text-neutral-500 dark:text-neutral-400 flex items-center gap-1.5">
                   <CheckCheck size={14} className="text-accent-500 dark:text-accent-400 flex-shrink-0" />
                   <span>Sauvegardé {formatTime(lastSaved)}</span>
                 </p>
-              )}
+              ) : null}
             </div>
             <button
               onClick={() => setShowPreview(true)}
@@ -1565,7 +1568,7 @@ export function EditorStudio({ portfolio, onBack, onUpdate }: EditorStudioProps)
                 try {
                   downloadHTML(data);
                   showToast('success', 'Portfolio exporté en HTML avec succès !');
-                } catch (error) {
+                } catch {
                   showToast('error', 'Erreur lors de l\'export HTML');
                 }
               }}

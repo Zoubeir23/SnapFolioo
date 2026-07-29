@@ -1,7 +1,13 @@
 /**
  * Logger service pour remplacer console.log en production
  * REFACTORED: Centralized logging with production safety
+ *
+ * En production, warn()/error() sont envoyes a Sentry si VITE_SENTRY_DSN
+ * est configuree (voir src/lib/sentry.ts). Sans DSN, l'app fonctionne
+ * normalement (aucune erreur, simple absence de monitoring externe).
  */
+
+import { captureMessage, captureException } from './sentry';
 
 type LogLevel = 'debug' | 'info' | 'warn' | 'error';
 
@@ -12,11 +18,11 @@ class Logger {
   private formatMessage(level: LogLevel, message: string, data?: unknown): string {
     const timestamp = new Date().toISOString();
     const prefix = `[${timestamp}] [${level.toUpperCase()}]`;
-    
+
     if (data) {
       return `${prefix} ${message}\n${JSON.stringify(data, null, 2)}`;
     }
-    
+
     return `${prefix} ${message}`;
   }
 
@@ -51,19 +57,17 @@ class Logger {
     if (this.isDev) {
       console.warn(this.formatMessage('warn', message, sanitized));
     } else {
-      // En production, envoyer les warnings à un service de monitoring
-      // TODO: Intégrer Sentry ou équivalent
+      captureMessage(message, 'warning', sanitized);
     }
   }
 
   error(message: string, error?: unknown): void {
     const sanitized = this.sanitizeData(error);
-    
+
     if (this.isDev) {
       console.error(this.formatMessage('error', message, sanitized));
     } else {
-      // En production, envoyer les erreurs à un service de monitoring
-      // TODO: Intégrer Sentry ou équivalent
+      captureException(message, error, sanitized);
       console.error(message); // Minimum pour le debugging en prod
     }
   }
@@ -77,4 +81,3 @@ export const logDebug = (message: string, data?: unknown) => logger.debug(messag
 export const logInfo = (message: string, data?: unknown) => logger.info(message, data);
 export const logWarn = (message: string, data?: unknown) => logger.warn(message, data);
 export const logError = (message: string, error?: unknown) => logger.error(message, error);
-

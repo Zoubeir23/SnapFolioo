@@ -1,6 +1,7 @@
 import React, { useRef, useState, useCallback } from 'react';
 import { Upload, Image as ImageIcon, User, Trash2, Edit2, X, Check, ZoomIn, AlertCircle } from 'lucide-react';
 import { useLanguage } from '../../../contexts/LanguageContext';
+import { useEscapeKey } from '../../../hooks/useEscapeKey';
 
 const MAX_FILE_SIZE_MB = 5;
 const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/svg+xml'];
@@ -55,6 +56,7 @@ export function ImagesPanel({
   const [editingImageId, setEditingImageId] = useState<string | null>(null);
   const [editingName, setEditingName] = useState('');
   const [previewImage, setPreviewImage] = useState<string | null>(null);
+  useEscapeKey(() => setPreviewImage(null), !!previewImage);
   const [fileError, setFileError] = useState<string | null>(null);
 
   const handleFileSelect = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
@@ -344,7 +346,10 @@ export function ImagesPanel({
 
       {/* Image Preview Modal */}
       {previewImage && (
-        <div 
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Aperçu de l'image"
           className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4"
           onClick={() => setPreviewImage(null)}
         >

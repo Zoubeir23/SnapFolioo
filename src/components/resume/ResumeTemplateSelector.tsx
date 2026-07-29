@@ -1,8 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { SEO } from '../common/SEO';
 import { X, Check } from 'lucide-react';
 import { resumeTemplates, ResumeTemplate } from '../../data/resumeTemplates';
 import { Logo } from '../common/Logo';
+import { useEscapeKey } from '../../hooks/useEscapeKey';
 
 interface ResumeTemplateSelectorProps {
   onSelect: (template: ResumeTemplate) => void;
@@ -26,8 +27,10 @@ export function ResumeTemplateSelector({ onSelect, onClose }: ResumeTemplateSele
     };
   }, []);
 
+  useEscapeKey(onClose);
+
   return (
-    <div className="fixed inset-0 bg-black/60 dark:bg-black/80 backdrop-blur-md z-[10000] flex items-center justify-center p-4 sm:p-6 animate-fade-in">
+    <div role="dialog" aria-modal="true" aria-label="Sélectionner un modèle de CV" className="fixed inset-0 bg-black/60 dark:bg-black/80 backdrop-blur-md z-[10000] flex items-center justify-center p-4 sm:p-6 animate-fade-in">
       <SEO
         title="Modèles de CV — SnapFolioo"
         description="Choisissez un modèle de CV professionnel pour démarrer rapidement et personnaliser votre présentation."

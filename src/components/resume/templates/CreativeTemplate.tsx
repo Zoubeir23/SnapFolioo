@@ -1,4 +1,3 @@
-import React from 'react';
 /**
  * Template CV Créatif
  * Layout asymétrique avec sections colorées
@@ -10,6 +9,8 @@ import {
   ResumeExperience,
   ResumeEducation,
   ResumeSkill,
+  ResumeLanguage,
+  ResumeCertification,
 } from "../../../lib/supabase";
 import {
   Mail,
@@ -202,7 +203,7 @@ export function CreativeTemplate({
                               }}
                             >
                               {exp.start_date.split("-")[0]} -{" "}
-                              {exp.current ? "Now" : exp.end_date.split("-")[0]}
+                              {exp.current ? "Now" : (exp.end_date?.split("-")[0] ?? "")}
                             </span>
                           </div>
 
@@ -347,7 +348,7 @@ export function CreativeTemplate({
                   </h3>
 
                   <div className="space-y-3">
-                    {resume.languages.map((lang: any) => (
+                    {resume.languages.map((lang: ResumeLanguage) => (
                       <div
                         key={lang.id}
                         className="p-3 rounded-lg"
@@ -421,7 +422,7 @@ export function CreativeTemplate({
                   </h3>
 
                   <div className="space-y-3">
-                    {resume.certifications.map((cert: any) => (
+                    {resume.certifications.map((cert: ResumeCertification) => (
                       <div
                         key={cert.id}
                         className="p-3 rounded-lg border"
@@ -456,17 +457,29 @@ export function CreativeTemplate({
 
 // Helper functions
 function adjustColor(color: string, amount: number): string {
-  // Simple color adjustment for demonstration
-  // In production, use a proper color manipulation library
-  return color;
+  const hex = color.replace('#', '');
+  if (!/^[0-9a-fA-F]{6}$/.test(hex)) {
+    return color;
+  }
+
+  const clamp = (value: number) => Math.min(255, Math.max(0, value));
+  const channel = (start: number) => clamp(parseInt(hex.slice(start, start + 2), 16) + amount)
+    .toString(16)
+    .padStart(2, '0');
+
+  return `#${channel(0)}${channel(2)}${channel(4)}`;
 }
 
-function getLevelStars(level: string): number {
+function getLevelStars(level: string | number | undefined): number {
+  if (typeof level === 'number') {
+    return level;
+  }
+
   const levelMap: Record<string, number> = {
     beginner: 2,
     intermediate: 3,
     advanced: 4,
     expert: 5,
   };
-  return levelMap[level] || 3;
+  return levelMap[level ?? ''] || 3;
 }

@@ -8,7 +8,7 @@
  * Inclut le compteur de vues et analytics.
  */
 
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import type { Portfolio } from '../../lib/supabase';
 import { PortfolioPreview } from '../portfolio/PortfolioPreview';
@@ -43,8 +43,7 @@ export function PublicPortfolio({ portfolioId, portfolioSlug }: PublicPortfolioP
         let query = supabase
           .from('portfolios')
           .select('*')
-          .eq('is_published', true)
-          .single();
+          .eq('is_published', true);
 
         if (portfolioSlug) {
           query = query.eq('slug', portfolioSlug);
@@ -54,7 +53,7 @@ export function PublicPortfolio({ portfolioId, portfolioSlug }: PublicPortfolioP
           throw new Error('Portfolio ID ou slug requis');
         }
 
-        const { data, error: fetchError } = await query;
+        const { data, error: fetchError } = await query.single();
 
         if (fetchError) {
           throw fetchError;
@@ -132,7 +131,7 @@ export function PublicPortfolio({ portfolioId, portfolioSlug }: PublicPortfolioP
           text: `Découvrez mon portfolio : ${portfolio?.title}`,
           url: url
         });
-        showToast('Portfolio partagé avec succès', 'success');
+        showToast('success', 'Portfolio partagé avec succès');
       } catch (err) {
         if ((err as Error).name !== 'AbortError') {
           copyToClipboard(url);
@@ -147,9 +146,9 @@ export function PublicPortfolio({ portfolioId, portfolioSlug }: PublicPortfolioP
   const copyToClipboard = async (text: string) => {
     try {
       await navigator.clipboard.writeText(text);
-      showToast('Lien copié dans le presse-papiers', 'success');
-    } catch (err) {
-      showToast('Erreur lors de la copie du lien', 'error');
+      showToast('success', 'Lien copié dans le presse-papiers');
+    } catch {
+      showToast('error', 'Erreur lors de la copie du lien');
     }
   };
 
@@ -202,7 +201,7 @@ export function PublicPortfolio({ portfolioId, portfolioSlug }: PublicPortfolioP
           }
           url={publicUrl}
           image={
-            portfolio.hero_data?.backgroundImage ||
+            portfolio.hero_data?.bgImage ||
             portfolio.profile_data?.avatar ||
             undefined
           }

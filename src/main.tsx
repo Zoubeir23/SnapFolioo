@@ -1,20 +1,24 @@
-import React, { StrictMode } from 'react';
+import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { HelmetProvider } from 'react-helmet-async';
 import App from './App.tsx';
 import './index.css';
 import { AuthProvider } from './contexts/AuthContext';
 import { heartbeatService } from './utils/heartbeat';
-import { printSecurityReport } from './utils/security-check';
+import { initSentry } from './lib/sentry';
+
+// Initialise Sentry si VITE_SENTRY_DSN est configurée (no-op sinon)
+initSentry();
 
 // Démarrer le heartbeat pour éviter la suspension Supabase
 heartbeatService.start();
 
-// Vérification de sécurité en développement
+// Vérification de sécurité en développement (dynamic import pour etre
+// tree-shake du bundle de production)
 if (import.meta.env.DEV) {
   // Attendre que le DOM soit prêt
   setTimeout(() => {
-    printSecurityReport();
+    import('./utils/security-check').then(({ printSecurityReport }) => printSecurityReport());
   }, 1000);
 }
 

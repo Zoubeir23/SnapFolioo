@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import {
   FileText, Zap, Download, Star, Check, X, ChevronDown,
   ArrowRight, Sparkles, Award, TrendingUp, Users, Shield,
-  Palette, Globe, Lock, BarChart2, Linkedin, Layout
+  Palette, BarChart2, Layout
 } from 'lucide-react';
 
 // ─── Intersection Observer Hook ───────────────────────────────────────────────
@@ -172,7 +172,7 @@ function TemplateCard({ t, i }: { t: typeof TEMPLATES[0]; i: number }) {
             <div key={j} className="h-1.5 rounded" style={{ background: `${t.color}${j % 2 === 0 ? '33' : '22'}`, width: `${w}%` }} />
           ))}
           <div className="flex gap-1 mt-1">
-            {['●●●●', '●●●○', '●●○○'].map((d, j) => (
+            {['●●●●', '●●●○', '●●○○'].map((_, j) => (
               <div key={j} className="flex-1 h-4 rounded" style={{ background: `${t.color}${j === 0 ? '44' : '22'}` }} />
             ))}
           </div>
@@ -207,8 +207,6 @@ function TemplateCard({ t, i }: { t: typeof TEMPLATES[0]; i: number }) {
 
 // ─── Main Component ───────────────────────────────────────────────────────────
 export default function CVBrandingLandingPage() {
-  const [activeTab, setActiveTab] = useState<'cv' | 'branding'>('cv');
-
   const stats = [
     { icon: Users, value: 10000, suffix: '+', label: 'CVs créés' },
     { icon: TrendingUp, value: 95, suffix: '%', label: 'Taux d\'entretiens' },

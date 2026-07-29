@@ -1,4 +1,3 @@
-import React from 'react';
 /**
  * Template CV Moderne
  * Design contemporain avec sidebar droite colorée
@@ -10,6 +9,9 @@ import {
   ResumeExperience,
   ResumeEducation,
   ResumeSkill,
+  ResumeLanguage,
+  ResumeCertification,
+  ResumeProject,
 } from "../../../lib/supabase";
 import {
   Mail,
@@ -296,7 +298,7 @@ export function ModernTemplate({ resume, scale = 0.5 }: ModernTemplateProps) {
                   Langues
                 </h3>
                 <div className="space-y-3">
-                  {resume.languages.map((lang: any) => (
+                  {resume.languages.map((lang: ResumeLanguage) => (
                     <div key={lang.id}>
                       <div className="flex justify-between text-sm mb-1">
                         <span className="font-medium text-neutral-700">
@@ -335,7 +337,7 @@ export function ModernTemplate({ resume, scale = 0.5 }: ModernTemplateProps) {
                   Certifications
                 </h3>
                 <div className="space-y-3">
-                  {resume.certifications.map((cert: any) => (
+                  {resume.certifications.map((cert: ResumeCertification) => (
                     <div
                       key={cert.id}
                       className="border-l-2 pl-3"
@@ -365,7 +367,7 @@ export function ModernTemplate({ resume, scale = 0.5 }: ModernTemplateProps) {
                   Projets
                 </h3>
                 <div className="space-y-3">
-                  {resume.projects.map((project: any) => (
+                  {resume.projects.map((project: ResumeProject) => (
                     <div key={project.id}>
                       <div className="text-sm font-semibold text-neutral-900">
                         {project.name}

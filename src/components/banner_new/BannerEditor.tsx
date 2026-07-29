@@ -1,5 +1,5 @@
-import React, { useState, useCallback, useEffect, useRef } from 'react';
-import { Banner, supabase } from '../../lib/supabase';
+import { useState, useCallback, useEffect, useRef } from 'react';
+import { Banner, BannerCustomElement, supabase } from '../../lib/supabase';
 import { Sidebar, SidebarTab } from './layout/Sidebar';
 import { TopBar } from './layout/TopBar';
 import { Canvas } from './layout/Canvas';
@@ -119,18 +119,6 @@ export function BannerEditor({ banner, onBack, onUpdate }: BannerEditorProps) {
     return () => window.removeEventListener('beforeunload', handleBeforeUnload);
   }, [hasUnsavedChanges]);
 
-  // Raccourci Ctrl+S / Cmd+S
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key === 's') {
-        e.preventDefault();
-        handleSave();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [handleSave]); // eslint-disable-line react-hooks/exhaustive-deps — handleSave défini plus bas
-
   // Bouton retour avec confirmation
   const handleBack = useCallback(() => {
     if (hasUnsavedChanges) {
@@ -155,7 +143,7 @@ export function BannerEditor({ banner, onBack, onUpdate }: BannerEditorProps) {
         title: currentBanner.title,
         data: currentBanner.data,
         style_config: currentBanner.style_config,
-        template_id: (currentBanner as any).template_id,
+        template_id: currentBanner.template_id,
         updated_at: new Date().toISOString()
       };
 
@@ -208,6 +196,18 @@ export function BannerEditor({ banner, onBack, onUpdate }: BannerEditorProps) {
     }
   }, [currentBanner, isSaving, showToast, t, onUpdate]);
 
+  // Raccourci Ctrl+S / Cmd+S
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+        e.preventDefault();
+        handleSave();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [handleSave]);
+
   const handleTemplateSelect = (templateId: string) => {
     // Find the template
     const template = TEMPLATES.find(t => t.id === templateId);
@@ -224,7 +224,7 @@ export function BannerEditor({ banner, onBack, onUpdate }: BannerEditorProps) {
           accent_color: template.accentColor,
         },
         data: {
-          ...(prev.data as any),
+          ...prev.data,
           subtitle: template.role,
           tagline: template.tagline,
           template_icons: template.icons || []
@@ -276,7 +276,7 @@ export function BannerEditor({ banner, onBack, onUpdate }: BannerEditorProps) {
       };
       
       setCurrentBanner(prev => {
-        const prevData = (prev.data as any) || {};
+        const prevData = prev.data || {};
         const currentLibrary = prevData.library_images || [];
         return {
           ...prev,
@@ -292,7 +292,7 @@ export function BannerEditor({ banner, onBack, onUpdate }: BannerEditorProps) {
 
   const handleSetBackgroundImage = (imageUrl: string) => {
     setCurrentBanner(prev => {
-      const prevData = (prev.data as any) || {};
+      const prevData = prev.data || {};
       return {
         ...prev,
         data: {
@@ -305,7 +305,7 @@ export function BannerEditor({ banner, onBack, onUpdate }: BannerEditorProps) {
 
   const handleRemoveBackgroundImage = () => {
     setCurrentBanner(prev => {
-      const prevData = (prev.data as any) || {};
+      const prevData = prev.data || {};
       return {
         ...prev,
         data: {
@@ -318,7 +318,7 @@ export function BannerEditor({ banner, onBack, onUpdate }: BannerEditorProps) {
 
   const handleRemoveProfilePhoto = () => {
     setCurrentBanner(prev => {
-      const prevData = (prev.data as any) || {};
+      const prevData = prev.data || {};
       return {
         ...prev,
         data: {
@@ -331,7 +331,7 @@ export function BannerEditor({ banner, onBack, onUpdate }: BannerEditorProps) {
 
   const handleDeleteLibraryImage = (imageId: string) => {
     setCurrentBanner(prev => {
-      const prevData = (prev.data as any) || {};
+      const prevData = prev.data || {};
       const currentLibrary = (prevData.library_images || []) as LibraryImage[];
       return {
         ...prev,
@@ -345,7 +345,7 @@ export function BannerEditor({ banner, onBack, onUpdate }: BannerEditorProps) {
 
   const handleRenameLibraryImage = (imageId: string, newName: string) => {
     setCurrentBanner(prev => {
-      const prevData = (prev.data as any) || {};
+      const prevData = prev.data || {};
       const currentLibrary = (prevData.library_images || []) as LibraryImage[];
       return {
         ...prev,
@@ -365,7 +365,7 @@ export function BannerEditor({ banner, onBack, onUpdate }: BannerEditorProps) {
     reader.onloadend = () => {
       const photoUrl = reader.result as string;
       setCurrentBanner(prev => {
-        const prevData = (prev.data as any) || {};
+        const prevData = prev.data || {};
         return {
           ...prev,
           data: {
@@ -380,7 +380,7 @@ export function BannerEditor({ banner, onBack, onUpdate }: BannerEditorProps) {
 
   const handleIconSelect = (iconName: string) => {
     // Check if icon already exists before updating state
-    const prevData = (currentBanner.data as any) || {};
+    const prevData = currentBanner.data || {};
     const currentIcons = prevData.template_icons || [];
     
     // Don't add duplicate icons
@@ -397,7 +397,7 @@ export function BannerEditor({ banner, onBack, onUpdate }: BannerEditorProps) {
     
     // Add icon to template_icons list
     setCurrentBanner(prev => {
-        const data = (prev.data as any) || {};
+        const data = prev.data || {};
         const icons = data.template_icons || [];
         
         return {
@@ -413,7 +413,7 @@ export function BannerEditor({ banner, onBack, onUpdate }: BannerEditorProps) {
   // Remove icon from template
   const handleRemoveIcon = (iconId: string) => {
     setCurrentBanner(prev => {
-        const prevData = (prev.data as any) || {};
+        const prevData = prev.data || {};
         const currentIcons = (prevData.template_icons || []) as string[];
         return {
             ...prev,
@@ -428,13 +428,13 @@ export function BannerEditor({ banner, onBack, onUpdate }: BannerEditorProps) {
   // Remove custom element
   const handleRemoveElement = (elementId: string) => {
     setCurrentBanner(prev => {
-        const prevData = (prev.data as any) || {};
+        const prevData = prev.data || {};
         const currentElements = prevData.custom_elements || [];
         return {
             ...prev,
             data: {
                 ...prevData,
-                custom_elements: currentElements.filter((el: any) => el.id !== elementId)
+                custom_elements: currentElements.filter((el) => el.id !== elementId)
             }
         };
     });
@@ -443,13 +443,13 @@ export function BannerEditor({ banner, onBack, onUpdate }: BannerEditorProps) {
   // Handle element drag & drop position update
   const handleElementMove = (elementId: string, position: { x: number; y: number }) => {
     setCurrentBanner(prev => {
-      const prevData = (prev.data as any) || {};
+      const prevData = prev.data || {};
       const currentElements = prevData.custom_elements || [];
       return {
         ...prev,
         data: {
           ...prevData,
-          custom_elements: currentElements.map((el: any) =>
+          custom_elements: currentElements.map((el) =>
             el.id === elementId ? { ...el, position } : el
           )
         }
@@ -458,9 +458,9 @@ export function BannerEditor({ banner, onBack, onUpdate }: BannerEditorProps) {
   };
 
   // Handle layer reordering
-  const handleLayersReorder = (newLayers: any[]) => {
+  const handleLayersReorder = (newLayers: BannerCustomElement[]) => {
     setCurrentBanner(prev => {
-      const prevData = (prev.data as any) || {};
+      const prevData = prev.data || {};
       return {
         ...prev,
         data: {
@@ -490,7 +490,7 @@ export function BannerEditor({ banner, onBack, onUpdate }: BannerEditorProps) {
   // Handle contacts change
   const handleContactsChange = (contacts: ContactInfo) => {
     setCurrentBanner(prev => {
-      const prevData = (prev.data as any) || {};
+      const prevData = prev.data || {};
       return {
         ...prev,
         data: {
@@ -504,7 +504,7 @@ export function BannerEditor({ banner, onBack, onUpdate }: BannerEditorProps) {
   // Toggle show contacts on banner
   const handleToggleShowContacts = (show: boolean) => {
     setCurrentBanner(prev => {
-      const prevData = (prev.data as any) || {};
+      const prevData = prev.data || {};
       return {
         ...prev,
         data: {
@@ -518,7 +518,7 @@ export function BannerEditor({ banner, onBack, onUpdate }: BannerEditorProps) {
   // Toggle added contact
   const handleToggleAddedContact = (key: keyof ContactInfo, added: boolean) => {
     setCurrentBanner(prev => {
-      const prevData = (prev.data as any) || {};
+      const prevData = prev.data || {};
       const currentAddedContacts = prevData.addedContacts || {};
       return {
         ...prev,
@@ -533,17 +533,22 @@ export function BannerEditor({ banner, onBack, onUpdate }: BannerEditorProps) {
     });
   };
 
-  const handleAddText = (type: 'heading' | 'subheading' | 'body', text: string, style: any) => {
-    const newElement: any = {
+  const handleAddText = (
+    textType: 'heading' | 'subheading' | 'body',
+    text: string,
+    style: { fontSize: number; fontWeight: string; fontFamily: string; color: string }
+  ) => {
+    const newElement: BannerCustomElement = {
       id: crypto.randomUUID(),
       type: 'text',
+      textType,
       content: text,
       position: { x: 50, y: 50 }, // Default position relative to banner
-      style: style
+      style
     };
 
     setCurrentBanner(prev => {
-      const prevData = (prev.data as any) || {};
+      const prevData = prev.data || {};
       const currentElements = prevData.custom_elements || [];
       return {
         ...prev,
@@ -588,7 +593,7 @@ export function BannerEditor({ banner, onBack, onUpdate }: BannerEditorProps) {
 
         {viewMode === 'edit' && activeTab === 'background' && (
             <BackgroundPanel 
-                currentColor={(currentBanner.style_config as any)?.background_color || '#0A66C2'} 
+                currentColor={currentBanner.style_config?.background_color || '#0A66C2'} 
                 onChange={handleBackgroundChange} 
             />
         )}
@@ -596,8 +601,8 @@ export function BannerEditor({ banner, onBack, onUpdate }: BannerEditorProps) {
         {viewMode === 'edit' && activeTab === 'profile' && (
             <ProfilePanel 
                 title={currentBanner.title} 
-                subtitle={(currentBanner.data as any)?.subtitle || ''} 
-                textColor={(currentBanner.style_config as any)?.text_color || '#FFFFFF'}
+                subtitle={currentBanner.data?.subtitle || ''} 
+                textColor={currentBanner.style_config?.text_color || '#FFFFFF'}
                 onChange={handleContentChange}
                 onTextColorChange={handleTextColorChange}
             />
@@ -608,11 +613,11 @@ export function BannerEditor({ banner, onBack, onUpdate }: BannerEditorProps) {
                 onSelect={handleSetBackgroundImage}
                 onUpload={handleImageUpload}
                 onProfilePhotoUpload={handleProfilePhotoUpload}
-                libraryImages={(currentBanner.data as any)?.library_images || []}
+                libraryImages={currentBanner.data?.library_images || []}
                 onDeleteLibraryImage={handleDeleteLibraryImage}
                 onRenameLibraryImage={handleRenameLibraryImage}
-                profilePhoto={(currentBanner.data as any)?.profile_photo}
-                backgroundImage={(currentBanner.data as any)?.image_url}
+                profilePhoto={currentBanner.data?.profile_photo}
+                backgroundImage={currentBanner.data?.image_url}
                 onRemoveProfilePhoto={handleRemoveProfilePhoto}
                 onRemoveBackgroundImage={handleRemoveBackgroundImage}
             />
@@ -626,18 +631,18 @@ export function BannerEditor({ banner, onBack, onUpdate }: BannerEditorProps) {
 
         {viewMode === 'edit' && activeTab === 'contacts' && (
             <ContactsPanel
-                contacts={(currentBanner.data as any)?.contacts || {}}
+                contacts={currentBanner.data?.contacts || {}}
                 onChange={handleContactsChange}
-                addedContacts={(currentBanner.data as any)?.addedContacts || {}}
+                addedContacts={currentBanner.data?.addedContacts || {}}
                 onToggleAddedContact={handleToggleAddedContact}
-                showContactsOnBanner={(currentBanner.data as any)?.showContacts ?? true}
+                showContactsOnBanner={currentBanner.data?.showContacts ?? true}
                 onToggleShowContacts={handleToggleShowContacts}
             />
         )}
 
         {viewMode === 'edit' && activeTab === 'layers' && (
             <LayersPanel
-                layers={(currentBanner.data as any)?.custom_elements || []}
+                layers={currentBanner.data?.custom_elements || []}
                 onDelete={handleRemoveElement}
                 onReorder={handleLayersReorder}
             />

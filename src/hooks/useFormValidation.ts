@@ -29,7 +29,7 @@ interface FormState<T> {
   touched: Record<string, boolean>;
 }
 
-export function useFormValidation<T extends Record<string, any>>(
+export function useFormValidation<T extends Record<string, unknown>>(
   initialData: Partial<T>,
   options: UseFormValidationOptions<T>
 ) {
@@ -54,7 +54,7 @@ export function useFormValidation<T extends Record<string, any>>(
   /**
    * Met à jour la valeur d'un champ
    */
-  const setFieldValue = useCallback((field: keyof T, value: any) => {
+  const setFieldValue = useCallback((field: keyof T, value: T[keyof T]) => {
     setFormState((prev) => ({
       ...prev,
       data: {
@@ -101,9 +101,8 @@ export function useFormValidation<T extends Record<string, any>>(
   const validateField = useCallback(
     async (field: keyof T): Promise<boolean> => {
       try {
-        // Valide uniquement ce champ
-        const fieldSchema = schema.pick({ [field]: true } as any);
-        await fieldSchema.parseAsync({ [field]: formState.data[field] });
+        // Valide l'ensemble du formulaire et n'extrait que l'erreur de ce champ
+        await schema.parseAsync(formState.data);
 
         // Efface l'erreur si la validation réussit
         setFormState((prev) => ({
@@ -118,13 +117,17 @@ export function useFormValidation<T extends Record<string, any>>(
       } catch (error) {
         if (error instanceof z.ZodError) {
           const errors = formatZodErrors(error);
+          const fieldError = errors[field as string];
+
           setFormState((prev) => ({
             ...prev,
             errors: {
               ...prev.errors,
-              ...errors
+              [field as string]: fieldError ?? ''
             }
           }));
+
+          return !fieldError;
         }
         return false;
       }
@@ -162,7 +165,7 @@ export function useFormValidation<T extends Record<string, any>>(
         if (showToastOnError) {
           // Affiche la première erreur dans un toast
           const firstError = Object.values(errors)[0];
-          showToast(firstError, 'error');
+          showToast('error', firstError);
         }
 
         if (onError) {
@@ -206,7 +209,7 @@ export function useFormValidation<T extends Record<string, any>>(
         }
 
         if (showToastOnSuccess) {
-          showToast(successMessage, 'success');
+          showToast('success', successMessage);
         }
 
         setFormState((prev) => ({ ...prev, isSubmitting: false }));
@@ -215,7 +218,7 @@ export function useFormValidation<T extends Record<string, any>>(
         const errorMessage =
           error instanceof Error ? error.message : 'Une erreur est survenue';
 
-        showToast(errorMessage, 'error');
+        showToast('error', errorMessage);
         setFormState((prev) => ({ ...prev, isSubmitting: false }));
         return false;
       }
@@ -325,7 +328,7 @@ export function useFormValidation<T extends Record<string, any>>(
     getFieldProps: (field: keyof T) => ({
       value: formState.data[field] ?? '',
       onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
-        setFieldValue(field, e.target.value),
+        setFieldValue(field, e.target.value as T[keyof T]),
       onBlur: () => {
         setFieldTouched(field);
         validateField(field);

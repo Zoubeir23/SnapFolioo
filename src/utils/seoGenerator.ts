@@ -1,4 +1,5 @@
 import { Portfolio } from '../lib/supabase';
+import { escapeHtml } from './htmlEscape';
 
 export interface SEOConfig {
   title: string;
@@ -140,17 +141,6 @@ Sitemap: ${baseUrl}/sitemap.xml
 User-agent: *
 Disallow: /api/
 `;
-}
-
-function escapeHtml(text: string): string {
-  const map: Record<string, string> = {
-    '&': '&amp;',
-    '<': '&lt;',
-    '>': '&gt;',
-    '"': '&quot;',
-    "'": '&#039;',
-  };
-  return text.replace(/[&<>"']/g, m => map[m]);
 }
 
 export function analyzeSEO(portfolio: Portfolio): {

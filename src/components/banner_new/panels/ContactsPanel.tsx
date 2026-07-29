@@ -1,5 +1,4 @@
 import { Github, Linkedin, Mail, Globe, Twitter, Instagram, Youtube, Facebook, Plus, X } from 'lucide-react';
-import React, { useState } from 'react';
 import { useLanguage } from '../../../contexts/LanguageContext';
 
 export interface ContactInfo {
@@ -54,7 +53,6 @@ export function ContactsPanel({
   onToggleShowContacts 
 }: ContactsPanelProps) {
   const { t } = useLanguage();
-  const [editingField, setEditingField] = useState<string | null>(null);
 
   const handleChange = (key: keyof ContactInfo, value: string) => {
     onChange({
@@ -67,7 +65,6 @@ export function ContactsPanel({
     const value = contacts[key];
     if (value && value.trim()) {
       onToggleAddedContact(key, true);
-      setEditingField(null);
     }
   };
 
@@ -134,7 +131,6 @@ export function ContactsPanel({
                     type="text"
                     value={value}
                     onChange={(e) => handleChange(key as keyof ContactInfo, e.target.value)}
-                    onFocus={() => setEditingField(key)}
                     placeholder={placeholder}
                     className={`flex-1 px-3 py-2.5 bg-white dark:bg-neutral-800 border rounded-lg text-sm text-neutral-900 dark:text-white placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition-all ${
                       isAdded 

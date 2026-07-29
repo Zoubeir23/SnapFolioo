@@ -1,4 +1,3 @@
-import React from 'react';
 /**
  * Template CV Professional
  * Design corporate moderne avec accent bleu
@@ -11,6 +10,8 @@ import {
   ResumeExperience,
   ResumeEducation,
   ResumeSkill,
+  ResumeLanguage,
+  ResumeCertification,
 } from "../../../lib/supabase";
 import { Mail, Phone, MapPin, Linkedin, Globe, Award } from "lucide-react";
 
@@ -151,7 +152,7 @@ export function ProfessionalTemplate({ resume, scale = 0.5 }: ProfessionalTempla
                   Langues
                 </h2>
                 <div className="space-y-2 text-xs">
-                  {resume.languages.map((lang: any) => (
+                  {resume.languages.map((lang: ResumeLanguage) => (
                     <div key={lang.id}>
                       <div className="font-medium">{lang.name}</div>
                       <div className="text-[10px] opacity-70 capitalize">{lang.level}</div>
@@ -169,7 +170,7 @@ export function ProfessionalTemplate({ resume, scale = 0.5 }: ProfessionalTempla
                   Certifications
                 </h2>
                 <div className="space-y-3 text-xs">
-                  {resume.certifications.map((cert: any) => (
+                  {resume.certifications.map((cert: ResumeCertification) => (
                     <div key={cert.id}>
                       <div className="font-semibold">{cert.name}</div>
                       <div className="opacity-70 text-[10px]">{cert.issuer}</div>

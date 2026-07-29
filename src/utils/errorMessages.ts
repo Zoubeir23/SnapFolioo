@@ -233,8 +233,10 @@ export function formatError(error: unknown): ErrorMessage {
   }
 
   if (error && typeof error === 'object' && 'code' in error) {
-    const errorCode = (error as any).code;
-    return getErrorMessage(errorCode, (error as any).message);
+    const errorWithCode = error as { code: unknown; message?: unknown };
+    const errorCode = String(errorWithCode.code);
+    const errorDetail = typeof errorWithCode.message === 'string' ? errorWithCode.message : undefined;
+    return getErrorMessage(errorCode, errorDetail);
   }
 
   return errorMessages['generic-error'];

@@ -18,10 +18,15 @@ import { PrivacyPolicy, TermsOfService } from './components/legal';
 // Lazy loading des composants lourds pour réduire le bundle initial
 const Dashboard = lazy(() => import('./components/dashboard/Dashboard').then(module => ({ default: module.Dashboard })));
 
-// Import des utilitaires de debug (disponibles dans la console)
-import './utils/checkAuthUsers';
-
 function App() {
+  // Utilitaires de debug (disponibles dans la console) — dynamic import
+  // pour etre tree-shake du bundle de production.
+  useEffect(() => {
+    if (import.meta.env.DEV) {
+      import('./utils/checkAuthUsers');
+    }
+  }, []);
+
   // Vérifier si on accède à un portfolio public via URL params
   const urlParams = useMemo(() => new URLSearchParams(window.location.search), []);
   const portfolioSlug = urlParams.get('portfolio');
