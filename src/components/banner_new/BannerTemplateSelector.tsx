@@ -4,6 +4,7 @@ import { TEMPLATES } from './data/templates';
 import { Layout, Sparkles, Search, X } from 'lucide-react';
 import { getIconById } from './data/iconsMap';
 import type { Template } from './data/templates';
+import { useEscapeKey } from '../../hooks/useEscapeKey';
 
 export interface BannerTemplateSelectorProps {
   onSelect: (template?: Template) => void;
@@ -23,6 +24,8 @@ export function BannerTemplateSelector({ onSelect, onClose }: BannerTemplateSele
   const [searchQuery, setSearchQuery] = useState('');
   const [hoveredTemplate, setHoveredTemplate] = useState<string | null>(null);
 
+  useEscapeKey(onClose);
+
   // Filtrer les templates
   const filteredTemplates = TEMPLATES.filter(template => {
     const matchesCategory = selectedCategory === 'all' || template.type === selectedCategory;
@@ -34,7 +37,7 @@ export function BannerTemplateSelector({ onSelect, onClose }: BannerTemplateSele
   });
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
+    <div role="dialog" aria-modal="true" aria-label="Sélectionner un template de bannière" className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
       {/* Modal — canonicaliser vers la page de création de bannière pour éviter d'exposer des URLs de filtre */}
       <SEO
         title={selectedCategory === 'all' ? 'Bannières — SnapFolioo' : `Bannières — ${selectedCategory} — SnapFolioo`}

@@ -102,6 +102,9 @@ export function AIGeneratorModal({
 
   return (
     <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Génération de contenu par IA"
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm"
       onClick={handleClose}
       onKeyDown={handleKeyDown}

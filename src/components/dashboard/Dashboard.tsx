@@ -22,6 +22,7 @@ import { ResumeTemplate } from '../../data/resumeTemplates';
 import type { Template as BannerLayoutTemplate } from '../banner_new/data/templates';
 import { SEO } from '../common/SEO';
 import { useDashboardStats } from '../../hooks/useDashboardStats';
+import { useEscapeKey } from '../../hooks/useEscapeKey';
 import { DashboardStatsComponent } from './DashboardStats';
 import { RecentActivityComponent } from './RecentActivity';
 import { QuickActions } from './QuickActions';
@@ -899,6 +900,11 @@ export function Dashboard() {
   const cancelDeletePortfolio = () => {
     setPortfolioToDelete(null);
   };
+
+  useEscapeKey(cancelDeletePortfolio, !!portfolioToDelete);
+  useEscapeKey(cancelDeleteResume, !!resumeToDelete);
+  useEscapeKey(cancelDeleteBanner, !!bannerToDelete);
+  useEscapeKey(() => setShowLogoutConfirm(false), showLogoutConfirm);
 
   const duplicatePortfolio = async (portfolioId: string) => {
     try {
@@ -2571,6 +2577,9 @@ export function Dashboard() {
       {/* MODAL */}
       {portfolioToDelete && (
         <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Confirmer la suppression du portfolio"
           className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/60 animate-fade-in"
           style={{
             backdropFilter: 'none',
@@ -2622,6 +2631,9 @@ export function Dashboard() {
       {/* Modal de confirmation de suppression de CV */}
       {resumeToDelete && (
         <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Confirmer la suppression du CV"
           className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/60 animate-fade-in"
           style={{
             backdropFilter: 'none',
@@ -2672,6 +2684,9 @@ export function Dashboard() {
 
       {bannerToDelete && (
         <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Confirmer la suppression de la bannière"
           className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/60 animate-fade-in"
           style={{
             backdropFilter: 'none',
@@ -2731,6 +2746,9 @@ export function Dashboard() {
       {/* LOGOUT CONFIRMATION MODAL */}
       {showLogoutConfirm && (
         <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Confirmer la déconnexion"
           className="fixed inset-0 z-[10000] flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fade-in"
           onClick={() => setShowLogoutConfirm(false)}
         >

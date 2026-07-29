@@ -2,6 +2,7 @@ import React from 'react';
 import { X, Download, Share2, Globe, FileText, ExternalLink, CheckCircle, ArrowRight, Copy, Link as LinkIcon } from 'lucide-react';
 import { Portfolio } from '../../lib/supabase';
 import { useToast } from '../../contexts/ToastContext';
+import { useEscapeKey } from '../../hooks/useEscapeKey';
 
 interface HelpGuideProps {
   portfolio?: Portfolio;
@@ -10,7 +11,8 @@ interface HelpGuideProps {
 
 export function HelpGuide({ portfolio, onClose }: HelpGuideProps) {
   const { showToast } = useToast();
-  
+  useEscapeKey(onClose);
+
   const steps = [
     {
       id: 1,
@@ -117,6 +119,9 @@ export function HelpGuide({ portfolio, onClose }: HelpGuideProps) {
 
   return (
     <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Guide d'aide"
       className="fixed inset-0 z-[10000] flex items-center justify-center p-4"
       onClick={onClose}
       style={{

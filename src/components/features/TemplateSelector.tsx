@@ -4,6 +4,7 @@ import { X, Check } from 'lucide-react';
 import { Logo } from '../common/Logo';
 import { PortfolioPreview } from '../portfolio/PortfolioPreview';
 import { templates, PortfolioTemplate } from '../../data/templates';
+import { useEscapeKey } from '../../hooks/useEscapeKey';
 
 // Combiner tous les templates : existants + nouveaux modernes
 // Pour l'instant on utilise la liste statique `templates` définie dans `src/data/templates`
@@ -23,8 +24,10 @@ export function TemplateSelector({ onSelect, onClose }: TemplateSelectorProps) {
     ? allTemplates
     : allTemplates.filter(t => t.category === selectedCategory);
 
+  useEscapeKey(onClose);
+
   return (
-    <div className="fixed inset-0 bg-black/60 dark:bg-black/80 backdrop-blur-md z-[10000] flex items-center justify-center p-4 sm:p-6 animate-fade-in">
+    <div role="dialog" aria-modal="true" aria-label="Sélectionner un template de portfolio" className="fixed inset-0 bg-black/60 dark:bg-black/80 backdrop-blur-md z-[10000] flex items-center justify-center p-4 sm:p-6 animate-fade-in">
       {/* Template selector is a client-side modal — keep canonical pointing to the main templates hub to avoid creating category URLs */}
       <SEO
         title={selectedCategory === 'all' ? 'Templates — SnapFolioo' : `Templates — ${selectedCategory} — SnapFolioo`}
