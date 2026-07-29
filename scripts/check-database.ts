@@ -29,7 +29,7 @@ interface TableCheck {
 
 async function checkTable(tableName: string): Promise<TableCheck> {
   try {
-    const { data, error, count } = await supabase
+    const { error, count } = await supabase
       .from(tableName)
       .select('*', { count: 'exact', head: true });
 

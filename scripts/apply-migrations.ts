@@ -87,7 +87,7 @@ async function applyMigrations() {
       } else {
         console.log(`   ✅ ${table.padEnd(15)} - Table existe`);
       }
-    } catch (err) {
+    } catch {
       console.log(`   ❌ ${table.padEnd(15)} - Erreur réseau`);
     }
   }
