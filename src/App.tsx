@@ -36,48 +36,6 @@ function App() {
     }
   }, []);
 
-  // Vérifier si on accède aux pages légales
-  const pathname = window.location.pathname;
-
-  // Afficher la landing page CV & Personal Branding (pas besoin de Supabase)
-  if (pathname === '/cv-branding') {
-    return (
-      <ErrorBoundary>
-        <DarkModeProvider>
-          <LanguageProvider>
-            <CVBrandingLandingPage />
-          </LanguageProvider>
-        </DarkModeProvider>
-      </ErrorBoundary>
-    );
-  }
-
-  // Afficher la page de Politique de Confidentialité
-  if (pathname === '/privacy') {
-    return (
-      <ErrorBoundary>
-        <DarkModeProvider>
-          <LanguageProvider>
-            <PrivacyPolicy />
-          </LanguageProvider>
-        </DarkModeProvider>
-      </ErrorBoundary>
-    );
-  }
-
-  // Afficher la page de Conditions d'Utilisation
-  if (pathname === '/terms') {
-    return (
-      <ErrorBoundary>
-        <DarkModeProvider>
-          <LanguageProvider>
-            <TermsOfService />
-          </LanguageProvider>
-        </DarkModeProvider>
-      </ErrorBoundary>
-    );
-  }
-
   // Vérifier si les variables d'environnement sont configurées
   if (!isSupabaseConfigured) {
     return (
@@ -136,22 +94,22 @@ function AppRoutes() {
   // Bloquer le retour en arrière après authentification OAuth
   useHistoryBlocker(!!user && (window.location.search.includes('code') || window.location.hash.includes('access_token')));
 
-  // Legacy Public Portfolio Check (Query Params)
+  // Legacy Public Portfolio Check (Query Params) — uniquement sur la racine,
+  // sinon un paramètre ?p= ou ?portfolio= sur une autre route (ex:
+  // /dashboard?p=..., /auth?portfolio=...) interceptait le rendu avant
+  // l'évaluation des <Routes> et redirigeait vers PublicPortfolio au lieu
+  // de la page attendue.
   const [searchParams] = useSearchParams();
   const portfolioSlug = searchParams.get('portfolio');
   const portfolioId = searchParams.get('p');
 
-  if (portfolioSlug || portfolioId) {
+  if (location.pathname === '/' && (portfolioSlug || portfolioId)) {
       return (
         <PublicPortfolio
             portfolioSlug={portfolioSlug || undefined}
             portfolioId={portfolioId || undefined}
         />
       );
-  }
-
-  if (loading) {
-    return <Loading fullScreen text="Chargement de SnapFolioo..." />;
   }
 
   return (
@@ -169,15 +127,32 @@ function AppRoutes() {
         <Route path="/templates" element={<Navigate to="/resumes" replace />} />
       </Route>
 
+      {/* Legal / Standalone Pages */}
+      <Route path="/privacy" element={<PrivacyPolicy />} />
+      <Route path="/terms" element={<TermsOfService />} />
+      <Route path="/cv-branding" element={<CVBrandingLandingPage />} />
+
       {/* Public Portfolio Route (Clean URL) */}
       <Route path="/p/:slug" element={<PortfolioRoute />} />
 
-      {/* Auth */}
-      <Route path="/auth" element={user ? <Navigate to="/dashboard" replace /> : <Auth />} />
+      {/* Auth — ne bloque que cette route en attendant la resolution de la
+          session, les routes publiques ci-dessus restent immediatement
+          indexables/rendues sans attendre Supabase. */}
+      <Route path="/auth" element={
+        loading ? (
+          <Loading fullScreen text="Chargement de SnapFolioo..." />
+        ) : user ? (
+          <Navigate to="/dashboard" replace />
+        ) : (
+          <Auth />
+        )
+      } />
 
       {/* Protected Dashboard */}
       <Route path="/dashboard/*" element={
-        user ? (
+        loading ? (
+          <Loading fullScreen text="Chargement de SnapFolioo..." />
+        ) : user ? (
           <Suspense fallback={<Loading fullScreen text="Chargement du tableau de bord..." />}>
             <Dashboard />
           </Suspense>

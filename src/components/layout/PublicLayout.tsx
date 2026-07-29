@@ -193,8 +193,8 @@ export function PublicLayout() {
               <h3 className="font-semibold mb-4 text-neutral-900 dark:text-white">Légal</h3>
               <ul className="space-y-3 text-sm text-neutral-600 dark:text-neutral-400">
                 <li><Link to="#" className="hover:text-brand-600 dark:hover:text-brand-400 transition-colors">Mentions légales</Link></li>
-                <li><Link to="#" className="hover:text-brand-600 dark:hover:text-brand-400 transition-colors">Confidentialité</Link></li>
-                <li><Link to="#" className="hover:text-brand-600 dark:hover:text-brand-400 transition-colors">CGU</Link></li>
+                <li><Link to="/privacy" className="hover:text-brand-600 dark:hover:text-brand-400 transition-colors">Confidentialité</Link></li>
+                <li><Link to="/terms" className="hover:text-brand-600 dark:hover:text-brand-400 transition-colors">CGU</Link></li>
               </ul>
             </div>
           </div>
