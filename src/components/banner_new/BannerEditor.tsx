@@ -274,6 +274,35 @@ export function BannerEditor({ banner, onBack, onUpdate }: BannerEditorProps) {
       });
   };
 
+  // Applique un template en remplaçant le contenu du canvas (titre/sous-titre/
+  // couleurs), en conservant les images de la bibliothèque déjà uploadées.
+  const handleTemplateSelect = (templateId: string) => {
+    const template = TEMPLATES.find((tpl) => tpl.id === templateId);
+    if (!template) {
+      showToast('error', "Modèle introuvable");
+      return;
+    }
+
+    if (!window.confirm('Appliquer ce modèle remplacera le contenu actuel du canvas. Continuer ?')) {
+      return;
+    }
+
+    importFromLegacy({
+      id: currentBannerMetadata.id,
+      title: template.name,
+      data: {
+        subtitle: template.role,
+        template_icons: template.icons || []
+      },
+      style_config: {
+        background_color: template.backgroundColor,
+        text_color: template.textColor || '#FFFFFF',
+        accent_color: template.accentColor
+      }
+    });
+    setActiveTab('text');
+  };
+
   return (
     <div className="w-full h-full flex flex-col bg-neutral-100 dark:bg-neutral-950 overflow-hidden font-sans text-neutral-900 dark:text-white absolute inset-0 z-50">
       <SEO 
@@ -301,7 +330,7 @@ export function BannerEditor({ banner, onBack, onUpdate }: BannerEditorProps) {
         {/* Left Panel Content */}
         {viewMode === 'edit' && (
             <>
-                {activeTab === 'templates' && <TemplatesPanel onSelect={(id) => console.log('Legacy templates not fully migrated yet')} />}
+                {activeTab === 'templates' && <TemplatesPanel onSelect={handleTemplateSelect} />}
                 {activeTab === 'text' && <TextPanel />}
                 {activeTab === 'background' && <BackgroundPanel />}
                 {activeTab === 'profile' && (
