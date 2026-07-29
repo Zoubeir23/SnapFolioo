@@ -11,6 +11,7 @@ import {
   ResumeEducation,
 } from '../lib/supabase';
 import { logger } from '../lib/logger';
+import { escapeHtml, safeUrl } from './htmlEscape';
 
 /**
  * Génère le HTML du CV pour l'export PDF en fonction du template choisi
@@ -63,7 +64,7 @@ function generateClassicTemplateHTML(resume: Resume): string {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>${resume.title} - ${resume.personal_info.first_name} ${resume.personal_info.last_name}</title>
+  <title>${escapeHtml(resume.title)} - ${escapeHtml(resume.personal_info.first_name)} ${escapeHtml(resume.personal_info.last_name)}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
@@ -312,7 +313,7 @@ function generateClassicTemplateHTML(resume: Resume): string {
     <!-- Sidebar gauche -->
     <div class="sidebar">
       ${resume.personal_info.photo ? `
-        <img src="${resume.personal_info.photo}" alt="Photo de profil" class="profile-photo" />
+        <img src="${safeUrl(resume.personal_info.photo)}" alt="Photo de profil" class="profile-photo" />
       ` : ''}
 
       <!-- Contact -->
@@ -321,19 +322,19 @@ function generateClassicTemplateHTML(resume: Resume): string {
         ${resume.personal_info.email ? `
           <div class="contact-item">
             <span class="contact-icon">✉</span>
-            <span>${resume.personal_info.email}</span>
+            <span>${escapeHtml(resume.personal_info.email)}</span>
           </div>
         ` : ''}
         ${resume.personal_info.phone ? `
           <div class="contact-item">
             <span class="contact-icon">📞</span>
-            <span>${resume.personal_info.phone}</span>
+            <span>${escapeHtml(resume.personal_info.phone)}</span>
           </div>
         ` : ''}
         ${resume.personal_info.city ? `
           <div class="contact-item">
             <span class="contact-icon">📍</span>
-            <span>${resume.personal_info.city}${resume.personal_info.country ? `, ${resume.personal_info.country}` : ''}</span>
+            <span>${escapeHtml(resume.personal_info.city)}${resume.personal_info.country ? `, ${escapeHtml(resume.personal_info.country)}` : ''}</span>
           </div>
         ` : ''}
         ${resume.personal_info.linkedin ? `
@@ -345,7 +346,7 @@ function generateClassicTemplateHTML(resume: Resume): string {
         ${resume.personal_info.website ? `
           <div class="contact-item">
             <span class="contact-icon">🌐</span>
-            <span>${resume.personal_info.website.replace(/^https?:\/\//, '')}</span>
+            <span>${escapeHtml(resume.personal_info.website.replace(/^https?:\/\//, ''))}</span>
           </div>
         ` : ''}
       </div>
@@ -360,7 +361,7 @@ function generateClassicTemplateHTML(resume: Resume): string {
                          skill.level === 'intermediate' ? '50%' : '25%';
             return `
               <div class="skill-item">
-                <div class="skill-name">${skill.name}</div>
+                <div class="skill-name">${escapeHtml(skill.name)}</div>
                 <div class="skill-bar-bg">
                   <div class="skill-bar-fill" style="width: ${level}"></div>
                 </div>
@@ -376,8 +377,8 @@ function generateClassicTemplateHTML(resume: Resume): string {
           <h2 class="sidebar-title">Langues</h2>
           ${resume.languages.map((lang: ResumeLanguage) => `
             <div class="language-item">
-              <span class="language-name">${lang.name || lang.language}</span>
-              <span class="language-level">${lang.level}</span>
+              <span class="language-name">${escapeHtml(lang.name || lang.language)}</span>
+              <span class="language-level">${escapeHtml(lang.level)}</span>
             </div>
           `).join('')}
         </div>
@@ -389,8 +390,8 @@ function generateClassicTemplateHTML(resume: Resume): string {
           <h2 class="sidebar-title">Certifications</h2>
           ${resume.certifications.map((cert: ResumeCertification) => `
             <div class="cert-item">
-              <div class="cert-name">${cert.name}</div>
-              <div class="cert-issuer">${cert.issuer}</div>
+              <div class="cert-name">${escapeHtml(cert.name)}</div>
+              <div class="cert-issuer">${escapeHtml(cert.issuer)}</div>
             </div>
           `).join('')}
         </div>
@@ -402,16 +403,16 @@ function generateClassicTemplateHTML(resume: Resume): string {
       <!-- En-tête -->
       <header>
         <h1 class="header-name">
-          ${resume.personal_info.first_name || 'Prénom'} ${resume.personal_info.last_name || 'Nom'}
+          ${escapeHtml(resume.personal_info.first_name || 'Prénom')} ${escapeHtml(resume.personal_info.last_name || 'Nom')}
         </h1>
-        <div class="header-title">${resume.title || 'Titre du poste'}</div>
+        <div class="header-title">${escapeHtml(resume.title || 'Titre du poste')}</div>
       </header>
 
       <!-- Profil -->
       ${resume.professional_summary ? `
         <section class="section">
           <h2 class="section-title">Profil</h2>
-          <p class="summary-text">${resume.professional_summary}</p>
+          <p class="summary-text">${escapeHtml(resume.professional_summary)}</p>
         </section>
       ` : ''}
 
@@ -422,12 +423,12 @@ function generateClassicTemplateHTML(resume: Resume): string {
           ${resume.experience.map((exp: ResumeExperience) => `
             <div class="timeline-item">
               <div class="timeline-dot"></div>
-              <h3 class="timeline-position">${exp.position}</h3>
-              <div class="timeline-company">${exp.company}${exp.location ? `, ${exp.location}` : ''}</div>
+              <h3 class="timeline-position">${escapeHtml(exp.position)}</h3>
+              <div class="timeline-company">${escapeHtml(exp.company)}${exp.location ? `, ${escapeHtml(exp.location)}` : ''}</div>
               <div class="timeline-date">
-                📅 ${exp.start_date} - ${exp.current ? 'Présent' : exp.end_date}
+                📅 ${escapeHtml(exp.start_date)} - ${exp.current ? 'Présent' : escapeHtml(exp.end_date)}
               </div>
-              ${exp.description ? `<p class="timeline-description">${exp.description}</p>` : ''}
+              ${exp.description ? `<p class="timeline-description">${escapeHtml(exp.description)}</p>` : ''}
             </div>
           `).join('')}
         </section>
@@ -440,12 +441,12 @@ function generateClassicTemplateHTML(resume: Resume): string {
           ${resume.education.map((edu: ResumeEducation) => `
             <div class="timeline-item">
               <div class="timeline-dot"></div>
-              <h3 class="timeline-position">${edu.degree}</h3>
-              <div class="timeline-company">${edu.institution}</div>
+              <h3 class="timeline-position">${escapeHtml(edu.degree)}</h3>
+              <div class="timeline-company">${escapeHtml(edu.institution)}</div>
               <div class="timeline-date">
-                📅 ${edu.start_date} - ${edu.end_date}
+                📅 ${escapeHtml(edu.start_date)} - ${escapeHtml(edu.end_date)}
               </div>
-              ${edu.description ? `<p class="timeline-description">${edu.description}</p>` : ''}
+              ${edu.description ? `<p class="timeline-description">${escapeHtml(edu.description)}</p>` : ''}
             </div>
           `).join('')}
         </section>
@@ -494,7 +495,7 @@ function generateExecutiveTemplateHTML(resume: Resume): string {
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
-  <title>${resume.title} - ${resume.personal_info.first_name} ${resume.personal_info.last_name}</title>
+  <title>${escapeHtml(resume.title)} - ${escapeHtml(resume.personal_info.first_name)} ${escapeHtml(resume.personal_info.last_name)}</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     * {
@@ -707,17 +708,17 @@ function generateExecutiveTemplateHTML(resume: Resume): string {
     <!-- En-tête avec gradient -->
     <div class="header">
       ${resume.personal_info.photo ? `
-        <img src="${resume.personal_info.photo}" alt="Photo" class="header-photo" />
+        <img src="${safeUrl(resume.personal_info.photo)}" alt="Photo" class="header-photo" />
       ` : ''}
       <div class="header-info">
-        <h1 class="header-name">${resume.personal_info.first_name || 'Prénom'} ${resume.personal_info.last_name || 'Nom'}</h1>
-        <div class="header-title">${resume.title || 'Titre professionnel'}</div>
+        <h1 class="header-name">${escapeHtml(resume.personal_info.first_name || 'Prénom')} ${escapeHtml(resume.personal_info.last_name || 'Nom')}</h1>
+        <div class="header-title">${escapeHtml(resume.title || 'Titre professionnel')}</div>
         <div class="header-contact">
-          ${resume.personal_info.email ? `<div class="contact-item">✉ ${resume.personal_info.email}</div>` : ''}
-          ${resume.personal_info.phone ? `<div class="contact-item">📞 ${resume.personal_info.phone}</div>` : ''}
-          ${resume.personal_info.city ? `<div class="contact-item">📍 ${resume.personal_info.city}${resume.personal_info.country ? `, ${resume.personal_info.country}` : ''}</div>` : ''}
+          ${resume.personal_info.email ? `<div class="contact-item">✉ ${escapeHtml(resume.personal_info.email)}</div>` : ''}
+          ${resume.personal_info.phone ? `<div class="contact-item">📞 ${escapeHtml(resume.personal_info.phone)}</div>` : ''}
+          ${resume.personal_info.city ? `<div class="contact-item">📍 ${escapeHtml(resume.personal_info.city)}${resume.personal_info.country ? `, ${escapeHtml(resume.personal_info.country)}` : ''}</div>` : ''}
           ${resume.personal_info.linkedin ? `<div class="contact-item">🔗 LinkedIn</div>` : ''}
-          ${resume.personal_info.website ? `<div class="contact-item">🌐 ${resume.personal_info.website.replace(/^https?:\/\//, '')}</div>` : ''}
+          ${resume.personal_info.website ? `<div class="contact-item">🌐 ${escapeHtml(resume.personal_info.website.replace(/^https?:\/\//, ''))}</div>` : ''}
         </div>
       </div>
     </div>
@@ -728,7 +729,7 @@ function generateExecutiveTemplateHTML(resume: Resume): string {
         ${resume.professional_summary ? `
           <div class="section">
             <h2 class="section-title">Profil Exécutif</h2>
-            <p class="summary">${resume.professional_summary}</p>
+            <p class="summary">${escapeHtml(resume.professional_summary)}</p>
           </div>
         ` : ''}
 
@@ -738,11 +739,11 @@ function generateExecutiveTemplateHTML(resume: Resume): string {
             ${resume.experience.map((exp: ResumeExperience) => `
               <div class="exp-item">
                 <div class="exp-header">
-                  <div class="exp-position">${exp.position}</div>
-                  <div class="exp-date">${exp.start_date} - ${exp.current ? 'Présent' : exp.end_date}</div>
+                  <div class="exp-position">${escapeHtml(exp.position)}</div>
+                  <div class="exp-date">${escapeHtml(exp.start_date)} - ${exp.current ? 'Présent' : escapeHtml(exp.end_date)}</div>
                 </div>
-                <div class="exp-company">${exp.company}${exp.location ? ` • ${exp.location}` : ''}</div>
-                ${exp.description ? `<div class="exp-description">${exp.description}</div>` : ''}
+                <div class="exp-company">${escapeHtml(exp.company)}${exp.location ? ` • ${escapeHtml(exp.location)}` : ''}</div>
+                ${exp.description ? `<div class="exp-description">${escapeHtml(exp.description)}</div>` : ''}
               </div>
             `).join('')}
           </div>
@@ -753,9 +754,9 @@ function generateExecutiveTemplateHTML(resume: Resume): string {
             <h2 class="section-title">Formation</h2>
             ${resume.education.map((edu: ResumeEducation) => `
               <div class="exp-item">
-                <div class="exp-position">${edu.degree}</div>
-                <div class="exp-company">${edu.institution}</div>
-                <div class="exp-date">${edu.start_date} - ${edu.end_date}</div>
+                <div class="exp-position">${escapeHtml(edu.degree)}</div>
+                <div class="exp-company">${escapeHtml(edu.institution)}</div>
+                <div class="exp-date">${escapeHtml(edu.start_date)} - ${escapeHtml(edu.end_date)}</div>
               </div>
             `).join('')}
           </div>
@@ -773,7 +774,7 @@ function generateExecutiveTemplateHTML(resume: Resume): string {
                            skill.level === 'intermediate' ? '50%' : '25%';
               return `
                 <div class="skill-item">
-                  <div class="skill-name">${skill.name}</div>
+                  <div class="skill-name">${escapeHtml(skill.name)}</div>
                   <div class="skill-bar-bg">
                     <div class="skill-bar" style="width: ${level}"></div>
                   </div>
@@ -788,8 +789,8 @@ function generateExecutiveTemplateHTML(resume: Resume): string {
             <h3 class="sidebar-title">Langues</h3>
             ${resume.languages.map((lang: ResumeLanguage) => `
               <div class="lang-item">
-                <div class="lang-name">${lang.name || lang.language}</div>
-                <div class="lang-level">${lang.level}</div>
+                <div class="lang-name">${escapeHtml(lang.name || lang.language)}</div>
+                <div class="lang-level">${escapeHtml(lang.level)}</div>
               </div>
             `).join('')}
           </div>
@@ -800,8 +801,8 @@ function generateExecutiveTemplateHTML(resume: Resume): string {
             <h3 class="sidebar-title">Certifications</h3>
             ${resume.certifications.map((cert: ResumeCertification) => `
               <div class="cert-item">
-                <div class="cert-name">${cert.name}</div>
-                <div class="cert-issuer">${cert.issuer}</div>
+                <div class="cert-name">${escapeHtml(cert.name)}</div>
+                <div class="cert-issuer">${escapeHtml(cert.issuer)}</div>
               </div>
             `).join('')}
           </div>
