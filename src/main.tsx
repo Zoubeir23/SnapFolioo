@@ -5,6 +5,10 @@ import App from './App.tsx';
 import './index.css';
 import { AuthProvider } from './contexts/AuthContext';
 import { heartbeatService } from './utils/heartbeat';
+import { initSentry } from './lib/sentry';
+
+// Initialise Sentry si VITE_SENTRY_DSN est configurée (no-op sinon)
+initSentry();
 
 // Démarrer le heartbeat pour éviter la suspension Supabase
 heartbeatService.start();
