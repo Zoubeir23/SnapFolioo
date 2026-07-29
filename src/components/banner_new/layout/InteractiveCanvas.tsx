@@ -1,4 +1,4 @@
-import React, { useRef, useEffect } from 'react';
+import React, { useRef, useEffect, useState } from 'react';
 import Moveable from 'react-moveable';
 import { useBannerStore, CanvasElement } from '../store/bannerStore';
 import { getIconById } from '../data/iconsMap';
@@ -42,10 +42,29 @@ const RenderElement = ({ element }: { element: CanvasElement }) => {
 export const InteractiveCanvas = () => {
     const { elements, selectedIds, canvasConfig, updateElement, selectElement, clearSelection } = useBannerStore();
 
-    // Convert selectedIds to actual DOM elements for Moveable
-    const targetElements = selectedIds.map(id => document.getElementById(id)).filter(Boolean) as HTMLElement[];
     const containerRef = useRef<HTMLDivElement>(null);
     const bounds = { left: 0, top: 0, bottom: canvasConfig.height, right: canvasConfig.width };
+
+    // Resoudre les cibles Moveable APRES le rendu (une fois les noeuds montes),
+    // sinon la premiere selection d'un element fraichement ajoute ne trouve
+    // rien dans le DOM et les poignees n'apparaissent qu'au rendu suivant.
+    const [targetElements, setTargetElements] = useState<HTMLElement[]>([]);
+    const [guidelineElements, setGuidelineElements] = useState<HTMLElement[]>([]);
+
+    useEffect(() => {
+        setTargetElements(
+            selectedIds.map(id => document.getElementById(id)).filter(Boolean) as HTMLElement[]
+        );
+    }, [selectedIds, elements]);
+
+    useEffect(() => {
+        setGuidelineElements(
+            elements
+                .filter(e => !selectedIds.includes(e.id))
+                .map(e => document.getElementById(e.id))
+                .filter(Boolean) as HTMLElement[]
+        );
+    }, [elements, selectedIds]);
 
     return (
         <div
@@ -93,7 +112,7 @@ export const InteractiveCanvas = () => {
 
                 <Moveable
                     target={targetElements}
-                    container={document.getElementById('banner-canvas')}
+                    container={containerRef.current}
 
                     draggable={true}
                     resizable={true}
@@ -101,7 +120,7 @@ export const InteractiveCanvas = () => {
 
                     snappable={true}
                     snapDirections={{"top":true,"left":true,"bottom":true,"right":true,"center":true,"middle":true}}
-                    elementGuidelines={elements.filter(e => !selectedIds.includes(e.id)).map(e => document.getElementById(e.id)).filter(Boolean) as HTMLElement[]}
+                    elementGuidelines={guidelineElements}
 
                     throttleDrag={1}
                     edge={false}
