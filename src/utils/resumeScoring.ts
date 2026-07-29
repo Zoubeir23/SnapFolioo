@@ -2,7 +2,8 @@
 import { Resume } from '../lib/supabase';
 
 export interface ScoreDetail {
-  score: number;
+  earned: number;
+  max: number;
   label: string;
   isComplete: boolean;
 }
@@ -21,7 +22,8 @@ export function calculateResumeScore(resume: Resume) {
   if (hasName) score += 10;
 
   details.push({
-      score: (hasEmail ? 5 : 0) + (hasPhone ? 5 : 0) + (hasName ? 10 : 0),
+      earned: (hasEmail ? 5 : 0) + (hasPhone ? 5 : 0) + (hasName ? 10 : 0),
+      max: 20,
       label: 'Informations de contact',
       isComplete: hasEmail && hasPhone && hasName
   });
@@ -30,7 +32,8 @@ export function calculateResumeScore(resume: Resume) {
   const hasSummary = !!resume.professional_summary && resume.professional_summary.length > 50;
   if (hasSummary) score += 10;
   details.push({
-      score: hasSummary ? 10 : 0,
+      earned: hasSummary ? 10 : 0,
+      max: 10,
       label: 'Résumé professionnel',
       isComplete: hasSummary
   });
@@ -40,7 +43,8 @@ export function calculateResumeScore(resume: Resume) {
   if (expCount >= 1) score += 15;
   if (expCount >= 2) score += 15;
   details.push({
-      score: Math.min(expCount * 15, 30),
+      earned: Math.min(expCount * 15, 30),
+      max: 30,
       label: 'Expériences',
       isComplete: expCount >= 2
   });
@@ -49,7 +53,8 @@ export function calculateResumeScore(resume: Resume) {
   const eduCount = resume.education?.length || 0;
   if (eduCount >= 1) score += 20;
   details.push({
-      score: Math.min(eduCount * 20, 20),
+      earned: Math.min(eduCount * 20, 20),
+      max: 20,
       label: 'Formation',
       isComplete: eduCount >= 1
   });
@@ -59,7 +64,8 @@ export function calculateResumeScore(resume: Resume) {
   if (skillCount >= 3) score += 10;
   if (skillCount >= 5) score += 10;
   details.push({
-      score: Math.min(skillCount >= 5 ? 20 : (skillCount >= 3 ? 10 : 0), 20),
+      earned: Math.min(skillCount >= 5 ? 20 : (skillCount >= 3 ? 10 : 0), 20),
+      max: 20,
       label: 'Compétences',
       isComplete: skillCount >= 5
   });

@@ -62,7 +62,7 @@ export function ScoreGauge({ resume }: { resume: Resume }) {
                                 <p className={`font-medium ${detail.isComplete ? 'text-neutral-700 dark:text-neutral-300' : 'text-neutral-500'}`}>{detail.label}</p>
                                 {!detail.isComplete && (
                                     <p className="text-xs text-neutral-400">
-                                        +{detail.score} pts à gagner
+                                        +{detail.max - detail.earned} pts à gagner
                                     </p>
                                 )}
                             </div>
