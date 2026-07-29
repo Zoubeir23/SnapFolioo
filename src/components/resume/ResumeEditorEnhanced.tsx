@@ -47,13 +47,22 @@ export function ResumeEditorEnhanced({ resume, onBack, onUpdate }: ResumeEditorE
   const [activeSection, setActiveSection] = useState<ContentSection>('personal');
   const [resumeData, setResumeData] = useState<Resume>(resume);
   const [saving, setSaving] = useState(false);
+  const [isDirty, setIsDirty] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
   const [showTemplateSelector, setShowTemplateSelector] = useState(false);
   const [showExportMenu, setShowExportMenu] = useState(false);
 
   const handleUpdate = useCallback((updates: Partial<Resume>) => {
     setResumeData(prev => ({ ...prev, ...updates }));
+    setIsDirty(true);
   }, []);
+
+  const handleBack = useCallback(() => {
+    if (isDirty && !window.confirm('Des modifications ne sont pas sauvegardées. Quitter quand même ?')) {
+      return;
+    }
+    onBack();
+  }, [isDirty, onBack]);
 
   const handleSave = async () => {
     if (!user) return;
@@ -69,6 +78,7 @@ export function ResumeEditorEnhanced({ resume, onBack, onUpdate }: ResumeEditorE
 
       if (result.data) {
         onUpdate(result.data as unknown as Resume);
+        setIsDirty(false);
         showToast('success', 'CV sauvegardé avec succès');
       }
     } catch (error) {
@@ -243,7 +253,7 @@ export function ResumeEditorEnhanced({ resume, onBack, onUpdate }: ResumeEditorE
         <div className="h-16 flex items-center justify-between px-4 border-b border-neutral-200 dark:border-neutral-800">
           <div className="flex items-center gap-2">
             <button
-              onClick={onBack}
+              onClick={handleBack}
               className="p-2 hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded-lg transition-colors text-neutral-600 dark:text-neutral-400"
             >
               <ArrowLeft size={20} />
