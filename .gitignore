@@ -51,3 +51,6 @@ nul
 # Editor backups
 *~
 *.bak
+
+# Artefacts de verification manuelle / capture locale
+verification/
