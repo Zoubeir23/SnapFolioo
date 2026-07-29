@@ -67,7 +67,7 @@ class Logger {
     if (this.isDev) {
       console.error(this.formatMessage('error', message, sanitized));
     } else {
-      captureException(message, error);
+      captureException(message, error, sanitized);
       console.error(message); // Minimum pour le debugging en prod
     }
   }

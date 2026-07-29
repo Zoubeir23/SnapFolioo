@@ -26,13 +26,19 @@ export function initSentry(): void {
   initialized = true;
 }
 
-export function captureException(message: string, error?: unknown): void {
+/**
+ * @param error Erreur d'origine (conservee pour le stack trace Sentry)
+ * @param sanitizedContext Contexte deja passe par sanitizeData() (emails/
+ *   passwords/tokens/keys masques) : c'est CE contexte, jamais `error` brut,
+ *   qui doit etre attache a l'evenement envoye au service tiers Sentry.
+ */
+export function captureException(message: string, error?: unknown, sanitizedContext?: unknown): void {
   if (!dsn) return;
 
   Sentry.withScope((scope) => {
     scope.setLevel('error');
-    if (error !== undefined) {
-      scope.setExtra('context', error);
+    if (sanitizedContext !== undefined) {
+      scope.setExtra('context', sanitizedContext);
     }
     Sentry.captureException(error instanceof Error ? error : new Error(message));
   });
