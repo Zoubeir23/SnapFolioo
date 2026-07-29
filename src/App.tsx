@@ -1,4 +1,5 @@
-import { useEffect, lazy, Suspense, useState, useMemo } from 'react';
+import { useEffect, lazy, Suspense } from 'react';
+import { Routes, Route, Navigate, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import { useAuth } from './contexts/AuthContext';
 import { Auth } from './components/auth/Auth';
 import { SetupRequired } from './components/features/SetupRequired';
@@ -11,12 +12,20 @@ import { LanguageProvider } from './contexts/LanguageContext';
 import { useHistoryBlocker, replaceUrlWithoutHistory } from './hooks/useHistoryBlocker';
 import { isSupabaseConfigured } from './lib/supabase';
 import { PublicPortfolio } from './components/public/PublicPortfolio';
-import { LandingPage } from './components/landing/LandingPage';
 import CVBrandingLandingPage from './components/landing/CVBrandingLandingPage';
 import { PrivacyPolicy, TermsOfService } from './components/legal';
 
+// Public Pages
+import { PublicLayout } from './components/layout/PublicLayout';
+import { Home } from './pages/public/Home';
+import { ResumesLanding } from './pages/public/ResumesLanding';
+import { BannersLanding } from './pages/public/BannersLanding';
+import { PortfoliosLanding } from './pages/public/PortfoliosLanding';
+
 // Lazy loading des composants lourds pour réduire le bundle initial
 const Dashboard = lazy(() => import('./components/dashboard/Dashboard').then(module => ({ default: module.Dashboard })));
+const BannerEditor = lazy(() => import('./components/banner_new/BannerEditor').then(module => ({ default: module.BannerEditor })));
+const ResumeWizard = lazy(() => import('./components/resume/wizard/ResumeWizard').then(module => ({ default: module.ResumeWizard })));
 
 function App() {
   // Utilitaires de debug (disponibles dans la console) — dynamic import
@@ -27,77 +36,11 @@ function App() {
     }
   }, []);
 
-  // Vérifier si on accède à un portfolio public via URL params
-  const urlParams = useMemo(() => new URLSearchParams(window.location.search), []);
-  const portfolioSlug = urlParams.get('portfolio');
-  const portfolioId = urlParams.get('p');
-
-  // Vérifier si on accède aux pages légales
-  const pathname = window.location.pathname;
-
-  // Afficher la landing page CV & Personal Branding (pas besoin de Supabase)
-  if (pathname === '/cv-branding') {
-    return (
-      <ErrorBoundary>
-        <DarkModeProvider>
-          <LanguageProvider>
-            <CVBrandingLandingPage />
-          </LanguageProvider>
-        </DarkModeProvider>
-      </ErrorBoundary>
-    );
-  }
-
-  // Afficher la page de Politique de Confidentialité
-  if (pathname === '/privacy') {
-    return (
-      <ErrorBoundary>
-        <DarkModeProvider>
-          <LanguageProvider>
-            <PrivacyPolicy />
-          </LanguageProvider>
-        </DarkModeProvider>
-      </ErrorBoundary>
-    );
-  }
-
-  // Afficher la page de Conditions d'Utilisation
-  if (pathname === '/terms') {
-    return (
-      <ErrorBoundary>
-        <DarkModeProvider>
-          <LanguageProvider>
-            <TermsOfService />
-          </LanguageProvider>
-        </DarkModeProvider>
-      </ErrorBoundary>
-    );
-  }
-
   // Vérifier si les variables d'environnement sont configurées
   if (!isSupabaseConfigured) {
     return (
       <ErrorBoundary>
         <SetupRequired />
-      </ErrorBoundary>
-    );
-  }
-
-  // Si on a un paramètre portfolio ou p, afficher le portfolio public
-  if (portfolioSlug || portfolioId) {
-    return (
-      <ErrorBoundary>
-        <DarkModeProvider>
-          <LanguageProvider>
-            <ToastProvider>
-              <PublicPortfolio
-                portfolioSlug={portfolioSlug || undefined}
-                portfolioId={portfolioId || undefined}
-              />
-              <ToastContainer />
-            </ToastProvider>
-          </LanguageProvider>
-        </DarkModeProvider>
       </ErrorBoundary>
     );
   }
@@ -108,7 +51,7 @@ function App() {
         <LanguageProvider>
           <ToastProvider>
             <MobileWarning />
-            <AuthenticatedApp />
+            <AppRoutes />
             <ToastContainer />
           </ToastProvider>
         </LanguageProvider>
@@ -117,14 +60,9 @@ function App() {
   );
 }
 
-// Composant séparé pour respecter les règles des Hooks
-function AuthenticatedApp() {
+function AppRoutes() {
   const { user, loading, session } = useAuth();
-  // État pour afficher Auth ou LandingPage (doit être avant tout return pour respecter les règles des Hooks)
-  const [showAuth, setShowAuth] = useState(false);
-
-  // NOTE: La logique de redirection Production -> Localhost a été supprimée d'ici pour éviter les boucles infinies.
-  // Elle est désormais gérée de manière centralisée et sécurisée.
+  const location = useLocation();
 
   // Nettoyer les paramètres OAuth de l'URL APRÈS que Supabase ait traité le token
   useEffect(() => {
@@ -156,24 +94,82 @@ function AuthenticatedApp() {
   // Bloquer le retour en arrière après authentification OAuth
   useHistoryBlocker(!!user && (window.location.search.includes('code') || window.location.hash.includes('access_token')));
 
-  if (loading) {
-    return <Loading fullScreen text="Chargement de SnapFolioo..." />;
-  }
+  // Legacy Public Portfolio Check (Query Params) — uniquement sur la racine,
+  // sinon un paramètre ?p= ou ?portfolio= sur une autre route (ex:
+  // /dashboard?p=..., /auth?portfolio=...) interceptait le rendu avant
+  // l'évaluation des <Routes> et redirigeait vers PublicPortfolio au lieu
+  // de la page attendue.
+  const [searchParams] = useSearchParams();
+  const portfolioSlug = searchParams.get('portfolio');
+  const portfolioId = searchParams.get('p');
 
-  if (!user) {
-    // Si l'utilisateur clique sur "Commencer", on affiche Auth
-    if (showAuth) {
-      return <Auth />;
-    }
-    // Sinon, afficher la Landing Page
-    return <LandingPage onGetStarted={() => setShowAuth(true)} />;
+  if (location.pathname === '/' && (portfolioSlug || portfolioId)) {
+      return (
+        <PublicPortfolio
+            portfolioSlug={portfolioSlug || undefined}
+            portfolioId={portfolioId || undefined}
+        />
+      );
   }
 
   return (
-    <Suspense fallback={<Loading fullScreen text="Chargement du tableau de bord..." />}>
-      <Dashboard />
-    </Suspense>
+    <Routes>
+      {/* Public Marketing Routes */}
+      <Route element={<PublicLayout />}>
+        <Route path="/" element={<Home />} />
+        <Route path="/resumes" element={<ResumesLanding />} />
+        <Route path="/banners" element={<BannersLanding />} />
+        <Route path="/banner/create" element={<Navigate to="/banners" replace />} />
+        <Route path="/portfolio/create" element={<PortfoliosLanding />} />
+        {/* Redirects for other legacy paths in sitemap */}
+        <Route path="/resume/create" element={<Navigate to="/resumes" replace />} />
+        <Route path="/resume/templates" element={<Navigate to="/resumes" replace />} />
+        <Route path="/templates" element={<Navigate to="/resumes" replace />} />
+      </Route>
+
+      {/* Legal / Standalone Pages */}
+      <Route path="/privacy" element={<PrivacyPolicy />} />
+      <Route path="/terms" element={<TermsOfService />} />
+      <Route path="/cv-branding" element={<CVBrandingLandingPage />} />
+
+      {/* Public Portfolio Route (Clean URL) */}
+      <Route path="/p/:slug" element={<PortfolioRoute />} />
+
+      {/* Auth — ne bloque que cette route en attendant la resolution de la
+          session, les routes publiques ci-dessus restent immediatement
+          indexables/rendues sans attendre Supabase. */}
+      <Route path="/auth" element={
+        loading ? (
+          <Loading fullScreen text="Chargement de SnapFolioo..." />
+        ) : user ? (
+          <Navigate to="/dashboard" replace />
+        ) : (
+          <Auth />
+        )
+      } />
+
+      {/* Protected Dashboard */}
+      <Route path="/dashboard/*" element={
+        loading ? (
+          <Loading fullScreen text="Chargement de SnapFolioo..." />
+        ) : user ? (
+          <Suspense fallback={<Loading fullScreen text="Chargement du tableau de bord..." />}>
+            <Dashboard />
+          </Suspense>
+        ) : (
+          <Navigate to="/auth" replace />
+        )
+      } />
+
+      {/* 404 - Redirect to Home */}
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
   );
+}
+
+function PortfolioRoute() {
+    const { slug } = useParams();
+    return <PublicPortfolio portfolioSlug={slug} />;
 }
 
 export default App;

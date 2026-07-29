@@ -7,11 +7,15 @@ import {
   Monitor,
   Loader2,
   Save,
+  Undo2,
+  Redo2,
   Check,
   CloudOff
 } from 'lucide-react';
 import { useState, useCallback } from 'react';
+import { useStore } from 'zustand';
 import { useLanguage } from '../../../contexts/LanguageContext';
+import { useBannerStore } from '../store/bannerStore';
 
 interface TopBarProps {
   onBack?: () => void;
@@ -29,6 +33,14 @@ export function TopBar({ onBack, viewMode, onViewModeChange, device, onDeviceCha
   const [isExporting, setIsExporting] = useState(false);
   const { t } = useLanguage();
 
+  // Access Temporal Store for Undo/Redo
+  const pastStatesLength = useStore(useBannerStore.temporal, (state) => state.pastStates.length);
+  const futureStatesLength = useStore(useBannerStore.temporal, (state) => state.futureStates.length);
+  const canUndo = pastStatesLength > 0;
+  const canRedo = futureStatesLength > 0;
+  const handleUndo = useCallback(() => useBannerStore.temporal.getState().undo(), []);
+  const handleRedo = useCallback(() => useBannerStore.temporal.getState().redo(), []);
+
   const handleExport = useCallback(async () => {
     if (isExporting || !onExport) return;
     setIsExporting(true);
@@ -41,7 +53,7 @@ export function TopBar({ onBack, viewMode, onViewModeChange, device, onDeviceCha
 
   return (
     <div className="h-14 bg-white dark:bg-neutral-900 border-b border-neutral-200 dark:border-neutral-800 flex items-center justify-between px-2 md:px-4 w-full shrink-0 z-30 shadow-soft relative">
-      {/* Left: Title + auto-save indicator */}
+      {/* Left: Title, Undo/Redo & auto-save indicator */}
       <div className="flex items-center gap-2 md:gap-4">
         <button
           onClick={onBack}
@@ -50,6 +62,27 @@ export function TopBar({ onBack, viewMode, onViewModeChange, device, onDeviceCha
         >
           <ArrowLeft className="w-5 h-5" />
         </button>
+
+        {/* Undo / Redo Controls */}
+        <div className="flex items-center gap-1 border-l border-r border-neutral-200 dark:border-neutral-800 px-2 h-8">
+            <button
+                onClick={handleUndo}
+                disabled={!canUndo}
+                className="p-1.5 hover:bg-neutral-100 dark:hover:bg-neutral-800 disabled:opacity-30 disabled:hover:bg-transparent rounded transition-colors text-neutral-600 dark:text-neutral-400"
+                title={t('banner.editor.undo')}
+            >
+                <Undo2 className="w-4 h-4" />
+            </button>
+            <button
+                onClick={handleRedo}
+                disabled={!canRedo}
+                className="p-1.5 hover:bg-neutral-100 dark:hover:bg-neutral-800 disabled:opacity-30 disabled:hover:bg-transparent rounded transition-colors text-neutral-600 dark:text-neutral-400"
+                title={t('banner.editor.redo')}
+            >
+                <Redo2 className="w-4 h-4" />
+            </button>
+        </div>
+
         <div className="hidden sm:flex flex-col">
           <h1 className="text-neutral-900 dark:text-white font-bold text-sm leading-none">{t('banner.editor.title')}</h1>
           {/* Indicateur de statut de sauvegarde */}

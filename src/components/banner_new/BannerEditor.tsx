@@ -1,20 +1,20 @@
-import { useState, useCallback, useEffect, useRef } from 'react';
-import { Banner, BannerCustomElement, supabase } from '../../lib/supabase';
+import React, { useState, useCallback, useEffect, useRef } from 'react';
+import { Banner, supabase } from '../../lib/supabase';
 import { Sidebar, SidebarTab } from './layout/Sidebar';
 import { TopBar } from './layout/TopBar';
-import { Canvas } from './layout/Canvas';
+import { InteractiveCanvas } from './layout/InteractiveCanvas';
 import { TemplatesPanel } from './panels/TemplatesPanel';
 import { BackgroundPanel } from './panels/BackgroundPanel';
 import { ProfilePanel } from './panels/ProfilePanel';
 import { TextPanel } from './panels/TextPanel';
 import { ImagesPanel, LibraryImage } from './panels/ImagesPanel';
 import { IconsPanel } from './panels/IconsPanel';
-import { ContactsPanel, ContactInfo } from './panels/ContactsPanel';
-import { LayersPanel } from './panels/LayersPanel';
+import { PropertiesPanel } from './panels/PropertiesPanel';
 import { TEMPLATES } from './data/templates';
 import { SEO } from '../features/SEO';
 import { useToast } from '../../contexts/ToastContext';
 import { useLanguage } from '../../contexts/LanguageContext';
+import { useBannerStore, CanvasElement, BannerState } from './store/bannerStore';
 
 export interface BannerEditorProps {
   banner: Banner | null;
@@ -28,67 +28,136 @@ export function BannerEditor({ banner, onBack, onUpdate }: BannerEditorProps) {
   const [device, setDevice] = useState<'desktop' | 'mobile'>('desktop');
   const [isSaving, setIsSaving] = useState(false);
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
-  const lastSavedRef = useRef<string>('');
   const { showToast } = useToast();
   const { t } = useLanguage();
+
+  const { importFromLegacy, setElements, setCanvasConfig, elements, canvasConfig, selectedIds } = useBannerStore();
+  const isInitializing = useRef(true);
 
   // Apply default template on initial load
   const defaultTemplate = TEMPLATES[0];
   
-  const [currentBanner, setCurrentBanner] = useState<Banner>(
-    banner || { 
-      id: 'local', 
-      title: defaultTemplate?.name || 'Ma Bannière', 
-      data: { 
-        subtitle: defaultTemplate?.role || 'Sous-titre de la bannière',
-        template_icons: defaultTemplate?.icons || []
-      }, 
-      style_config: { 
-        background_color: defaultTemplate?.backgroundColor || '#0A66C2',
-        text_color: defaultTemplate?.textColor || '#FFFFFF',
-        accent_color: defaultTemplate?.accentColor || '#22D3EE'
-      } 
-    } as unknown as Banner
+  // We keep local state for metadata that isn't in the canvas (like user_id, id)
+  const [currentBannerMetadata, setCurrentBannerMetadata] = useState<{id: string, title: string}>({
+      id: banner?.id || 'local',
+      title: banner?.title || defaultTemplate?.name || 'Ma Bannière'
+  });
+
+  // Local state for Library Images (not part of visual canvas until added)
+  // In a real app, this should be fetched from DB or a separate store.
+  const [libraryImages, setLibraryImages] = useState<LibraryImage[]>(
+      (banner?.data?.library_images as any) || []
   );
 
-  // Export function using canvas - LinkedIn Banner: 1584x396 (ratio 4:1)
+  // Initialize Store
+  useEffect(() => {
+      isInitializing.current = true;
+
+      // Format v2 : la bannière a déjà été sauvegardée avec le nouveau canvas.
+      // importFromLegacy ne sait lire que l'ancien format (title/subtitle/
+      // custom_elements/template_icons) et effacerait ces éléments.
+      if (banner?.data?.elements) {
+          setElements(banner.data.elements as CanvasElement[]);
+          if (banner.data.canvasConfig) {
+              setCanvasConfig(banner.data.canvasConfig as Partial<BannerState['canvasConfig']>);
+          }
+          // L'import initial ne doit pas devenir un point d'annulation : sans ce
+          // reset, Ctrl+Z est actif dès l'ouverture et l'historique d'une bannière
+          // precedemment editee peut contaminer celle qu'on vient de charger.
+          useBannerStore.temporal.getState().clear();
+          setHasUnsavedChanges(false);
+          isInitializing.current = false;
+          return;
+      }
+
+      const initialBanner = banner || {
+        id: 'local',
+        title: defaultTemplate?.name || 'Ma Bannière',
+        data: {
+          subtitle: defaultTemplate?.role || 'Sous-titre de la bannière',
+          template_icons: defaultTemplate?.icons || []
+        },
+        style_config: {
+          background_color: defaultTemplate?.backgroundColor || '#0A66C2',
+          text_color: defaultTemplate?.textColor || '#FFFFFF',
+          accent_color: defaultTemplate?.accentColor || '#22D3EE'
+        }
+      };
+
+      importFromLegacy(initialBanner);
+      useBannerStore.temporal.getState().clear();
+      setHasUnsavedChanges(false);
+      isInitializing.current = false;
+  }, [banner]);
+
+  // Marquer les modifications non sauvegardées dès que le canvas change
+  // (mais pas lors du chargement initial ci-dessus)
+  useEffect(() => {
+    if (isInitializing.current) return;
+    setHasUnsavedChanges(true);
+  }, [elements, canvasConfig]);
+
+  // Keyboard Shortcuts
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      // Ignore if input/textarea is focused
+      if (['INPUT', 'TEXTAREA'].includes((e.target as HTMLElement).tagName)) return;
+
+      if (e.key === 'Delete' || e.key === 'Backspace') {
+          const { selectedIds, removeElement } = useBannerStore.getState();
+          if (selectedIds.length > 0) {
+              removeElement(selectedIds[0]);
+          }
+      }
+
+      if ((e.metaKey || e.ctrlKey) && e.key === 'z') {
+          e.preventDefault();
+          if (e.shiftKey) {
+             useBannerStore.temporal.getState().redo();
+          } else {
+             useBannerStore.temporal.getState().undo();
+          }
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
+
+  // Export function using canvas
   const handleExport = useCallback(async () => {
-    const bannerElement = document.querySelector('[data-banner-canvas]') as HTMLElement;
+    const bannerElement = document.getElementById('banner-canvas');
     if (!bannerElement) {
       showToast('error', 'Erreur: Impossible de trouver la bannière');
       return;
     }
 
     try {
-      // Use html2canvas dynamically imported
       const html2canvas = (await import('html2canvas')).default;
-
-      // LinkedIn banner dimensions
       const LINKEDIN_WIDTH = 1584;
       const LINKEDIN_HEIGHT = 396;
 
+      useBannerStore.getState().clearSelection();
+      await new Promise(r => setTimeout(r, 100));
+
       const canvas = await html2canvas(bannerElement, {
-        width: LINKEDIN_WIDTH,
-        height: LINKEDIN_HEIGHT,
+        scale: 2,
         useCORS: true,
         allowTaint: true,
         logging: false,
+        backgroundColor: null,
       });
 
-      // Create a new canvas with exact LinkedIn dimensions
       const finalCanvas = document.createElement('canvas');
       finalCanvas.width = LINKEDIN_WIDTH;
       finalCanvas.height = LINKEDIN_HEIGHT;
       const ctx = finalCanvas.getContext('2d');
       
       if (ctx) {
-        // Draw the captured canvas onto the final canvas, scaling to fit
         ctx.drawImage(canvas, 0, 0, canvas.width, canvas.height, 0, 0, LINKEDIN_WIDTH, LINKEDIN_HEIGHT);
       }
 
-      // Download the image
       const link = document.createElement('a');
-      link.download = `${currentBanner.title || 'banniere'}-linkedin-${LINKEDIN_WIDTH}x${LINKEDIN_HEIGHT}.png`;
+      link.download = `${currentBannerMetadata.title}-linkedin-${LINKEDIN_WIDTH}x${LINKEDIN_HEIGHT}.png`;
       link.href = finalCanvas.toDataURL('image/png', 1.0);
       link.click();
 
@@ -97,58 +166,32 @@ export function BannerEditor({ banner, onBack, onUpdate }: BannerEditorProps) {
       console.error('Export error:', error);
       showToast('error', 'Erreur lors de l\'export');
     }
-  }, [currentBanner.title, showToast]);
+  }, [currentBannerMetadata.title, showToast]);
 
-  // Marquer comme modifié dès que currentBanner change
-  useEffect(() => {
-    const current = JSON.stringify(currentBanner);
-    if (lastSavedRef.current && current !== lastSavedRef.current) {
-      setHasUnsavedChanges(true);
-    }
-  }, [currentBanner]);
-
-  // Avertissement navigateur si non sauvegardé
-  useEffect(() => {
-    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
-      if (hasUnsavedChanges) {
-        e.preventDefault();
-        e.returnValue = 'Modifications non sauvegardées. Quitter quand même ?';
-      }
-    };
-    window.addEventListener('beforeunload', handleBeforeUnload);
-    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
-  }, [hasUnsavedChanges]);
-
-  // Bouton retour avec confirmation
-  const handleBack = useCallback(() => {
-    if (hasUnsavedChanges) {
-      if (window.confirm('Vous avez des modifications non sauvegardées. Quitter sans sauvegarder ?')) {
-        onBack();
-      }
-    } else {
-      onBack();
-    }
-  }, [hasUnsavedChanges, onBack]);
-
-  // Save banner to database
+  // Save banner
   const handleSave = useCallback(async () => {
     if (isSaving) return;
     setIsSaving(true);
 
     try {
-      // Check if this is a new banner or existing one
-      const isNewBanner = currentBanner.id === 'local' || !currentBanner.id;
+      const state = useBannerStore.getState();
       
-      const bannerData = {
-        title: currentBanner.title,
-        data: currentBanner.data,
-        style_config: currentBanner.style_config,
-        template_id: currentBanner.template_id,
+      const bannerPayload = {
+        title: currentBannerMetadata.title,
+        data: {
+             elements: state.elements,
+             canvasConfig: state.canvasConfig,
+             library_images: libraryImages, // Persist library
+        },
+        style_config: {
+            background_color: state.canvasConfig.backgroundColor,
+        },
         updated_at: new Date().toISOString()
       };
 
+      const isNewBanner = currentBannerMetadata.id === 'local';
+
       if (isNewBanner) {
-        // Get current user
         const { data: { user } } = await supabase.auth.getUser();
         if (!user) {
           showToast('error', t('toast.error.notLoggedIn'));
@@ -156,11 +199,10 @@ export function BannerEditor({ banner, onBack, onUpdate }: BannerEditorProps) {
           return;
         }
 
-        // Create new banner
         const { data, error } = await supabase
           .from('banners')
           .insert({
-            ...bannerData,
+            ...bannerPayload,
             user_id: user.id,
             created_at: new Date().toISOString()
           })
@@ -169,23 +211,20 @@ export function BannerEditor({ banner, onBack, onUpdate }: BannerEditorProps) {
 
         if (error) throw error;
         
-        // Update local state with new ID
-        setCurrentBanner(prev => ({ ...prev, id: data.id }));
-        if (onUpdate) onUpdate(data);
+        setCurrentBannerMetadata(prev => ({ ...prev, id: data.id }));
+        if (onUpdate) onUpdate(data as any);
       } else {
-        // Update existing banner
         const { data, error } = await supabase
           .from('banners')
-          .update(bannerData)
-          .eq('id', currentBanner.id)
+          .update(bannerPayload)
+          .eq('id', currentBannerMetadata.id)
           .select()
           .single();
 
         if (error) throw error;
-        if (onUpdate) onUpdate(data);
+        if (onUpdate) onUpdate(data as any);
       }
 
-      lastSavedRef.current = JSON.stringify(currentBanner);
       setHasUnsavedChanges(false);
       showToast('success', t('banner.editor.saved'));
     } catch (error) {
@@ -194,382 +233,90 @@ export function BannerEditor({ banner, onBack, onUpdate }: BannerEditorProps) {
     } finally {
       setIsSaving(false);
     }
-  }, [currentBanner, isSaving, showToast, t, onUpdate]);
+  }, [currentBannerMetadata, isSaving, showToast, t, onUpdate, libraryImages]);
 
-  // Raccourci Ctrl+S / Cmd+S
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key === 's') {
-        e.preventDefault();
-        handleSave();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [handleSave]);
 
-  const handleTemplateSelect = (templateId: string) => {
-    // Find the template
-    const template = TEMPLATES.find(t => t.id === templateId);
-
-    if (template) {
-      // Apply template style to banner while preserving user's title
-      setCurrentBanner(prev => ({
-        ...prev,
-        template_id: templateId,
-        style_config: {
-          ...(prev.style_config || {}),
-          background_color: template.backgroundColor || prev.style_config?.background_color,
-          text_color: template.textColor,
-          accent_color: template.accentColor,
-        },
-        data: {
-          ...prev.data,
-          subtitle: template.role,
-          tagline: template.tagline,
-          template_icons: template.icons || []
-        }
-      }));
-    }
-  };
-
-  const handleBackgroundChange = (color: string) => {
-    setCurrentBanner(prev => ({
-      ...prev,
-      style_config: { ...(prev.style_config || {}), background_color: color }
-    }));
-  };
-
-  const handleTextColorChange = (color: string) => {
-    setCurrentBanner(prev => ({
-      ...prev,
-      style_config: { ...(prev.style_config || {}), text_color: color }
-    }));
-  };
-
-  const handleContentChange = (field: 'title' | 'subtitle', value: string) => {
-    if (field === 'title') {
-      setCurrentBanner(prev => ({ ...prev, title: value }));
-    } else {
-        // Safe update of nested data object
-        setCurrentBanner(prev => {
-          const prevData = (prev.data as Record<string, unknown>) || {};
-          return { 
-            ...prev, 
-            data: { ...prevData, subtitle: value } as Banner['data']
-          };
-        });
-    }
-  };
-
+  // Image Handlers
   const handleImageUpload = (file: File) => {
-    // Convert file to data URL for preview
     const reader = new FileReader();
     reader.onloadend = () => {
       const imageUrl = reader.result as string;
-      // Add to library instead of just setting as background
       const newImage: LibraryImage = {
         id: crypto.randomUUID(),
         url: imageUrl,
-        name: file.name.replace(/\.[^/.]+$/, ''), // Remove extension
+        name: file.name.replace(/\.[^/.]+$/, ''),
         createdAt: new Date()
       };
+      setLibraryImages(prev => [...prev, newImage]);
       
-      setCurrentBanner(prev => {
-        const prevData = prev.data || {};
-        const currentLibrary = prevData.library_images || [];
-        return {
-          ...prev,
-          data: {
-            ...prevData,
-            library_images: [...currentLibrary, newImage]
-          }
-        };
+      // Auto-add to canvas too? Let's assume user wants to use it immediately.
+      useBannerStore.getState().addElement({
+          type: 'image',
+          content: imageUrl,
+          width: 200,
+          height: 200,
+          x: 100,
+          y: 100,
+          rotation: 0,
+          opacity: 1,
+          style: {}
       });
     };
     reader.readAsDataURL(file);
   };
 
-  const handleSetBackgroundImage = (imageUrl: string) => {
-    setCurrentBanner(prev => {
-      const prevData = prev.data || {};
-      return {
-        ...prev,
-        data: {
-          ...prevData,
-          image_url: imageUrl
-        }
-      };
-    });
-  };
-
-  const handleRemoveBackgroundImage = () => {
-    setCurrentBanner(prev => {
-      const prevData = prev.data || {};
-      return {
-        ...prev,
-        data: {
-          ...prevData,
-          image_url: undefined
-        }
-      };
-    });
-  };
-
-  const handleRemoveProfilePhoto = () => {
-    setCurrentBanner(prev => {
-      const prevData = prev.data || {};
-      return {
-        ...prev,
-        data: {
-          ...prevData,
-          profile_photo: undefined
-        }
-      };
-    });
-  };
-
-  const handleDeleteLibraryImage = (imageId: string) => {
-    setCurrentBanner(prev => {
-      const prevData = prev.data || {};
-      const currentLibrary = (prevData.library_images || []) as LibraryImage[];
-      return {
-        ...prev,
-        data: {
-          ...prevData,
-          library_images: currentLibrary.filter(img => img.id !== imageId)
-        }
-      };
-    });
-  };
-
-  const handleRenameLibraryImage = (imageId: string, newName: string) => {
-    setCurrentBanner(prev => {
-      const prevData = prev.data || {};
-      const currentLibrary = (prevData.library_images || []) as LibraryImage[];
-      return {
-        ...prev,
-        data: {
-          ...prevData,
-          library_images: currentLibrary.map(img => 
-            img.id === imageId ? { ...img, name: newName } : img
-          )
-        }
-      };
-    });
-  };
-
-  const handleProfilePhotoUpload = (file: File) => {
-    // Convert file to data URL for preview
-    const reader = new FileReader();
-    reader.onloadend = () => {
-      const photoUrl = reader.result as string;
-      setCurrentBanner(prev => {
-        const prevData = prev.data || {};
-        return {
-          ...prev,
-          data: {
-            ...prevData,
-            profile_photo: photoUrl
-          }
-        };
+  const handleSelectImageFromLibrary = (imageUrl: string) => {
+       useBannerStore.getState().addElement({
+          type: 'image',
+          content: imageUrl,
+          width: 200,
+          height: 200,
+          x: 100,
+          y: 100,
+          rotation: 0,
+          opacity: 1,
+          style: {}
       });
-    };
-    reader.readAsDataURL(file);
   };
 
-  const handleIconSelect = (iconName: string) => {
-    // Check if icon already exists before updating state
-    const prevData = currentBanner.data || {};
-    const currentIcons = prevData.template_icons || [];
-    
-    // Don't add duplicate icons
-    if (currentIcons.includes(iconName)) {
-      showToast('info', 'Cette icône est déjà ajoutée');
+  // Applique un template en remplaçant le contenu du canvas (titre/sous-titre/
+  // couleurs), en conservant les images de la bibliothèque déjà uploadées.
+  const handleTemplateSelect = (templateId: string) => {
+    const template = TEMPLATES.find((tpl) => tpl.id === templateId);
+    if (!template) {
+      showToast('error', "Modèle introuvable");
       return;
     }
-    
-    // Limit to 6 icons maximum
-    if (currentIcons.length >= 6) {
-      showToast('warning', 'Maximum 6 icônes autorisées sur la bannière');
+
+    if (!window.confirm('Appliquer ce modèle remplacera le contenu actuel du canvas. Continuer ?')) {
       return;
     }
-    
-    // Add icon to template_icons list
-    setCurrentBanner(prev => {
-        const data = prev.data || {};
-        const icons = data.template_icons || [];
-        
-        return {
-            ...prev,
-            data: {
-                ...data,
-                template_icons: [...icons, iconName]
-            }
-        };
+
+    importFromLegacy({
+      id: currentBannerMetadata.id,
+      title: template.name,
+      data: {
+        subtitle: template.role,
+        template_icons: template.icons || []
+      },
+      style_config: {
+        background_color: template.backgroundColor,
+        text_color: template.textColor || '#FFFFFF',
+        accent_color: template.accentColor
+      }
     });
-  };
-
-  // Remove icon from template
-  const handleRemoveIcon = (iconId: string) => {
-    setCurrentBanner(prev => {
-        const prevData = prev.data || {};
-        const currentIcons = (prevData.template_icons || []) as string[];
-        return {
-            ...prev,
-            data: {
-                ...prevData,
-                template_icons: currentIcons.filter(id => id !== iconId)
-            }
-        };
-    });
-  };
-
-  // Remove custom element
-  const handleRemoveElement = (elementId: string) => {
-    setCurrentBanner(prev => {
-        const prevData = prev.data || {};
-        const currentElements = prevData.custom_elements || [];
-        return {
-            ...prev,
-            data: {
-                ...prevData,
-                custom_elements: currentElements.filter((el) => el.id !== elementId)
-            }
-        };
-    });
-  };
-
-  // Handle element drag & drop position update
-  const handleElementMove = (elementId: string, position: { x: number; y: number }) => {
-    setCurrentBanner(prev => {
-      const prevData = prev.data || {};
-      const currentElements = prevData.custom_elements || [];
-      return {
-        ...prev,
-        data: {
-          ...prevData,
-          custom_elements: currentElements.map((el) =>
-            el.id === elementId ? { ...el, position } : el
-          )
-        }
-      };
-    });
-  };
-
-  // Handle layer reordering
-  const handleLayersReorder = (newLayers: BannerCustomElement[]) => {
-    setCurrentBanner(prev => {
-      const prevData = prev.data || {};
-      return {
-        ...prev,
-        data: {
-          ...prevData,
-          custom_elements: newLayers
-        }
-      };
-    });
-  };
-
-  // Clear title
-  const handleClearTitle = () => {
-    setCurrentBanner(prev => ({ ...prev, title: '' }));
-  };
-
-  // Clear subtitle
-  const handleClearSubtitle = () => {
-    setCurrentBanner(prev => {
-      const prevData = (prev.data as Record<string, unknown>) || {};
-      return { 
-        ...prev, 
-        data: { ...prevData, subtitle: '' } as Banner['data']
-      };
-    });
-  };
-
-  // Handle contacts change
-  const handleContactsChange = (contacts: ContactInfo) => {
-    setCurrentBanner(prev => {
-      const prevData = prev.data || {};
-      return {
-        ...prev,
-        data: {
-          ...prevData,
-          contacts
-        }
-      };
-    });
-  };
-
-  // Toggle show contacts on banner
-  const handleToggleShowContacts = (show: boolean) => {
-    setCurrentBanner(prev => {
-      const prevData = prev.data || {};
-      return {
-        ...prev,
-        data: {
-          ...prevData,
-          showContacts: show
-        }
-      };
-    });
-  };
-
-  // Toggle added contact
-  const handleToggleAddedContact = (key: keyof ContactInfo, added: boolean) => {
-    setCurrentBanner(prev => {
-      const prevData = prev.data || {};
-      const currentAddedContacts = prevData.addedContacts || {};
-      return {
-        ...prev,
-        data: {
-          ...prevData,
-          addedContacts: {
-            ...currentAddedContacts,
-            [key]: added
-          }
-        }
-      };
-    });
-  };
-
-  const handleAddText = (
-    textType: 'heading' | 'subheading' | 'body',
-    text: string,
-    style: { fontSize: number; fontWeight: string; fontFamily: string; color: string }
-  ) => {
-    const newElement: BannerCustomElement = {
-      id: crypto.randomUUID(),
-      type: 'text',
-      textType,
-      content: text,
-      position: { x: 50, y: 50 }, // Default position relative to banner
-      style
-    };
-
-    setCurrentBanner(prev => {
-      const prevData = prev.data || {};
-      const currentElements = prevData.custom_elements || [];
-      return {
-        ...prev,
-        data: {
-          ...prevData,
-          custom_elements: [...currentElements, newElement]
-        }
-      };
-    });
+    setActiveTab('text');
   };
 
   return (
     <div className="w-full h-full flex flex-col bg-neutral-100 dark:bg-neutral-950 overflow-hidden font-sans text-neutral-900 dark:text-white absolute inset-0 z-50">
-      {/* Editor: keep canonical pointing to banner creation hub to avoid exposing editor paths */}
       <SEO 
-        title={`Édition Bannière - ${currentBanner.title}`}
-        description="Personnalisez votre bannière LinkedIn professionnelle avec notre éditeur intuitif."
+        title={`Édition Bannière - ${currentBannerMetadata.title}`}
+        description="Personnalisez votre bannière LinkedIn professionnelle."
         url={'https://snapfolioo.com/banner/create'}
       />
-      <TopBar
-        onBack={handleBack}
+      <TopBar 
+        onBack={onBack} 
         viewMode={viewMode}
         onViewModeChange={setViewMode}
         device={device}
@@ -585,81 +332,53 @@ export function BannerEditor({ banner, onBack, onUpdate }: BannerEditorProps) {
             <Sidebar activeTab={activeTab} onTabChange={setActiveTab} />
         )}
         
-        {viewMode === 'edit' && activeTab === 'templates' && <TemplatesPanel onSelect={handleTemplateSelect} />}
-        
-        {viewMode === 'edit' && activeTab === 'text' && (
-            <TextPanel onAddText={handleAddText} />
+        {/* Left Panel Content */}
+        {viewMode === 'edit' && (
+            <>
+                {activeTab === 'templates' && <TemplatesPanel onSelect={handleTemplateSelect} />}
+                {activeTab === 'text' && <TextPanel />}
+                {activeTab === 'background' && <BackgroundPanel />}
+                {activeTab === 'profile' && (
+                    <div className="w-80 h-full bg-white p-4 border-r">
+                        <h3 className="font-bold">Profil</h3>
+                        <p className="text-sm text-gray-500 mt-2">Utilisez le panneau "Texte" pour ajouter votre Nom et Titre directement sur le canvas.</p>
+                    </div>
+                )}
+                {activeTab === 'images' && (
+                    <ImagesPanel
+                        onUpload={handleImageUpload}
+                        onSelect={handleSelectImageFromLibrary}
+                        libraryImages={libraryImages}
+                        onDeleteLibraryImage={(id) => setLibraryImages(prev => prev.filter(img => img.id !== id))}
+                        onRenameLibraryImage={(id, name) => setLibraryImages(prev => prev.map(img => img.id === id ? {...img, name} : img))}
+                        // Profile photo & Bg Image are less relevant now that everything is elements,
+                        // but we can map them to "Add image"
+                        profilePhoto={undefined}
+                        onProfilePhotoUpload={handleImageUpload}
+                        backgroundImage={canvasConfig.backgroundImage}
+                        onRemoveBackgroundImage={() => useBannerStore.getState().setCanvasConfig({ backgroundImage: undefined })}
+                    />
+                )}
+                {activeTab === 'icons' && <IconsPanel />}
+                {activeTab === 'contacts' && (
+                    <div className="w-80 h-full bg-white p-4 border-r">
+                         <h3 className="font-bold">Contacts</h3>
+                         <p className="text-sm text-gray-500 mt-2">Ajoutez des icônes de contact depuis le panneau "Icônes".</p>
+                    </div>
+                )}
+            </>
         )}
 
-        {viewMode === 'edit' && activeTab === 'background' && (
-            <BackgroundPanel 
-                currentColor={currentBanner.style_config?.background_color || '#0A66C2'} 
-                onChange={handleBackgroundChange} 
-            />
+        {/* Center Canvas */}
+        <div className="flex-1 relative bg-neutral-100 overflow-hidden flex items-center justify-center">
+            <InteractiveCanvas />
+        </div>
+
+        {/* Right Properties Panel */}
+        {viewMode === 'edit' && selectedIds.length > 0 && (
+            <PropertiesPanel />
         )}
 
-        {viewMode === 'edit' && activeTab === 'profile' && (
-            <ProfilePanel 
-                title={currentBanner.title} 
-                subtitle={currentBanner.data?.subtitle || ''} 
-                textColor={currentBanner.style_config?.text_color || '#FFFFFF'}
-                onChange={handleContentChange}
-                onTextColorChange={handleTextColorChange}
-            />
-        )}
-
-        {viewMode === 'edit' && activeTab === 'images' && (
-            <ImagesPanel
-                onSelect={handleSetBackgroundImage}
-                onUpload={handleImageUpload}
-                onProfilePhotoUpload={handleProfilePhotoUpload}
-                libraryImages={currentBanner.data?.library_images || []}
-                onDeleteLibraryImage={handleDeleteLibraryImage}
-                onRenameLibraryImage={handleRenameLibraryImage}
-                profilePhoto={currentBanner.data?.profile_photo}
-                backgroundImage={currentBanner.data?.image_url}
-                onRemoveProfilePhoto={handleRemoveProfilePhoto}
-                onRemoveBackgroundImage={handleRemoveBackgroundImage}
-            />
-        )}
-
-        {viewMode === 'edit' && activeTab === 'icons' && (
-            <IconsPanel
-                onSelect={handleIconSelect}
-            />
-        )}
-
-        {viewMode === 'edit' && activeTab === 'contacts' && (
-            <ContactsPanel
-                contacts={currentBanner.data?.contacts || {}}
-                onChange={handleContactsChange}
-                addedContacts={currentBanner.data?.addedContacts || {}}
-                onToggleAddedContact={handleToggleAddedContact}
-                showContactsOnBanner={currentBanner.data?.showContacts ?? true}
-                onToggleShowContacts={handleToggleShowContacts}
-            />
-        )}
-
-        {viewMode === 'edit' && activeTab === 'layers' && (
-            <LayersPanel
-                layers={currentBanner.data?.custom_elements || []}
-                onDelete={handleRemoveElement}
-                onReorder={handleLayersReorder}
-            />
-        )}
-
-        <Canvas
-            banner={currentBanner}
-            viewMode={viewMode}
-            device={device}
-            onRemoveIcon={handleRemoveIcon}
-            onRemoveElement={handleRemoveElement}
-            onElementMove={handleElementMove}
-            onClearTitle={handleClearTitle}
-            onClearSubtitle={handleClearSubtitle}
-            onContentChange={handleContentChange}
-            onDeviceChange={setDevice}
-        />
       </div>
     </div>
   );

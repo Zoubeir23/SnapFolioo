@@ -73,7 +73,7 @@ export function EditorStudio({ portfolio, onBack, onUpdate }: EditorStudioProps)
   const { isDark } = useDarkMode();
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
-  const savePortfolio = useCallback(async () => {
+  const savePortfolio = useCallback(async (): Promise<boolean> => {
     try {
       setSaving(true);
       setError(null);
@@ -115,14 +115,18 @@ export function EditorStudio({ portfolio, onBack, onUpdate }: EditorStudioProps)
         throw new Error(`Erreur de sauvegarde: ${error.message}`);
       }
 
-      if (updated) {
-        onUpdate(updated);
-        setLastSaved(new Date());
+      if (!updated) {
+        throw new Error('Aucun portfolio n\'a été mis à jour');
       }
+
+      onUpdate(updated);
+      setLastSaved(new Date());
+      return true;
     } catch (err: unknown) {
       const errorMessage = err instanceof Error ? err.message : 'Erreur de sauvegarde inconnue';
       logger.error('Erreur de sauvegarde', err);
       setError(errorMessage);
+      return false;
     } finally {
       setSaving(false);
     }
@@ -1551,8 +1555,12 @@ export function EditorStudio({ portfolio, onBack, onUpdate }: EditorStudioProps)
           {/* Footer Actions - Touch-friendly */}
           <div className="border-t border-neutral-200 dark:border-white/5 p-4 lg:p-4 space-y-3 lg:space-y-2 flex-shrink-0">
             <button
-              onClick={onBack}
-              className="group relative w-full py-3.5 lg:py-2.5 rounded-xl bg-neutral-200 dark:bg-neutral-800 hover:bg-neutral-300 dark:hover:bg-white/10 text-neutral-700 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white transition text-base lg:text-sm font-medium flex items-center justify-center gap-2 min-h-[48px] active:scale-[0.98]"
+              disabled={saving}
+              onClick={async () => {
+                const ok = await savePortfolio();
+                if (ok) onBack();
+              }}
+              className="group relative w-full py-3.5 lg:py-2.5 rounded-xl bg-neutral-200 dark:bg-neutral-800 hover:bg-neutral-300 dark:hover:bg-white/10 text-neutral-700 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white transition text-base lg:text-sm font-medium flex items-center justify-center gap-2 min-h-[48px] active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed"
               aria-label="Retour au Dashboard"
               title="Retour au Dashboard"
             >

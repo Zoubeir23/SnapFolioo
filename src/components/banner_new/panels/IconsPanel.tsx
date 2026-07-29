@@ -1,15 +1,27 @@
 import { useState } from 'react';
 import { ICON_CATEGORIES, getIconsByCategory } from '../data/iconsMap';
 import { useLanguage } from '../../../contexts/LanguageContext';
+import { useBannerStore } from '../store/bannerStore';
 
-interface IconsPanelProps {
-  onSelect?: (iconName: string) => void;
-}
-
-export function IconsPanel({ onSelect }: IconsPanelProps) {
+export function IconsPanel() {
   const { t } = useLanguage();
+  const { addElement } = useBannerStore();
   const [activeCategory, setActiveCategory] = useState('all');
   const filteredIcons = getIconsByCategory(activeCategory);
+
+  const handleSelectIcon = (iconId: string) => {
+      addElement({
+          type: 'icon',
+          content: iconId,
+          x: 150,
+          y: 150,
+          width: 60,
+          height: 60,
+          rotation: 0,
+          opacity: 1,
+          style: {}
+      });
+  };
 
   return (
     <div className="fixed md:relative inset-0 md:inset-auto top-14 md:top-0 bottom-16 md:bottom-0 w-full md:w-[320px] h-auto md:h-full bg-white dark:bg-neutral-900 border-r-0 md:border-r border-neutral-200 dark:border-neutral-800 flex flex-col z-40 md:z-auto md:shrink-0 overflow-hidden transition-all">
@@ -47,7 +59,7 @@ export function IconsPanel({ onSelect }: IconsPanelProps) {
           {filteredIcons.map((item) => (
             <button
               key={item.id}
-              onClick={() => onSelect?.(item.id)}
+              onClick={() => handleSelectIcon(item.id)}
               className="aspect-square flex flex-col items-center justify-center gap-1 md:gap-2 bg-white dark:bg-neutral-800 rounded-lg md:rounded-xl border border-neutral-200 dark:border-neutral-700 hover:border-brand-500 dark:hover:border-brand-400 hover:bg-brand-50 dark:hover:bg-brand-900/20 hover:shadow-lg active:scale-95 md:hover:scale-105 transition-all group shadow-soft"
             >
               <img src={item.src} alt={item.label} className="w-8 md:w-10 h-8 md:h-10 object-contain group-hover:scale-110 transition-transform" />

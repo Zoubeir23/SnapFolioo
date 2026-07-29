@@ -9,10 +9,16 @@ import {
   ResumeExperience,
   ResumeEducation,
   ResumeSkill,
+  ResumeProject,
   ResumeLanguage,
   ResumeCertification,
 } from "../../../lib/supabase";
 import { Mail, Phone, MapPin, Linkedin, Globe, Calendar } from "lucide-react";
+
+// project.url est un champ libre saisi par l'utilisateur ; n'accepter que
+// des liens http(s) avant de l'utiliser comme href pour ecarter les schemas
+// javascript:/data: (le CV est rendu sur des pages publiques indexables).
+const isSafeExternalUrl = (url: string): boolean => /^https?:\/\//i.test(url);
 
 interface ClassicTemplateProps {
   resume: Resume;
@@ -324,6 +330,54 @@ export function ClassicTemplate({ resume, scale = 0.5 }: ClassicTemplateProps) {
                       {edu.description && (
                         <p className="text-sm text-neutral-600 mt-2">
                           {edu.description}
+                        </p>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {/* Projects */}
+            {resume.projects && resume.projects.length > 0 && (
+              <section className={spacingClass}>
+                <h2
+                  className="text-lg font-bold mb-4 uppercase tracking-wider border-b-2 pb-2"
+                  style={{ borderColor: primaryColor, color: primaryColor }}
+                >
+                  Projets
+                </h2>
+                <div className={spacingClass}>
+                  {resume.projects.map((project: ResumeProject) => (
+                    <div
+                      key={project.id}
+                      className="relative pl-6 border-l-2"
+                      style={{ borderColor: primaryColor }}
+                    >
+                      <div
+                        className="absolute -left-[9px] top-1 w-4 h-4 rounded-full border-2 bg-white"
+                        style={{ borderColor: primaryColor }}
+                      />
+
+                      <h3 className="text-base font-bold text-neutral-900">
+                        {project.name}
+                      </h3>
+                      {project.url && isSafeExternalUrl(project.url) && (
+                        <a href={project.url} className="text-sm text-blue-600 hover:underline block mb-1" target="_blank" rel="noopener noreferrer">
+                          {project.url.replace(/^https?:\/\//, '')}
+                        </a>
+                      )}
+
+                      {project.date && (
+                        <div className="flex items-center gap-1 text-xs text-neutral-500 mt-1 mb-1">
+                          <Calendar size={12} />
+                          <span>{project.date}</span>
+                        </div>
+                      )}
+
+                      {project.description && (
+                        <p className="text-sm text-neutral-600 mt-1">
+                          {project.description}
                         </p>
                       )}
                     </div>

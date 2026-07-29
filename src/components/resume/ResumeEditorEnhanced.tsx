@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect, useRef } from 'react';
+import React, { useState, useCallback } from 'react';
 import { SEO } from '../common/SEO';
 import {
   ArrowLeft,
@@ -18,21 +18,18 @@ import {
   Award,
   FileText,
   Globe,
-  Check,
-  Cloud,
-  CloudOff,
-  Loader2
+  Check
 } from 'lucide-react';
 import { Resume, ResumeExperience, ResumeSkill, ResumeEducation, ResumeCertification, ResumeProject, ResumeLanguage } from '../../lib/supabase';
 import { ResumeService } from '../../services/resume.service';
 import { useAuth } from '../../contexts/AuthContext';
 import { useToast } from '../../contexts/ToastContext';
 import { logger } from '../../lib/logger';
-import { exportResumeToPDF, shareResumeLink } from '../../utils/resumeExport';
+import { exportResumeToPDF, downloadResumeAsJSON, shareResumeLink } from '../../utils/resumeExport';
+import { exportToPdf, exportToPng } from '../../utils/resumeExportNew';
 import { resumeTemplates } from '../../data/resumeTemplates';
 import { ResumeTemplateSelector } from './ResumeTemplateSelector';
-import { ResumeCompletenessBar } from './ResumeCompletenessBar';
-import { useDebounce } from '../../hooks/useDebounce';
+import { ScoreGauge } from './ScoreGauge';
 
 interface ResumeEditorEnhancedProps {
   resume: Resume;
@@ -41,7 +38,7 @@ interface ResumeEditorEnhancedProps {
 }
 
 type Tab = 'content' | 'design' | 'settings';
-type ContentSection = 'personal' | 'summary' | 'experience' | 'education' | 'skills' | 'languages' | 'certifications' | 'projects';
+type ContentSection = 'personal' | 'experience' | 'education' | 'skills' | 'languages' | 'certifications' | 'projects';
 
 export function ResumeEditorEnhanced({ resume, onBack, onUpdate }: ResumeEditorEnhancedProps) {
   const { user } = useAuth();
@@ -50,95 +47,47 @@ export function ResumeEditorEnhanced({ resume, onBack, onUpdate }: ResumeEditorE
   const [activeSection, setActiveSection] = useState<ContentSection>('personal');
   const [resumeData, setResumeData] = useState<Resume>(resume);
   const [saving, setSaving] = useState(false);
-  const [autoSaveStatus, setAutoSaveStatus] = useState<'saved' | 'unsaved' | 'saving'>('saved');
+  const [isDirty, setIsDirty] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
   const [showTemplateSelector, setShowTemplateSelector] = useState(false);
-
-  // Auto-save : debounce 2s après chaque modification
-  const debouncedResumeData = useDebounce(resumeData, 2000);
-  const isFirstRender = useRef(true);
-  const lastSavedData = useRef<string>(JSON.stringify(resume));
+  const [showExportMenu, setShowExportMenu] = useState(false);
 
   const handleUpdate = useCallback((updates: Partial<Resume>) => {
     setResumeData(prev => ({ ...prev, ...updates }));
-    setAutoSaveStatus('unsaved');
+    setIsDirty(true);
   }, []);
 
-  const handleSave = useCallback(async (silent = false) => {
-    if (!user || saving) return;
+  const handleBack = useCallback(() => {
+    if (isDirty && !window.confirm('Des modifications ne sont pas sauvegardées. Quitter quand même ?')) {
+      return;
+    }
+    onBack();
+  }, [isDirty, onBack]);
+
+  const handleSave = async () => {
+    if (!user) return;
 
     setSaving(true);
-    setAutoSaveStatus('saving');
     try {
       const result = await ResumeService.updateResume(resumeData.id, user.id, resumeData);
 
       if (result.error) {
-        setAutoSaveStatus('unsaved');
-        if (!silent) showToast('error', result.error);
+        showToast('error', result.error);
         return;
       }
 
       if (result.data) {
         onUpdate(result.data as unknown as Resume);
-        lastSavedData.current = JSON.stringify(resumeData);
-        setAutoSaveStatus('saved');
-        if (!silent) showToast('success', 'CV sauvegardé !');
+        setIsDirty(false);
+        showToast('success', 'CV sauvegardé avec succès');
       }
     } catch (error) {
       logger.error('Erreur sauvegarde CV', { error });
-      setAutoSaveStatus('unsaved');
-      if (!silent) showToast('error', 'Erreur lors de la sauvegarde');
+      showToast('error', 'Erreur lors de la sauvegarde');
     } finally {
       setSaving(false);
     }
-  }, [user, saving, resumeData, onUpdate, showToast]);
-
-  // Auto-save déclenché par le debounce
-  useEffect(() => {
-    if (isFirstRender.current) {
-      isFirstRender.current = false;
-      return;
-    }
-    const currentData = JSON.stringify(debouncedResumeData);
-    if (currentData !== lastSavedData.current) {
-      handleSave(true); // silent = pas de toast pour l'auto-save
-    }
-  }, [debouncedResumeData]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  // Raccourci clavier Ctrl+S / Cmd+S
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key === 's') {
-        e.preventDefault();
-        handleSave(false);
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [handleSave]);
-
-  // Avertissement si modifications non sauvegardées avant de quitter
-  useEffect(() => {
-    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
-      if (autoSaveStatus === 'unsaved') {
-        e.preventDefault();
-        e.returnValue = 'Vous avez des modifications non sauvegardées. Quitter quand même ?';
-      }
-    };
-    window.addEventListener('beforeunload', handleBeforeUnload);
-    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
-  }, [autoSaveStatus]);
-
-  // Bouton retour avec confirmation si non sauvegardé
-  const handleBack = useCallback(() => {
-    if (autoSaveStatus === 'unsaved') {
-      if (window.confirm('Vous avez des modifications non sauvegardées. Quitter sans sauvegarder ?')) {
-        onBack();
-      }
-    } else {
-      onBack();
-    }
-  }, [autoSaveStatus, onBack]);
+  };
 
   // Experience Management
   const addExperience = () => {
@@ -244,21 +193,19 @@ export function ResumeEditorEnhanced({ resume, onBack, onUpdate }: ResumeEditorE
       name: '',
       issuer: '',
       date: '',
-      expiry_date: '',
-      credential_id: ''
     };
     handleUpdate({ certifications: [...(resumeData.certifications || []), newCert] });
   };
 
   const updateCertification = (id: string, updates: Partial<ResumeCertification>) => {
-    const updatedCerts = (resumeData.certifications || []).map((cert: ResumeCertification) =>
+    const updatedCerts = (resumeData.certifications || []).map(cert =>
       cert.id === id ? { ...cert, ...updates } : cert
     );
     handleUpdate({ certifications: updatedCerts });
   };
 
   const deleteCertification = (id: string) => {
-    const filtered = (resumeData.certifications || []).filter((cert: ResumeCertification) => cert.id !== id);
+    const filtered = (resumeData.certifications || []).filter(cert => cert.id !== id);
     handleUpdate({ certifications: filtered });
   };
 
@@ -268,22 +215,19 @@ export function ResumeEditorEnhanced({ resume, onBack, onUpdate }: ResumeEditorE
       id: crypto.randomUUID(),
       name: '',
       description: '',
-      technologies: [],
-      url: '',
-      date: '',
     };
     handleUpdate({ projects: [...(resumeData.projects || []), newProject] });
   };
 
   const updateProject = (id: string, updates: Partial<ResumeProject>) => {
-    const updated = (resumeData.projects || []).map((p: ResumeProject) =>
-      p.id === id ? { ...p, ...updates } : p
+    const updatedProjects = (resumeData.projects || []).map(project =>
+      project.id === id ? { ...project, ...updates } : project
     );
-    handleUpdate({ projects: updated });
+    handleUpdate({ projects: updatedProjects });
   };
 
   const deleteProject = (id: string) => {
-    const filtered = (resumeData.projects || []).filter((p: ResumeProject) => p.id !== id);
+    const filtered = (resumeData.projects || []).filter(project => project.id !== id);
     handleUpdate({ projects: filtered });
   };
 
@@ -307,61 +251,32 @@ export function ResumeEditorEnhanced({ resume, onBack, onUpdate }: ResumeEditorE
 
         {/* Header */}
         <div className="h-16 flex items-center justify-between px-4 border-b border-neutral-200 dark:border-neutral-800">
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
             <button
               onClick={handleBack}
               className="p-2 hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded-lg transition-colors text-neutral-600 dark:text-neutral-400"
-              title="Retour (modifications sauvegardées automatiquement)"
             >
               <ArrowLeft size={20} />
             </button>
             <div className="flex flex-col">
-              <input
-                value={resumeData.title}
-                onChange={(e) => handleUpdate({ title: e.target.value })}
-                className="text-base font-bold bg-transparent border-none focus:outline-none focus:ring-0 w-44 truncate text-neutral-900 dark:text-white"
-                placeholder="Nom du CV"
-              />
-              {/* Indicateur auto-save */}
-              <div className="flex items-center gap-1">
-                {autoSaveStatus === 'saving' && (
-                  <span className="flex items-center gap-1 text-xs text-blue-500">
-                    <Loader2 size={10} className="animate-spin" /> Sauvegarde...
-                  </span>
-                )}
-                {autoSaveStatus === 'saved' && (
-                  <span className="flex items-center gap-1 text-xs text-green-500">
-                    <Cloud size={10} /> Sauvegardé
-                  </span>
-                )}
-                {autoSaveStatus === 'unsaved' && (
-                  <span className="flex items-center gap-1 text-xs text-amber-500">
-                    <CloudOff size={10} /> Non sauvegardé
-                  </span>
-                )}
-              </div>
+                <input
+                  value={resumeData.title}
+                  onChange={(e) => handleUpdate({ title: e.target.value })}
+                  className="text-sm font-bold bg-transparent border-none focus:outline-none focus:ring-0 w-32 sm:w-48 truncate text-neutral-900 dark:text-white"
+                  placeholder="Nom du CV"
+                />
             </div>
           </div>
-          <button
-            onClick={() => handleSave(false)}
-            disabled={saving || autoSaveStatus === 'saved'}
-            title="Sauvegarder (Ctrl+S)"
-            className={`px-4 py-2 rounded-lg transition-all font-medium text-sm flex items-center gap-2 ${
-              saving
-                ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300 cursor-not-allowed'
-                : autoSaveStatus === 'saved'
-                ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300 cursor-default'
-                : 'bg-brand-600 hover:bg-brand-700 text-white cursor-pointer'
-            }`}
-          >
-            {saving ? (
-              <><Loader2 size={14} className="animate-spin" /> Sauvegarde...</>
-            ) : autoSaveStatus === 'saved' ? (
-              <><Check size={14} /> Sauvegardé</>
-            ) : (
-              <><Save size={14} /> Sauvegarder</>
-            )}
-          </button>
+          <div className="flex items-center gap-2">
+              <ScoreGauge resume={resumeData} />
+              <button
+                onClick={handleSave}
+                disabled={saving}
+                className={`px-3 py-1.5 rounded-lg transition-colors font-medium text-xs ${saving ? 'bg-green-100 text-green-700' : 'bg-brand-600 hover:bg-brand-700 text-white'}`}
+              >
+                {saving ? '...' : 'Sauvegarder'}
+              </button>
+          </div>
         </div>
 
         {/* Navigation Tabs */}
@@ -391,91 +306,31 @@ export function ResumeEditorEnhanced({ resume, onBack, onUpdate }: ResumeEditorE
         {/* Scrollable Content */}
         <div className="flex-1 overflow-y-auto p-6">
           {activeTab === 'content' && (
-            <div className="space-y-4">
-              {/* Completeness bar */}
-              <ResumeCompletenessBar
-                resume={resumeData}
-                onNavigateTo={(section) => setActiveSection(section as ContentSection)}
-              />
-
-              {/* Sections Menu — compact list */}
-              <div className="flex flex-col gap-1 mb-4">
-                {([
-                  { id: 'personal',       icon: <User size={15} />,          label: 'Infos personnelles',     count: null },
-                  { id: 'summary',        icon: <FileText size={15} />,       label: 'Résumé professionnel',   count: resumeData.professional_summary ? '✓' : null },
-                  { id: 'experience',     icon: <Briefcase size={15} />,      label: 'Expériences',            count: resumeData.experience?.length || null },
-                  { id: 'education',      icon: <GraduationCap size={15} />,  label: 'Formation',              count: resumeData.education?.length || null },
-                  { id: 'skills',         icon: <Sparkles size={15} />,       label: 'Compétences',            count: resumeData.skills?.length || null },
-                  { id: 'languages',      icon: <Languages size={15} />,      label: 'Langues',                count: resumeData.languages?.length || null },
-                  { id: 'certifications', icon: <Award size={15} />,          label: 'Certifications',         count: resumeData.certifications?.length || null },
-                  { id: 'projects',       icon: <Globe size={15} />,          label: 'Projets',                count: resumeData.projects?.length || null },
-                ] as const).map(({ id, icon, label, count }) => (
-                  <button
-                    key={id}
-                    onClick={() => setActiveSection(id as ContentSection)}
-                    className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all text-left ${
-                      activeSection === id
-                        ? 'bg-brand-50 dark:bg-brand-900/30 text-brand-700 dark:text-brand-400 border border-brand-200 dark:border-brand-800'
-                        : 'text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800/50 border border-transparent'
-                    }`}
-                  >
-                    <span className={activeSection === id ? 'text-brand-600 dark:text-brand-400' : 'text-neutral-400'}>{icon}</span>
-                    <span className="flex-1">{label}</span>
-                    {count !== null && (
-                      <span className={`text-xs px-1.5 py-0.5 rounded-full font-medium ${
-                        activeSection === id
-                          ? 'bg-brand-100 dark:bg-brand-800/50 text-brand-600 dark:text-brand-400'
-                          : 'bg-neutral-100 dark:bg-neutral-800 text-neutral-500'
-                      }`}>{count}</span>
-                    )}
-                  </button>
-                ))}
+            <div className="space-y-6">
+              {/* Sections Menu */}
+              <div className="grid grid-cols-2 gap-3 mb-6">
+                <button onClick={() => setActiveSection('personal')} className={`p-3 rounded-xl border text-left flex items-center gap-2 transition-all ${activeSection === 'personal' ? 'border-brand-500 bg-brand-50 dark:bg-brand-900/20 text-brand-700 dark:text-brand-400' : 'border-neutral-200 dark:border-neutral-700 hover:border-brand-300'}`}>
+                  <User size={18} /> <span className="text-sm">Infos</span>
+                </button>
+                <button onClick={() => setActiveSection('experience')} className={`p-3 rounded-xl border text-left flex items-center gap-2 transition-all ${activeSection === 'experience' ? 'border-brand-500 bg-brand-50 dark:bg-brand-900/20 text-brand-700 dark:text-brand-400' : 'border-neutral-200 dark:border-neutral-700 hover:border-brand-300'}`}>
+                  <Briefcase size={18} /> <span className="text-sm">Expérience</span>
+                </button>
+                <button onClick={() => setActiveSection('education')} className={`p-3 rounded-xl border text-left flex items-center gap-2 transition-all ${activeSection === 'education' ? 'border-brand-500 bg-brand-50 dark:bg-brand-900/20 text-brand-700 dark:text-brand-400' : 'border-neutral-200 dark:border-neutral-700 hover:border-brand-300'}`}>
+                  <GraduationCap size={18} /> <span className="text-sm">Formation</span>
+                </button>
+                <button onClick={() => setActiveSection('skills')} className={`p-3 rounded-xl border text-left flex items-center gap-2 transition-all ${activeSection === 'skills' ? 'border-brand-500 bg-brand-50 dark:bg-brand-900/20 text-brand-700 dark:text-brand-400' : 'border-neutral-200 dark:border-neutral-700 hover:border-brand-300'}`}>
+                  <Sparkles size={18} /> <span className="text-sm">Compétences</span>
+                </button>
+                <button onClick={() => setActiveSection('languages')} className={`p-3 rounded-xl border text-left flex items-center gap-2 transition-all ${activeSection === 'languages' ? 'border-brand-500 bg-brand-50 dark:bg-brand-900/20 text-brand-700 dark:text-brand-400' : 'border-neutral-200 dark:border-neutral-700 hover:border-brand-300'}`}>
+                  <Languages size={18} /> <span className="text-sm">Langues</span>
+                </button>
+                <button onClick={() => setActiveSection('certifications')} className={`p-3 rounded-xl border text-left flex items-center gap-2 transition-all ${activeSection === 'certifications' ? 'border-brand-500 bg-brand-50 dark:bg-brand-900/20 text-brand-700 dark:text-brand-400' : 'border-neutral-200 dark:border-neutral-700 hover:border-brand-300'}`}>
+                  <Award size={18} /> <span className="text-sm">Certifications</span>
+                </button>
+                <button onClick={() => setActiveSection('projects')} className={`p-3 rounded-xl border text-left flex items-center gap-2 transition-all ${activeSection === 'projects' ? 'border-brand-500 bg-brand-50 dark:bg-brand-900/20 text-brand-700 dark:text-brand-400' : 'border-neutral-200 dark:border-neutral-700 hover:border-brand-300'}`}>
+                  <FileText size={18} /> <span className="text-sm">Projets</span>
+                </button>
               </div>
-
-              {/* Summary Section */}
-              {activeSection === 'summary' && (
-                <div className="space-y-4 animate-fade-in">
-                  <div className="flex items-start gap-3 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-xl border border-blue-100 dark:border-blue-800/50 mb-2">
-                    <FileText size={18} className="text-blue-500 mt-0.5 flex-shrink-0" />
-                    <div>
-                      <p className="text-sm font-semibold text-blue-800 dark:text-blue-300">Résumé professionnel</p>
-                      <p className="text-xs text-blue-600 dark:text-blue-400 mt-0.5">
-                        2–4 phrases qui résument votre profil et vos objectifs. C'est la première chose que lit le recruteur.
-                      </p>
-                    </div>
-                  </div>
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between">
-                      <label className="text-xs font-semibold text-neutral-500 uppercase tracking-wide">Votre résumé</label>
-                      <span className="text-xs text-neutral-400">
-                        {(resumeData.professional_summary || '').length} caractères
-                      </span>
-                    </div>
-                    <textarea
-                      value={resumeData.professional_summary || ''}
-                      onChange={(e) => handleUpdate({ professional_summary: e.target.value })}
-                      className="w-full p-3 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 dark:text-white text-sm h-40 resize-none focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-400 transition-all"
-                      placeholder="Ex : Développeur Full Stack avec 5 ans d'expérience en React et Node.js. Passionné par la création de produits performants et accessibles. En recherche d'un poste dans une équipe innovante."
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <p className="text-xs font-semibold text-neutral-500 uppercase tracking-wide">Exemples de formulations efficaces :</p>
-                    {[
-                      'Chef de projet avec 8 ans d\'expérience en gestion d\'équipes internationales...',
-                      'Designer UX/UI passionné par les interfaces accessibles et les expériences intuitives...',
-                      'Comptable certifié spécialisé en fiscalité des PME et optimisation financière...',
-                    ].map((example) => (
-                      <button
-                        key={example}
-                        onClick={() => handleUpdate({ professional_summary: example })}
-                        className="w-full text-left text-xs p-3 bg-neutral-50 dark:bg-neutral-800/50 rounded-lg border border-neutral-100 dark:border-neutral-700 text-neutral-600 dark:text-neutral-400 hover:border-brand-300 hover:text-brand-600 dark:hover:text-brand-400 transition-all"
-                      >
-                        {example}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
 
               {/* Personal Info Section */}
               {activeSection === 'personal' && (
@@ -628,17 +483,14 @@ export function ResumeEditorEnhanced({ resume, onBack, onUpdate }: ResumeEditorE
                       placeholder="https://..."
                     />
                   </div>
-                  <div
-                    className="flex items-center gap-3 p-3 bg-brand-50 dark:bg-brand-900/20 rounded-xl border border-brand-100 dark:border-brand-800/30 cursor-pointer hover:bg-brand-100 dark:hover:bg-brand-900/30 transition-colors"
-                    onClick={() => setActiveSection('summary')}
-                  >
-                    <FileText size={16} className="text-brand-500 flex-shrink-0" />
-                    <div className="flex-1 min-w-0">
-                      <p className="text-xs font-semibold text-brand-700 dark:text-brand-400">Résumé professionnel</p>
-                      <p className="text-xs text-brand-600/70 dark:text-brand-500/70 truncate">
-                        {resumeData.professional_summary ? resumeData.professional_summary.slice(0, 60) + '...' : 'Cliquez pour rédiger votre accroche →'}
-                      </p>
-                    </div>
+                  <div className="space-y-1">
+                    <label className="text-xs font-semibold text-neutral-500">Résumé Professionnel</label>
+                    <textarea
+                      value={resumeData.professional_summary || ''}
+                      onChange={(e) => handleUpdate({ professional_summary: e.target.value })}
+                      className="w-full p-2 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-transparent dark:text-white h-32 text-sm"
+                      placeholder="Décrivez brièvement votre parcours et vos objectifs professionnels..."
+                    />
                   </div>
                 </div>
               )}
@@ -953,64 +805,60 @@ export function ResumeEditorEnhanced({ resume, onBack, onUpdate }: ResumeEditorE
                     </div>
                   )}
 
-                  {(resumeData.certifications || []).map((cert: ResumeCertification, index) => (
-                    <div key={cert.id} className="p-4 border border-neutral-200 dark:border-neutral-700 rounded-lg space-y-3 bg-white dark:bg-neutral-800/50">
-                      <div className="flex items-center justify-between">
-                        <span className="text-sm font-bold text-neutral-600 dark:text-neutral-400">Certification #{index + 1}</span>
-                        <button
-                          onClick={() => deleteCertification(cert.id)}
-                          className="text-red-500 hover:text-red-600 p-1"
-                        >
-                          <Trash2 size={16} />
-                        </button>
-                      </div>
-
-                      <div className="space-y-3">
-                        <input
-                          value={cert.name}
-                          onChange={(e) => updateCertification(cert.id, { name: e.target.value })}
-                          placeholder="Nom de la certification"
-                          className="w-full p-2 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-transparent dark:text-white text-sm"
-                        />
-                        <input
-                          value={cert.issuer}
-                          onChange={(e) => updateCertification(cert.id, { issuer: e.target.value })}
-                          placeholder="Organisme émetteur"
-                          className="w-full p-2 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-transparent dark:text-white text-sm"
-                        />
-
-                        <div className="grid grid-cols-2 gap-2">
-                          <div>
-                            <label className="text-xs text-neutral-500 mb-1 block">Date d'obtention</label>
-                            <input
-                              type="month"
-                              value={cert.date}
-                              onChange={(e) => updateCertification(cert.id, { date: e.target.value })}
-                              className="w-full p-2 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-transparent dark:text-white text-sm"
-                            />
-                          </div>
-                          <div>
-                            <label className="text-xs text-neutral-500 mb-1 block">Date d'expiration (optionnel)</label>
-                            <input
-                              type="month"
-                              value={cert.expiry_date || ''}
-                              onChange={(e) => updateCertification(cert.id, { expiry_date: e.target.value })}
-                              className="w-full p-2 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-transparent dark:text-white text-sm"
-                            />
-                          </div>
+                  <div className="grid grid-cols-1 gap-3">
+                    {(resumeData.certifications || []).map((cert) => (
+                      <div key={cert.id} className="p-4 border border-neutral-200 dark:border-neutral-700 rounded-lg space-y-3 bg-white dark:bg-neutral-800/50">
+                        <div className="flex items-center justify-between">
+                          <span className="text-sm font-bold text-neutral-600 dark:text-neutral-400">Certification</span>
+                          <button
+                            onClick={() => deleteCertification(cert.id)}
+                            className="text-red-500 hover:text-red-600 p-1"
+                          >
+                            <Trash2 size={16} />
+                          </button>
                         </div>
 
-                        <input
-                          value={cert.credential_id || ''}
-                          onChange={(e) => updateCertification(cert.id, { credential_id: e.target.value })}
-                          placeholder="ID de certification (optionnel)"
-                          className="w-full p-2 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-transparent dark:text-white text-sm"
-                        />
+                        <div className="space-y-3">
+                          <input
+                            value={cert.name}
+                            onChange={(e) => updateCertification(cert.id, { name: e.target.value })}
+                            placeholder="Nom de la certification"
+                            className="w-full p-2 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-transparent dark:text-white text-sm"
+                          />
+                          <input
+                            value={cert.issuer}
+                            onChange={(e) => updateCertification(cert.id, { issuer: e.target.value })}
+                            placeholder="Organisme émetteur"
+                            className="w-full p-2 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-transparent dark:text-white text-sm"
+                          />
+                          <div className="grid grid-cols-2 gap-2">
+                             <div>
+                               <label className="text-xs text-neutral-500 mb-1 block">Date d'obtention</label>
+                               <input
+                                 type="text"
+                                 value={cert.date}
+                                 onChange={(e) => updateCertification(cert.id, { date: e.target.value })}
+                                 placeholder="2023"
+                                 className="w-full p-2 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-transparent dark:text-white text-sm"
+                               />
+                             </div>
+                             <div>
+                               <label className="text-xs text-neutral-500 mb-1 block">ID (Optionnel)</label>
+                               <input
+                                 value={cert.credential_id || ''}
+                                 onChange={(e) => updateCertification(cert.id, { credential_id: e.target.value })}
+                                 placeholder="ID-12345"
+                                 className="w-full p-2 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-transparent dark:text-white text-sm"
+                               />
+                             </div>
+                          </div>
+                        </div>
                       </div>
-                    </div>
-                  ))}
+                    ))}
+                  </div>
                 </div>
               )}
+
               {/* Projects Section */}
               {activeSection === 'projects' && (
                 <div className="space-y-4 animate-fade-in">
@@ -1026,62 +874,54 @@ export function ResumeEditorEnhanced({ resume, onBack, onUpdate }: ResumeEditorE
 
                   {(resumeData.projects || []).length === 0 && (
                     <div className="text-center py-8 text-neutral-500 dark:text-neutral-400 border-2 border-dashed border-neutral-200 dark:border-neutral-700 rounded-lg">
-                      <Globe size={32} className="mx-auto mb-2 opacity-50" />
+                      <FileText size={32} className="mx-auto mb-2 opacity-50" />
                       <p className="text-sm">Aucun projet ajouté</p>
-                      <p className="text-xs mt-1">Ajoutez vos projets personnels ou professionnels</p>
+                      <p className="text-xs mt-1">Cliquez sur "Ajouter" pour commencer</p>
                     </div>
                   )}
 
-                  {(resumeData.projects || []).map((project: ResumeProject, index) => (
-                    <div key={project.id} className="p-4 border border-neutral-200 dark:border-neutral-700 rounded-lg space-y-3 bg-white dark:bg-neutral-800/50">
-                      <div className="flex items-center justify-between">
-                        <span className="text-sm font-bold text-neutral-600 dark:text-neutral-400">Projet #{index + 1}</span>
-                        <button
-                          onClick={() => deleteProject(project.id)}
-                          className="text-red-500 hover:text-red-600 p-1"
-                        >
-                          <Trash2 size={16} />
-                        </button>
-                      </div>
+                  <div className="grid grid-cols-1 gap-3">
+                    {(resumeData.projects || []).map((project) => (
+                      <div key={project.id} className="p-4 border border-neutral-200 dark:border-neutral-700 rounded-lg space-y-3 bg-white dark:bg-neutral-800/50">
+                        <div className="flex items-center justify-between">
+                          <span className="text-sm font-bold text-neutral-600 dark:text-neutral-400">Projet</span>
+                          <button
+                            onClick={() => deleteProject(project.id)}
+                            className="text-red-500 hover:text-red-600 p-1"
+                          >
+                            <Trash2 size={16} />
+                          </button>
+                        </div>
 
-                      <div className="space-y-3">
-                        <input
-                          value={project.name}
-                          onChange={(e) => updateProject(project.id, { name: e.target.value })}
-                          placeholder="Nom du projet"
-                          className="w-full p-2 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-transparent dark:text-white text-sm"
-                        />
-                        <textarea
-                          value={project.description}
-                          onChange={(e) => updateProject(project.id, { description: e.target.value })}
-                          placeholder="Description du projet, votre rôle, les résultats..."
-                          className="w-full p-2 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-transparent dark:text-white text-sm h-20 resize-none"
-                        />
-                        <input
-                          value={project.technologies?.join(', ') || ''}
-                          onChange={(e) => updateProject(project.id, {
-                            technologies: e.target.value.split(',').map(t => t.trim()).filter(Boolean)
-                          })}
-                          placeholder="Technologies utilisées (séparées par des virgules)"
-                          className="w-full p-2 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-transparent dark:text-white text-sm"
-                        />
-                        <div className="grid grid-cols-2 gap-2">
+                        <div className="space-y-3">
+                          <input
+                            value={project.name}
+                            onChange={(e) => updateProject(project.id, { name: e.target.value })}
+                            placeholder="Nom du projet"
+                            className="w-full p-2 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-transparent dark:text-white text-sm"
+                          />
                           <input
                             value={project.url || ''}
                             onChange={(e) => updateProject(project.id, { url: e.target.value })}
-                            placeholder="Lien (GitHub, site...)"
+                            placeholder="Lien (URL)"
                             className="w-full p-2 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-transparent dark:text-white text-sm"
                           />
                           <input
-                            type="month"
-                            value={project.date || ''}
-                            onChange={(e) => updateProject(project.id, { date: e.target.value })}
-                            className="w-full p-2 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-transparent dark:text-white text-sm"
+                             value={project.date || ''}
+                             onChange={(e) => updateProject(project.id, { date: e.target.value })}
+                             placeholder="Date (ex: 2023)"
+                             className="w-full p-2 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-transparent dark:text-white text-sm"
+                           />
+                          <textarea
+                            value={project.description}
+                            onChange={(e) => updateProject(project.id, { description: e.target.value })}
+                            placeholder="Description du projet..."
+                            className="w-full p-2 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-transparent dark:text-white text-sm h-20"
                           />
                         </div>
                       </div>
-                    </div>
-                  ))}
+                    ))}
+                  </div>
                 </div>
               )}
             </div>
@@ -1117,79 +957,39 @@ export function ResumeEditorEnhanced({ resume, onBack, onUpdate }: ResumeEditorE
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium mb-3 dark:text-neutral-300">Couleur Principale</label>
-                  <div className="flex flex-wrap gap-2 mb-2">
-                    {[
-                      { color: '#2563eb', name: 'Bleu' },
-                      { color: '#7c3aed', name: 'Violet' },
-                      { color: '#0891b2', name: 'Cyan' },
-                      { color: '#16a34a', name: 'Vert' },
-                      { color: '#dc2626', name: 'Rouge' },
-                      { color: '#d97706', name: 'Ambre' },
-                      { color: '#db2777', name: 'Rose' },
-                      { color: '#0f172a', name: 'Noir' },
-                      { color: '#64748b', name: 'Gris' },
-                      { color: '#0d9488', name: 'Teal' },
-                    ].map(({ color, name }) => (
+                  <label className="block text-sm font-medium mb-2 dark:text-neutral-300">Couleur Principale</label>
+                  <div className="flex flex-wrap gap-2">
+                    {['#2563eb', '#dc2626', '#16a34a', '#d97706', '#7c3aed', '#0891b2', '#000000'].map(color => (
                       <button
                         key={color}
                         onClick={() => handleUpdate({
                           style_config: { ...resumeData.style_config, primary_color: color }
                         })}
-                        title={name}
-                        className={`w-9 h-9 rounded-full border-2 transition-all ${
-                          resumeData.style_config?.primary_color === color
-                            ? 'border-neutral-900 dark:border-white scale-110 shadow-lg ring-2 ring-offset-2 ring-brand-400/50'
-                            : 'border-white dark:border-neutral-700 hover:scale-110 shadow-sm'
+                        className={`w-10 h-10 rounded-full border-2 transition-all ${
+                          resumeData.style_config?.primary_color === color ? 'border-neutral-900 dark:border-white scale-110 shadow-lg' : 'border-transparent hover:scale-105'
                         }`}
                         style={{ backgroundColor: color }}
                       />
                     ))}
                   </div>
-                  {/* Custom color input */}
-                  <div className="flex items-center gap-2 mt-2">
-                    <input
-                      type="color"
-                      value={resumeData.style_config?.primary_color || '#2563eb'}
-                      onChange={(e) => handleUpdate({
-                        style_config: { ...resumeData.style_config, primary_color: e.target.value }
-                      })}
-                      className="w-9 h-9 rounded-lg border border-neutral-200 dark:border-neutral-700 cursor-pointer p-0.5"
-                    />
-                    <span className="text-xs text-neutral-500 dark:text-neutral-400">Couleur personnalisée</span>
-                    <code className="text-xs font-mono bg-neutral-100 dark:bg-neutral-800 px-2 py-1 rounded text-neutral-600 dark:text-neutral-400 ml-auto">
-                      {resumeData.style_config?.primary_color || '#2563eb'}
-                    </code>
-                  </div>
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium mb-2 dark:text-neutral-300">Police d'écriture</label>
-                  <div className="grid grid-cols-1 gap-2">
-                    {[
-                      { value: 'Inter', label: 'Inter', style: { fontFamily: 'Inter, sans-serif' }, tag: 'Moderne' },
-                      { value: 'Poppins', label: 'Poppins', style: { fontFamily: 'Poppins, sans-serif' }, tag: 'Arrondi' },
-                      { value: 'Roboto', label: 'Roboto', style: { fontFamily: 'Roboto, sans-serif' }, tag: 'Classique' },
-                      { value: 'Open Sans', label: 'Open Sans', style: { fontFamily: 'Open Sans, sans-serif' }, tag: 'Lisible' },
-                      { value: 'Lora', label: 'Lora', style: { fontFamily: 'Lora, Georgia, serif' }, tag: 'Serif' },
-                      { value: 'Merriweather', label: 'Merriweather', style: { fontFamily: 'Merriweather, Georgia, serif' }, tag: 'Élégant' },
-                    ].map(({ value, label, style, tag }) => (
-                      <button
-                        key={value}
-                        onClick={() => handleUpdate({
-                          style_config: { ...resumeData.style_config, font_body: value, font_head: value }
-                        })}
-                        className={`flex items-center justify-between px-3 py-2.5 rounded-lg border text-sm transition-all ${
-                          (resumeData.style_config?.font_body || 'Inter') === value
-                            ? 'border-brand-500 bg-brand-50 dark:bg-brand-900/20 text-brand-700 dark:text-brand-400'
-                            : 'border-neutral-200 dark:border-neutral-700 text-neutral-700 dark:text-neutral-300 hover:border-brand-300'
-                        }`}
-                      >
-                        <span style={style} className="font-medium">{label}</span>
-                        <span className="text-xs text-neutral-400 bg-neutral-100 dark:bg-neutral-800 px-2 py-0.5 rounded-full">{tag}</span>
-                      </button>
-                    ))}
-                  </div>
+                   <label className="block text-sm font-medium mb-2 dark:text-neutral-300">Police d'écriture</label>
+                   <select
+                     value={resumeData.style_config?.font_body || 'Inter'}
+                     onChange={(e) => handleUpdate({
+                        style_config: { ...resumeData.style_config, font_body: e.target.value, font_head: e.target.value }
+                     })}
+                     className="w-full p-2 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-transparent dark:text-white"
+                   >
+                     <option value="Inter">Inter (Modern)</option>
+                     <option value="Roboto">Roboto</option>
+                     <option value="Open Sans">Open Sans</option>
+                     <option value="Lora">Lora (Serif)</option>
+                     <option value="Merriweather">Merriweather (Serif)</option>
+                     <option value="Poppins">Poppins</option>
+                   </select>
                 </div>
 
                 <div>
@@ -1245,7 +1045,7 @@ export function ResumeEditorEnhanced({ resume, onBack, onUpdate }: ResumeEditorE
                 try {
                   await shareResumeLink(resumeData.id);
                   showToast('success', 'Lien copié dans le presse-papier');
-                } catch {
+                } catch (error) {
                   showToast('error', 'Erreur lors de la copie du lien');
                 }
               }}
@@ -1254,57 +1054,84 @@ export function ResumeEditorEnhanced({ resume, onBack, onUpdate }: ResumeEditorE
             >
                <Globe size={18} />
             </button>
-            <button
-              onClick={async () => {
-                try {
-                  await exportResumeToPDF(resumeData);
-                  showToast('success', 'Export PDF lancé');
-                } catch {
-                  showToast('error', 'Erreur lors de l\'export PDF');
-                }
-              }}
-              className="flex items-center gap-2 px-4 py-2 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 rounded-lg shadow-lg hover:shadow-xl transition-all font-medium text-sm"
-            >
-               <Download size={16} /> Exporter PDF
-            </button>
+            <div className="relative">
+              <button
+                onClick={() => setShowExportMenu(!showExportMenu)}
+                className="flex items-center gap-2 px-4 py-2 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 rounded-lg shadow-lg hover:shadow-xl transition-all font-medium text-sm"
+              >
+                 <Download size={16} /> Télécharger
+              </button>
+
+              {showExportMenu && (
+                <div className="absolute top-full right-0 mt-2 w-48 bg-white dark:bg-neutral-800 rounded-xl shadow-xl border border-neutral-200 dark:border-neutral-700 overflow-hidden z-50">
+                  <button
+                    onClick={async () => {
+                      setShowExportMenu(false);
+                      try {
+                        await exportToPdf(resumeData, 'resume-preview-content');
+                        showToast('success', 'PDF téléchargé');
+                      } catch (error) {
+                        showToast('error', 'Erreur export PDF');
+                      }
+                    }}
+                    className="w-full text-left px-4 py-3 hover:bg-neutral-50 dark:hover:bg-neutral-700 text-sm flex items-center gap-2"
+                  >
+                    <FileText size={16} className="text-red-500" /> PDF (Haute Qualité)
+                  </button>
+                  <button
+                    onClick={async () => {
+                      setShowExportMenu(false);
+                      try {
+                        await exportToPng(resumeData, 'resume-preview-content');
+                        showToast('success', 'Image PNG téléchargée');
+                      } catch (error) {
+                        showToast('error', 'Erreur export PNG');
+                      }
+                    }}
+                    className="w-full text-left px-4 py-3 hover:bg-neutral-50 dark:hover:bg-neutral-700 text-sm flex items-center gap-2"
+                  >
+                    <Sparkles size={16} className="text-blue-500" /> Image PNG
+                  </button>
+                  <button
+                    onClick={() => {
+                      setShowExportMenu(false);
+                      downloadResumeAsJSON(resumeData);
+                    }}
+                    className="w-full text-left px-4 py-3 hover:bg-neutral-50 dark:hover:bg-neutral-700 text-sm flex items-center gap-2 border-t border-neutral-100 dark:border-neutral-700"
+                  >
+                    <Download size={16} className="text-neutral-500" /> JSON (Sauvegarde)
+                  </button>
+                </div>
+              )}
+            </div>
          </div>
 
          <div className="flex-1 overflow-auto flex items-center justify-center p-8 sm:p-12">
             {/* Dynamic Template Preview */}
-            {(() => {
-              // Find the template component based on resume's template_id
-              const templateId = resumeData.template_id || 'classic';
-              const template = resumeTemplates.find(t => t.id === templateId);
-              const TemplateComponent = template?.component;
+            {/* Wrapper for capture ID */}
+            <div className="relative shadow-2xl" style={{ transform: 'scale(0.65)', transformOrigin: 'top center' }}>
+              <div id="resume-preview-content">
+              {(() => {
+                // Find the template component based on resume's template_id
+                const templateId = resumeData.template_id || 'classic';
+                const template = resumeTemplates.find(t => t.id === templateId);
+                const TemplateComponent = template?.component;
 
-              if (TemplateComponent) {
-                return (
-                  <div className="transform-gpu" style={{ transformOrigin: 'top center' }}>
-                    <TemplateComponent resume={resumeData} scale={0.5} />
-                  </div>
-                );
-              }
+                // Le template est toujours rendu a scale=1 (taille reelle A4).
+                // La reduction visuelle pour l'affichage se fait via un
+                // transform CSS sur un wrapper EXTERIEUR a #resume-preview-content
+                // (voir ci-dessous), pour que html2canvas capture le rendu a
+                // pleine resolution plutot qu'une version deja retrecie.
+                const RenderedTemplate = TemplateComponent
+                  ? <TemplateComponent resume={resumeData} scale={1} />
+                  : resumeTemplates.find(t => t.id === 'classic')?.component
+                    ? React.createElement(resumeTemplates.find(t => t.id === 'classic')!.component, { resume: resumeData, scale: 1 })
+                    : <div>Template Error</div>;
 
-              // Fallback to Classic template if not found
-              const classicTemplate = resumeTemplates.find(t => t.id === 'classic');
-              const ClassicComponent = classicTemplate?.component;
-
-              if (ClassicComponent) {
-                return (
-                  <div className="transform-gpu" style={{ transformOrigin: 'top center' }}>
-                    <ClassicComponent resume={resumeData} scale={0.5} />
-                  </div>
-                );
-              }
-
-              // Ultimate fallback - error message
-              return (
-                <div className="bg-white p-12 rounded-xl shadow-xl text-center">
-                  <p className="text-neutral-600">Template non trouvé</p>
-                  <p className="text-sm text-neutral-400 mt-2">Template ID: {templateId}</p>
-                </div>
-              );
-            })()}
+                return RenderedTemplate;
+              })()}
+              </div>
+            </div>
          </div>
       </div>
 

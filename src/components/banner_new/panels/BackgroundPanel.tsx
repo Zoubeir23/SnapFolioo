@@ -1,9 +1,5 @@
 import { useLanguage } from '../../../contexts/LanguageContext';
-
-interface BackgroundPanelProps {
-  currentColor: string;
-  onChange: (color: string) => void;
-}
+import { useBannerStore } from '../store/bannerStore';
 
 // Couleurs premium - Palette étendue
 const PRESET_COLORS = [
@@ -69,8 +65,14 @@ const GRADIENTS = [
   { name: 'Earth', value: 'linear-gradient(135deg, #78350f 0%, #a16207 50%, #65a30d 100%)' },
 ];
 
-export function BackgroundPanel({ currentColor, onChange }: BackgroundPanelProps) {
+export function BackgroundPanel() {
   const { t } = useLanguage();
+  const { canvasConfig, setCanvasConfig } = useBannerStore();
+  const currentColor = canvasConfig.backgroundColor;
+
+  const handleChange = (color: string) => {
+    setCanvasConfig({ backgroundColor: color });
+  };
   
   return (
     <div className="fixed md:relative inset-0 md:inset-auto top-14 md:top-0 bottom-16 md:bottom-0 w-full md:w-[320px] h-auto md:h-full bg-white dark:bg-neutral-900 border-r-0 md:border-r border-neutral-200 dark:border-neutral-800 flex flex-col z-40 md:z-auto md:shrink-0 overflow-hidden">
@@ -87,7 +89,7 @@ export function BackgroundPanel({ currentColor, onChange }: BackgroundPanelProps
             {PRESET_COLORS.map((color) => (
               <button
                 key={color.value}
-                onClick={() => onChange(color.value)}
+                onClick={() => handleChange(color.value)}
                 className={`
                   w-12 h-12 rounded-xl border-2 shadow-soft transition-all hover:scale-110 hover:shadow-lg focus:outline-none
                   ${currentColor === color.value ? 'ring-2 ring-offset-2 ring-brand-500 dark:ring-brand-400 scale-110' : 'border-neutral-200 dark:border-neutral-700'}
@@ -107,7 +109,7 @@ export function BackgroundPanel({ currentColor, onChange }: BackgroundPanelProps
                 <input
                   type="color"
                   value={currentColor.startsWith('#') ? currentColor : '#000000'}
-                  onChange={(e) => onChange(e.target.value)}
+                  onChange={(e) => handleChange(e.target.value)}
                   className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[150%] h-[150%] p-0 m-0 cursor-pointer border-0"
                 />
              </div>
@@ -124,7 +126,7 @@ export function BackgroundPanel({ currentColor, onChange }: BackgroundPanelProps
             {GRADIENTS.map((grad) => (
               <button
                 key={grad.name}
-                onClick={() => onChange(grad.value)}
+                onClick={() => handleChange(grad.value)}
                 className="w-full h-12 md:h-14 rounded-xl border-2 border-neutral-200 dark:border-neutral-700 shadow-soft hover:shadow-lg hover:scale-105 transition-all relative overflow-hidden group"
                 style={{ background: grad.value }}
               >

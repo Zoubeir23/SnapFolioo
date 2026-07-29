@@ -382,6 +382,8 @@ export interface BannerData {
   };
   showContacts?: boolean;
   custom_elements?: BannerCustomElement[];
+  elements?: any[]; // New unified canvas elements (v2 editor)
+  canvasConfig?: any; // Canvas configuration (v2 editor)
 }
 
 export interface BannerCustomElement {

@@ -77,7 +77,16 @@ export function ImageUploader({ onUploadComplete, onClose, currentImage }: Image
   };
 
   const uploadImage = async () => {
-    if (!file || !user) return;
+    if (!file) {
+      showToast('error', 'Aucun fichier sélectionné');
+      return;
+    }
+
+    if (!user) {
+      showToast('error', 'Vous devez être connecté pour télécharger des images');
+      logger.error('Tentative d\'upload sans session utilisateur');
+      return;
+    }
 
     try {
       setUploading(true);

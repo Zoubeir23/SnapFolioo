@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef, lazy, Suspense } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
 import { supabase, Portfolio, Resume, Banner } from '../../lib/supabase';
-import { Plus, Edit, Trash2, ExternalLink, BarChart3, Search, ArrowUpDown, Moon, Sun, Download, Share2, Settings, HelpCircle, Home, LogOut, ChevronLeft, ChevronRight, X, Copy, FileText, Clock, Briefcase, GraduationCap, Image as ImageIcon } from 'lucide-react';
+import { Plus, Edit, Trash2, ExternalLink, BarChart3, Search, ArrowUpDown, Moon, Sun, Download, Share2, Settings, HelpCircle, Home, LogOut, ChevronLeft, ChevronRight, X, Copy, FileText, Clock, Briefcase, GraduationCap, Image as ImageIcon, LayoutGrid, List } from 'lucide-react';
 import { SidebarIcon } from '../ui/SidebarIcon';
 import { SidebarToggleIcon } from '../ui/SidebarToggleIcon';
 import { PortfolioTemplate } from '../../data/templates';
@@ -36,6 +36,7 @@ const Analytics = lazy(() => import('../analytics/Analytics').then(module => ({ 
 const ResumeEditor = lazy(() => import('../resume/ResumeEditorEnhanced').then(module => ({ default: module.ResumeEditorEnhanced })));
 const ResumeTemplateSelector = lazy(() => import('../resume/ResumeTemplateSelector').then(module => ({ default: module.ResumeTemplateSelector })));
 const ResumeDashboard = lazy(() => import('../resume/ResumeDashboard').then(module => ({ default: module.ResumeDashboard })));
+const ResumeWizard = lazy(() => import('../resume/wizard/ResumeWizard').then(module => ({ default: module.ResumeWizard })));
 const BannerEditor = lazy(() => import('../banner_new/BannerEditor').then(module => ({ default: module.BannerEditor })));
 const BannerTemplateSelector = lazy(() => import('../banner_new/BannerTemplateSelector').then(module => ({ default: module.BannerTemplateSelector })));
 
@@ -58,6 +59,7 @@ export function Dashboard() {
   const [selectedBanner, setSelectedBanner] = useState<Banner | null>(null);
   const [showEditor, setShowEditor] = useState(false);
   const [showResumeEditor, setShowResumeEditor] = useState(false);
+  const [showResumeWizard, setShowResumeWizard] = useState(false);
   const [showBannerEditor, setShowBannerEditor] = useState(false);
   const [showTemplateSelector, setShowTemplateSelector] = useState(false);
   const [showResumeTemplateSelector, setShowResumeTemplateSelector] = useState(false);
@@ -73,6 +75,7 @@ export function Dashboard() {
   const [activeTab, setActiveTab] = useState<'portfolios' | 'resumes' | 'banners' | 'all'>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [sortBy, setSortBy] = useState<SortOption>('newest');
+  const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [currentPage, setCurrentPage] = useState(1);
   const [totalCount, setTotalCount] = useState(0);
   // État du sidebar (ouvert/fermé sur mobile)
@@ -465,7 +468,8 @@ export function Dashboard() {
       if (data) {
         setResumes([data, ...resumes]);
         setSelectedResume(data);
-        setShowResumeEditor(true);
+        // Start Wizard instead of Editor for new resumes
+        setShowResumeWizard(true);
         setShowResumeTemplateSelector(false);
         showToast('success', 'CV créé avec succès !');
       }
@@ -1035,6 +1039,38 @@ export function Dashboard() {
             }, 500);
           }}
           onUpdate={handlePortfolioUpdate}
+        />
+      </Suspense>
+    );
+  }
+
+  if (showResumeWizard && selectedResume) {
+    return (
+      <Suspense fallback={<Loading fullScreen text="Chargement de l'assistant..." />}>
+        <ResumeWizard
+          initialData={selectedResume}
+          onCancel={() => {
+            setShowResumeWizard(false);
+            setSelectedResume(null);
+            loadResumes();
+          }}
+          onComplete={async (completedResume) => {
+            // Save final state
+            try {
+               const result = await ResumeService.updateResume(completedResume.id, completedResume.user_id, completedResume);
+               if (result.error) {
+                 showToast('error', result.error);
+                 return;
+               }
+               setResumes(resumes.map(r => r.id === completedResume.id ? completedResume : r));
+               setSelectedResume(completedResume);
+               setShowResumeWizard(false);
+               setShowResumeEditor(true); // Switch to full editor
+            } catch (err) {
+               logger.error('Erreur de sauvegarde du wizard CV', err);
+               showToast('error', 'Erreur de sauvegarde');
+            }
+          }}
         />
       </Suspense>
     );
@@ -1791,16 +1827,15 @@ export function Dashboard() {
               </div>
               {(tab === 'portfolios' ? portfolios.length > 0 : tab === 'resumes' ? resumes.length > 0 : banners.length > 0) && (
                 <div className="w-full max-w-4xl mx-auto mt-12 space-y-6 px-4">
-                  {/* SORT */}
-                  <div className="flex flex-col sm:flex-row gap-3 justify-center">
-                    <div className="relative flex-1 sm:flex-none max-w-xs mx-auto sm:mx-0 group">
+                  {/* SORT & VIEW */}
+                  <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
+                    <div className="relative flex-1 sm:flex-none max-w-xs w-full sm:w-auto group">
                       <ArrowUpDown className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-500 dark:text-neutral-500 pointer-events-none z-10 transition-all duration-200 group-focus-within:text-brand-500 group-hover:text-brand-500" />
                       <select
                         value={sortBy}
                         onChange={(e) => {
                           const newSort = e.target.value as SortOption;
                           setSortBy(newSort);
-                          // Feedback visuel avec toast plus long
                           const sortLabels: Record<SortOption, string> = {
                             'newest': t('sort.newest'),
                             'oldest': t('sort.oldest'),
@@ -1817,8 +1852,32 @@ export function Dashboard() {
                         <option value="title-asc">{t('sort.titleAsc')}</option>
                         <option value="title-desc">{t('sort.titleDesc')}</option>
                       </select>
-                      {/* Chevron custom pour meilleure UX */}
                       <ChevronRight className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-400 dark:text-neutral-500 pointer-events-none z-10 transition-transform duration-200 group-hover:rotate-90" />
+                    </div>
+
+                    <div className="flex items-center p-1 bg-neutral-100 dark:bg-neutral-900 rounded-xl border-2 border-neutral-200 dark:border-neutral-800">
+                      <button
+                        onClick={() => setViewMode('grid')}
+                        className={`p-2 rounded-lg transition-all ${
+                          viewMode === 'grid'
+                            ? 'bg-white dark:bg-neutral-800 text-brand-600 dark:text-brand-400 shadow-sm'
+                            : 'text-neutral-500 hover:text-neutral-700 dark:hover:text-neutral-300'
+                        }`}
+                        aria-label="Vue grille"
+                      >
+                        <LayoutGrid size={20} />
+                      </button>
+                      <button
+                        onClick={() => setViewMode('list')}
+                        className={`p-2 rounded-lg transition-all ${
+                          viewMode === 'list'
+                            ? 'bg-white dark:bg-neutral-800 text-brand-600 dark:text-brand-400 shadow-sm'
+                            : 'text-neutral-500 hover:text-neutral-700 dark:hover:text-neutral-300'
+                        }`}
+                        aria-label="Vue liste"
+                      >
+                        <List size={20} />
+                      </button>
                     </div>
                   </div>
 
@@ -1924,8 +1983,12 @@ export function Dashboard() {
                   {activeTab === 'portfolios' ? (
                 <div className="w-full max-w-7xl mx-auto mt-12 px-4">
                   {/* PORTFOLIO CARDS */}
-                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4 md:gap-5 lg:gap-6 overflow-visible justify-items-center sm:justify-items-stretch">
+                  <div className={viewMode === 'grid'
+                    ? "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4 md:gap-5 lg:gap-6 overflow-visible justify-items-center sm:justify-items-stretch"
+                    : "flex flex-col gap-3"
+                  }>
                     {filteredAndSortedPortfolios.map((portfolio, index) => (
+                      viewMode === 'grid' ? (
                       <div
                         key={portfolio.id}
                         className="group card card-interactive overflow-hidden will-change-transform hover:-translate-y-2 hover:scale-[1.02] active:scale-[0.98] transition-all duration-500 bg-white dark:bg-neutral-900 border-2 border-neutral-200/80 dark:border-neutral-800/80 hover:border-brand-500/80 dark:hover:border-brand-400/80 rounded-2xl sm:rounded-3xl hover:shadow-2xl shadow-lg animate-card-entrance w-full max-w-sm sm:max-w-none mx-auto relative"
@@ -2183,15 +2246,84 @@ export function Dashboard() {
                           </div>
                         </div>
                       </div>
+                      ) : (
+                        // LIST VIEW ITEM
+                        <div
+                          key={portfolio.id}
+                          className="group flex items-center gap-4 p-4 bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-2xl hover:border-brand-500/50 dark:hover:border-brand-500/50 transition-all shadow-sm hover:shadow-md animate-fade-in"
+                        >
+                          {/* Thumbnail */}
+                          <div className="w-16 h-16 sm:w-24 sm:h-24 flex-shrink-0 rounded-xl overflow-hidden relative bg-neutral-100 dark:bg-neutral-800 shadow-inner">
+                            {portfolio.hero_data.bgImage ? (
+                              <img src={portfolio.hero_data.bgImage} alt="" className="w-full h-full object-cover" />
+                            ) : (
+                              <div className="w-full h-full bg-gradient-to-br from-brand-500 to-accent-500 flex items-center justify-center text-white font-bold text-xl">
+                                {portfolio.title.charAt(0)}
+                              </div>
+                            )}
+                          </div>
+
+                          {/* Info */}
+                          <div className="flex-1 min-w-0 py-1">
+                            <div className="flex items-center gap-3 mb-1.5">
+                              <h3 className="text-lg font-bold text-neutral-900 dark:text-white truncate">{portfolio.title}</h3>
+                              {portfolio.is_published && (
+                                <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/30 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-400 text-[10px] font-bold uppercase tracking-wide">
+                                  Publié
+                                </span>
+                              )}
+                            </div>
+                            <p className="text-sm text-neutral-500 dark:text-neutral-400 truncate mb-2 font-medium">
+                              {portfolio.profile_data.role || 'Aucun rôle défini'}
+                            </p>
+                            <div className="flex items-center gap-4 text-xs text-neutral-400 dark:text-neutral-500">
+                              <span className="flex items-center gap-1.5 bg-neutral-50 dark:bg-neutral-800 px-2 py-1 rounded-md border border-neutral-100 dark:border-neutral-800">
+                                <Clock size={12} />
+                                {new Date(portfolio.updated_at).toLocaleDateString()}
+                              </span>
+                              <span className="font-mono opacity-75 hidden sm:inline-block">{portfolio.slug}</span>
+                            </div>
+                          </div>
+
+                          {/* Actions */}
+                          <div className="flex items-center gap-2 sm:gap-3 px-2">
+                            <button
+                              onClick={() => editPortfolio(portfolio)}
+                              className="p-2.5 text-neutral-600 dark:text-neutral-300 hover:bg-brand-50 dark:hover:bg-brand-900/20 hover:text-brand-600 dark:hover:text-brand-400 rounded-xl transition-all hover:scale-110 active:scale-95"
+                              title={t('action.edit')}
+                            >
+                              <Edit size={20} />
+                            </button>
+                            <button
+                              onClick={() => setShowAnalytics(portfolio.id)}
+                              className="p-2.5 text-neutral-600 dark:text-neutral-300 hover:bg-indigo-50 dark:hover:bg-indigo-900/20 hover:text-indigo-600 dark:hover:text-indigo-400 rounded-xl transition-all hover:scale-110 active:scale-95"
+                              title="Statistiques"
+                            >
+                              <BarChart3 size={20} />
+                            </button>
+                            <button
+                              onClick={() => deletePortfolio(portfolio.id)}
+                              className="p-2.5 text-neutral-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-xl transition-all hover:scale-110 active:scale-95"
+                              title={t('action.delete')}
+                            >
+                              <Trash2 size={20} />
+                            </button>
+                          </div>
+                        </div>
+                      )
                     ))}
                   </div>
                 </div>
                   ) : tab === 'resumes' ? (
                     <div className="w-full max-w-7xl mx-auto mt-12 px-4">
-                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4 md:gap-5 lg:gap-6 overflow-visible justify-items-center sm:justify-items-stretch">
+                      <div className={viewMode === 'grid'
+                        ? "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4 md:gap-5 lg:gap-6 overflow-visible justify-items-center sm:justify-items-stretch"
+                        : "flex flex-col gap-3"
+                      }>
                         {resumes
                           .filter(r => !debouncedSearch || r.title.toLowerCase().includes(debouncedSearch.toLowerCase()))
                           .map((resume, index) => (
+                            viewMode === 'grid' ? (
                             <div
                               key={resume.id}
                               className="group card card-interactive overflow-hidden will-change-transform hover:-translate-y-2 hover:scale-[1.02] active:scale-[0.98] transition-all duration-500 bg-white dark:bg-neutral-900 border-2 border-neutral-200/80 dark:border-neutral-800/80 hover:border-brand-500/80 dark:hover:border-brand-400/80 rounded-2xl sm:rounded-3xl hover:shadow-2xl shadow-lg animate-card-entrance w-full max-w-sm sm:max-w-none mx-auto relative"
@@ -2350,16 +2482,75 @@ export function Dashboard() {
                                 </div>
                               </div>
                             </div>
+                            ) : (
+                              // LIST VIEW ITEM (Resume)
+                              <div
+                                key={resume.id}
+                                className="group flex items-center gap-4 p-4 bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-2xl hover:border-brand-500/50 dark:hover:border-brand-500/50 transition-all shadow-sm hover:shadow-md animate-fade-in"
+                              >
+                                {/* Thumbnail */}
+                                <div className="w-16 h-16 sm:w-24 sm:h-24 flex-shrink-0 rounded-xl overflow-hidden relative bg-neutral-100 dark:bg-neutral-800 shadow-inner flex items-center justify-center">
+                                  {resume.personal_info.photo ? (
+                                    <img src={resume.personal_info.photo} alt="" className="w-full h-full object-cover" />
+                                  ) : (
+                                    <FileText className="w-8 h-8 text-neutral-400" />
+                                  )}
+                                </div>
+
+                                {/* Info */}
+                                <div className="flex-1 min-w-0 py-1">
+                                  <h3 className="text-lg font-bold text-neutral-900 dark:text-white truncate mb-1.5">{resume.title}</h3>
+                                  <p className="text-sm text-neutral-500 dark:text-neutral-400 truncate mb-2 font-medium capitalize">
+                                    {resume.template_id?.replace(/-/g, ' ')}
+                                  </p>
+                                  <div className="flex items-center gap-4 text-xs text-neutral-400 dark:text-neutral-500">
+                                    <span className="flex items-center gap-1.5 bg-neutral-50 dark:bg-neutral-800 px-2 py-1 rounded-md border border-neutral-100 dark:border-neutral-800">
+                                      <Clock size={12} />
+                                      {new Date(resume.updated_at).toLocaleDateString()}
+                                    </span>
+                                  </div>
+                                </div>
+
+                                {/* Actions */}
+                                <div className="flex items-center gap-2 sm:gap-3 px-2">
+                                  <button
+                                    onClick={() => { setSelectedResume(resume); setShowResumeEditor(true); }}
+                                    className="p-2.5 text-neutral-600 dark:text-neutral-300 hover:bg-brand-50 dark:hover:bg-brand-900/20 hover:text-brand-600 dark:hover:text-brand-400 rounded-xl transition-all hover:scale-110 active:scale-95"
+                                    title={t('action.edit')}
+                                  >
+                                    <Edit size={20} />
+                                  </button>
+                                  <button
+                                    onClick={() => showToast('info', t('toast.info.pdfComingSoon'))}
+                                    className="p-2.5 text-neutral-600 dark:text-neutral-300 hover:bg-indigo-50 dark:hover:bg-indigo-900/20 hover:text-indigo-600 dark:hover:text-indigo-400 rounded-xl transition-all hover:scale-110 active:scale-95"
+                                    title={t('action.downloadPdf')}
+                                  >
+                                    <Download size={20} />
+                                  </button>
+                                  <button
+                                    onClick={() => deleteResume(resume.id)}
+                                    className="p-2.5 text-neutral-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-xl transition-all hover:scale-110 active:scale-95"
+                                    title={t('action.delete')}
+                                  >
+                                    <Trash2 size={20} />
+                                  </button>
+                                </div>
+                              </div>
+                            )
                           ))}
                       </div>
                     </div>
                   ) : (
                     // SECTION BANNIÈRES
                     <div className="w-full max-w-7xl mx-auto mt-12 px-4">
-                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4 md:gap-5 lg:gap-6 overflow-visible justify-items-center sm:justify-items-stretch">
+                      <div className={viewMode === 'grid'
+                        ? "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4 md:gap-5 lg:gap-6 overflow-visible justify-items-center sm:justify-items-stretch"
+                        : "flex flex-col gap-3"
+                      }>
                         {banners
                           .filter(b => !debouncedSearch || b.title.toLowerCase().includes(debouncedSearch.toLowerCase()))
                           .map((banner, index) => (
+                            viewMode === 'grid' ? (
                             <div
                               key={banner.id}
                               className="group card card-interactive overflow-hidden will-change-transform hover:-translate-y-2 hover:scale-[1.02] active:scale-[0.98] transition-all duration-500 bg-white dark:bg-neutral-900 border-2 border-neutral-200/80 dark:border-neutral-800/80 hover:border-brand-500/80 dark:hover:border-brand-400/80 rounded-2xl sm:rounded-3xl hover:shadow-2xl shadow-lg animate-card-entrance w-full max-w-sm sm:max-w-none mx-auto relative"
@@ -2489,6 +2680,70 @@ export function Dashboard() {
                                 </div>
                               </div>
                             </div>
+                            ) : (
+                              // LIST VIEW ITEM (Banner)
+                              <div
+                                key={banner.id}
+                                className="group flex items-center gap-4 p-4 bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-2xl hover:border-brand-500/50 dark:hover:border-brand-500/50 transition-all shadow-sm hover:shadow-md animate-fade-in"
+                              >
+                                {/* Thumbnail */}
+                                <div
+                                  className="w-32 h-16 flex-shrink-0 rounded-lg overflow-hidden relative shadow-inner bg-neutral-100 dark:bg-neutral-800"
+                                  style={{
+                                      background: banner.style_config?.background_image
+                                      ? `url(${banner.style_config.background_image})`
+                                      : `linear-gradient(to bottom right, ${banner.style_config?.background_color || '#0a66c2'}, ${banner.style_config?.background_color || '#0a66c2'}dd)`,
+                                      backgroundSize: 'cover',
+                                      backgroundPosition: 'center',
+                                  }}
+                                >
+                                  {/* Overlay */}
+                                  <div
+                                      className="absolute inset-0"
+                                      style={{
+                                      background: `linear-gradient(to bottom right, rgba(0,0,0,${(banner.style_config?.overlay_opacity || 0.2) * 0.5}), rgba(0,0,0,${(banner.style_config?.overlay_opacity || 0.2) * 0.3}))`
+                                      }}
+                                  ></div>
+                                </div>
+
+                                {/* Info */}
+                                <div className="flex-1 min-w-0 py-1">
+                                  <h3 className="text-lg font-bold text-neutral-900 dark:text-white truncate mb-1.5">{banner.title}</h3>
+                                  <div className="flex items-center gap-4 text-xs text-neutral-400 dark:text-neutral-500">
+                                    <span className="flex items-center gap-1.5 bg-neutral-50 dark:bg-neutral-800 px-2 py-1 rounded-md border border-neutral-100 dark:border-neutral-800">
+                                      <Clock size={12} />
+                                      {new Date(banner.updated_at).toLocaleDateString()}
+                                    </span>
+                                    <span className="font-mono opacity-75">LinkedIn</span>
+                                  </div>
+                                </div>
+
+                                {/* Actions */}
+                                <div className="flex items-center gap-2 sm:gap-3 px-2">
+                                  <button
+                                    onClick={() => { setSelectedBanner(banner); setShowBannerEditor(true); }}
+                                    className="p-2.5 text-neutral-600 dark:text-neutral-300 hover:bg-brand-50 dark:hover:bg-brand-900/20 hover:text-brand-600 dark:hover:text-brand-400 rounded-xl transition-all hover:scale-110 active:scale-95"
+                                    title={t('action.edit')}
+                                  >
+                                    <Edit size={20} />
+                                  </button>
+                                  <button
+                                    onClick={() => showToast('info', t('toast.info.downloadComingSoon'))}
+                                    className="p-2.5 text-neutral-600 dark:text-neutral-300 hover:bg-indigo-50 dark:hover:bg-indigo-900/20 hover:text-indigo-600 dark:hover:text-indigo-400 rounded-xl transition-all hover:scale-110 active:scale-95"
+                                    title={t('action.download')}
+                                  >
+                                    <Download size={20} />
+                                  </button>
+                                  <button
+                                    onClick={() => deleteBanner(banner.id)}
+                                    className="p-2.5 text-neutral-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-xl transition-all hover:scale-110 active:scale-95"
+                                    title={t('action.delete')}
+                                  >
+                                    <Trash2 size={20} />
+                                  </button>
+                                </div>
+                              </div>
+                            )
                           ))}
                       </div>
                     </div>
