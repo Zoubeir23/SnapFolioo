@@ -1099,45 +1099,28 @@ export function ResumeEditorEnhanced({ resume, onBack, onUpdate }: ResumeEditorE
          <div className="flex-1 overflow-auto flex items-center justify-center p-8 sm:p-12">
             {/* Dynamic Template Preview */}
             {/* Wrapper for capture ID */}
-            <div id="resume-preview-content" className="relative shadow-2xl">
+            <div className="relative shadow-2xl" style={{ transform: 'scale(0.65)', transformOrigin: 'top center' }}>
+              <div id="resume-preview-content">
               {(() => {
                 // Find the template component based on resume's template_id
                 const templateId = resumeData.template_id || 'classic';
                 const template = resumeTemplates.find(t => t.id === templateId);
                 const TemplateComponent = template?.component;
 
-                // Scale is managed via CSS transform on the container if needed for view,
-                // but for export we capture 'resume-preview-content' which wraps the A4 div.
-                // The templates usually return a div with fixed w/h (210mm x 297mm).
-                // To fit it in the screen, we apply scale here.
-
-                // IMPORTANT: For html2canvas to work best, we shouldn't scale the content itself using props if possible,
-                // or we need to handle it. The previous code passed `scale={0.5}` prop.
-                // If the TemplateComponent uses that prop to style `transform: scale(0.5)`, export will be small.
-                // Better approach: Render full size, use CSS zoom/transform on parent for preview.
-                // However, existing templates likely depend on `scale` prop.
-                // Let's assume we render at scale=1 for export? No, we need WYSIWYG.
-                // If we render with scale=1 here, it might be too big for the screen.
-
-                // Hack: We render with scale={1} but scale it down with CSS for display.
-                // html2canvas will see the full size if we configure it right, OR we render a separate hidden one.
-                // For simplicity in this iteration: We rely on the user seeing a scaled preview,
-                // but for export, the user expects high quality.
-
-                // Let's keep scale={1} here and let the parent div handle the "fitting".
-
+                // Le template est toujours rendu a scale=1 (taille reelle A4).
+                // La reduction visuelle pour l'affichage se fait via un
+                // transform CSS sur un wrapper EXTERIEUR a #resume-preview-content
+                // (voir ci-dessous), pour que html2canvas capture le rendu a
+                // pleine resolution plutot qu'une version deja retrecie.
                 const RenderedTemplate = TemplateComponent
                   ? <TemplateComponent resume={resumeData} scale={1} />
                   : resumeTemplates.find(t => t.id === 'classic')?.component
                     ? React.createElement(resumeTemplates.find(t => t.id === 'classic')!.component, { resume: resumeData, scale: 1 })
                     : <div>Template Error</div>;
 
-                return (
-                  <div style={{ transform: 'scale(0.65)', transformOrigin: 'top center' }}>
-                    {RenderedTemplate}
-                  </div>
-                );
+                return RenderedTemplate;
               })()}
+              </div>
             </div>
          </div>
       </div>
