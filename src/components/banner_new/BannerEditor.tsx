@@ -61,6 +61,10 @@ export function BannerEditor({ banner, onBack, onUpdate }: BannerEditorProps) {
           if (banner.data.canvasConfig) {
               setCanvasConfig(banner.data.canvasConfig as Partial<BannerState['canvasConfig']>);
           }
+          // L'import initial ne doit pas devenir un point d'annulation : sans ce
+          // reset, Ctrl+Z est actif dès l'ouverture et l'historique d'une bannière
+          // precedemment editee peut contaminer celle qu'on vient de charger.
+          useBannerStore.temporal.getState().clear();
           setHasUnsavedChanges(false);
           isInitializing.current = false;
           return;
@@ -81,6 +85,7 @@ export function BannerEditor({ banner, onBack, onUpdate }: BannerEditorProps) {
       };
 
       importFromLegacy(initialBanner);
+      useBannerStore.temporal.getState().clear();
       setHasUnsavedChanges(false);
       isInitializing.current = false;
   }, [banner]);
