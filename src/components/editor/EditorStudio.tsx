@@ -115,10 +115,12 @@ export function EditorStudio({ portfolio, onBack, onUpdate }: EditorStudioProps)
         throw new Error(`Erreur de sauvegarde: ${error.message}`);
       }
 
-      if (updated) {
-        onUpdate(updated);
-        setLastSaved(new Date());
+      if (!updated) {
+        throw new Error('Aucun portfolio n\'a été mis à jour');
       }
+
+      onUpdate(updated);
+      setLastSaved(new Date());
       return true;
     } catch (err: unknown) {
       const errorMessage = err instanceof Error ? err.message : 'Erreur de sauvegarde inconnue';
