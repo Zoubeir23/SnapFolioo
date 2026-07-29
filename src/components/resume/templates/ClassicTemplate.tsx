@@ -15,6 +15,11 @@ import {
 } from "../../../lib/supabase";
 import { Mail, Phone, MapPin, Linkedin, Globe, Calendar } from "lucide-react";
 
+// project.url est un champ libre saisi par l'utilisateur ; n'accepter que
+// des liens http(s) avant de l'utiliser comme href pour ecarter les schemas
+// javascript:/data: (le CV est rendu sur des pages publiques indexables).
+const isSafeExternalUrl = (url: string): boolean => /^https?:\/\//i.test(url);
+
 interface ClassicTemplateProps {
   resume: Resume;
   scale?: number;
@@ -357,8 +362,8 @@ export function ClassicTemplate({ resume, scale = 0.5 }: ClassicTemplateProps) {
                       <h3 className="text-base font-bold text-neutral-900">
                         {project.name}
                       </h3>
-                      {project.url && (
-                        <a href={project.url} className="text-sm text-blue-600 hover:underline block mb-1">
+                      {project.url && isSafeExternalUrl(project.url) && (
+                        <a href={project.url} className="text-sm text-blue-600 hover:underline block mb-1" target="_blank" rel="noopener noreferrer">
                           {project.url.replace(/^https?:\/\//, '')}
                         </a>
                       )}
