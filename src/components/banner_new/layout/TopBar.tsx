@@ -69,7 +69,7 @@ export function TopBar({ onBack, viewMode, onViewModeChange, device, onDeviceCha
                 onClick={handleUndo}
                 disabled={!canUndo}
                 className="p-1.5 hover:bg-neutral-100 dark:hover:bg-neutral-800 disabled:opacity-30 disabled:hover:bg-transparent rounded transition-colors text-neutral-600 dark:text-neutral-400"
-                title="Annuler (Ctrl+Z)"
+                title={t('banner.editor.undo')}
             >
                 <Undo2 className="w-4 h-4" />
             </button>
@@ -77,7 +77,7 @@ export function TopBar({ onBack, viewMode, onViewModeChange, device, onDeviceCha
                 onClick={handleRedo}
                 disabled={!canRedo}
                 className="p-1.5 hover:bg-neutral-100 dark:hover:bg-neutral-800 disabled:opacity-30 disabled:hover:bg-transparent rounded transition-colors text-neutral-600 dark:text-neutral-400"
-                title="Rétablir (Ctrl+Shift+Z)"
+                title={t('banner.editor.redo')}
             >
                 <Redo2 className="w-4 h-4" />
             </button>
