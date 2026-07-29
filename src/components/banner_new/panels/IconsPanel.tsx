@@ -19,7 +19,6 @@ export function IconsPanel() {
           height: 60,
           rotation: 0,
           opacity: 1,
-          zIndex: 10,
           style: {}
       });
   };

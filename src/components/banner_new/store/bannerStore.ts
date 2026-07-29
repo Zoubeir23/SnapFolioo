@@ -93,11 +93,11 @@ export const useBannerStore = create<BannerState & BannerActions>()(
             : 0;
 
           const newElement: CanvasElement = {
-            id: crypto.randomUUID(),
-            zIndex: maxZ + 1,
             rotation: 0,
             opacity: 1,
             ...element,
+            id: crypto.randomUUID(),
+            zIndex: maxZ + 1,
           };
           state.elements.push(newElement);
           // Auto-select new element
