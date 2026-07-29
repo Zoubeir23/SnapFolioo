@@ -460,22 +460,384 @@ function generateClassicTemplateHTML(resume: Resume): string {
   `.trim();
 }
 
-/**
- * Générateurs pour les autres templates (à implémenter)
- */
 function generateModernTemplateHTML(resume: Resume): string {
-  // TODO: Implémenter template Modern
-  return generateClassicTemplateHTML(resume);
+  const primaryColor = resume.style_config?.primary_color || '#0ea5e9';
+  const fontFamily = resume.style_config?.font_body || 'Poppins, system-ui, sans-serif';
+
+  return `
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>${escapeHtml(resume.title)} - ${escapeHtml(resume.personal_info.first_name)} ${escapeHtml(resume.personal_info.last_name)}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: ${fontFamily}; background: white; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .page { width: 210mm; min-height: 297mm; background: white; padding: 40px 48px; }
+    .header { display: flex; align-items: center; gap: 24px; margin-bottom: 32px; }
+    .header-photo { width: 100px; height: 100px; border-radius: 20px; object-fit: cover; }
+    .header-name { font-size: 28pt; font-weight: 700; color: #111827; margin-bottom: 4px; }
+    .header-title { font-size: 13pt; font-weight: 500; color: ${primaryColor}; margin-bottom: 8px; }
+    .header-contact { display: flex; flex-wrap: wrap; gap: 16px; font-size: 9.5pt; color: #6b7280; }
+    .section { margin-bottom: 24px; }
+    .section-title { font-size: 12pt; font-weight: 700; color: white; background: ${primaryColor}; display: inline-block; padding: 4px 14px; border-radius: 999px; margin-bottom: 14px; }
+    .summary { font-size: 10.5pt; line-height: 1.7; color: #374151; }
+    .exp-item, .edu-item { margin-bottom: 16px; padding-left: 16px; border-left: 3px solid ${primaryColor}; }
+    .exp-position { font-size: 12pt; font-weight: 700; color: #111827; }
+    .exp-company { font-size: 10.5pt; font-weight: 600; color: ${primaryColor}; margin-bottom: 2px; }
+    .exp-date { font-size: 9pt; color: #9ca3af; margin-bottom: 6px; }
+    .exp-description { font-size: 10pt; color: #4b5563; line-height: 1.6; }
+    .tags { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tag { font-size: 9.5pt; font-weight: 600; color: ${primaryColor}; background: color-mix(in srgb, ${primaryColor} 12%, white); padding: 6px 14px; border-radius: 999px; }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    .lang-item, .cert-item { font-size: 10pt; margin-bottom: 8px; }
+    .lang-name, .cert-name { font-weight: 600; color: #111827; }
+    .lang-level, .cert-issuer { font-size: 9pt; color: #6b7280; }
+    @media print { .page { margin: 0; page-break-after: always; } }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="header">
+      ${resume.personal_info.photo ? `<img src="${safeUrl(resume.personal_info.photo)}" alt="Photo" class="header-photo" />` : ''}
+      <div>
+        <h1 class="header-name">${escapeHtml(resume.personal_info.first_name || 'Prénom')} ${escapeHtml(resume.personal_info.last_name || 'Nom')}</h1>
+        <div class="header-title">${escapeHtml(resume.title || 'Titre professionnel')}</div>
+        <div class="header-contact">
+          ${resume.personal_info.email ? `<span>✉ ${escapeHtml(resume.personal_info.email)}</span>` : ''}
+          ${resume.personal_info.phone ? `<span>📞 ${escapeHtml(resume.personal_info.phone)}</span>` : ''}
+          ${resume.personal_info.city ? `<span>📍 ${escapeHtml(resume.personal_info.city)}</span>` : ''}
+        </div>
+      </div>
+    </div>
+
+    ${resume.professional_summary ? `
+      <div class="section">
+        <div class="section-title">Profil</div>
+        <p class="summary">${escapeHtml(resume.professional_summary)}</p>
+      </div>
+    ` : ''}
+
+    ${resume.experience && resume.experience.length > 0 ? `
+      <div class="section">
+        <div class="section-title">Expérience</div>
+        ${resume.experience.map((exp: ResumeExperience) => `
+          <div class="exp-item">
+            <div class="exp-position">${escapeHtml(exp.position)}</div>
+            <div class="exp-company">${escapeHtml(exp.company)}${exp.location ? ` • ${escapeHtml(exp.location)}` : ''}</div>
+            <div class="exp-date">${escapeHtml(exp.start_date)} - ${exp.current ? 'Présent' : escapeHtml(exp.end_date)}</div>
+            ${exp.description ? `<div class="exp-description">${escapeHtml(exp.description)}</div>` : ''}
+          </div>
+        `).join('')}
+      </div>
+    ` : ''}
+
+    <div class="two-col">
+      <div>
+        ${resume.education && resume.education.length > 0 ? `
+          <div class="section">
+            <div class="section-title">Formation</div>
+            ${resume.education.map((edu: ResumeEducation) => `
+              <div class="edu-item">
+                <div class="exp-position">${escapeHtml(edu.degree)}</div>
+                <div class="exp-company">${escapeHtml(edu.institution)}</div>
+                <div class="exp-date">${escapeHtml(edu.start_date)} - ${escapeHtml(edu.end_date)}</div>
+              </div>
+            `).join('')}
+          </div>
+        ` : ''}
+
+        ${resume.languages && resume.languages.length > 0 ? `
+          <div class="section">
+            <div class="section-title">Langues</div>
+            ${resume.languages.map((lang: ResumeLanguage) => `
+              <div class="lang-item">
+                <span class="lang-name">${escapeHtml(lang.name || lang.language)}</span>
+                <span class="lang-level"> — ${escapeHtml(lang.level)}</span>
+              </div>
+            `).join('')}
+          </div>
+        ` : ''}
+      </div>
+      <div>
+        ${resume.skills && resume.skills.length > 0 ? `
+          <div class="section">
+            <div class="section-title">Compétences</div>
+            <div class="tags">
+              ${resume.skills.map((skill: ResumeSkill) => `<span class="tag">${escapeHtml(skill.name)}</span>`).join('')}
+            </div>
+          </div>
+        ` : ''}
+
+        ${resume.certifications && resume.certifications.length > 0 ? `
+          <div class="section">
+            <div class="section-title">Certifications</div>
+            ${resume.certifications.map((cert: ResumeCertification) => `
+              <div class="cert-item">
+                <div class="cert-name">${escapeHtml(cert.name)}</div>
+                <div class="cert-issuer">${escapeHtml(cert.issuer)}</div>
+              </div>
+            `).join('')}
+          </div>
+        ` : ''}
+      </div>
+    </div>
+  </div>
+</body>
+</html>
+  `.trim();
 }
 
 function generateCreativeTemplateHTML(resume: Resume): string {
-  // TODO: Implémenter template Creative
-  return generateClassicTemplateHTML(resume);
+  const primaryColor = resume.style_config?.primary_color || '#ec4899';
+  const fontFamily = resume.style_config?.font_body || 'Poppins, system-ui, sans-serif';
+
+  return `
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>${escapeHtml(resume.title)} - ${escapeHtml(resume.personal_info.first_name)} ${escapeHtml(resume.personal_info.last_name)}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: ${fontFamily}; background: white; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .page { width: 210mm; min-height: 297mm; background: white; }
+    .header { background: linear-gradient(135deg, ${primaryColor} 0%, #a855f7 100%); color: white; padding: 40px 48px; display: flex; align-items: center; gap: 24px; }
+    .header-photo { width: 120px; height: 120px; border-radius: 50%; object-fit: cover; border: 4px solid white; box-shadow: 0 10px 25px rgba(0,0,0,0.25); }
+    .header-name { font-size: 30pt; font-weight: 800; margin-bottom: 4px; }
+    .header-title { font-size: 14pt; font-weight: 300; margin-bottom: 10px; opacity: 0.95; }
+    .header-contact { display: flex; flex-wrap: wrap; gap: 10px; }
+    .pill { font-size: 9pt; background: rgba(255,255,255,0.2); padding: 4px 12px; border-radius: 999px; }
+    .content { padding: 32px 48px; }
+    .section { margin-bottom: 24px; }
+    .section-title { font-size: 14pt; font-weight: 700; color: ${primaryColor}; margin-bottom: 12px; border-bottom: 3px solid ${primaryColor}; display: inline-block; padding-bottom: 4px; }
+    .summary { font-size: 10.5pt; line-height: 1.7; color: #374151; }
+    .exp-item { position: relative; padding-left: 20px; margin-bottom: 18px; }
+    .exp-item::before { content: ''; position: absolute; left: 0; top: 4px; width: 10px; height: 10px; border-radius: 50%; background: ${primaryColor}; }
+    .exp-position { font-size: 12pt; font-weight: 700; color: #111827; }
+    .exp-company { font-size: 10.5pt; font-weight: 600; color: #6b7280; margin-bottom: 2px; }
+    .exp-date { font-size: 9pt; color: #9ca3af; margin-bottom: 6px; }
+    .exp-description { font-size: 10pt; color: #4b5563; line-height: 1.6; }
+    .tags { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tag { font-size: 9.5pt; font-weight: 600; color: white; background: ${primaryColor}; padding: 6px 14px; border-radius: 999px; }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    .lang-item, .cert-item { font-size: 10pt; margin-bottom: 8px; }
+    .lang-name, .cert-name { font-weight: 600; color: #111827; }
+    .lang-level, .cert-issuer { font-size: 9pt; color: #6b7280; }
+    @media print { .page { margin: 0; page-break-after: always; } }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="header">
+      ${resume.personal_info.photo ? `<img src="${safeUrl(resume.personal_info.photo)}" alt="Photo" class="header-photo" />` : ''}
+      <div>
+        <h1 class="header-name">${escapeHtml(resume.personal_info.first_name || 'Prénom')} ${escapeHtml(resume.personal_info.last_name || 'Nom')}</h1>
+        <div class="header-title">${escapeHtml(resume.title || 'Titre professionnel')}</div>
+        <div class="header-contact">
+          ${resume.personal_info.email ? `<span class="pill">✉ ${escapeHtml(resume.personal_info.email)}</span>` : ''}
+          ${resume.personal_info.phone ? `<span class="pill">📞 ${escapeHtml(resume.personal_info.phone)}</span>` : ''}
+          ${resume.personal_info.city ? `<span class="pill">📍 ${escapeHtml(resume.personal_info.city)}</span>` : ''}
+        </div>
+      </div>
+    </div>
+
+    <div class="content">
+      ${resume.professional_summary ? `
+        <div class="section">
+          <div class="section-title">À propos</div>
+          <p class="summary">${escapeHtml(resume.professional_summary)}</p>
+        </div>
+      ` : ''}
+
+      ${resume.experience && resume.experience.length > 0 ? `
+        <div class="section">
+          <div class="section-title">Expérience</div>
+          ${resume.experience.map((exp: ResumeExperience) => `
+            <div class="exp-item">
+              <div class="exp-position">${escapeHtml(exp.position)}</div>
+              <div class="exp-company">${escapeHtml(exp.company)}${exp.location ? ` • ${escapeHtml(exp.location)}` : ''}</div>
+              <div class="exp-date">${escapeHtml(exp.start_date)} - ${exp.current ? 'Présent' : escapeHtml(exp.end_date)}</div>
+              ${exp.description ? `<div class="exp-description">${escapeHtml(exp.description)}</div>` : ''}
+            </div>
+          `).join('')}
+        </div>
+      ` : ''}
+
+      <div class="two-col">
+        <div>
+          ${resume.education && resume.education.length > 0 ? `
+            <div class="section">
+              <div class="section-title">Formation</div>
+              ${resume.education.map((edu: ResumeEducation) => `
+                <div class="exp-item">
+                  <div class="exp-position">${escapeHtml(edu.degree)}</div>
+                  <div class="exp-company">${escapeHtml(edu.institution)}</div>
+                  <div class="exp-date">${escapeHtml(edu.start_date)} - ${escapeHtml(edu.end_date)}</div>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+        </div>
+        <div>
+          ${resume.skills && resume.skills.length > 0 ? `
+            <div class="section">
+              <div class="section-title">Compétences</div>
+              <div class="tags">
+                ${resume.skills.map((skill: ResumeSkill) => `<span class="tag">${escapeHtml(skill.name)}</span>`).join('')}
+              </div>
+            </div>
+          ` : ''}
+
+          ${resume.languages && resume.languages.length > 0 ? `
+            <div class="section">
+              <div class="section-title">Langues</div>
+              ${resume.languages.map((lang: ResumeLanguage) => `
+                <div class="lang-item">
+                  <span class="lang-name">${escapeHtml(lang.name || lang.language)}</span>
+                  <span class="lang-level"> — ${escapeHtml(lang.level)}</span>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+
+          ${resume.certifications && resume.certifications.length > 0 ? `
+            <div class="section">
+              <div class="section-title">Certifications</div>
+              ${resume.certifications.map((cert: ResumeCertification) => `
+                <div class="cert-item">
+                  <div class="cert-name">${escapeHtml(cert.name)}</div>
+                  <div class="cert-issuer">${escapeHtml(cert.issuer)}</div>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
+  `.trim();
 }
 
 function generateMinimalTemplateHTML(resume: Resume): string {
-  // TODO: Implémenter template Minimal
-  return generateClassicTemplateHTML(resume);
+  const fontFamily = resume.style_config?.font_body || 'Helvetica, Arial, sans-serif';
+
+  return `
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>${escapeHtml(resume.title)} - ${escapeHtml(resume.personal_info.first_name)} ${escapeHtml(resume.personal_info.last_name)}</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: ${fontFamily}; background: white; color: #1a1a1a; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .page { width: 210mm; min-height: 297mm; background: white; padding: 56px 64px; }
+    .header { margin-bottom: 40px; }
+    .header-name { font-size: 26pt; font-weight: 300; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 6px; }
+    .header-title { font-size: 11pt; color: #6b7280; letter-spacing: 1px; margin-bottom: 14px; }
+    .header-contact { display: flex; flex-wrap: wrap; gap: 20px; font-size: 9pt; color: #6b7280; }
+    .divider { border: none; border-top: 1px solid #e5e7eb; margin: 28px 0; }
+    .section-title { font-size: 9.5pt; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: #1a1a1a; margin-bottom: 16px; }
+    .summary { font-size: 10.5pt; line-height: 1.8; color: #374151; }
+    .exp-item, .edu-item { margin-bottom: 20px; }
+    .exp-header { display: flex; justify-content: space-between; margin-bottom: 4px; }
+    .exp-position { font-size: 11.5pt; font-weight: 600; }
+    .exp-date { font-size: 9pt; color: #9ca3af; }
+    .exp-company { font-size: 10pt; color: #6b7280; margin-bottom: 6px; }
+    .exp-description { font-size: 9.5pt; color: #4b5563; line-height: 1.6; }
+    .skills-list { font-size: 10pt; color: #374151; line-height: 2; }
+    .lang-item, .cert-item { font-size: 10pt; color: #374151; margin-bottom: 6px; }
+    .lang-level, .cert-issuer { color: #9ca3af; }
+    @media print { .page { margin: 0; page-break-after: always; } }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="header">
+      <h1 class="header-name">${escapeHtml(resume.personal_info.first_name || 'Prénom')} ${escapeHtml(resume.personal_info.last_name || 'Nom')}</h1>
+      <div class="header-title">${escapeHtml(resume.title || 'Titre professionnel')}</div>
+      <div class="header-contact">
+        ${resume.personal_info.email ? `<span>${escapeHtml(resume.personal_info.email)}</span>` : ''}
+        ${resume.personal_info.phone ? `<span>${escapeHtml(resume.personal_info.phone)}</span>` : ''}
+        ${resume.personal_info.city ? `<span>${escapeHtml(resume.personal_info.city)}</span>` : ''}
+      </div>
+    </div>
+    <hr class="divider" />
+
+    ${resume.professional_summary ? `
+      <div>
+        <div class="section-title">Profil</div>
+        <p class="summary">${escapeHtml(resume.professional_summary)}</p>
+      </div>
+      <hr class="divider" />
+    ` : ''}
+
+    ${resume.experience && resume.experience.length > 0 ? `
+      <div>
+        <div class="section-title">Expérience</div>
+        ${resume.experience.map((exp: ResumeExperience) => `
+          <div class="exp-item">
+            <div class="exp-header">
+              <div class="exp-position">${escapeHtml(exp.position)}</div>
+              <div class="exp-date">${escapeHtml(exp.start_date)} - ${exp.current ? 'Présent' : escapeHtml(exp.end_date)}</div>
+            </div>
+            <div class="exp-company">${escapeHtml(exp.company)}${exp.location ? `, ${escapeHtml(exp.location)}` : ''}</div>
+            ${exp.description ? `<div class="exp-description">${escapeHtml(exp.description)}</div>` : ''}
+          </div>
+        `).join('')}
+      </div>
+      <hr class="divider" />
+    ` : ''}
+
+    ${resume.education && resume.education.length > 0 ? `
+      <div>
+        <div class="section-title">Formation</div>
+        ${resume.education.map((edu: ResumeEducation) => `
+          <div class="edu-item">
+            <div class="exp-header">
+              <div class="exp-position">${escapeHtml(edu.degree)}</div>
+              <div class="exp-date">${escapeHtml(edu.start_date)} - ${escapeHtml(edu.end_date)}</div>
+            </div>
+            <div class="exp-company">${escapeHtml(edu.institution)}</div>
+          </div>
+        `).join('')}
+      </div>
+      <hr class="divider" />
+    ` : ''}
+
+    ${resume.skills && resume.skills.length > 0 ? `
+      <div>
+        <div class="section-title">Compétences</div>
+        <div class="skills-list">${resume.skills.map((skill: ResumeSkill) => escapeHtml(skill.name)).join(' · ')}</div>
+      </div>
+      <hr class="divider" />
+    ` : ''}
+
+    ${resume.languages && resume.languages.length > 0 ? `
+      <div>
+        <div class="section-title">Langues</div>
+        ${resume.languages.map((lang: ResumeLanguage) => `
+          <div class="lang-item">${escapeHtml(lang.name || lang.language)} <span class="lang-level">— ${escapeHtml(lang.level)}</span></div>
+        `).join('')}
+      </div>
+    ` : ''}
+
+    ${resume.certifications && resume.certifications.length > 0 ? `
+      <div>
+        <div class="section-title" style="margin-top: 20px;">Certifications</div>
+        ${resume.certifications.map((cert: ResumeCertification) => `
+          <div class="cert-item">${escapeHtml(cert.name)} <span class="cert-issuer">— ${escapeHtml(cert.issuer)}</span></div>
+        `).join('')}
+      </div>
+    ` : ''}
+  </div>
+</body>
+</html>
+  `.trim();
 }
 
 function generateExecutiveTemplateHTML(resume: Resume): string {
@@ -816,13 +1178,242 @@ function generateExecutiveTemplateHTML(resume: Resume): string {
 }
 
 function generateElegantTemplateHTML(resume: Resume): string {
-  // TODO: Implémenter nouveau template Elegant
-  return generateClassicTemplateHTML(resume);
+  const primaryColor = resume.style_config?.primary_color || '#92400e';
+  const fontFamily = resume.style_config?.font_body || 'Georgia, "Playfair Display", serif';
+
+  return `
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>${escapeHtml(resume.title)} - ${escapeHtml(resume.personal_info.first_name)} ${escapeHtml(resume.personal_info.last_name)}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Lato:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Lato', sans-serif; background: white; color: #2d2d2d; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .page { width: 210mm; min-height: 297mm; background: white; padding: 56px 64px; }
+    .header { text-align: center; margin-bottom: 32px; }
+    .header-name { font-family: ${fontFamily}; font-size: 30pt; font-weight: 700; color: #1a1a1a; margin-bottom: 8px; }
+    .header-title { font-size: 12pt; letter-spacing: 3px; text-transform: uppercase; color: ${primaryColor}; margin-bottom: 14px; }
+    .header-contact { display: flex; justify-content: center; flex-wrap: wrap; gap: 18px; font-size: 9.5pt; color: #6b7280; }
+    .divider { border: none; border-top: 2px solid ${primaryColor}; width: 60px; margin: 24px auto; }
+    .section-title { font-family: ${fontFamily}; font-size: 14pt; font-weight: 700; color: #1a1a1a; text-align: center; margin-bottom: 16px; }
+    .summary { font-size: 10.5pt; line-height: 1.8; color: #4b5563; text-align: center; max-width: 640px; margin: 0 auto; }
+    .exp-item, .edu-item { margin-bottom: 20px; text-align: center; }
+    .exp-position { font-size: 12pt; font-weight: 700; color: #1a1a1a; }
+    .exp-company { font-size: 10.5pt; font-style: italic; color: ${primaryColor}; margin-bottom: 4px; }
+    .exp-date { font-size: 9pt; color: #9ca3af; margin-bottom: 6px; }
+    .exp-description { font-size: 10pt; color: #4b5563; line-height: 1.7; max-width: 600px; margin: 0 auto; }
+    .skills-list { text-align: center; font-size: 10.5pt; color: #374151; line-height: 2.2; }
+    .lang-item, .cert-item { text-align: center; font-size: 10pt; color: #374151; margin-bottom: 8px; }
+    .lang-level, .cert-issuer { color: #9ca3af; font-style: italic; }
+    .section { margin-bottom: 28px; }
+    @media print { .page { margin: 0; page-break-after: always; } }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="header">
+      <h1 class="header-name">${escapeHtml(resume.personal_info.first_name || 'Prénom')} ${escapeHtml(resume.personal_info.last_name || 'Nom')}</h1>
+      <div class="header-title">${escapeHtml(resume.title || 'Titre professionnel')}</div>
+      <div class="header-contact">
+        ${resume.personal_info.email ? `<span>${escapeHtml(resume.personal_info.email)}</span>` : ''}
+        ${resume.personal_info.phone ? `<span>${escapeHtml(resume.personal_info.phone)}</span>` : ''}
+        ${resume.personal_info.city ? `<span>${escapeHtml(resume.personal_info.city)}</span>` : ''}
+      </div>
+    </div>
+
+    ${resume.professional_summary ? `
+      <div class="section">
+        <hr class="divider" />
+        <p class="summary">${escapeHtml(resume.professional_summary)}</p>
+      </div>
+    ` : ''}
+
+    ${resume.experience && resume.experience.length > 0 ? `
+      <div class="section">
+        <hr class="divider" />
+        <div class="section-title">Expérience</div>
+        ${resume.experience.map((exp: ResumeExperience) => `
+          <div class="exp-item">
+            <div class="exp-position">${escapeHtml(exp.position)}</div>
+            <div class="exp-company">${escapeHtml(exp.company)}${exp.location ? `, ${escapeHtml(exp.location)}` : ''} · ${escapeHtml(exp.start_date)} - ${exp.current ? 'Présent' : escapeHtml(exp.end_date)}</div>
+            ${exp.description ? `<div class="exp-description">${escapeHtml(exp.description)}</div>` : ''}
+          </div>
+        `).join('')}
+      </div>
+    ` : ''}
+
+    ${resume.education && resume.education.length > 0 ? `
+      <div class="section">
+        <hr class="divider" />
+        <div class="section-title">Formation</div>
+        ${resume.education.map((edu: ResumeEducation) => `
+          <div class="edu-item">
+            <div class="exp-position">${escapeHtml(edu.degree)}</div>
+            <div class="exp-company">${escapeHtml(edu.institution)} · ${escapeHtml(edu.start_date)} - ${escapeHtml(edu.end_date)}</div>
+          </div>
+        `).join('')}
+      </div>
+    ` : ''}
+
+    ${resume.skills && resume.skills.length > 0 ? `
+      <div class="section">
+        <hr class="divider" />
+        <div class="section-title">Compétences</div>
+        <div class="skills-list">${resume.skills.map((skill: ResumeSkill) => escapeHtml(skill.name)).join(' • ')}</div>
+      </div>
+    ` : ''}
+
+    ${resume.languages && resume.languages.length > 0 ? `
+      <div class="section">
+        <hr class="divider" />
+        <div class="section-title">Langues</div>
+        ${resume.languages.map((lang: ResumeLanguage) => `
+          <div class="lang-item">${escapeHtml(lang.name || lang.language)} <span class="lang-level">(${escapeHtml(lang.level)})</span></div>
+        `).join('')}
+      </div>
+    ` : ''}
+
+    ${resume.certifications && resume.certifications.length > 0 ? `
+      <div class="section">
+        <hr class="divider" />
+        <div class="section-title">Certifications</div>
+        ${resume.certifications.map((cert: ResumeCertification) => `
+          <div class="cert-item">${escapeHtml(cert.name)} <span class="cert-issuer">— ${escapeHtml(cert.issuer)}</span></div>
+        `).join('')}
+      </div>
+    ` : ''}
+  </div>
+</body>
+</html>
+  `.trim();
 }
 
 function generateProfessionalTemplateHTML(resume: Resume): string {
-  // TODO: Implémenter nouveau template Professional
-  return generateClassicTemplateHTML(resume);
+  const primaryColor = resume.style_config?.primary_color || '#0f172a';
+  const accentColor = resume.style_config?.secondary_color || '#0ea5e9';
+  const fontFamily = resume.style_config?.font_body || 'Arial, sans-serif';
+
+  return `
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>${escapeHtml(resume.title)} - ${escapeHtml(resume.personal_info.first_name)} ${escapeHtml(resume.personal_info.last_name)}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: ${fontFamily}; background: white; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .page { width: 210mm; min-height: 297mm; background: white; display: flex; }
+    .sidebar { width: 32%; background: ${primaryColor}; color: white; padding: 40px 28px; }
+    .sidebar-photo { width: 120px; height: 120px; border-radius: 50%; object-fit: cover; margin: 0 auto 20px; display: block; border: 3px solid rgba(255,255,255,0.3); }
+    .sidebar-name { font-size: 17pt; font-weight: 700; text-align: center; margin-bottom: 4px; }
+    .sidebar-title { font-size: 9.5pt; text-align: center; color: ${accentColor}; margin-bottom: 24px; }
+    .sidebar-section { margin-bottom: 24px; }
+    .sidebar-title-heading { font-size: 10pt; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: ${accentColor}; margin-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.2); padding-bottom: 6px; }
+    .sidebar-contact-item { font-size: 9pt; margin-bottom: 8px; opacity: 0.9; word-break: break-word; }
+    .sidebar-skill { font-size: 9.5pt; margin-bottom: 6px; opacity: 0.9; }
+    .sidebar-lang { font-size: 9.5pt; margin-bottom: 8px; }
+    .sidebar-lang-level { opacity: 0.7; }
+    .main { width: 68%; padding: 40px 36px; }
+    .section { margin-bottom: 24px; }
+    .section-title { font-size: 13pt; font-weight: 700; color: ${primaryColor}; text-transform: uppercase; letter-spacing: 1px; border-bottom: 3px solid ${accentColor}; padding-bottom: 6px; margin-bottom: 16px; display: inline-block; }
+    .summary { font-size: 10.5pt; line-height: 1.7; color: #374151; }
+    .exp-item, .edu-item { position: relative; padding-left: 18px; margin-bottom: 16px; border-left: 2px solid #e5e7eb; }
+    .exp-position { font-size: 11.5pt; font-weight: 700; color: #111827; }
+    .exp-company { font-size: 10pt; font-weight: 600; color: ${accentColor}; margin-bottom: 2px; }
+    .exp-date { font-size: 9pt; color: #9ca3af; margin-bottom: 6px; }
+    .exp-description { font-size: 10pt; color: #4b5563; line-height: 1.6; }
+    .cert-item { font-size: 10pt; margin-bottom: 8px; }
+    .cert-name { font-weight: 600; color: #111827; }
+    .cert-issuer { font-size: 9pt; color: #6b7280; }
+    @media print { .page { margin: 0; page-break-after: always; } }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="sidebar">
+      ${resume.personal_info.photo ? `<img src="${safeUrl(resume.personal_info.photo)}" alt="Photo" class="sidebar-photo" />` : ''}
+      <div class="sidebar-name">${escapeHtml(resume.personal_info.first_name || 'Prénom')} ${escapeHtml(resume.personal_info.last_name || 'Nom')}</div>
+      <div class="sidebar-title">${escapeHtml(resume.title || 'Titre professionnel')}</div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-title-heading">Contact</div>
+        ${resume.personal_info.email ? `<div class="sidebar-contact-item">✉ ${escapeHtml(resume.personal_info.email)}</div>` : ''}
+        ${resume.personal_info.phone ? `<div class="sidebar-contact-item">📞 ${escapeHtml(resume.personal_info.phone)}</div>` : ''}
+        ${resume.personal_info.city ? `<div class="sidebar-contact-item">📍 ${escapeHtml(resume.personal_info.city)}${resume.personal_info.country ? `, ${escapeHtml(resume.personal_info.country)}` : ''}</div>` : ''}
+        ${resume.personal_info.website ? `<div class="sidebar-contact-item">🌐 ${escapeHtml(resume.personal_info.website.replace(/^https?:\/\//, ''))}</div>` : ''}
+      </div>
+
+      ${resume.skills && resume.skills.length > 0 ? `
+        <div class="sidebar-section">
+          <div class="sidebar-title-heading">Compétences</div>
+          ${resume.skills.map((skill: ResumeSkill) => `<div class="sidebar-skill">• ${escapeHtml(skill.name)}</div>`).join('')}
+        </div>
+      ` : ''}
+
+      ${resume.languages && resume.languages.length > 0 ? `
+        <div class="sidebar-section">
+          <div class="sidebar-title-heading">Langues</div>
+          ${resume.languages.map((lang: ResumeLanguage) => `
+            <div class="sidebar-lang">${escapeHtml(lang.name || lang.language)} <span class="sidebar-lang-level">— ${escapeHtml(lang.level)}</span></div>
+          `).join('')}
+        </div>
+      ` : ''}
+    </div>
+
+    <div class="main">
+      ${resume.professional_summary ? `
+        <div class="section">
+          <div class="section-title">Profil</div>
+          <p class="summary">${escapeHtml(resume.professional_summary)}</p>
+        </div>
+      ` : ''}
+
+      ${resume.experience && resume.experience.length > 0 ? `
+        <div class="section">
+          <div class="section-title">Expérience</div>
+          ${resume.experience.map((exp: ResumeExperience) => `
+            <div class="exp-item">
+              <div class="exp-position">${escapeHtml(exp.position)}</div>
+              <div class="exp-company">${escapeHtml(exp.company)}${exp.location ? ` • ${escapeHtml(exp.location)}` : ''}</div>
+              <div class="exp-date">${escapeHtml(exp.start_date)} - ${exp.current ? 'Présent' : escapeHtml(exp.end_date)}</div>
+              ${exp.description ? `<div class="exp-description">${escapeHtml(exp.description)}</div>` : ''}
+            </div>
+          `).join('')}
+        </div>
+      ` : ''}
+
+      ${resume.education && resume.education.length > 0 ? `
+        <div class="section">
+          <div class="section-title">Formation</div>
+          ${resume.education.map((edu: ResumeEducation) => `
+            <div class="edu-item">
+              <div class="exp-position">${escapeHtml(edu.degree)}</div>
+              <div class="exp-company">${escapeHtml(edu.institution)}</div>
+              <div class="exp-date">${escapeHtml(edu.start_date)} - ${escapeHtml(edu.end_date)}</div>
+            </div>
+          `).join('')}
+        </div>
+      ` : ''}
+
+      ${resume.certifications && resume.certifications.length > 0 ? `
+        <div class="section">
+          <div class="section-title">Certifications</div>
+          ${resume.certifications.map((cert: ResumeCertification) => `
+            <div class="cert-item">
+              <div class="cert-name">${escapeHtml(cert.name)}</div>
+              <div class="cert-issuer">${escapeHtml(cert.issuer)}</div>
+            </div>
+          `).join('')}
+        </div>
+      ` : ''}
+    </div>
+  </div>
+</body>
+</html>
+  `.trim();
 }
 
 /**
